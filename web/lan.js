@@ -1,4 +1,4 @@
-import { directRoom, LEVELS, LIVE_TICKS, RECOVERY_TICKS } from "./peer.js";
+import { directRoom, LEVELS } from "./peer.js";
 import { watchPads } from "./pads.js";
 import { begin, bits, confirm, controls, NEWS, seats } from "./rollback.js";
 
@@ -272,36 +272,10 @@ export function connect(token, canvas, word, game, direct) {
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
   }
 
-  let tick = 0;
-  const ahead = [];
-  function receiveUpdates({ round: matchRound, tick: last, frames }, fast) {
-    if (fast && (!running || matchRound !== round)) return;
-    if (matchRound !== round || !Array.isArray(frames) || !frames.length ||
-        frames.length > (fast ? LIVE_TICKS : RECOVERY_TICKS) ||
-        !Number.isSafeInteger(last) || last < frames.length) throw new Error("Invalid update window");
-    // Index from the next expected tick. Only a reliable batch may bridge a long outage.
-    const start = last - frames.length - tick;
-    if (fast && last > tick + RECOVERY_TICKS) return;
-    if (!fast && start > 0) throw new Error("Missing server updates");
-    for (const [i, frame] of frames.entries()) {
-      if (start + i < 0 || ahead[start + i]) continue;
-      if (!validHostMessage(frame)) throw new Error("Invalid server frame");
-      ahead[start + i] = frame;
-    }
-    while (running && ahead[0]) {
-      tick++;
-      applyFrame(ahead.shift());
-    }
-  }
-
-  socket.onmessage = ({ data, fast = false }) => {
+  socket.onmessage = ({ data }) => {
     try {
       if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
       const message = JSON.parse(data);
-      if (fast || (running && (message.frames || (direct && !socket.isHost)))) {
-        traffic(data);
-        return receiveUpdates(message, fast);
-      }
       if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
       if (message.players) {
@@ -315,9 +289,6 @@ export function connect(token, canvas, word, game, direct) {
         clearTimeout(starting);
         starting = undefined;
         if (direct === "quick" && !host) round++;
-        tick = 0;
-        ahead.length = 0;
-        if (socket.inputs) socket.inputs.onmessage = ({ data }) => socket.onmessage({ data, fast: true });
         running = true;
         game.pause(true);
         lobby.close();
@@ -328,62 +299,57 @@ export function connect(token, canvas, word, game, direct) {
         if (!host) requestAnimationFrame(guestFrame);
         return;
       }
-      traffic(data);
-      applyFrame(message);
+      const [masks, goal, sequences, state] = message;
+      // Match packets contain only ASCII numbers and punctuation, one byte per character.
+      if (canvas.traffic) {
+        canvas.traffic.down += data.length;
+        canvas.traffic.received++;
+      }
+      if (probe && sequences[id] >= probe) {
+        canvas.ping = Math.round(performance.now() - sentAt);
+        probe = 0;
+      }
+      if (unconfirmed.length) {
+        unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
+      }
+      // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
+      const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
+      if (index >= 0) pending.splice(0, index + 1);
+      else if (pending[0]?.seq === undefined) pending.shift();
+      lastMasks = masks;
+      confirm(game, masks, goal);
+      // Catch up on every server tick, but only draw once per display frame.
+      const drawn = draw;
+      if (drawn) {
+        predict();
+        draw = false;
+        if (host) requestAnimationFrame(() => { draw = true; });
+      } else bits(game, 255, 1);
+      game.frame(1 / 60);
+      if (canvas.netState !== state) throw new Error("Match diverged from server");
+      leave.hidden = !state.startsWith("pick,");
+      if (direct === "quick" && state.startsWith("quick-")) {
+        running = false;
+        // The reopened dialog may consume the keyup that follows Escape.
+        release();
+        unconfirmed.length = 0;
+        sent = probe = 0;
+        lastInput = lastMasks = undefined;
+        draw = true;
+        players = undefined;
+        choices.hidden = true;
+        // The next match follows at once when someone joined.
+        if (state !== "quick-end") return;
+        game.pause(false);
+        lobby.showModal();
+        return;
+      }
+      if (host || drawn || canvas.netInput !== lastInput) sample();
     } catch (error) {
       console.error(error);
       stop();
     }
   };
-
-  function traffic(data) {
-    if (canvas.traffic) {
-      canvas.traffic.down += data.length;
-      canvas.traffic.received++;
-    }
-  }
-
-  function applyFrame(message) {
-    const [masks, goal, sequences, state] = message;
-    if (probe && sequences[id] >= probe) {
-      canvas.ping = Math.round(performance.now() - sentAt);
-      probe = 0;
-    }
-    if (unconfirmed.length) {
-      unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
-    }
-    // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
-    const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
-    if (index >= 0) pending.splice(0, index + 1);
-    else if (pending[0]?.seq === undefined) pending.shift();
-    lastMasks = masks;
-    confirm(game, masks, goal);
-    // Catch up on every server tick, but only draw once per display frame.
-    const drawn = draw;
-    if (drawn) {
-      predict();
-      draw = false;
-      if (host) requestAnimationFrame(() => { draw = true; });
-    } else bits(game, 255, 1);
-    game.frame(1 / 60);
-    if (canvas.netState !== state) throw new Error("Match diverged from server");
-    leave.hidden = !state.startsWith("pick,");
-    if (direct === "quick" && state.startsWith("quick-")) {
-      running = false;
-      pending.length = unconfirmed.length = 0;
-      sent = probe = 0;
-      lastInput = lastMasks = undefined;
-      draw = true;
-      players = undefined;
-      choices.hidden = true;
-      // The next match follows at once when someone joined.
-      if (state !== "quick-end") return;
-      game.pause(false);
-      lobby.showModal();
-      return;
-    }
-    if (host || drawn || canvas.netInput !== lastInput) sample();
-  }
 
   function release() {
     pending.length = 0;

@@ -31,6 +31,8 @@ sources:
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
@@ -48,7 +50,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T08:21:28.119Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:23:13.422Z
+    at: 2026-12-31T08:26:06.230Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -63,7 +65,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-Choose **Multiplayer → Quick Play** to find or host a public room on the same build. No code is required. Hosts choose up to seven guest seats. CPUs fill vacancies, and late arrivals can reserve a CPU seat for the next match. Strangers may see your IP address.
+Choose **Multiplayer → Quick Play** to find or host a public room on the same build. No code is required. Hosts start against one bot and can change the bots in the lobby. If a guest drops, their fighter stops receiving input for the rest of the match. Late arrivals replace the bots after the current round, or join the next match if there are no bots. Strangers may see your IP address.
 
 **Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Removed guests can rejoin while the lobby is open. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected during matches. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
 

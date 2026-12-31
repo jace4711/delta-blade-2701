@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:17a4292b5865158360f64df9a0197bb7250f39df2403e1515a5c7afa2863a5fe",
+  "pageVersion": "sha256:4904268c9d72eb2b03845fa851f256f143bd67af46c4ba3874025f656bc4b514",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -174,7 +174,7 @@
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:67807ab7c624435e8a0b1faea9f090a88f9cfe6f3e3c15e18205a63472d50d29"
+          "version": "repo-file-v1:sha256:de3bffeebb091058e589920d8c15b775d967bebbdb93d32e431fc674d42f6405"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -186,11 +186,11 @@
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -208,11 +208,11 @@
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -240,17 +240,25 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
     {
       "id": "claim_ab6ef70347a740559edaa4e564207919",
-      "statement": "Hosts choose up to seven guest seats. CPUs fill vacancies, and late arrivals can reserve a CPU seat for the next match.",
+      "statement": "Quick Play hosts choose up to seven guest seats. Dropped guests receive neutral input until the match ends. Late arrivals can reserve seats for the next match and CPUs fill vacancies.",
       "evidence": [
         {
           "resource": "repo://game/game.blood",
           "version": "repo-file-v1:sha256:72b77c0984f8225b232d6fc42ed84860525e332a962526c5c4ca778654805ba0"
+        },
+        {
+          "resource": "repo://tools/direct-browser.mjs",
+          "version": "repo-file-v1:sha256:de3bffeebb091058e589920d8c15b775d967bebbdb93d32e431fc674d42f6405"
+        },
+        {
+          "resource": "repo://tools/lan.test.mjs",
+          "version": "repo-file-v1:sha256:04dba2594385c0381783fd2ee09c5878baecc12930cefbf5ddea41021e9e5763"
         },
         {
           "resource": "repo://web/index.html",
@@ -261,8 +269,12 @@
           "version": "repo-file-v1:sha256:ee5adbc1280a1f4842f9dc88b2464d2ac7cc45d690e9e054d365322dd1a1158c"
         },
         {
+          "resource": "repo://web/match.js",
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
+        },
+        {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -284,13 +296,13 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:23:13.422Z"
+    "at": "2026-12-31T08:26:06.230Z"
   }
 }

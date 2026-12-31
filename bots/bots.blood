@@ -35,14 +35,15 @@ const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 1
 const HARD: Skill = Skill { late: 11, think: 4, parry: 80, strike: 85, toss: 14, rest: 10 }
 
 pub const LEVELS: u8 = 3
-pub fn level_name(level: u8) -> str { match level { 0 => "EASY", 1 => "MEDIUM", _ => "HARD" } }
-fn skill(level: u8) -> Skill { match level { 0 => EASY, 1 => MEDIUM, _ => HARD } }
+pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD"][std.num.min(level, LEVELS - 1).to_u64()].clone() }
+fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD][std.num.min(level, LEVELS - 1).to_u64()] }
 
 /// So many ticks without a hit are too many.
 const BORED: i32 = 900
 
 @derive(Copy)
 struct Brain {
+    weights: [i8; 5] = [0; 5]
     level: u8 = 1
     luck: u64 = 1
     /// Where it is going, as buttons.
@@ -73,10 +74,29 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = levels[i]
+        c.brains[i].weights = MODELS[std.num.min(levels[i], LEVELS - 1).to_u64()]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
     }
     c
+}
+
+// Output of node tools/train.mjs, in difficulty order.
+const MODELS: [[i8; 5]; 3] = [[30, 9, 2, 2, 0], [42, 19, 2, 2, 5], [30, 14, 2, 2, 0]]
+
+/// Headless self-play supplies two candidate networks in place of the shipped ones.
+pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
+    if bytes.len() != 10 { return }
+    for i in 0..2u64 {
+        for j in 0..5u64 { c.brains[i].weights[j] = (bytes[i * 5 + j].to_i32() - 128).to_i8() }
+    }
+}
+
+// Two ReLU neurons penalize horizontal and vertical separation beyond learned margins.
+fn slash(w: [i8; 5], base: u32, x: i32, y: i32) -> u32 {
+    let a = std.num.max(0, x - w[0].to_i32())
+    let b = std.num.max(0, y - w[1].to_i32())
+    std.num.clamp(base.to_i32() + w[4].to_i32() - a * w[2].to_i32() - b * w[3].to_i32(), 0, 100).to_u32()
 }
 
 /// What every bot presses now. Slots that `bot` says no to get nothing. Call it once before each step.
@@ -194,15 +214,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
 
     // ---- Where to go ----
     if b.think > 0 { b.think -= 1 } else {
-        b.think = k.think
-        b.notice(mx, my, k.think + 1)
+        b.think = k.think - 1
+        b.notice(mx, my, k.think)
         // Nothing has happened for long: what it does now leads nowhere, so it goes somewhere else.
-        if b.calm > BORED && b.calm % 300 <= k.think && b.wander <= 0 {
+        if b.calm > BORED && b.calm % 300 < k.think && b.wander <= 0 {
             b.wander = 60 + delta_blade_2701.sim.roll(mut b.luck, 60).to_i32()
             b.wander_go = (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { LEFT } else { RIGHT }) | (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { JUMP } else { 0 })
         }
         if b.wander > 0 {
-            b.wander -= k.think + 1
+            b.wander -= k.think
             b.go = b.wander_go
         } else {
             let (gx, gy) = b.goal(who, me, old, fx, fy, mx, my)
@@ -255,15 +275,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
 /// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
 fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> i32 {
     let (mx, my) = me.middle()
-    for w in old.swords {
-        if w.mode != .Flying || w.owner == who.to_i32() { continue }
-        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
-        if side != 0 { return side }
+    if std.slice.find_index(old.swords, { w => w.mode == .Flying && w.owner != who.to_i32() &&
+        arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
+        let w = old.swords[i]
+        return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
-    for w in old.stars {
-        if !w.on || w.owner == who.to_i32() { continue }
-        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
-        if side != 0 { return side }
+    if std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() &&
+        arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
+        let w = old.stars[i]
+        return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
     0
 }
@@ -272,7 +292,7 @@ fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta
 fn arrives(dx: i32, dy: i32, vx: i32, vy: i32) -> i32 {
     if vx == 0 || dx * vx > 0 { return 0 }
     let ticks = (dx / vx).abs()
-    if ticks < 3 || ticks > 9 || (dy + vy * ticks).abs() > 18 * UNIT { return 0 }
+    if ticks < 5 || ticks > 9 || (dy + vy * ticks).abs() > 18 * UNIT { return 0 }
     if dx > 0 { 1 } else { -1 }
 }
 
@@ -354,13 +374,32 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
 fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
     let side = if dx >= 0 { RIGHT } else { LEFT }
     if me.armed {
-        if dx.abs() < 42 && dy.abs() < 24 { return if chance(mut b.luck, k.strike) { side | ATTACK } else { 0 } }
+        if me.slash_wait == 0 && dx.abs() < 60 && dy.abs() < 32 { return if chance(mut b.luck, slash(b.weights, k.strike, dx.abs(), dy.abs())) { side | ATTACK } else { 0 } }
         // From above.
         if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
-        if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return side | THROW }
+        if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && chance(mut b.luck, k.toss) { return side | THROW }
         return 0
     }
     if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return side | ATTACK }
     let _ = them
     0
+}
+
+test "incoming weapons arrive five to nine ticks away" {
+    assert arrives(4, 0, -1, 0) == 0
+    assert arrives(5, 0, -1, 0) == 1
+    assert arrives(-9, 0, 1, 0) == -1
+    assert arrives(-10, 0, 1, 0) == 0
+}
+
+test "CPU slash confidence falls outside learned reach" {
+    for level in 0..LEVELS {
+        let weights = MODELS[level.to_u64()]
+        let base = skill(level).strike
+        let close = slash(weights, base, 20, 0)
+        assert close > slash(weights, base, 59, 0)
+        assert close > slash(weights, base, 20, 31)
+        assert close <= 100
+    }
+    assert level_name(255) == "HARD"
 }

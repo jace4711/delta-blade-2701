@@ -10,10 +10,9 @@ const REPLAY_SPEED: f64 = 0.7
 /// Together they take 2.5 seconds at this speed.
 const REPLAY_BEFORE: u64 = 75
 const REPLAY_AFTER: u64 = 30
-/// It is skipped when at least this many of 100 players hold attack or throw, for this many seconds.
+/// It is skipped when at least this many of 100 players hold any button, for this many seconds.
 const SKIP_PERCENT: i32 = 51
 const SKIP_SECONDS: f64 = 0.4
-const SKIP_BUTTONS: u8 = delta_blade_2701.sim.ATTACK | delta_blade_2701.sim.THROW
 
 struct Replay {
     /// What everyone pressed, bots too, in each tick since `from`.
@@ -28,10 +27,10 @@ struct Replay {
     live: delta_blade_2701.sim.State
     at: u64 = 0
     end: u64 = 0
-    /// Who let go of attack since it began. Before that, it is only left over from the fight.
+    /// Who let go of every button since it began. Before that, it is only left over from the fight.
     ready: [bool; 8] = [false; 8]
     votes: i32 = 0
-    /// For how many seconds enough players have held attack.
+    /// For how many seconds enough players have held a button.
     held: f64 = 0.0
 }
 
@@ -53,7 +52,7 @@ fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
     r.moves.push(press)
 }
 
-/// How many of these players have to hold attack.
+/// How many of these players have to hold a button.
 fn votes_needed(players: i32) -> i32 { std.num.max((players * SKIP_PERCENT + 99) / 100, 1) }
 
 /// The people in this match. Bots have no vote.
@@ -114,12 +113,12 @@ fn Play.resume(mut m: Play, press: [u8; 8]) {
     m.tick(press)
 }
 
-/// Counts who holds attack or throw, and says whether that was enough for long enough.
+/// Counts who holds a button, and says whether that was enough for long enough.
 fn Play.skipped(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
     m.replay.votes = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !m.now.robots[i].here || m.bots[i] { continue }
-        if press[i] & SKIP_BUTTONS == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
+        if press[i] == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
     }
     let need = if m.replay.on { votes_needed(m.people()) } else { 1 }
     m.replay.held = if m.replay.votes >= need { m.replay.held + dt } else { 0.0 }
@@ -164,7 +163,7 @@ fn Play.replay_words(m: Play, mut p: Pen) {
     p.rect(16.0, 8.0, 204.0, 40.0, 0x05060c, 0.8)
     p.spot(DISK, 40.0, 28.0, 18.0, 0xff3a4a, 0.65 + sin(m.time * 6.0) * 0.35, 0.0, 0.0)
     p.bold("LAST KILL", 62.0, 16.0, 2.0, 0xffffff, 1.0)
-    m.skip_words(mut p, "HOLD ATTACK OR THROW TO SKIP")
+    m.skip_words(mut p, "HOLD ANY BUTTON TO SKIP")
 }
 
 fn Play.skip_words(m: Play, mut p: Pen, hint: str) {
@@ -230,10 +229,10 @@ test "holding attack skips the replay, but only if enough players do" {
     assert !m.replay.on && m.now.phase == .Countdown
 }
 
-test "throw skips the replay as well, together with others who hold attack" {
+test "any button skips the replay, together with others who hold another" {
     let m = last_kill(2)
     m.run(1.0 / 60.0, [0; 8])
-    for _ in 0..26 { m.run(1.0 / 60.0, [delta_blade_2701.sim.ATTACK, delta_blade_2701.sim.THROW, 0, 0, 0, 0, 0, 0]) }
+    for _ in 0..26 { m.run(1.0 / 60.0, [delta_blade_2701.sim.JUMP, delta_blade_2701.sim.LEFT, 0, 0, 0, 0, 0, 0]) }
     assert !m.replay.on && m.now.phase == .Countdown
 }
 

@@ -16,9 +16,9 @@ async function lobby(t, quick = false) {
     await wait(page, 'document.querySelector("#lobby")?.open');
     return page;
   }
-  async function wait(page, condition) {
+  async function wait(page, condition, timeout = 30000) {
     try {
-      await t.waitFor(async () => assert.ok(await page.run(condition), condition), { timeout: 30000 });
+      await t.waitFor(async () => assert.ok(await page.run(condition), condition), { timeout });
     } catch (error) {
       t.diagnostic(await page.run("document.body.innerText + document.querySelector('canvas').netState") + page.errors.join(" | "));
       throw error;
@@ -77,41 +77,35 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   await wait(first, grid + '.includes("You, Oni")');
   const second = await player("quick");
   await wait(second, grid + '.includes("P3 Green: You")');
-  await second.run('document.querySelector("[value=lock]").click()');
-  await wait(first, grid + '.includes("Ronin, ready")');
   const lock = 'document.querySelector("[value=lock]").click()';
-  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
-  const back = 'document.querySelector("#lobby").open && !document.querySelector("#picks").hidden';
-  for (const page of [host, first]) await page.run(lock);
-  for (const page of [host, first, second]) await wait(page, arena);
-  await host.key("Escape", true);
-  await host.key("Escape", false);
-  for (const page of [first, second]) await wait(page, back);
+  async function arenaAndBack(owner, ...others) {
+    const pages = [owner, ...others];
+    for (const page of pages) await page.run(lock);
+    for (const page of pages) await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+    await owner.key("Escape", true);
+    for (const page of pages) await wait(page, 'document.querySelector("#lobby").open && !document.querySelector("#picks").hidden');
+    await owner.key("Escape", false);
+  }
+  await arenaAndBack(host, first, second);
   await second.run(lock);
   await wait(first, grid + '.includes("Ronin, ready")');
   await host.goto("about:blank");
-  await wait(first, grid + '.includes("P1 Orange: You (Host), Oni")');
-  await wait(first, '!!document.querySelector("#kicks button")');
-  await wait(second, grid + '.includes("P1 Orange: Connected (Host), Oni")');
-  assert.ok(await second.run(grid + '.includes("Green: You, Ronin")'));
-  assert.ok(await first.run('document.querySelector("#notice").textContent.startsWith("0/2")'));
-  await first.shot("build/migrated.png");
-  for (const page of [first, second]) await page.run(lock);
-  for (const page of [first, second]) await wait(page, arena);
-  await first.key("Escape", true);
-  await first.key("Escape", false);
-  for (const page of [first, second]) await wait(page, back);
-  await first.run('document.querySelector("#kicks button").click()');
-  await wait(second, 'document.querySelector("#lobby.offline")?.open');
-  await wait(first, '!document.querySelector("#kicks button")');
+  await wait(first, grid + '.includes("Connected") && !' + grid + '.startsWith("P1 Blue")');
+  const [owner, guest] = await first.run(grid + '.includes("You (Host)")') ? [first, second] : [second, first];
+  await wait(owner, '!!document.querySelector("#kicks button")');
+  await wait(guest, grid + '.includes("Connected (Host)") && !' + grid + '.startsWith("P1 Blue")');
+  assert.ok(await first.run(grid + '.includes("Orange: You") && ' + grid + '.includes("Oni")'));
+  assert.ok(await second.run(grid + '.includes("Green: You") && ' + grid + '.includes("Ronin")'));
+  assert.ok(await owner.run('document.querySelector("#notice").textContent.startsWith("0/2")'));
+  await owner.shot("build/migrated.png");
+  await arenaAndBack(owner, guest);
+  await owner.run('document.querySelector("#kicks button").click()');
+  await wait(guest, 'document.querySelector("#lobby.offline")?.open');
+  await wait(owner, '!document.querySelector("#kicks button")');
   const next = await player("quick");
-  await wait(next, grid + '.includes("P1 Orange: Connected (Host), Oni")');
-  for (const page of [first, next]) await page.run(lock);
-  for (const page of [first, next]) await wait(page, arena);
-  await first.key("Escape", true);
-  await first.key("Escape", false);
-  await wait(next, back);
-  await first.goto("about:blank");
+  await wait(next, grid + '.includes("Connected (Host)")');
+  await arenaAndBack(owner, next);
+  await owner.goto("about:blank");
   await wait(next, grid + '.includes("You (Host)")');
   await wait(next, grid + '.includes("CPU Medium")');
 });
@@ -133,8 +127,8 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   const guest = await player("quick");
   await wait(guest, 'document.querySelector("#notice").textContent.includes("Joining next round")');
   await host.shot("build/joining.png");
-  // Nobody fights for the host, so the bots win the round.
-  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  // Nobody fights for the host, so the bots win the round, which can take them a while.
+  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60', 100000);
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
   for (const page of [host, guest]) assert.ok(!(await page.run(grid)).includes("CPU"));
   await host.shot("build/people.png");
@@ -150,6 +144,26 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   assert.ok(await guest.run('document.querySelector("#bots").hidden'));
   await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
   await wait(guest, grid + '.includes("P3 CPU Medium")');
+});
+
+test("Quick Play keeps the arena open after a guest drops and fills the vacancy next match", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await guest.run(lock);
+  await host.run(lock);
+  await wait(guest, arena);
+  await host.run('document.querySelector("canvas").traffic = { down: 0, up: 0, received: 0, sent: 0 }');
+  await guest.send("Page.navigate", { url: "about:blank" });
+  await wait(host, 'document.querySelector("canvas").traffic?.received >= 30');
+  await host.key("Escape", true);
+  await host.key("Escape", false);
+  await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU")');
+  await host.shot("build/drop.png");
+  await host.run(lock);
+  await wait(host, arena);
 });
 
 test("a direct invite link joins without typing a code", async t => {

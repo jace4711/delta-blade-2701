@@ -64,7 +64,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:23:13.422Z
+    at: 2026-12-31T08:26:06.230Z
 ---
 
 # Delta Blade 2701
@@ -142,7 +142,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds. Each leaves from where you are at that moment, so they are staggered while you fall or jump.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
-- **The last kill** of each round is shown again at 70 % speed. Hold attack or throw to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
+- **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
@@ -164,13 +164,13 @@ With at least two players, the lobby closes automatically when everyone locks in
 
 Use the same game version and keep the game tabs visible. A static copy works.
 
-Choose **Multiplayer → Quick Play** to join a public room or host one automatically. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. You start against one bot. The host can add and remove bots and click a bot to change how good it is. When someone joins during a match against bots, the screen says **Player joining next round**. After the round the bots leave, and a new match between the real players begins in the same arena. If only real players are in the match, newcomers wait for the next one. In the pause menu, the host can choose **Change the map**, or **Players and bots** to return to the lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
-PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. The new host keeps the guest limit. Returning players keep their fighter picks and lock in again. Private rooms and matches already underway still require the original host. Restrictive networks may prevent direct connections.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. Private rooms and matches already underway still require the original host. Restrictive networks may prevent direct connections.
 
 The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
@@ -188,7 +188,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. Once the match starts, a CPU takes over any guest who leaves, keeping their fighter, color and score. The other players can keep playing. If the host leaves, the match ends.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a guest leaves during a match, everyone else keeps playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, the match ends.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.

@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e2d03b3bfd68a494950e1e2b43f741581a0fe7db2f4bccd151c6f1d539379a7d",
+  "pageVersion": "sha256:657bea8ff224d67e466c25439f63a12b1ac1d168d983118899f8878fdcca9010",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
       "statement": "The shared match runs at 60 ticks per second. Clients predict up to 12 pending inputs plus the current input.",
       "evidence": [
         {
-          "resource": "repo://game/rollback.blood#L30-L43",
-          "version": "repo-lines-v1:sha256:67e086f282cc72e44df1e3dafe091805fe6afb25490648ca44302d05d16cc3da:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmOGY0ZGYxMzExMzc4NGUxNWU5NWE3NzIyYWJjM2Q3NGZiNmQ2MTllNGQzZjZmZTQwNzU3MjFhNTQyODFhMWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5MjVlMGM4Y2VhNzIwNjI4ZTViM2IwMzMxMTFlMjdmNTBkMjQ2ODdhNWJlZWE1M2MyNzI5M2UzOGRiOTU3MTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQyZjk4ZDZjOTA1MmQ5MzlhZDNmN2I2MGFhMzM0NjM0OWUwNjRjNDg4NGEyN2E4ZjgyZDg4NTc3ZjU1ZmFiZDgifQ"
+          "resource": "repo://game/rollback.blood",
+          "version": "repo-file-v1:sha256:06636bf45558f836638d01b22ceddd2dbd55a28d8e7985639fb7656e5d47b702"
         },
         {
-          "resource": "repo://web/lan.js#L184-L201",
-          "version": "repo-lines-v1:sha256:7a718475911be7a2a8d4473b18aa9601b17df86399e328fea435017a362a02b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NGE5NjEyZTFmYWMzNzE0YWQ3OThmMWU4MjQ5NzYwM2I0M2Y5ZDdkNTZjNmFhZmViNDY4NGY2ODZhMzA2MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5M2M4Y2Q0ZmUyMGRjMGFhM2E0Y2E4MjI4YzVkNGRmYTQ5Njg1ZTljZTlhMDhhZWMxYzE2NmY2OGI4OGFmNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3MWQ5ODg2MDIwYTI0Y2E2YzM0NWJhN2M3ODUzNWFmYzQyYTdjNWJhZDM3NTMzMWZjNmRlMDk1NWI0N2RlYzMifQ"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:ee5adbc1280a1f4842f9dc88b2464d2ac7cc45d690e9e054d365322dd1a1158c"
         },
         {
-          "resource": "repo://web/match.js#L123-L140",
-          "version": "repo-lines-v1:sha256:46993a195ec7cfb4e2e13a0d80d031c2d09fef8b0b9f4c5eb97e4eceddd897bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYjJjMTNkNzMzYzdjNjZiNWQ4YjRlYTk1NmUzYjY3NDBmYzJiNTQwN2ZhNjYzM2RiNTQ0NTRhNDhjNmQwMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE1YWRmZWUxOTQ0NDk3ZGM5NzY0MmFkNmQ5MzQwOTczYjk2Y2UxYzJmYjZmN2MwOWU2NGMyMmMxYTNkMzhjZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwODFmYTE1ZTdmYmZlYTBkNGNiODdkMDA5YjQ1ZWI5ZWVkN2ZjODRhY2YzMmNlOGY5NjU5NmQ0YzRmOWNjOTkifQ"
+          "resource": "repo://web/match.js",
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
         }
       ]
     },
@@ -26,7 +26,7 @@
       "evidence": [
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:780e4162d6675fbf8244471d41f33943bb7150be621bb10d9a6d1ddcdd8e1291"
+          "version": "repo-file-v1:sha256:2d6a9a267908f92924cbf27187786da2de6a464a9ab60fcea0ace52d7f6f6216"
         },
         {
           "resource": "repo://web/lan.js",
@@ -40,19 +40,19 @@
     },
     {
       "id": "claim_a01eb3ad81f04347bef96910320652f4",
-      "statement": "A version 5 saved game occupies 2544 bytes including eight robots, eight swords and 72 shuriken.",
+      "statement": "A version 6 saved game occupies 2576 bytes including eight robots, eight swords and 72 shuriken.",
       "evidence": [
         {
           "resource": "repo://sim/bytes.blood",
-          "version": "repo-file-v1:sha256:9f39729dc5f879b2bbf15113534de6ec0961ae149ac01504bc43933ff312053b"
+          "version": "repo-file-v1:sha256:cc099449eea6449b1703712f24150b890b341de3100aa06195ee1f9733bf06ce"
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:71779e9d85879e9a6aa5302d5aaacdaa6b6654622b6b4cfad89a586caa86dbdc"
+          "version": "repo-file-v1:sha256:5f5aa860da74c09672b86a945a85a9f1cb48bc588588973db62100825bb1604b"
         },
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:780e4162d6675fbf8244471d41f33943bb7150be621bb10d9a6d1ddcdd8e1291"
+          "version": "repo-file-v1:sha256:2d6a9a267908f92924cbf27187786da2de6a464a9ab60fcea0ace52d7f6f6216"
         }
       ]
     },
@@ -61,7 +61,7 @@
       "statement": "Loading rejects invalid versions, lengths and indices. A 64-bit FNV-1a checksum covers the state bytes.",
       "evidence": [
         {
-          "resource": "repo://sim/bytes.blood#L154-L175",
+          "resource": "repo://sim/bytes.blood#L155-L176",
           "version": "repo-lines-v1:sha256:96d82722f5c18fe2dbcdc86e65c7100bcef36c3d92e88e90f7826af5ae0b54d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWY1NTQ2M2NiMjk0MzI5MDcyNjdhYjYwYWQ0MzdiZWI3OWIyYmM2ZGEzZjI0NjdlOTg2MGJmNmI5ZDQ4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTBkYjY0YzU3ZTkwYzUyODExYzg3OTdkYjgwMDZjMTllNDQ0YjljZjEyMGMyMDg2ZjQ1NzIxNTg5NWNlZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -109,7 +109,7 @@
       "statement": "Setup uses an unsigned 64-bit seed.",
       "evidence": [
         {
-          "resource": "repo://sim/state.blood#L209-L218",
+          "resource": "repo://sim/state.blood#L211-L220",
           "version": "repo-lines-v1:sha256:96d558b82355edcf92b6b75cc2640e3fea7668e6348bd2a7a021bea8e14f2f8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NWRlY2RhYWFiMGJhMmI4NTk2MDg4MGI0ZmY3ZTk0MjRiZGY0NmQzNjRmNjE2NDdlNjUzZmQ2ZWRlNWNmMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzIyMDIyNjBmMzEwN2ZkYTQ5MTRhYjJhMzViNjE3ZDNjM2JlZmYwOWYzZmFiMGVjOTRmZDY5NTQ3OGEwMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MzMxZTAzNjQzYjE2OWY4ODNkNTg0NWFkNDM2YjljMWM3NWFlNGM0M2ZjNjU4YmI5ZDZhMDZhZTM3OTA4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNjMxNjg0Nzk3ODIxOTgwNDE2ZDk4Y2JhNDY5ZWU5ZjZhNGVhN2YxMTBmOTc0NDZmZWZiYTRmZjg1OTU4MWIifQ"
         }
       ]
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:67807ab7c624435e8a0b1faea9f090a88f9cfe6f3e3c15e18205a63472d50d29"
+          "version": "repo-file-v1:sha256:de3bffeebb091058e589920d8c15b775d967bebbdb93d32e431fc674d42f6405"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -136,11 +136,11 @@
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -154,7 +154,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -168,7 +168,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -190,21 +190,29 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
     {
       "id": "claim_1e8de4929068462ea44af59ec32ec483",
-      "statement": "The match sends null for absent connections. Confirmed frames convert departed guest fighters to CPUs and preserve empty seats. Guest inputs cannot trigger takeover.",
+      "statement": "Quick Play sends zero input after a guest leaves and fills vacant seats with CPUs next match. Private and LAN matches send null for immediate CPU takeover. Input bit 128 still requests pause.",
       "evidence": [
         {
           "resource": "repo://game/game.blood",
           "version": "repo-file-v1:sha256:72b77c0984f8225b232d6fc42ed84860525e332a962526c5c4ca778654805ba0"
         },
         {
+          "resource": "repo://tools/direct-browser.mjs",
+          "version": "repo-file-v1:sha256:de3bffeebb091058e589920d8c15b775d967bebbdb93d32e431fc674d42f6405"
+        },
+        {
           "resource": "repo://tools/lan.mjs",
           "version": "repo-file-v1:sha256:faf1562c514972e7ad39fff523b5cc1bbb0ff7d26ba139ebea7397e480c68490"
+        },
+        {
+          "resource": "repo://tools/lan.test.mjs",
+          "version": "repo-file-v1:sha256:04dba2594385c0381783fd2ee09c5878baecc12930cefbf5ddea41021e9e5763"
         },
         {
           "resource": "repo://web/lan.js",
@@ -212,11 +220,11 @@
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
+          "version": "repo-file-v1:sha256:b3d2f8fdf19d5ead7d5c312bbe1d8c8f1a9d484f83c874f2ee5a89c4d5e511d4"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -234,7 +242,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:eb8dac8622cff3c63b8a69428e236589177fdb531aca67e4df5d2e63900943ff"
+          "version": "repo-file-v1:sha256:3c7998828927f9093f7eb7ae2323ef8550b5a37bc3431af9de5272dcbfb908b9"
         }
       ]
     },
@@ -295,6 +303,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:23:13.422Z"
+    "at": "2026-12-31T08:26:06.230Z"
   }
 }
