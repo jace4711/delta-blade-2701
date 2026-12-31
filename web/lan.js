@@ -95,8 +95,8 @@ export function connect(token, canvas, word, game, direct) {
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, picks[index]]));
     const descriptions = names.map((_, i) => {
-      if (!roster.has(i)) return `P${i + 1} Open`;
       const pick = roster.get(i);
+      if (pick === undefined) return `P${i + 1} Open`;
       const role = i === id ? "You" : "Connected";
       const fighter = pick >= names.length ? "Oni" : "Ronin";
       return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
@@ -246,6 +246,7 @@ export function connect(token, canvas, word, game, direct) {
   };
 
   function release() {
+    pending.length = 0;
     game.tell(12);
     if (running && socket.readyState === WebSocket.OPEN) sendInput(128);
   }
