@@ -11,7 +11,7 @@ fn Game.draw(mut g: Game) {
     if g.screen != .Fight { g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, match g.screen { .Title => 0.42, .Paused => 0.6, _ => 0.84 }) }
     match g.screen {
         .Title => g.draw_title(),
-        .Join => g.draw_join(),
+        .Join => if g.online() { g.draw_picks() } else { g.draw_join() },
         .Arenas => g.draw_arenas(),
         .Fight => {
             g.play.score(mut g.pen)
@@ -166,7 +166,7 @@ fn Game.draw_join(mut g: Game) {
 fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
     g.tiles(g.arena, g.taken_seats().to_i32(), 122.0)
-    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     BLUE: HOST     ORANGE: GUEST" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
+    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     ESCAPE TO CHANGE FIGHTERS" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
 }
 
 /// All arenas in two rows; those without room for everyone are dark.
@@ -366,4 +366,33 @@ fn Game.draw_help(mut g: Game) {
         g.pen.text(two, x + 216.0, y + 98.0, 1.0, INK, 1.0)
     }
     g.foot("ENTER, SPACE OR A: BACK")
+}
+
+fn Game.draw_lobby(mut g: Game) {
+    g.demo.draw(mut g.pen, g.settings, false)
+    g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.84)
+    for i in 0..2u8 {
+        let x: f32 = if i == 0 { 186.0 } else { 1094.0 }
+        g.pen.glow(x, 370.0, 620.0, look_color(i), 0.5)
+        let pose = Pose { x: x - 112.0, y: 190.0, scale: 7.0, look: i, side: if i == 0 { 1.0 } else { -1.0 } }
+        pose.draw(mut g.pen)
+        g.pen.rect(x - 110.0, 536.0, 220.0, 3.0, look_color(i), 0.8)
+    }
+}
+
+fn Game.draw_picks(mut g: Game) {
+    g.heading("CHOOSE YOUR FIGHTER")
+    for i in 0..LOOKS {
+        let (x, y) = place_of(i.to_u64())
+        let host = g.seats[0].look == i
+        let chosen = host || g.seats[1].look == i
+        g.card(x, y, chosen, true, i, i.to_u64())
+        if chosen {
+            let locked = g.locked[if host { 0u64 } else { 1u64 }]
+            g.pen.mid(if host { "P1 / HOST" } else { "P2 / GUEST" }, x + 206.0, y + 86.0, 1.5, INK, 1.0)
+            g.pen.mid(if locked { "READY" } else { "CHOOSING" }, x + 206.0, y + 132.0, 1.5, if locked { 0x7fe39a } else { GOLD }, 1.0)
+        }
+    }
+    g.pen.mid(if g.guest { "P2   LEFT / RIGHT TO CHOOSE    K TO LOCK OR UNLOCK" } else { "P1   A / D TO CHOOSE    ENTER TO LOCK OR UNLOCK" }, 640.0, 576.0, 1.5, GOLD, 1.0)
+    g.foot("WHEN BOTH PLAYERS ARE READY THE HOST CHOOSES THE ARENA")
 }

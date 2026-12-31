@@ -46,8 +46,24 @@ test("the server advances both clients without input and separates movement", { 
     assert.deepEqual(await orange.read(), tick);
     return tick[5].split(",").map(Number);
   }
+  send(1024);
+  const pick = await blue.read();
+  assert.deepEqual(await orange.read(), pick);
+  assert.equal(pick[5], "pick,7,1,0,0");
+  send(4096);
+  orange.send("[1,2]");
+  async function until(state) {
+    let tick;
+    do {
+      tick = await blue.read();
+      assert.deepEqual(await orange.read(), tick);
+    } while (tick[5] !== state);
+  }
+  await until("pick,7,2,1,0");
+  orange.send("[2,32]");
+  await until("arena,7,2,7");
   send(2048);
-  await frame();
+  await until("arena,7,2,0");
   send(4096);
   let before;
   do { before = await frame(); } while (!(before[0] >= 200));
@@ -58,7 +74,7 @@ test("the server advances both clients without input and separates movement", { 
   assert.equal(moved[2], before[2]);
   send(0);
   for (let i = 0; i < 15; i++) before = await frame();
-  orange.send("[1,1]");
+  orange.send("[3,1]");
   do { moved = await frame(); } while (moved[2] === before[2]);
   assert.equal(moved[1], before[1]);
   assert.ok(moved[2] < before[2]);

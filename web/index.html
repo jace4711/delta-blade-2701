@@ -8,26 +8,39 @@
   html, body { margin: 0; height: 100%; background: #0b0d16; color: #cfd8ff; font: 16px/1.5 ui-monospace, Consolas, monospace; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
-  #lobby { color: #edf3ff; background: #111933; border: 2px solid #405480; padding: clamp(16px,4vw,36px); width: min(470px, 80vw); text-align: center; box-shadow: 0 10px 0 #060918; }
-  #lobby::backdrop { background: #05081be8; }
-  #lobby h1 { margin: 4px 0 20px; font-size: clamp(22px,5vw,32px); text-transform: uppercase; }
-  #lobby small { color: #ffd57b; letter-spacing: .16em; text-transform: uppercase; font-weight: bold; }
+  #lobby { box-sizing: border-box; width: min(94vw, 520px); padding: clamp(14px, 3vw, 32px); background: #0d0f1cf5; color: #e6ecff; border: 1px solid #66304b; border-block: 3px solid #d0143c; text-align: center; box-shadow: 0 14px 0 #050713a8; }
+  #lobby::backdrop { background: #05071422; }
+  #lobby small { display: block; color: #ffe27a; letter-spacing: .24em; text-transform: uppercase; font-weight: bold; }
+  #lobby h1 { margin: 8px 0 24px; font: 900 clamp(24px,4vw,40px)/1.2 ui-monospace, monospace; text-transform: uppercase; letter-spacing: -.05em; background: linear-gradient(90deg, transparent, #bb123a, transparent); text-shadow: -2px 0 #38b6ff, 2px 0 #ff3b46; }
   #players { display: flex; gap: 12px; }
-  #players div { flex: 1; background: #19274a; padding: 16px 4px; border-top: 3px solid currentColor; color: #73d6ff; }
-  #players div + div { color: #ffac60; }
+  #players div { flex: 1; background: #181b31; padding: 12px 4px; border-top: 3px solid #ffe27a; }
   #players b, #players span { display: block; }
-  #players span { color: #d4def8; font-size: 14px; }
-  #players svg { width: 64px; height: 48px; }
-  #players .waiting { opacity: .78; border-top-style: dashed; }
-  #lobby p { color: #cbd6f3; font-size: 15px; }
-  #lobby button, #lobby input { font: inherit; box-sizing: border-box; min-height: 44px; border: 1px solid #6584bf; padding: 8px 12px; }
-  #lobby button { background: #223460; color: white; font-weight: bold; cursor: pointer; }
+  #players b { text-transform: uppercase; }
+  #players span { color: #91edb3; font-size: 14px; }
+  #players .waiting { border-top: 3px dashed #8088a6; }
+  #players .waiting span, #controls { color: #b9c3e0; }
+  #lobby p { font-size: 14px; }
+  #lobby button, #lobby input, #lobby select { font: inherit; box-sizing: border-box; min-height: 44px; border: 1px solid #616a8e; padding: 8px 12px; }
+  #lobby button { background: #282d4b; color: white; font-weight: bold; cursor: pointer; }
+  #lobby select { width: 100%; margin-bottom: 8px; background: #171b31; color: white; }
   #invite:not([hidden]) { display: flex; margin-bottom: 16px; }
-  #invite input { flex: 1; min-width: 0; background: #090f24; color: #cddfff; font-size: 13px; }
-  #lobby #proceed { width: 100%; color: #12182b; background: #ffd57b; border-color: #ffe6a8; }
-  #lobby button:disabled { opacity: .45; cursor: default; }
+  #invite input { flex: 1; min-width: 0; background: #090b15; color: #e6ecff; font-size: 13px; }
+  #lobby #proceed { width: 100%; color: #121321; background: #ffe27a; border-color: #fff0b3; text-transform: uppercase; }
+  #lobby #proceed:disabled { background: #34394f; color: #d4def8; border-color: #454b68; cursor: default; }
   #lobby button:enabled:hover { filter: brightness(1.15); }
   #lobby :focus-visible { outline: 3px solid white; outline-offset: 3px; }
+  #controls { margin-bottom: 0; }
+  @media (min-aspect-ratio: 3/2) and (max-width: 900px) {
+    #lobby { width: max(340px, 54vw); }
+  }
+  @media (max-height: 480px) {
+    #lobby { padding: 8px 12px; max-height: 98vh; }
+    #lobby h1 { margin: 2px 0 8px; }
+    #players div { padding: 3px; }
+    #lobby p { font-size: 12px; margin: 6px 0; }
+    #invite:not([hidden]) { margin-bottom: 6px; }
+    #lobby button, #lobby input, #lobby select { padding: 5px 8px; }
+  }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
 <p id="word" role="status">Loading ...</p>
@@ -35,26 +48,14 @@
   <small>{{TITLE}}</small>
   <h1 id="lobby-title">Friend lobby</h1>
   <div id="players">
-    <div>
-      <svg aria-hidden="true" viewBox="0 0 32 24" fill="currentColor">
-        <g id="helmet">
-          <path d="M6 5h4V2h12v3h4v3h3v11h-5v3H8v-3H3V8h3z"/>
-          <path fill="#0b1026" d="M7 9h18v8H7z"/>
-          <path fill="white" d="M11 11h3v4h-3zm7 0h3v4h-3z"/>
-        </g>
-      </svg>
-      <b>P1 · Blue</b><span id="host-state"></span>
-    </div>
-    <div>
-      <svg aria-hidden="true" viewBox="0 0 32 24" fill="currentColor"><use href="#helmet"/></svg>
-      <b>P2 · Orange</b><span id="guest-state"></span>
-    </div>
+    <div><b>P1 · Host</b><span id="host-state"></span></div>
+    <div><b>P2 · Guest</b><span id="guest-state"></span></div>
   </div>
   <p id="notice" role="status"></p>
   <div id="invite" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
-  <button id="proceed" type="button" disabled>Choose arena</button>
+  <button id="proceed" type="button" disabled>Choose fighters</button>
   <p id="controls"></p>
 </dialog>
 <script type="module" src="./main.js"></script>

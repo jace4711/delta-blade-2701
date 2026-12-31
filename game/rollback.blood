@@ -77,3 +77,47 @@ test "late movement replaces prediction and both seats converge on the same stat
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
 }
+
+// Each player owns one cursor. Skip the other fighter instead of swapping their choice.
+fn Game.pick_fighters(mut g: Game, n: Nav, guest: u8) {
+    let pressed = guest & (g.guest_buttons ^ guest)
+    g.guest_buttons = guest
+    for i in 0..2u64 {
+        let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
+        let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
+        let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
+        if !g.locked[i] && left != right {
+            let by: u8 = if left { LOOKS - 1 } else { 1 }
+            let taken = (g.seats[i].look + by) % LOOKS == g.seats[1 - i].look
+            g.recolor(i, if taken { by * 2 } else { by })
+            g.say(MOVE_SOUND)
+        }
+        if lock {
+            g.locked[i] = !g.locked[i]
+            g.say(if g.locked[i] { OK_SOUND } else { NO_SOUND })
+        }
+    }
+    if std.slice.all(g.locked, { ready => ready }) { g.go(.Arenas) }
+}
+
+test "a held guest pick cannot change the host or repeatedly lock the guest" {
+    let g = Game.new()
+    g.network_match()
+    let n = nav(playlet.Input.new())
+    g.pick_fighters(n, 1)
+    g.pick_fighters(n, 1)
+    assert g.seats[0].look == 0 && g.seats[1].look == 7
+    g.pick_fighters(n, 32)
+    g.pick_fighters(n, 32)
+    assert g.locked[1] && g.screen == .Join
+    g.pick_fighters(n, 0)
+    g.pick_fighters(n, 32)
+    assert !g.locked[1]
+    g.pick_fighters(n, 0)
+    n.right = true
+    n.ok = true
+    g.pick_fighters(n, 32)
+    assert g.screen == .Arenas
+    g.begin()
+    assert g.play.looks[0] == 1 && g.play.looks[1] == 7
+}

@@ -6,7 +6,7 @@ export function connect(token, canvas, word, game, host) {
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   const socket = new WebSocket(url);
   const pending = [];
-  let running = false, sent = 0;
+  let running = false, sent = 0, starting, drawing = false;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
   const proceed = document.querySelector("#proceed");
@@ -23,6 +23,8 @@ export function connect(token, canvas, word, game, host) {
   lobby.oncancel = (event) => event.preventDefault();
   // Playlet listens on window, including while the dialog has focus.
   lobby.onkeydown = lobby.onkeyup = (event) => event.stopPropagation();
+  bits(game, 249, 1);
+  game.frame(0);
   lobby.showModal();
   word.remove();
 
@@ -57,11 +59,14 @@ export function connect(token, canvas, word, game, host) {
   function ready() {
     other.textContent = "Connected";
     other.parentElement.classList.remove("waiting");
-    notice.textContent = host ? "Your friend is here. Choose an arena to play." : "You’re in! The host will choose an arena.";
+    notice.textContent = host ? "Both players connected. Choose your fighters." : "Connected. Waiting for the host to open fighter selection.";
     if (host) {
       proceed.disabled = false;
       proceed.onclick = () => {
+        if (socket.readyState !== WebSocket.OPEN) return stop();
         proceed.disabled = true;
+        notice.textContent = "Opening fighter selection…";
+        starting = setTimeout(stop, 10000);
         socket.send("start");
       };
     }
@@ -81,6 +86,7 @@ export function connect(token, canvas, word, game, host) {
       if (message.invites) return showInvites(message.invites);
       if (message.ready) return ready();
       if (message.seed) {
+        clearTimeout(starting);
         running = true;
         lobby.close();
         canvas.focus();
@@ -94,8 +100,14 @@ export function connect(token, canvas, word, game, host) {
       const outstanding = sent - (host ? hostSeq : guestSeq);
       pending.splice(0, Math.max(0, pending.length - outstanding));
       confirm(game, blue, orange, goal);
-      bits(game, 57, (host ? blue : orange) & 127);
+      bits(game, 57, (host ? orange : blue) & 127);
       for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+      // Keep every simulation tick, but submit at most one picture per browser refresh.
+      if (drawing) bits(game, 248, 1);
+      else {
+        drawing = true;
+        requestAnimationFrame(() => { drawing = false; });
+      }
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
       sample();
@@ -123,6 +135,7 @@ export function connect(token, canvas, word, game, host) {
   addEventListener("blur", release);
 
   function stop() {
+    clearTimeout(starting);
     running = false;
     socket.close();
     if (!lobby.open) lobby.showModal();

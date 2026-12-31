@@ -71,10 +71,13 @@ visible. Both browsers need WebSockets, WebGL 2 and WebAssembly. The guest needs
    appear, select the network you share with your friend first.
 2. Send your friend the copied link. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
-3. When both players are connected, click **Choose arena**. Use the arrow keys
-   to pick an arena and press Enter to fight.
+3. Once connected, the host clicks **Choose fighters**. The host uses A/D and
+   Enter, and the guest uses Left/Right and K. Press the same confirmation key
+   again to unlock. Each player skips the fighter the other player has chosen.
+4. When both are ready, the host uses the arrows to pick an arena and presses
+   Enter to fight or Escape to return to fighter selection.
 
-The host controls blue with WASD and F/G by default. The guest controls orange
+The host plays with WASD and F/G by default. The guest plays
 with the arrows and K/L. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Both browsers render locally
