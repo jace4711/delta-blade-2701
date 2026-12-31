@@ -70,6 +70,7 @@ pub struct Game {
     /// The fighter that a gamepad switches to the other team, or 0 for none.
     mark: u64 = 0
     pub rating: Rating = Rating {}
+    unrated: str = ""
     /// That of the other one, Jace or Rodman.
     idle: Rating = Rating {}
     /// What the last match did to it.
@@ -514,6 +515,7 @@ fn Game.begin(mut g: Game) {
 
 fn Game.network_match(mut g: Game, players: u64, player: u64) {
     g.player = player
+    g.arena = delta_blade_2701.sim.ARENAS
     g.host = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if players & (1u64 << i) != 0 {
@@ -559,7 +561,31 @@ fn Game.press_bar(mut g: Game, n: Nav) -> bool {
     true
 }
 
+@derive(Copy, Eq, std.Json)
+struct ArenaChoices { arena: u8, mode: u8, drop: bool }
+
+fn Game.choices(g: Game) -> ArenaChoices { ArenaChoices { arena: g.arena, mode: g.mode, drop: g.drop } }
+
+fn Game.restore_choices(mut g: Game, text: str) {
+    let choices = std.json.decode<ArenaChoices>(text) catch { std.json.Bad => return }
+    if !g.can_pick(choices.arena) || choices.mode >= 4 { return }
+    g.arena = choices.arena
+    g.mode = choices.mode
+    g.drop = choices.drop
+}
+
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
+    let arena = g.screen == .Arenas
+    let before = g.choices()
+    let goal = g.settings.goal
+    g.handle_press(mut stage)
+    if arena && !g.online() && !g.guest {
+        if goal != g.settings.goal { stage.save("settings", g.settings.to_text()) }
+        if before != g.choices() { stage.save("arena", std.json.encode(g.choices())) }
+    }
+}
+
+fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
     // An online match begins with a number that comes where the fourth gamepad has its buttons.
     if !g.online() && !stage.input.pad.just_pressed(251) { g.notice(stage.input) }
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
@@ -1032,7 +1058,7 @@ fn Game.press_music(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         return
     }
     g.say(MOVE_SOUND)
-    stage.save("settings", g.settings.to_text())
+    if !g.guest { stage.save("settings", g.settings.to_text()) }
 }
 
 /// The track under the cursor, which plays while the players choose.
@@ -1148,6 +1174,7 @@ impl playlet.App for Game {
             load_sounds(mut stage.frame)
             load_music(mut stage.frame)
             app.jukebox.playing = 0
+            app.restore_choices(stage.saved.get("arena") ?? "")
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
             app.rating = Rating.from_text(stage.saved.get(app.settings.rating_key()) ?? "")
             app.deeds = Deeds.from_text(stage.saved.get("campaign-done") ?? "")
@@ -1233,7 +1260,7 @@ impl playlet.App for Game {
                     if !server { stage.save("campaign-done", app.deeds.to_text()) }
                 }
             } else if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
-                if !server && app.rate() { stage.save(app.settings.rating_key(), app.rating.to_text()) }
+                if !server { app.save_result(mut stage) }
                 app.go(.Result)
             }
         }
@@ -1675,4 +1702,28 @@ test "ten resets in a row with F4 held show the developer options, and only then
     assert Settings.from_text(g.settings.to_text()).rodman
     g.press_options(mut stage, n)
     assert g.settings.user() == "JACE" && g.rating.now() == jace
+}
+
+test "arena choices autosave when changed and leave guest settings alone" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    g.go(.Arenas)
+    g.arena = 3
+    g.bar = 3
+    stage.input.keys.press(playlet.key.ENTER)
+    g.press(mut stage)
+    assert Settings.from_text(stage.saved.get("settings") ?? "").goal == 6
+    g.bar = 4
+    g.press(mut stage)
+    let fresh = Game.new()
+    fresh.restore_choices(stage.saved.get("arena") ?? "")
+    assert fresh.drop && fresh.choices() == g.choices()
+    fresh.restore_choices("bad")
+    fresh.restore_choices(std.json.encode(ArenaChoices { arena: 12, mode: 0, drop: false }))
+    assert fresh.choices() == g.choices()
+    fresh.network_match(3, 0)
+    assert fresh.arena == delta_blade_2701.sim.ARENAS
+    g.guest = true
+    g.press(mut stage)
+    assert stage.saves.len() == 2
 }

@@ -467,7 +467,7 @@ fn Game.draw_arenas(mut g: Game) {
 fn Game.team_row(mut g: Game) {
     let (teams, back) = (g.mode % 2 == 1, g.mode >= 2)
     let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
-    let names: [str; 4] = [if teams { "TEAMS: ON" } else { "TEAMS: OFF" }, if back { "RESPAWN: ON" } else { "RESPAWN: OFF" }, if back { "TO ${kills} KILLS" } else { "TO ${g.settings.goal} POINTS" }, if g.drop { "DROP SWORD: ON" } else { "DROP SWORD: OFF" }]
+    let names: [str; 4] = [if teams { "TEAMS: ON" } else { "TEAMS: OFF" }, if back { "RESPAWN: ON" } else { "RESPAWN: OFF" }, if back { "TO ${kills} KILLS" } else if g.settings.goal == 1 { "TO 1 POINT" } else { "TO ${g.settings.goal} POINTS" }, if g.drop { "DROP SWORD: ON" } else { "DROP SWORD: OFF" }]
     let keys: [str; 4] = if g.pad { [g.settings.pad(4), g.settings.pad(6), g.settings.pad(7), g.settings.pad(2)] } else { ["T", "R", "G", "H"] }
     for k in 0..4u64 {
         let x = SWITCH_LAYOUT.at(k)

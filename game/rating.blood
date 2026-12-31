@@ -115,15 +115,40 @@ fn Game.rate(mut g: Game) -> bool {
         if won || n.second != 0 || n.winner == i.to_i32() { sum += g.strength(i) }
     }
     if many == 0 { return false }
-    // A deathmatch has only one round.
-    let (rounds, lost) = if n.respawn { (if won { 1i32 } else { 0 }, if won { 0i32 } else { 1 }) } else { (n.robots[me].wins, std.num.max(n.round - n.robots[me].wins, 0)) }
-    g.rating.rounds_won = std.num.min(g.rating.rounds_won + rounds, 65535)
-    g.rating.rounds_lost = std.num.min(g.rating.rounds_lost + lost, 65535)
+    g.rating.add_rounds(n, me, won)
     let strength = if won || n.second != 0 { sum / many } else { sum }
     let before = g.rating.now()
     g.rating.count(won, strength, if n.second != 0 { 1 } else { many })
     g.rated = g.rating.now() - before
     true
+}
+
+fn Rating.add_rounds(mut r: Rating, n: delta_blade_2701.sim.State, me: u64, won: bool) {
+    // A deathmatch has only one round.
+    let (rounds, lost) = if n.respawn { (if won { 1i32 } else { 0 }, if won { 0i32 } else { 1 }) } else { (n.robots[me].wins, std.num.max(n.round - n.robots[me].wins, 0)) }
+    r.rounds_won = std.num.min(r.rounds_won + rounds, 65535)
+    r.rounds_lost = std.num.min(r.rounds_lost + lost, 65535)
+}
+
+fn Game.save_result(mut g: Game, mut stage: playlet.Stage) {
+    g.unrated = ""
+    if g.quest > 0 { return }
+    if g.rate() {
+        stage.save(g.settings.rating_key(), g.rating.to_text())
+        return
+    }
+    let .Some(me) = g.rated_seat() else { return }
+    let n = g.play.now
+    if n.winner < 0 { return }
+    // Keep ordinary bot matches out of the skill history and its placement count.
+    let key = "unrated-${g.settings.rating_key()}"
+    let record = Rating.from_text(stage.saved.get(key) ?? "")
+    let won = n.winner == me.to_i32() || n.allied(n.winner, me.to_i32())
+    record.add_rounds(n, me, won)
+    if won { record.wins = std.num.min(record.wins + 1, 65535) }
+    else { record.losses = std.num.min(record.losses + 1, 65535) }
+    stage.save(key, record.to_text())
+    g.unrated = record.record()
 }
 
 fn Game.strength(g: Game, i: u64) -> i32 {
@@ -139,6 +164,7 @@ fn Rating.record(r: Rating) -> str { "MATCHES ${r.wins} WON, ${r.losses} LOST   
 
 fn Game.draw_rating(mut g: Game) {
     if g.rated == 0 {
+        if !g.unrated.is_empty() { g.pen.mid("UNRATED   ${g.unrated}", 330.0, 616.0, 1.0, INK, 1.0) }
         if g.quest == 0 && g.rated_seat() is .Some(_) { g.pen.mid("PLAY AGAINST A GHOST TO CHANGE ${g.whose()} SKILL", 330.0, 640.0, 1.0, DIM, 1.0) }
         return
     }
@@ -223,4 +249,31 @@ test "only the one person at this browser is rated, and a teammate's win counts"
     g.play.crew.brains[2].chosen = delta_blade_2701.bots.GHOST
     g.steer = true
     assert !g.rate()
+}
+
+test "autosave keeps ordinary bot wins and losses separate from skill" {
+    let stage = playlet.Stage.new()
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    g.begin()
+    g.play.now.winner = 0
+    g.play.now.robots[0].wins = 1
+    g.save_result(mut stage)
+    g.play.now.winner = 1
+    g.play.now.respawn = true
+    g.save_result(mut stage)
+    let saved = Rating.from_text(stage.saved.get("unrated-rating") ?? "")
+    assert saved.wins == 1 && saved.losses == 1 && saved.rounds_won == 1 && saved.rounds_lost == 1
+    assert g.rating.wins == 0 && g.rating.losses == 0 && g.rating.past.len() == 1
+    g.change_user()
+    g.save_result(mut stage)
+    assert Rating.from_text(stage.saved.get("unrated-rating-rodman") ?? "").losses == 1
+    g.play.bots[1] = false
+    g.save_result(mut stage)
+    assert stage.saves.len() == 3
+    g.play.bots[1] = true
+    g.play.crew.brains[1].chosen = delta_blade_2701.bots.GHOST
+    g.save_result(mut stage)
+    assert Rating.from_text(stage.saved.get("rating-rodman") ?? "").losses == 1 && g.unrated.is_empty()
 }
