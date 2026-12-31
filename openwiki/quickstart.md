@@ -9,6 +9,8 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-3eda5d2b85501c78fc0ba02d
+    resource: repo://flake.nix
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -29,6 +31,8 @@ sources:
     resource: repo://tools/cloudflare.mjs
   - id: openwiki-source-1bc778b11a4a4cf48915f5c0
     resource: repo://tools/guest-browser.mjs
+  - id: openwiki-source-198a88bcbc5d43fd515f233c
+    resource: repo://tools/internet.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
@@ -43,10 +47,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:09:12.519Z" }
+generated: { by: "codex", at: "2026-12-31T06:09:27.188Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:09:12.519Z
+    at: 2026-12-31T06:09:27.188Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -59,9 +63,9 @@ Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix
 
 In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start.
 
-## Play on a trusted LAN
+## Play online
 
-From `npm start`, choose **Multiplayer → Create LAN link**. This starts one LAN lobby and reuses it until you stop the server with Ctrl+C. Alternatively, run `npm run lan` and share the guest link printed in the terminal. All eight players can use that link. Keep the game tabs visible.
+The Apple Silicon Nix shell includes `cloudflared`. On other systems, install it on the computer running the game server. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
@@ -71,9 +75,7 @@ Click your portrait to switch fighters, your color name to cycle colors and **Ch
 
 The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
-The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, see the [internet setup](guide.md#invite-friends-over-the-internet).
-
-With `cloudflared` installed, run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to share the temporary guest URL and **Open lobby** to join. Join first to host. The same tunnel is reused until you stop the server with Ctrl+C.
+Anyone with the link can take an open seat. The same tunnel is reused until you stop the server with Ctrl+C. For a temporary link from the terminal, run `npm run internet` with both tunnel variables unset. See [internet setup](guide.md#invite-friends-over-the-internet).
 
 ## Choose a fighter
 
