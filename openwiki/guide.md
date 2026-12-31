@@ -13,8 +13,6 @@ sources:
     resource: repo://bots/adaptation.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
-  - id: openwiki-source-f3fb9e05b120188104625daa
-    resource: repo://bots/models.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-0025c26293a652a03c445a94
@@ -79,10 +77,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T09:34:43.724Z" }
+generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T09:34:43.724Z
+    at: 2026-12-31T09:17:06.914Z
 ---
 
 # Delta Blade 2701
@@ -155,15 +153,15 @@ Whatever you choose PLAY with is player 1. To change to a controller on the join
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
-Each CPU uses a small neural network to choose movement, jumps, Down, melee and throws every tick. It can combine Down and melee in the air for a down smash. Easy through Hard use eight hidden neurons each. Expert and Impossible use twelve each. All five networks together use 1,824 bytes of weights. On an empty local seat, press Up once for Impossible or twice for Expert.
+Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Impossible or twice for Expert. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
 
-Each CPU tracks how far away each opponent swings, how often they use ranged attacks and how much time they spend airborne. The network uses these observations during the match. They reset for the next match. The weights stay fixed during play.
+During a match, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. CPU-only fights keep their trained behavior.
 
-The training targets for CPU round wins are Easy 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. The score never overrides the network’s buttons. These targets are goals for tuning. Results against simulated opponents can differ from yours, and Impossible can lose.
+The CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
 In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
-Run `node tools/train.mjs` to train locally through self-play and tune against repeatable player inputs. It writes the selected weights to `bots/models.blood`. Rebuild with `npm run build` to play them. Run `node tools/train.mjs --evaluate` to check the embedded models on separate seeds and opponent timings. It reports unfinished matches separately and counts rounds from completed matches.
+Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
 Refresh the same tab to return to the current screen with your selection intact.
 Local fights resume with the same positions and score. During a replay, refresh skips

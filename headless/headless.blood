@@ -4,27 +4,21 @@
 /// |----|-------------------------------------------------------------------------------------------------|
 /// | 1  | plays a whole match between bots, checks it at every tick, and writes a [[Report]] into `out`   |
 /// | 2  | records a match, plays it twice more from its inputs, and saves and restores it in the middle   |
-/// | 3  | self-play with two networks appended to the setup (signed weights offset by 128) |
-/// | 4  | test a CPU against repeatable player inputs and return both round scores |
+/// | 3  | checks a duel with two nine-byte networks (legacy five) appended to the setup (signed weights offset by 128) |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
 
 @export("delta_blade_2701")
 pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
-    if data.len() < 11 || !delta_blade_2701.sim.is_arena(data[0]) { return 99 }
+    if data.len() < 11 { return 99 }
     let n = data[1].to_u64()
     let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
     let levels: [u8; 8] = [data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]]
     match op {
-        1 if out.len() >= 116 => watch(setup, levels, mut out),
+        1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
-        3 if n == 2 && out.len() >= 5 && data[10] == 1 && levels[0] < delta_blade_2701.bots.LEVELS &&
-            levels[1] < delta_blade_2701.bots.LEVELS && data.len() == 11 + delta_blade_2701.bots.size(levels[0]) + delta_blade_2701.bots.size(levels[1]) =>
-            duel(setup, levels, data[11..data.len()], mut out),
-        4 if n == 2 && handle <= std.u64.MAX - 17 && levels[1] < delta_blade_2701.bots.LEVELS && (data[10] == 5 || data[10] == 1) && out.len() >= 2 &&
-            (data.len() == 12 || data.len() == 12 + delta_blade_2701.bots.size(levels[0]) + delta_blade_2701.bots.size(levels[1])) &&
-            data[11] < 8 => practice(setup, levels, data[11], data[12..data.len()], mut out),
+        3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
         _ => 99,
     }
 }
@@ -35,9 +29,10 @@ const LIMIT: u32 = 216000
 /// Plays a match. Returns 0 if all was well, 1 if it did not end, 2 if a robot was in a wall, 3 if a
 /// robot was outside, 4 if a sword went missing, 5 if nobody was hit for five minutes, and
 /// 6 if a robot stayed at one place for half a minute.
-fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], mut out: [u8]) -> u64 {
+fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], mut out: [u8]) -> u64 {
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
+    crew.candidates(candidates)
     let players: i32 = 0
     for h in setup.here { if h { players += 1 } }
     let counts: [u32; 24] = [0; 24]
@@ -132,54 +127,5 @@ fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 8]) -> u64 {
         r = delta_blade_2701.sim.step(r, inputs[t]).state
         if marks[t] != r.checksum() { return 2 }
     }
-    0
-}
-
-// Feed ordinary buttons into a human seat so the CPU uses its per-opponent profile.
-fn practice(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], style: u8, weights: [u8], mut out: [u8]) -> u64 {
-    let s = delta_blade_2701.sim.begin(setup)
-    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed + 17)
-    if !weights.is_empty() { crew.load(weights) }
-    let bots = [false, true, false, false, false, false, false, false]
-    let limit = if setup.goal == 1 { 1400u32 } else { 36000u32 }
-    let hop = [120u32, 120, 73, 73, 103, 103, 83, 83][style.to_u64()]
-    let swing = [8u32, 8, 13, 13, 9, 9, 12, 12][style.to_u64()]
-    while s.phase != .MatchOver && s.tick < limit {
-        let moves = crew.press(s, bots)
-        let dx = (s.robots[1].x - s.robots[0].x) / delta_blade_2701.sim.UNIT
-        let direction = if dx < 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }
-        let t = s.tick
-        moves[0] = direction
-        if t % hop < 14 { moves[0] |= delta_blade_2701.sim.JUMP }
-        if t % swing == 0 {
-            moves[0] |= if style % 2 == 1 && dx.abs() > 80 { delta_blade_2701.sim.THROW } else { delta_blade_2701.sim.ATTACK }
-        }
-        s = delta_blade_2701.sim.step(s, moves).state
-    }
-    if s.phase != .MatchOver { return 1 }
-    out[0] = s.robots[0].wins.to_u8()
-    out[1] = s.robots[1].wins.to_u8()
-    0
-}
-
-// Short bouts bound the cost of evaluating a policy that has not learned to engage yet.
-fn duel(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], weights: [u8], mut out: [u8]) -> u64 {
-    let s = delta_blade_2701.sim.begin(setup)
-    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
-    crew.load(weights)
-    let active = setup.here
-    let split = delta_blade_2701.bots.size(levels[0])
-    active[0] = std.slice.any(weights[0..split], { v => v != 128 })
-    active[1] = std.slice.any(weights[split..weights.len()], { v => v != 128 })
-    out[4] = 0
-    while s.phase != .RoundOver && s.tick < 1050 {
-        let next = delta_blade_2701.sim.step(s, crew.press(s, active))
-        if std.slice.any(next.events.view_of(), { e => e.what == .Plunge }) { out[4] = 1 }
-        s = next.state
-    }
-    out[0] = (s.winner + 1).to_u8()
-    out[1] = s.robots[0].health.to_u8()
-    out[2] = s.robots[1].health.to_u8()
-    out[3] = (s.tick / 5).to_u8()
     0
 }

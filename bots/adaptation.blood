@@ -1,52 +1,157 @@
 namespace delta_blade_2701.bots
 
-// Online estimates belong to a pair of seats. A new match starts with no observations.
+const LAST_SWING: i32 = delta_blade_2701.sim.tune.SLASH_WINDUP + delta_blade_2701.sim.tune.SLASH_ACTIVE - 1
+
+const WIN_TARGETS: [i32; 5] = [20, 50, 80, 90, 100]
+
+// Only rounds won by this pair count. A one-win deficit adds 40 percentage points.
+fn Skill.balance(mut k: Skill, wins: i32, losses: i32, level: u8, mut w: [i8; 9]) {
+    let deficit = WIN_TARGETS[level_index(level)] * (wins + losses) - 100 * wins
+    let adjustment = std.num.clamp(deficit * 2 / 5, -60, 60)
+    k.strike = std.num.clamp(k.strike.to_i32() + adjustment, 2, 100).to_u32()
+    k.rest = std.num.max(0, k.rest - adjustment / 2)
+    k.attack_interval = 1 + std.num.max(0, -adjustment) / 4
+    w[7] = std.num.clamp(w[7].to_i32() + adjustment, -128, 127).to_i8()
+    // Impossible starts at the strike cap. Tighten its slash timing after a loss.
+    if level == TOP { w[4] = std.num.min(127, w[4].to_i32() + adjustment).to_i8() }
+}
+
+// One profile per CPU/human pair. Only the CPU's delayed view supplies observations.
 @derive(Copy)
 struct Habits {
-    range: i32 = 0
     reach: i32 = 0
-    jumps: i32 = 0
+    ranged: i32 = 0
+    evasions: i32 = 0
 }
 
-fn Habits.observe(mut h: Habits, foe: delta_blade_2701.sim.Robot, distance: i32) {
-    if foe.act_tick != 0 || foe.act == .Free { return }
-    if foe.act == .Throw || foe.act == .Star {
-        h.range = std.num.min(16, h.range + 4)
-    } else if foe.act == .Slash || foe.act == .Plunge {
-        h.range = std.num.max(-16, h.range - 4)
-        h.reach = (3 * h.reach + std.num.min(32, distance / 4)) / 4
-    }
-}
-
-test "neural observations respect sight delay, freeze and team boundaries" {
-    let here = [true, true, true, false, false, false, false, false]
-    let bots = [true, false, false, false, false, false, false, false]
-    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here, second: 4 })
-    s.phase = .Fight
-    s.robots[1].x = s.robots[0].x
-    s.robots[1].act = .Throw
-    s.robots[2].act = .Slash
-    for level in 0..LEVELS {
-        let crew = Crew.new([level; 8], 83)
-        for _ in 0..LATE[level.to_u64()] {
-            let _ = crew.press(s, bots)
-            assert crew.habits[0][2].range == 0
+fn Habits.adapt(mut h: Habits, seen: delta_blade_2701.sim.State, who: u64, target: u64, mut w: [i8; 9], mut k: Skill) {
+    let me = seen.robots[who]
+    let them = seen.robots[target]
+    let dx = (them.x - me.x) / UNIT
+    if seen.phase == .Fight && seen.freeze == 0 {
+        if them.act_tick == 0 {
+            if them.act == .Slash {
+                h.reach = std.num.clamp(h.reach + (if dx.abs() >= 38 { 2 } else { -2 }), -6, 6)
+            }
+            if them.act == .Throw || them.act == .Star {
+                h.ranged = std.num.min(h.ranged + 2, 8)
+            } else if them.act == .Slash || them.act == .Plunge {
+                h.ranged = std.num.max(h.ranged - 2, 0)
+            }
         }
-        let _ = crew.press(s, bots)
-        assert crew.habits[0][1].range == 0
-        assert crew.habits[0][2].range == -4
+        // A jump or parry within two ticks of release predicts another quick response.
+        if me.act == .Throw && me.act_tick == delta_blade_2701.sim.tune.THROW_WINDUP + 2 {
+            let quick = them.rising || (them.act == .Slash && them.act_tick <= me.act_tick)
+            h.evasions = std.num.clamp(h.evasions + (if quick { 1 } else { -1 }), 0, 4)
+        }
+        // At the last active slash tick, distinguish a dodge from a successful hit.
+        if me.act == .Slash && me.act_tick == LAST_SWING && dx.abs() < 100 {
+            let escaped = me.cut & (1u8 << target.to_u8()) == 0 && (!them.grounded || dx * them.vx > 0)
+            h.evasions = std.num.clamp(h.evasions + (if escaped { 1 } else { -1 }), 0, 4)
+        }
+    }
+    // Contest long swings earlier, close on ranged players and waste fewer throws on dodgers.
+    w[0] = std.num.clamp(w[0].to_i32() + h.reach, -128, 127).to_i8()
+    w[5] = std.num.max(-128, w[5].to_i32() - h.ranged - h.evasions * 2).to_i8()
+    w[7] = std.num.min(127, w[7].to_i32() + h.ranged).to_i8()
+    k.toss = k.toss * (4 - h.evasions).to_u32() / 4
+    k.throw_range -= h.evasions * 5
+}
+
+test "all levels learn only from humans after their sight delay" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[1].act = .Throw
+    for level in 0..LEVELS {
+        let c = Crew.new([level; 8], 17)
+        let bots = [true, false, false, false, false, false, false, false]
+        for _ in 0..skill(level).late {
+            let _ = c.press(s, bots)
+            assert c.habits[0][1].ranged == 0
+        }
+        let _ = c.press(s, bots)
+        assert c.habits[0][1].ranged == 2
+        assert c.habits[0][2].ranged == 0
+        assert c.brains[0].weights == MODELS[level.to_u64()]
+        let _ = c.press(s, [true; 8])
+        assert c.habits[0][1].ranged == 2
     }
 }
 
-test "neural observations update swing distance and ranged preference" {
-    let habits = Habits {}
-    let foe = delta_blade_2701.sim.Robot { act: .Slash }
-    for _ in 0..8u64 { habits.observe(foe, 96) }
-    assert habits.range == -16 && habits.reach > 16
-    let far = habits.reach
-    habits.observe(foe, 4)
-    assert habits.reach < far
-    foe.act = .Star
-    for _ in 0..9u64 { habits.observe(foe, 20) }
-    assert habits.range == 16
+test "Impossible stops throwing at a dodger and resumes after successful slashes" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[0] = delta_blade_2701.sim.Robot { x: 110 * UNIT, y: 304 * UNIT, armed: true, alive: true, here: true, grounded: true }
+    s.robots[1] = delta_blade_2701.sim.Robot { x: 183 * UNIT, y: 304 * UNIT, armed: true, alive: true, here: true, grounded: true }
+    let bots = [true, false, false, false, false, false, false, false]
+    let c = Crew.new([TOP; 8], 17)
+    let fresh = Crew.new([TOP; 8], 17)
+    assert fresh.press(s, bots)[0] & THROW != 0
+    let swing = s
+    swing.robots[0].act = .Slash
+    swing.robots[0].act_tick = LAST_SWING
+    swing.robots[1].grounded = false
+    for _ in 0..4 { let _ = c.press(swing, bots) }
+    assert c.press(s, bots)[0] & THROW == 0
+    swing.robots[0].cut = 2
+    swing.robots[1].x = 140 * UNIT
+    for _ in 0..4 { let _ = c.press(swing, bots) }
+    assert c.press(s, bots)[0] & THROW != 0
+}
+
+test "Expert adapts to quick projectile responses without learning during freezes" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true; 8] })
+    s.phase = .Fight
+    s.robots[0].act = .Throw
+    s.robots[0].act_tick = delta_blade_2701.sim.tune.THROW_WINDUP + 2
+    s.robots[1].rising = true
+    let h = Habits {}
+    let k = EXPERT
+    let w = MODELS[3]
+    s.freeze = 1
+    h.adapt(s, 0, 1, mut w, mut k)
+    assert k.toss == EXPERT.toss
+    s.freeze = 0
+    h.adapt(s, 0, 1, mut w, mut k)
+    assert k.toss < EXPERT.toss && w[5] < MODELS[3][5]
+}
+
+test "human round targets leave on-target play unchanged and correct in both directions" {
+    let expected: [i32; 5] = [2, 5, 8, 9, 10]
+    for level in 0..LEVELS {
+        let i = level.to_u64()
+        let won = expected[i]
+        let k = skill(level)
+        let w = MODELS[i]
+        k.balance(won, 10 - won, level, mut w)
+        assert k.strike == skill(level).strike && k.rest == skill(level).rest && w == MODELS[i]
+        assert k.attack_interval == 1
+        k.balance(won - 1, 11 - won, level, mut w)
+        assert w[7] > MODELS[i][7]
+        if level == TOP {
+            assert w[4] > MODELS[i][4]
+        } else {
+            assert k.strike > skill(level).strike
+            k = skill(level)
+            w = MODELS[i]
+            k.balance(won + 1, 9 - won, level, mut w)
+            assert k.strike < skill(level).strike && w[7] < MODELS[i][7]
+            assert k.attack_interval > 1
+        }
+    }
+}
+
+test "repeated long swings teach earlier slashes and short swings reverse the prediction" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true; 8] })
+    s.phase = .Fight
+    s.robots[1].act = .Slash
+    let h = Habits {}
+    let k = MEDIUM
+    for dx in [50i32, 50, 50, 50, 12, 12, 12, 12] {
+        s.robots[1].x = s.robots[0].x + dx * UNIT
+        let w = MODELS[1]
+        h.adapt(s, 0, 1, mut w, mut k)
+        if dx == 50 { assert w[0] > MODELS[1][0] }
+    }
+    assert h.reach == -2
 }
