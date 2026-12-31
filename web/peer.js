@@ -188,6 +188,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (!local.channel) {
         clearTimeout(timeout);
         local.channel = channel;
+        document.querySelector("#notice").focus();
         panel.hidden = true;
         peer.disconnect();
       }

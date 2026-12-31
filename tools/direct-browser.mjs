@@ -35,6 +35,7 @@ async function lobby(t, quick = false) {
   await wait(guest, '!document.querySelector("#join-room").hidden');
   const code = await host.run('document.querySelector("#room-code").value');
   assert.match(code, /^[0-9]{6}$/);
+  assert.equal(await host.run('document.querySelector("#capacity").getClientRects().length'), 0);
   return { host, guest, code, player, wait };
 }
 

@@ -17,7 +17,7 @@
   dialog::backdrop { background: transparent; }
   dialog p { margin: .5em 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #notice, label { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
+  #notice, label:not([hidden]) { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
   .row:not([hidden]) { display: flex; justify-content: center; gap: 10px; margin: 6px; }
   button, input, select { font: inherit; box-sizing: border-box; min-height: 44px; border: 2px solid #405078; padding: 6px 12px; color: #e6ecff; background: #10162a; }
   button { text-transform: uppercase; font-weight: bold; letter-spacing: .06em; cursor: pointer; }
