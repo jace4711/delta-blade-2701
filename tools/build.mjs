@@ -1,4 +1,5 @@
 // Builds the game into `build/web`, a folder of files that any web server can show.
+import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +14,21 @@ const assets = join(out, version);
 mkdirSync(assets, { recursive: true });
 
 blood(["pkg", "fetch"]);
-wasm("delta_blade_2701.web", join("build", "web", "game.wasm"));
+const game = join(out, "game.wasm");
+wasm("delta_blade_2701.web", game);
+
+// Stamp the fixed-width title label without changing WASM data offsets.
+const git = spawnSync("git", ["--git-dir=.git", "rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8" });
+if (git.status === 0 && /^[a-f0-9]{8}/.test(git.stdout)) {
+  const bytes = readFileSync(game);
+  const marker = "DEVBUILD";
+  const offset = bytes.indexOf(marker);
+  if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD title label");
+  bytes.write(git.stdout.toUpperCase(), offset, marker.length, "ascii");
+  writeFileSync(game, bytes);
+} else {
+  console.warn("Git revision unavailable, showing DEVBUILD");
+}
 
 // The other half of Playlet's browser host is a script in its package.
 const asked = blood(["--json", "pkg", "info", "playlet.web"], { stdio: ["ignore", "pipe", "inherit"], encoding: "utf8" });
@@ -30,5 +45,5 @@ writeFileSync(join(assets, "playlet.js"), player.replace(save,
 const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));
 for (const file of ["icon.svg", "main.js", "pads.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
-cpSync(join(out, "game.wasm"), join(assets, "game.wasm"));
-console.log(`Built: build/web (${Math.round(statSync(join(out, "game.wasm")).size / 1000)} KB of game code)`);
+cpSync(game, join(assets, "game.wasm"));
+console.log(`Built: build/web (${Math.round(statSync(game).size / 1000)} KB of game code)`);

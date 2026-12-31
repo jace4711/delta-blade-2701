@@ -215,7 +215,7 @@ fn Game.draw_title(mut g: Game) {
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
     g.lines(["PLAY", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS"], TITLE_LAYOUT)
-    g.pen.bold("V0.1.0", 24.0, 688.0, 1.0, DIM, 1.0)
+    g.pen.bold("DEVBUILD", 24.0, 688.0, 1.0, DIM, 1.0)
     g.foot("SPACE / START: VS CPU     ENTER / A / CLICK: SET UP     ARROWS / STICK / MOUSE: CHOOSE")
 }
 
