@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f2576455ee7501a437dbf2467d68a85699fc616d4f5a5c6cc3579a91b4b3a9c2",
+  "pageVersion": "sha256:a959111d1d3b7c145d1e4391af7810e88dce4f9530e8f7a1d30ce67b2efe2065",
   "claims": [
     {
       "id": "claim_6e553b72345d4eb89aa20f2f0b73278d",
@@ -41,8 +41,8 @@
       "statement": "The browser build ships the PeerJS client and its MIT license.",
       "evidence": [
         {
-          "resource": "repo://package.json#L17-L21",
-          "version": "repo-lines-v1:sha256:8f08b17de18b288550241059ad1940a7c71f774a626bdd5af17bbff7ea794fc0:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDExYTBhN2JlZWQ2ZDQzNTJlOThiOTJhZmU1ZWMxNmY4YjgyNWUzYzc5Zjk0OTA2N2M2NDE0NWY5ZTdlYTJmOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTZhOWQ5YTJmYmY0MGYwYWQxNGZjNzYxNDkxMzk4OWQ3OTRiM2Y1YTlhYzg1M2I1YmNlM2ZiYjVjZGFlNDgwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY3MzlhMDZjMWNiYjEyNDRlMzM2M2QzOGJjZjlmYTUwY2U4NGZlZDM5OWMyMTkzYTNjN2YwOGQ1OTkxOGIyYSJ9"
+          "resource": "repo://package-lock.json#L33-L37",
+          "version": "repo-lines-v1:sha256:632487e3b161a09fe6373c8e2ccb1249c94851b7f1cfe6d6a914a9a540e943c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFkNDEyYWYyZTBmYzI1NzMxY2RiMzEwNmE5MzcyNGU2M2FiOWI1ODgxNTg5MTZjZjMxMzM2NzY3YjQyMTU3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY4MWI5MThkODI2YTEwNGRkYmI4Y2JkZWQ2Y2I1ZDdlYjQwMzBiYjQ4NDczMTcwYTM3NTQ2YzRiODUwNjViNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJhYWVmMDkyNjU2ZTMzZDg5MWY4YTcwNTRkZWU0MmQ2YjdlMGVlNTBkYmI5ZWVkZTIyNzZkMDhiZWI5NjVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAyZTkxZTdjM2RkZGJkOWViZmQzOWIyYzY5YjhkZmYwYTk3NjUyNDAzNDdkZjEyYjdlN2VjODljMjI1Yjg4NyJ9"
         },
         {
           "resource": "repo://tools/build.mjs#L48-L50",
@@ -53,6 +53,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:53:01.384Z"
+    "at": "2026-12-31T07:07:50.377Z"
   }
 }

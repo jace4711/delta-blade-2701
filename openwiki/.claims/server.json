@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:aed6255c86c27a13d6ba7b98d657a14cc783fb1a91865b3267097d75c953462e",
+  "pageVersion": "sha256:e43866d8b666495f12901ddf3e872fc936512a9f37002c193005db616ec728d3",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
       "statement": "The shared match runs at 60 ticks per second and clients predict up to 12 ticks.",
       "evidence": [
         {
-          "resource": "repo://web/lan.js#L123-L131",
+          "resource": "repo://web/lan.js#L124-L132",
           "version": "repo-lines-v1:sha256:3ed54fffc41e3aa554560820791dde1be6a6226ee7251ec46d235f528564c8f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ0ZGNlYzBjMTRiMWM0NGNmZGFjYjhlODIzZjAzNGQ3YTU3MjVjNmU0ODQxYWUyNzdhZTQ5NmZhNmY0NDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQ1N2RmNTM5ZDcyYTc1YmQ3NTgwMDM4ZjI5ZTk0MmI1ODMwNzkxNTM2ZWUzMzdlMzgwMDUxMTNmN2VjZmYzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3ZmYzY2U3YmE2ZmE0NzU0MDVmMWI5NWQ5OTkxMDVlMjYyZmY2NmJjMDAwZDk1YjZmYjc5NGQxMzhlNWM1ZCJ9"
         },
         {
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
+          "version": "repo-file-v1:sha256:055dbae1daced3f41aa3ebd34e4a1ad5a735aa8d6a16363010d42cb7985487ca"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -90,7 +90,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
+          "version": "repo-file-v1:sha256:055dbae1daced3f41aa3ebd34e4a1ad5a735aa8d6a16363010d42cb7985487ca"
         }
       ]
     },
@@ -119,7 +119,7 @@
       "statement": "A six-digit code connects guests through PeerJS Cloud. The host admits each guest and runs the match for up to seven guests over WebRTC with Cloudflare STUN.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L76-L92",
+          "resource": "repo://web/index.html#L60-L76",
           "version": "repo-lines-v1:sha256:9684dbd8b5b420d86d1f8bcb80990d4d0a7c30b8927f2aad4b027debc0ebf437:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNDE2MzY3NmY2OWViOTE4NTRlNTgyODEyZTE5YTQ3MTE2ZTExNTgyNjBjNjI0YzFmNjJkNzQ0ZDAzOTg1M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MGZiN2M3NTVkYWFkZGVhOTJjOWQwNjExMGVjNWEyNDQyZGU2MmJlM2U1OTkyYTU1YWIyMDcwNzg3ZDliYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NjZhNDJkYmFkYWEyNzdmY2UwZmEyMzAzYzMyZDRkZDRmN2I4NGFjNzg1NTVlNmYwYmEwMmNiODIxNjJjOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzA3YWU0YWI1Y2Q0MjFmODIyZTJiZGQ0ZGMyY2RhY2FmMDhhMmFkOTE4NjcwYjljZTc2NGJlNWQyMGE5ZTAifQ"
         },
         {
@@ -139,6 +139,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:53:01.384Z"
+    "at": "2026-12-31T07:07:50.377Z"
   }
 }

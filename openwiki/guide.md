@@ -35,18 +35,10 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-3431179fd80e2e1c7caf0109
-    resource: repo://tools/cloudflare.mjs
-  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
-    resource: repo://tools/guest-browser.mjs
-  - id: openwiki-source-198a88bcbc5d43fd515f233c
-    resource: repo://tools/internet.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
-  - id: openwiki-source-2b309722e5cb41143b6017f2
-    resource: repo://tools/serve.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -59,10 +51,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:58:09.560Z" }
+generated: { by: "codex", at: "2026-12-31T07:07:50.377Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:58:09.560Z
+    at: 2026-12-31T07:07:50.377Z
 ---
 
 # Delta Blade 2701
@@ -152,31 +144,22 @@ Everyone opens the same game version independently. A static copy works. Keep th
 2. Guests choose **Join with code**, enter all six digits and click **Join**.
 3. Compare the guest ID on the request with the one your friend sees. Click **Allow** for each expected guest and **Decline** for anyone else. Click **Confirm fighters** when everyone is connected.
 
-PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. If the network blocks direct connections, try a lobby link.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.
 
 The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows and tests that artifact in Chrome on Linux. Only successful runs on `main` can publish it. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
-### Play with a lobby link
+### Choose fighters and play
 
-Use the [Cloudflare setup](#invite-friends-over-the-internet) below. Keep the private local link on the server computer. It does not reserve P1.
+Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. Use W/S to change fighters and A/D to change colors, or use the lobby buttons. These choices carry into confirmation.
 
-The first player to join takes P1 and gets the gold **HOST** badge. If they leave
-before confirming the roster, the player who joined next among those still connected
-moves to P1 and uses the host controls. Everyone else keeps their seat.
-
-Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Guests can use a keyboard or gamepad.
-
-1. Click **Copy link**. The current host can copy the same public invite after a handoff.
-2. Send the same link to up to seven friends. Opening it joins them automatically.
-   The browser loads the game from the host. Guests need no repository access or installation.
-3. Once everyone joins, the host clicks **Confirm fighters** to lock the roster.
+1. Once everyone joins, the host clicks **Confirm fighters** to lock the roster.
    On your **You** card, click the portrait to switch fighters, the color name to
    cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
    Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
    On a controller, use the stick or D-pad and A or X to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
-4. When everyone is ready, the host can hover over an arena to highlight it
+2. When everyone is ready, the host can hover over an arena to highlight it
    for everyone and click to fight. Enter starts the highlighted arena.
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
@@ -186,36 +169,11 @@ or arrows with K/L to move, attack and throw. Both roles support controllers.
 By default, A jumps, X attacks and B throws. The host can pause with Start. The lobby marks your seat with **You**.
 Large arenas suit groups of five or more, but the host can choose any. Spawn positions can switch sides between rounds.
 
-The server runs the match at 60 ticks per second. Browsers render locally
-and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
+The host browser runs the match at 60 ticks per second. Browsers render locally
+and predict up to 12 ticks (200 ms) while waiting for confirmed inputs.
 The host controls the shared menus with the mouse, keyboard or gamepad. Switching tabs pauses play.
 Leaving the lobby frees your seat. Disconnecting during a match ends it for
 everyone. Click **Rejoin lobby** to start over.
-
-## Invite friends over the internet
-
-Only tunnel hosting needs `cloudflared`. It downloads on first use unless you provide `CLOUDFLARED_BIN`.
-After building, run `npm start`.
-Open the local game and choose **Multiplayer → Create Cloudflare link**.
-Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join. Join first to host.
-The address may take a minute to work. Repeating the action reuses the running tunnel.
-Anyone with the link can take an open seat. Stop the server with Ctrl+C to end sharing.
-
-For a temporary link from the terminal, run `npm run internet` with both tunnel variables unset.
-For a custom hostname, use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
-with a DNS route to your hostname. Run on the computer with the tunnel credentials.
-
-    GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
-
-Share the HTTPS guest link printed in the terminal. All eight players can join
-through it without opening a browser on the server. The first player hosts,
-with the same lobby handoff as above. Opening the link loads the game and joins
-the lobby automatically. Use the same controls as above. Keep the server
-running and all game tabs visible. Ctrl+C stops hosting. Restarting generates new
-links. Anyone with the guest link can claim a free seat before the match starts.
-
-The tunnel carries the game page and each guest’s secure WebSocket connection.
-All players send controls to the server. No TURN credentials are needed.
 
 ## Change how it feels
 

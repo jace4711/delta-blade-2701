@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9fca7c8b49a8d9cdfe2c3a633341f18998d5b8ba6db9eb959f620889de35ed67",
+  "pageVersion": "sha256:031d00b0c71f665257c25fa899580f49c4833dee27ce8c7e9302eea535a7e365",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -15,8 +15,8 @@
           "version": "repo-lines-v1:sha256:798c2064b2fd4e5c2c8132175b91f79e7f498f46e4cf41ea801972eb4ecc2b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NzE3ZmE5MDUyMDAyYjMxYmJjZWY3Nzc1ZjJhZTAyN2I4Zjk4M2UxOTVjZGZjMmZmOTNkODJkYmJmZGY3ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODU0MTkzNWNjYWFlNmZiZWIzYjlkMjcyYWNjNDU3Mzk5YjhkODgwMWE0NDE1N2I4N2ZlYTEyMGY1OTAzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZTAzZTg1NjZiZjM4ODM3ZTFlZDU3NTVjNzhiOWE3OGQ4MGRlOGVhOTUwZTg1MTYyYmQzYzYwYmNiN2EyMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZmQwYWQ2ZmE0ZDMyZGExNGI0ZjFhYjcwZmY3N2NhOTUzYzIxNTIzZWZhMzA1OTFkOTBjZGNjNGE1NThiOWEifQ"
         },
         {
-          "resource": "repo://package.json#L7-L14",
-          "version": "repo-lines-v1:sha256:3f3e8ff5350845d6d3c623a21f45a8703011359ab86ac11b7a5f1222023fa160:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY2MDE1NTQxMjJlZmU4NTVkNTZlMTBjYzliYWYyMDMxY2EzZjRhYjExY2RiYTIyZjFlYmM1ZDM5YTc1NTgyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNTkzOTg3NzI5MjZiMmVmNGMyOTljZGFkYTliNmE4NjQyYjc1NWUyOTJkMTRjM2YyY2VmMDRiMGRiZjI2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVlYmFmNDRmZGMwZDNiZDlkMDczMTUzNmU2OGFkNDZiNDhmZGVjNWI4NmVjYTg4NGY5Y2NjMzNkYmE1NTE0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVlNDdjYWYxZTQ4M2FlZDMwNDI0MzdiMzRmNzEzZDVhNGY1OWU4M2RjZWU4NjI0ZTczZDRkNTFkOTRiMDEzMCJ9"
+          "resource": "repo://package.json#L7-L13",
+          "version": "repo-lines-v1:sha256:5b47c98aa460283f411d6714281482ee994e9da91e342a93c3f5c6e103b3b0ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY2MDE1NTQxMjJlZmU4NTVkNTZlMTBjYzliYWYyMDMxY2EzZjRhYjExY2RiYTIyZjFlYmM1ZDM5YTc1NTgyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNTkzOTg3NzI5MjZiMmVmNGMyOTljZGFkYTliNmE4NjQyYjc1NWUyOTJkMTRjM2YyY2VmMDRiMGRiZjI2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVlYmFmNDRmZGMwZDNiZDlkMDczMTUzNmU2OGFkNDZiNDhmZGVjNWI4NmVjYTg4NGY5Y2NjMzNkYmE1NTE0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVlNDdjYWYxZTQ4M2FlZDMwNDI0MzdiMzRmNzEzZDVhNGY1OWU4M2RjZWU4NjI0ZTczZDRkNTFkOTRiMDEzMCJ9"
         },
         {
           "resource": "repo://tools/build.mjs#L8-L14",
@@ -41,7 +41,7 @@
           "version": "repo-lines-v1:sha256:f57353800a6796e868ec98e85c5381d73ac6b1f6a47f04d14fe46edaaac3a5d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEyNmJlOTY1NmIzMTExNzBlODE2Nzc0OGFjMzk2NDdjMGE0NmY0MDdhZTEwZmU5MTYzYzhlYWM5MTVkNjhiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg5M2NhMjVhODgxZmM2OTMyMTkyMDA5NDRkYjcxODI2Yjk4NmUyNzhhMGE4NDAwMmUwOTVmMWViNmUzMjg0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBmNzY1YzZiOWMzZDM4YjRmYzRiYzc4OWNmOTA1MzdjYWE5ZWIzNGU1MDAzNTI3YzFhMWNlMDljMGJmMTJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQzOTRmMjlmZDM2MDllMGMxNGQ3YTVjNzZiZWI5ZWExZDgwYjRkMjBkMGFiZDY3NzU0ZmU3NmE2ODJiZWM1NyJ9"
         },
         {
-          "resource": "repo://web/main.js#L129-L138",
+          "resource": "repo://web/main.js#L78-L87",
           "version": "repo-lines-v1:sha256:896518f7e6ab372fd4e4e728f242611f8d64dc0f7226e350af3747f4bd98ed75:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYjcxYTcwZGZlNzE5ZDUwMWMwNjdmYmZhNTcyZTRiYmQwNDU3NzEzYTI2OGRmZjQ0NmUwYTcyNTEzOTM1NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
         }
       ]
@@ -51,8 +51,8 @@
       "statement": "npm test covers LAN and Blood tests. npm run matches checks headless matches for stalls and replay differences. npm run test:browser captures screenshots after building.",
       "evidence": [
         {
-          "resource": "repo://package.json#L10-L17",
-          "version": "repo-lines-v1:sha256:3d9ab2414f2d2522164ee12967823382e6cb1a291b0432dfc09d0bb0fadff256:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI3MmUwYzZmNjAzM2I4M2I5NjZlYzdhNDQxZGM5MjBkNDAzOWIzOTA5N2I1Y2I3MWRmOWYzMmRhZDBjN2EzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTY0MTQyNWY5OTU0MjdhZjhiYjQ3MTY3ZmM0ODdjZjEzYjkwZTEzMDUxMTUwYzUyNmNhZjFiY2VlMDhjYTgwZiJ9"
+          "resource": "repo://package.json#L10-L16",
+          "version": "repo-lines-v1:sha256:8e25e47820f50b08ce25fd8d1f347fab484e317b51a4c2f3ad54fbec74b9ba75:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzQ4MzNkNTk0OWMwM2E0MGNhOTUyNDkxNjEwYTY2NTk2NDRiM2FhNDY2MzYyZjc5OTAyMGRiZjE5ODE1NDdkYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ1Y2QyZmI0ZjNkZjg4NDUxNTI1NWIzOTUyM2YyZjhiNTQ3MmJlZWE5ZjU2NmZmY2EyMDRkYjgwMjU2MTA0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDI3MmUwYzZmNjAzM2I4M2I5NjZlYzdhNDQxZGM5MjBkNDAzOWIzOTA5N2I1Y2I3MWRmOWYzMmRhZDBjN2EzNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGY1ODhhNGM2NzRkNjQxYzcyMjRmNGE1OGFiNGMwYTdjMTZkNzZlMTEzY2FjZTE5ZDNhMGYzZDBjN2I0NzZmNyJ9"
         },
         {
           "resource": "repo://tools/browser-test.mjs#L14-L25",
@@ -65,47 +65,11 @@
       ]
     },
     {
-      "id": "claim_4c940aed54c748919997dffc55451174",
-      "statement": "Multiplayer below Play accepts pasted links and direct links still open the lobby.",
-      "evidence": [
-        {
-          "resource": "repo://game/screens.blood#L215-L219",
-          "version": "repo-lines-v1:sha256:5aef2a9aed1a92636b595b11eb174b04fb9934b57cbd175a89182e96f95d07a9:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTExNjU4YmE1YjE3YjcxYThmYjBkZmViY2FjMjI2ZDIxNjg2MGU2ZTJmOTg1OGNiN2M5N2Y5NTZkY2Q3N2FhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGI1OGZiODhjNTBhNWU3Mzg2OTA4YWZmMjg1NWIzODRhOGYwOWI5MDQxZjUzZmZhOTE3NTYxYThiMTJkNzY5ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQ3YWQ1OWFhMTA3MTQyNzQyODRiMWZmZDY5NzQwMGM3MjdhNDYxZmJkZjRiZTUyYzA3MzI5OTBlY2U5Yjk4MSJ9"
-        },
-        {
-          "resource": "repo://web/index.html#L44-L59",
-          "version": "repo-lines-v1:sha256:429096dffa68a1fdedac5210d3cfb12b89fe7792a8c558498a87598317ffbc1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcxYTI4MDM3N2M1OGRkMjQwYTQ0YjFlNGExYjJmMzBkMDVhM2NmZDkyNmYxYjY2NGUxMWZlMzQ3YzI1YzE3MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3ZDRiZTZkMzkyMGRhNjk0YmViMzQzYThhNGQ1M2IyMjEzMWU5MTQ1NTQ0N2ZjZGJjOTdkNDgxNTZkZDdjMGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYwZjYwMTFjZDBhYTEyYThmNTA1OTA5NjM4N2YyYjcyYmM5MDMwM2NkYTRmY2Y1MDZhM2E3YjMxNjkxMDgxMTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZiMDAxMzliNjQ3MTEwMTI4ZjhjNTAzOWFmNzhiZmMzMWRjZjQ1M2NkNTFlZTk1YTdiNTQ0Mjg3ZTVjOGUzMGIifQ"
-        },
-        {
-          "resource": "repo://web/main.js#L110-L138",
-          "version": "repo-lines-v1:sha256:1740ba2dd496d52013a30f55ebc0fa057a6b7cfb9235750cbfabec8581661c6b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZDcyZWJkMDk4OTdlNTczNDEwNTRmMzY3ODgzY2IwZGY3YmVmZTY1ODVkNjQ0MTA5YTQwZDIyZTI5ZDQ0NzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyYjcxYTcwZGZlNzE5ZDUwMWMwNjdmYmZhNTcyZTRiYmQwNDU3NzEzYTI2OGRmZjQ0NmUwYTcyNTEzOTM1NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhMWZmYjkzZDNlOTE0MDYzZTUzZGQ5NzdjZGM2ZmMyZTg1NDYyZDA2Nzk5ODI1MWVmOGUxNjJmNGQ1YmM5MjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_278c34a775d84aed891b5054d191998e",
-      "statement": "One invite admits eight players. P1 hosts, and the oldest remaining player takes over if P1 leaves the lobby. HOST and You mark the host and local seats. Confirm fighters closes the roster.",
-      "evidence": [
-        {
-          "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
-        },
-        {
-          "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:17113dff81b6e9817e1250dfcc4e136ce4fe3b24c42782bcd051aba0d3c11268"
-        },
-        {
-          "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
-        }
-      ]
-    },
-    {
       "id": "claim_a76ff2ba12ff46dda8ac9cb9e19efd48",
       "statement": "Space or gamepad Y changes the selected local fighter. Online players choose fighters before arena selection.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L356-L386",
+          "resource": "repo://game/game.blood#L360-L390",
           "version": "repo-lines-v1:sha256:0dc59f02f0ddb613484fb4b4d3dfa4828975955103e11d3a2bc3982d20784022:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDg5MTZmMWNmODljODNjZjc5ODE4YjQxNGFmOGI3Mzg1MjIxM2FjODllYmQyMWI2ZmFmM2E4YzJiOWFmNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNzZlNWFlY2M1NDExZGY3Zjc1MzNkY2UwZWE2MWEzMmM2NDcyNGE1OGEwZTM1OWFlMDQ5MmU5ODQ1MjdhYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNjdlYmYyZThiYjUxZjMyNzcyMGI1ZWFiZDlmYmQ2Yjg5N2Y3Y2VjYjQ0OTkxYTVjNDVkYjZmOWFjOTA5YzYifQ"
         },
         {
@@ -115,30 +79,16 @@
       ]
     },
     {
-      "id": "claim_66a74533cf82432fb8880f9c9c3a49d2",
-      "statement": "Guests load the game from the host without installing it.",
-      "evidence": [
-        {
-          "resource": "repo://tools/guest-browser.mjs#L8-L31",
-          "version": "repo-lines-v1:sha256:1a6021ff165d55e8c2b966075b6b89ec114cd41336f593647f4dffd6d20ff98d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYjM1MzYzMjVkNzE0MjhkNjVjMmJiZDk0OTMxMmYzZTE2NDgyYTY0ZDU1ODRhMGRmNmNlMDI5NDI4ODQyZDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlZjEzYmE0YTk1ZjY1OWZmZTVmY2I3MDc2NGFmZjU4MzcyNmM2MzhhYTAyM2UwN2MxYjRjMmMwMjhkNjY4YmQifQ"
-        },
-        {
-          "resource": "repo://tools/lan.mjs#L9-L14",
-          "version": "repo-lines-v1:sha256:0d5886124a9e4dec2b05428ecf0181e2b86e18c2a8aa55d32dc2f3cdd7d6bee0:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTcyMTZiNzM1NjdiN2VhODBkMzU4MWU3YjdkNDUwMzU1ZjhiNmI5OTAwMmJmOTA2MTdhMjE4MzBiZmZlMjQyMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDk1MjE0NWI1OWUxNjU4NTM3NDcyZmU1NjI4YmU2N2Q5ZDYyNjQ2ODdjZDgwM2M4YTBiMGM5NGVhNDYxMDQ2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzkxNWM2YmFiZGVmNDg0NDI1MDYzMDg4YTk3OGI3MTI2ZGUyNGMwZDJmZDYyZjc4ODNiNmVkOTE2YzdiY2UzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTFjNWNhYTNlOWJjZGJjYzQxZmYxOGYyODkxOWE5M2ZkZTk4ZGU5ZmFjY2NlOGM3Y2Y3Zjk3MmZhNmQzZjNmYyJ9"
-        }
-      ]
-    },
-    {
       "id": "claim_9dddfa0028d84d65bc9ae626cd92b812",
       "statement": "Switching tabs releases inputs and sends the pause request.",
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:9b41fb63e321abf524e9eed9d26bd48480e4c12dc8649ffb07583a39eeba2295"
+          "version": "repo-file-v1:sha256:0915d1f0a81d9b23819eb99bcaf6a7a4421ef011a78a688142bb5be3139154c9"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
+          "version": "repo-file-v1:sha256:055dbae1daced3f41aa3ebd34e4a1ad5a735aa8d6a16363010d42cb7985487ca"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -166,15 +116,15 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
+          "version": "repo-file-v1:sha256:ddf0dd6e684d60c88dc7944a75dec13739e029a59a3040c1c82b4f91756a23db"
         },
         {
           "resource": "repo://game/settings.blood",
-          "version": "repo-file-v1:sha256:58e5117051056035143f59f8cbaa63f29ec73deac0dc95e9ca1eef032d2a315f"
+          "version": "repo-file-v1:sha256:56bd1ca2542724b1c0aeeb7cd626d828c985601814e535fc619770560ccf9773"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
+          "version": "repo-file-v1:sha256:055dbae1daced3f41aa3ebd34e4a1ad5a735aa8d6a16363010d42cb7985487ca"
         }
       ]
     },
@@ -184,7 +134,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:9b41fb63e321abf524e9eed9d26bd48480e4c12dc8649ffb07583a39eeba2295"
+          "version": "repo-file-v1:sha256:0915d1f0a81d9b23819eb99bcaf6a7a4421ef011a78a688142bb5be3139154c9"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -192,11 +142,11 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
+          "version": "repo-file-v1:sha256:ddf0dd6e684d60c88dc7944a75dec13739e029a59a3040c1c82b4f91756a23db"
         },
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:17113dff81b6e9817e1250dfcc4e136ce4fe3b24c42782bcd051aba0d3c11268"
+          "version": "repo-file-v1:sha256:b019f1433e01c71acccac873b12555191a6fb9083ca6b189ac7b3c19647a3a31"
         }
       ]
     },
@@ -209,48 +159,8 @@
           "version": "repo-lines-v1:sha256:9bff06be40da0217878c75c054f65841e8a72ba25d26d6b76e9878e7b17c1426:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1ZTg2ZjY4N2VhMWVhMDRiYTk2Y2M4NzlmMmZmOTI5MjgwNDU4NWVmYTU4NmU3NjA3ODYwNzg4NWVjOTMwMjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNiZjc5YWY4MjFkOWFmN2Q1ZTEzMmQ2MWVjOGY3MGI5NmRiMzY1YmIwYjEwMjUzYThhNjg5MmZlNWM3OGI4ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNlM2ZlOTk3MmU0NjgxZTZiZjMwMTBlMjdkMTMxYTU5MDQxZTE1YmFlY2QyOTM3MTk5MzVkNGUwMjY4YTE5NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYxNDVlZmRkMzRmOTc3Y2I5ODBkMTg5MzAyMTNkYzdlOWYyZGY5ZWNhOTA4MzY0NDNmZWFhY2M0YWMwZjMyMjMifQ"
         },
         {
-          "resource": "repo://game/game.blood#L672-L688",
+          "resource": "repo://game/game.blood#L705-L721",
           "version": "repo-lines-v1:sha256:3236bbd99c732eedb4e11541166a353aeb801b0bd0e07029572a08fef87d947f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YmI2ZGVlZmIyZWQ2ZWQ2ZjM0NTdhNzcyOWRkMzliNGZmMDAxODU4M2E2ZjdlOGE0OTA2MjhhY2FlOWQ1N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MDQ5NmM2MmJkNzMyMTViOTNkZWQ5MjZiMjlhZWZjM2JjYTM1ZTU4ZTkzOGZkY2QwNjEwOGNjNGUyMjY3MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRkZGM2ZmQzZTk4MGU5MmQxMGI1YzNlMTRlMzI1ZGIxYjg0MzdmZjdhYTViMTI5Y2FjYjRmNTRmM2MyZDVlMTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwNTZmZGU1NTQwNjEyNzllZThjMGRmYjY5M2YzMDQzNzQxZmFhZGJlZTkxYjFhNzI3NmZkMDg0NzAwZWY0ZDgifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_f9bd8096b70945f5b5a7a9198404ebdb",
-      "statement": "From npm start, Create Cloudflare link uses cloudflared for a temporary public guest URL. Copy link shares the guest URL and Open lobby opens the private host link. Repeated requests reuse the tunnel until shutdown.",
-      "evidence": [
-        {
-          "resource": "repo://tools/cloudflare.mjs#L6-L46",
-          "version": "repo-lines-v1:sha256:5bd2fff0e2012b835db7bc153f184fe58b87031ecd583ba0adb697c6bd0adcf0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMGY0NjE0NjRlNTI5ZTg1YjhmZWRmMTZhY2UwYjljYzgwMzgxY2Y3ODE2NjFlOTcyODJkMjBmNmE5ZTQ0NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZjdkZjY2MWJhMzBiN2FiNjgxMTY1ZWUzZDQ4NDhlNmYzODAxNWFhNmJiYjY1MGNhNzViMTkxMDliOGU4ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NjBhNjEwYTU2MDNjZjY0MjI2NmU0OTg3MjkxOTcyMDBkMmRkMzAyYzZmMTVkZTkwZmQxY2I5YWM1OGYwMTMifQ"
-        },
-        {
-          "resource": "repo://tools/lan.mjs#L16-L33",
-          "version": "repo-lines-v1:sha256:e813631240912e651118a335b9236a0d6f8a67a5aeb57614206d5c780a606a6d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMjAzNzk1OTZmNDkzNGZjODFlYTIxOWMyNzVkYTE5YWRmYTc1ODNjYTVmYmEyNDdjYjA4M2QxYjdlNmMzZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjExZDA4YzAyZmE4NzFiYmY2OGU5MmM3NjJlNzRmZDA0NDFjOGRmMGQ4M2RhZGYwZDMzYThkMjQyMDk3YzY3MjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjllY2IyN2EzMjg3ZDRhMWMxYjUyYzRiNTdiODBjYzJiYzY3NGExZjFmYzNjODcwNWZhMjk3N2ZlM2QyZDBkYTgifQ"
-        },
-        {
-          "resource": "repo://tools/serve.mjs#L54-L65",
-          "version": "repo-lines-v1:sha256:6710b9b2a3b50d54cde516fe2cf37ca29ded61b1384bc7acd0c5b49a412f8c55:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZTZkNmZlZDRmMWZlYjRlMGRiYmM3ODU3YTc3MDgwODUzMGJhNzQ3MmNmMmJmMGRkNjYzOTE4MmEwM2ViYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNjM4ZmZjOWVjMTA4ZWMzNmM1NGU4NGM2ZDgzYTAzOGNkOGVlNDM3MmY5YWE0OTFmYjc3MTg5NzQ3NWFmOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoyLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNWY5ZjA2NDFlM2U0NjljMDVhOTJkM2QwNDNlMGNhZWJhNDAwYTllYTIzYWQ3OTViNDk4MDUxZWFjMjNhM2EifQ"
-        },
-        {
-          "resource": "repo://web/main.js#L64-L102",
-          "version": "repo-lines-v1:sha256:737816ea61e3c7932f472396ba6124f4709df0f9f38e952c32a1db21559bcb95:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MTM0MDhhYTEzMTZkNzUwMjQ3OTNhY2VmOGY5YmU3ZWVjZDIzM2M0NTFkNmI3YTM1ZWFiOGVlZWE5YjY1MjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFkOWUxMjU0NjQyNTU3NmQzZGVhZThjOWI5ZGJmMTI4ZDVkNmRkYWY1ZDdmZTg1NzkzNDkyN2RlZmZhM2I5ZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJiNjc2ZjhlZTI1YjAyZGQxZjcwNzM2Njg5YzI2ZGIwOTE3OGQ1MmZhMDk5OTk3YTlmZWE4ZjBjYTlhYmJlZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhMWZmYjkzZDNlOTE0MDYzZTUzZGQ5NzdjZGM2ZmMyZTg1NDYyZDA2Nzk5ODI1MWVmOGUxNjJmNGQ1YmM5MjAifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_d4ffdfa455dc4b51ae1500bc5c501847",
-      "statement": "Tunnel hosting installs cloudflared on demand unless configured. With neither tunnel variable set npm run internet creates a temporary invite shared with the first or promoted host.",
-      "evidence": [
-        {
-          "resource": "repo://tools/cloudflare.mjs#L6-L17",
-          "version": "repo-lines-v1:sha256:326ddb500991710284c48d7d7f019584d89589b215597913180e94bb0fddba8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjMGY0NjE0NjRlNTI5ZTg1YjhmZWRmMTZhY2UwYjljYzgwMzgxY2Y3ODE2NjFlOTcyODJkMjBmNmE5ZTQ0NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMzE2NWE1ODkyMDY4ZjVjMmYxYjc0ZmIxODgxZDkwM2RiOWMyODY5MzQ5ZjA0ZjVkYmEwZjBmMzhmZjM0NzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZjdkZjY2MWJhMzBiN2FiNjgxMTY1ZWUzZDQ4NDhlNmYzODAxNWFhNmJiYjY1MGNhNzViMTkxMDliOGU4ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZmM1MTBmZDA0OWM0MzYzN2I0ZThkNzQ4NDJmMGMyMGFmMDI1YzlhYzgyNDg2OWNiZWUyMjQ4NzIxY2FiNGIifQ"
-        },
-        {
-          "resource": "repo://tools/internet.mjs#L7-L26",
-          "version": "repo-lines-v1:sha256:b49a8f51b9fdfbdf1060f85d8c982e2f297ab3f96de5b3b9c6b2767b4f972903:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNmFmZjYyM2U0Y2Q5N2IxYjRlNGQ1OGJmMTJlMTFlYjc1YjJmMzE0NTIxNjY0NTkwZmJjNmRiNTYyZTQ3YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiMzc4YWExY2UzZTllMWRlZjI3YWQ3NzkzYzA5OWJiMTRlNDJiMGRkYjE2MTYwOWJjODJjNGZjMjkzYTBkMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZjUyMTRmNGY4NTgzMDJkMDI4YzkzZmQ5MjU5MmY2NDUzYzFlNGU1ZTMxMGZkY2M4M2FjZmVlYzZjYmNlYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjOTYyZWFjZTM2YjRhZGU0NGFlNjI4MDkyY2Y4MTVjNDIxOWE4YTk4NGUyNDhkYWRiNGNmM2RkMGI1ODhkZjcifQ"
-        },
-        {
-          "resource": "repo://tools/lan.mjs#L56-L97",
-          "version": "repo-lines-v1:sha256:758c08890a838bb87b0ced97a165656a1aa1f7afcdd962ad5bc34a90cdd3818c:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0NGJiMTFhNDY1YmQzZWE5MjUxMThiZThiY2VkODE4NDYzYTZhNWVjZjM2YzM2MTkzODA2NTUwNzE4MjU4MDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1NTJhZWRjMTBjNTU4NTI0ZjBlODZlNWFlMzNmODdlYjZlNjI4MjU0ZjY1ZDQxODA5ZTczODc1MWUyOGYwZTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjZGEzMWYwMjk5OTE3MmE5YjY1Nzg5NmY4YjMxNWE1NDUzZjc1Y2YwYTk4MzI5ZDhkMTEyMjZjOWUxYjBiMjgifQ"
         }
       ]
     },
@@ -259,7 +169,7 @@
       "statement": "A six-digit code connects guests through PeerJS Cloud. The host admits each guest and runs the match for up to seven guests over WebRTC with Cloudflare STUN.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L76-L92",
+          "resource": "repo://web/index.html#L60-L76",
           "version": "repo-lines-v1:sha256:9684dbd8b5b420d86d1f8bcb80990d4d0a7c30b8927f2aad4b027debc0ebf437:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNDE2MzY3NmY2OWViOTE4NTRlNTgyODEyZTE5YTQ3MTE2ZTExNTgyNjBjNjI0YzFmNjJkNzQ0ZDAzOTg1M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MGZiN2M3NTVkYWFkZGVhOTJjOWQwNjExMGVjNWEyNDQyZGU2MmJlM2U1OTkyYTU1YWIyMDcwNzg3ZDliYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NjZhNDJkYmFkYWEyNzdmY2UwZmEyMzAzYzMyZDRkZDRmN2I4NGFjNzg1NTVlNmYwYmEwMmNiODIxNjJjOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzA3YWU0YWI1Y2Q0MjFmODIyZTJiZGQ0ZGMyY2RhY2FmMDhhMmFkOTE4NjcwYjljZTc2NGJlNWQyMGE5ZTAifQ"
         },
         {
@@ -282,11 +192,11 @@
       "evidence": [
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:17113dff81b6e9817e1250dfcc4e136ce4fe3b24c42782bcd051aba0d3c11268"
+          "version": "repo-file-v1:sha256:b019f1433e01c71acccac873b12555191a6fb9083ca6b189ac7b3c19647a3a31"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
+          "version": "repo-file-v1:sha256:055dbae1daced3f41aa3ebd34e4a1ad5a735aa8d6a16363010d42cb7985487ca"
         },
         {
           "resource": "repo://web/match.js",
@@ -301,6 +211,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:58:09.560Z"
+    "at": "2026-12-31T07:07:50.377Z"
   }
 }

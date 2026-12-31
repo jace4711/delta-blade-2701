@@ -29,15 +29,15 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
+generated: { by: "codex", at: "2026-12-31T07:07:50.377Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:53:01.384Z
+    at: 2026-12-31T07:07:50.377Z
 ---
 
 # The rules on a server, or on every player's computer
 
-Lobby links use [one server](../tools/lan.mjs) for two to eight players.
+The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
 It runs [the game](../web/match.js) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
