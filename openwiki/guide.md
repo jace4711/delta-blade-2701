@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:04:08.724Z
+    at: 2026-12-31T06:06:59.282Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -36,6 +36,8 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
+  - id: openwiki-source-3431179fd80e2e1c7caf0109
+    resource: repo://tools/cloudflare.mjs
   - id: openwiki-source-1bc778b11a4a4cf48915f5c0
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-198a88bcbc5d43fd515f233c
@@ -56,7 +58,7 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:04:08.724Z" }
+generated: { by: "codex", at: "2026-12-31T06:06:59.282Z" }
 ---
 
 # Delta Blade 2701
@@ -163,7 +165,13 @@ take a free guest seat. Stop with Ctrl+C. Restart to rotate both links.
 
 ## Invite friends over the internet
 
-Build first. Use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
+For a temporary link, install `cloudflared` on the host and run `npm start` after building.
+Open the local game and choose **Multiplayer → Create Cloudflare link**.
+Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join as host.
+The address may take a minute to work. Repeating the action reuses the running tunnel.
+Anyone with the link can take a guest seat. Stop the server with Ctrl+C to end sharing.
+
+For a custom hostname, use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
 with a DNS route to your hostname. Run on the computer with the tunnel credentials.
 
     GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet

@@ -25,6 +25,8 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
+  - id: openwiki-source-3431179fd80e2e1c7caf0109
+    resource: repo://tools/cloudflare.mjs
   - id: openwiki-source-1bc778b11a4a4cf48915f5c0
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
@@ -43,10 +45,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:01:45.558Z" }
+generated: { by: "codex", at: "2026-12-31T06:06:59.282Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:01:45.558Z
+    at: 2026-12-31T06:06:59.282Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -71,7 +73,9 @@ Click your portrait to switch fighters, your color name to cycle colors and **Ch
 
 The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
-The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](guide.md#invite-friends-over-the-internet).
+The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, see the [internet setup](guide.md#invite-friends-over-the-internet).
+
+With `cloudflared` installed, run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to share the temporary guest URL and **Open lobby** to host. The same tunnel is reused until you stop the server with Ctrl+C.
 
 ## Choose a fighter
 
