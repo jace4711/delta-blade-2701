@@ -6,7 +6,7 @@ tags: [game, multiplayer, testing]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:52:55.172Z
+    at: 2026-12-31T05:54:02.712Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -20,11 +20,11 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
-    resource: repo://web/index.html
+  - id: openwiki-source-2b309722e5cb41143b6017f2
+    resource: repo://tools/serve.mjs
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
-generated: { by: "codex", at: "2026-12-31T05:52:55.172Z" }
+generated: { by: "codex", at: "2026-12-31T05:54:02.712Z" }
 ---
 
 # Build, play and test Delta Blade 2701
@@ -37,7 +37,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play on a trusted LAN
 
-After building, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
+From `npm start`, choose **Multiplayer → Create LAN link**. This starts one LAN lobby and reuses it until you stop the server with Ctrl+C. Alternatively, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
@@ -49,7 +49,7 @@ The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can ta
 
 ## Choose a fighter
 
-On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin and Oni. Online, press Attack on the arena screen to switch your own fighter.
+On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin and Oni. Online, choose your fighter before arena selection.
 
 ## Find the right code
 
