@@ -490,6 +490,15 @@ fn Play.name(m: Play, i: u64) -> str {
     if m.bots[i] { "CPU ${i + 1}" } else { "PLAYER ${i + 1}" }
 }
 
+/// Whether a robot has all points of the match, so that only a won round is missing.
+fn Play.match_point(m: Play, i: u64) -> bool { m.now.robots[i].here && !m.now.respawn && m.now.phase != .MatchOver && m.now.score(i.to_i32()) >= m.now.target() }
+
+/// The sign below the points of whoever is at match point.
+fn Play.match_sign(m: Play, mut p: Pen, x: f32, y: f32) {
+    p.rect(x - 52.0, y, 104.0, 16.0, 0xffe27a, 1.0)
+    p.text("MATCH POINT", x - wide("MATCH POINT", 1.0) / 2.0, y, 1.0, 0x07080f, 1.0)
+}
+
 /// Who has how many points, along the upper edge. Gold means that only a won round is missing.
 fn Play.score(m: Play, mut p: Pen) {
     let many = std.slice.to_vec(m.now.robots).count({ r => r.here }).to_f32()
@@ -509,6 +518,7 @@ fn Play.score(m: Play, mut p: Pen) {
         let full = !m.now.respawn && m.now.score(i.to_i32()) >= m.now.target()
         let points = if m.now.second != 0 { "${r.kills}" } else { "${m.now.score(i.to_i32())}/${m.now.target()}" }
         p.text(points, x + w - 42.0, 11.0, 1.0, if full { 0xffe27a } else { color }, a)
+        if m.now.second == 0 && m.match_point(i) { m.match_sign(mut p, x + 4.0 + w / 2.0, 36.0) }
         x += step
     }
     if m.now.second == 0 { return }
@@ -516,6 +526,7 @@ fn Play.score(m: Play, mut p: Pen) {
         if !m.now.robots[i].here || std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { k => k < i && m.now.robots[k].here && m.now.allied(k.to_i32(), i.to_i32()) }) { continue }
         let right = (m.now.second >> i.to_u8()) & 1 != 0
         p.mid("${m.side_name(i)}: ${m.now.score(i.to_i32())}/${m.now.target()}", WIDE / 2.0 + (if right { 120.0 } else { -120.0 }), 42.0, 1.5, team_color(m.now.second, i), 1.0)
+        if m.match_point(i) { m.match_sign(mut p, WIDE / 2.0 + (if right { 120.0 } else { -120.0 }), 66.0) }
     }
 }
 
@@ -527,6 +538,10 @@ fn Play.words(m: Play, mut p: Pen) {
         let k = (m.count_age / 12.0).min(1.0)
         if n.phase == .Countdown {
             p.mid(if n.respawn { "FIRST TO ${n.target()} KILLS" } else { "ROUND ${n.round}" }, WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
+            if std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { i => m.match_point(i) }) {
+                p.mid("MATCH POINT", WIDE / 2.0, 78.0, 4.0, 0xffe27a, 1.0)
+                p.mid("WIN THIS ROUND TO WIN THE MATCH", WIDE / 2.0, 146.0, 1.5, 0xffffff, 1.0)
+            }
             if m.count > 0 { p.mid("${m.count}", WIDE / 2.0, 252.0 - (1.0 - k) * 20.0, 7.0 + (1.0 - k) * 3.0, 0xffe27a, 0.4 + 0.6 * k) }
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let r = n.robots[i]
