@@ -38,6 +38,9 @@ pub const LEVELS: u8 = 3
 pub fn level_name(level: u8) -> str { match level { 0 => "EASY", 1 => "MEDIUM", _ => "HARD" } }
 fn skill(level: u8) -> Skill { match level { 0 => EASY, 1 => MEDIUM, _ => HARD } }
 
+/// So many ticks without a hit are too many.
+const BORED: i32 = 900
+
 @derive(Copy)
 struct Brain {
     level: u8 = 1
@@ -45,6 +48,9 @@ struct Brain {
     /// Where it is going, as buttons.
     go: u8 = 0
     think: i32 = 0
+    /// Ticks since anyone was hurt, and how much health everyone had together.
+    calm: i32 = 0
+    health: i32 = 0
     rest: i32 = 0
     /// An answer to a weapon that comes: whether it was decided already, and what to do.
     alarm: i32 = 0
@@ -143,6 +149,10 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let feet = my + 12
     b.rest = std.num.max(b.rest - 1, 0)
     b.alarm = std.num.max(b.alarm - 1, 0)
+    let health: i32 = 0
+    for r in old.robots { if r.alive { health += r.health } }
+    b.calm = if health == b.health { b.calm + 1 } else { 0 }
+    b.health = health
 
     // ---- Who is closest? ----
     let foe: i32 = -1
@@ -186,6 +196,11 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if b.think > 0 { b.think -= 1 } else {
         b.think = k.think
         b.notice(mx, my, k.think + 1)
+        // Nothing has happened for long: what it does now leads nowhere, so it goes somewhere else.
+        if b.calm > BORED && b.calm % 300 <= k.think && b.wander <= 0 {
+            b.wander = 60 + delta_blade_2701.sim.roll(mut b.luck, 60).to_i32()
+            b.wander_go = (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { LEFT } else { RIGHT }) | (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { JUMP } else { 0 })
+        }
         if b.wander > 0 {
             b.wander -= k.think + 1
             b.go = b.wander_go
@@ -278,9 +293,13 @@ fn Brain.notice(mut b: Brain, mx: i32, my: i32, passed: i32) {
 fn Brain.goal(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, fx: i32, fy: i32, mx: i32, my: i32) -> (i32, i32) {
     if !me.armed {
         let best: Option<(i32, i32)> = .None
+        // It cannot get the closest one, so it tries the others in turn.
+        let only = if b.calm > BORED { b.calm / 300 % delta_blade_2701.sim.PLAYERS.to_i32() } else { -1 }
+        let k: i32 = -1
         let least: i32 = 99999
         for w in old.swords {
-            if w.mode != .Stuck && w.mode != .Loose { continue }
+            k += 1
+            if (w.mode != .Stuck && w.mode != .Loose) || (only >= 0 && k != only) { continue }
             let (x, y) = (w.x / UNIT, w.y / UNIT)
             let far = (x - mx).abs() + (y - my).abs() * 2
             if far < least {
