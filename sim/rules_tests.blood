@@ -1242,6 +1242,37 @@ test "a jetpack of the campaign has half of the fuel, and fuel in the air fills 
     assert s.quest.taken == 0
 }
 
+/// Somebody with these skills after a second of running.
+fn runner(skills: [u8; 5]) -> (State, i32) {
+    let s = alone(1, false)
+    s.quest.skills = skills
+    s.robots[0].health = s.full_health()
+    put(mut s, 0, 60, 312, 1)
+    let _ = play(mut s, first(RIGHT), 60)
+    (s, s.robots[0].x)
+}
+
+test "skills help a little, and each level is harder than the one before" {
+    let (plain, near) = runner([0; 5])
+    let (best, far) = runner([1, 3, 3, 3, 3])
+    let from = 60 * UNIT
+    assert far > near && (far - from) * 100 < (near - from) * 112
+    assert plain.full_health() == tune.HEALTH && best.full_health() == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
+    assert best.full_fuel() > plain.full_fuel() && best.full_fuel() < FUEL_FULL * 3 / 4
+    let _ = play(mut plain, first(ATTACK), 1)
+    let _ = play(mut best, first(ATTACK), 1)
+    assert plain.robots[0].slash_wait - best.robots[0].slash_wait == 6
+    let old = alone(1, false)
+    for level in 2..5u8 {
+        let s = alone(level, false)
+        assert s.sign(RONIN) < old.sign(RONIN) && s.pause(100) < old.pause(100) && s.sign(RONIN) >= 16
+        old = s
+    }
+    let bytes: Vec<u8> = best.to_bytes()
+    let back = from_bytes(bytes) catch { BadBytes => return assert false }
+    assert back.quest.skills == [1, 3, 3, 3, 3]
+}
+
 test "a tengu swoops at a player, who can stop it with a slash" {
     let first_ok: i32 = 99
     let last_ok: i32 = -1
@@ -1285,7 +1316,7 @@ test "a lantern ghost drops fire, and a kite archer shoots" {
     put(mut t, 0, 60, 540, 1)
     put(mut t, 2, 210, 536, -1)
     t.quest.calm[2] = 0
-    assert count(play(mut t, NOTHING, 120), .Star) == 1
+    assert count(play(mut t, NOTHING, 70), .Star) == 1
 }
 
 /// A guard on the right that looks at the player, who is 100 units away.

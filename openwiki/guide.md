@@ -126,7 +126,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 Four levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine** and **Sky Castle**.
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. That jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. That jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
 **A thrown sword falls** after about three quarters of the picture, and stays where it lands. Beaten foes with a sword leave it for you in 30 of 100 cases while yours is in your hand, and up to 60 the farther away yours is. If you get to a checkpoint without a sword, you get a new one and your old one is gone.
@@ -151,6 +151,10 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 | Lantern ghost | Floats above you and drops fire |
 | Kite archer | Shoots from the air |
 
+**Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
+
+**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. In co-op both players have these skills.
+
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
 For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. A partner who falls comes back at the next gate. Co-op is on one computer for now, not online.
@@ -159,7 +163,7 @@ For **co-op**, press attack on a second gamepad or the other half of the keyboar
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage and Shogun. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Impossible or twice for Expert. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
@@ -226,7 +230,7 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 ## Two to eight players online
 
 You can pick a fighter as soon as you enter either lobby, even if you’re alone.
-Press W/S to switch between Ronin and Oni and A/D to change color, or use
+Press W/S to switch between Ronin, Oni, Kitsune, Kage and Shogun and A/D to change color, or use
 the buttons below the player cards. Friends can still join while you choose.
 With at least two players, the lobby closes automatically when everyone locks in.
 
@@ -249,7 +253,7 @@ The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windo
 Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. Use W/S to change fighters and A/D to change colors, or use the lobby buttons.
 
 1. Click **Lock in** when ready or **Unlock** to change your pick.
-   The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
+   The host uses A/D for color, W/S for the fighter, and Enter to lock in.
    Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
    On a controller, use the stick or D-pad and A or X to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.

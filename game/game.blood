@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq, std.Json)
-pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Skills }
 
 /// Who plays in a slot.
 @derive(Copy, Eq, std.Json)
@@ -15,7 +15,7 @@ pub struct Seat {
     pub level: u8 = 1
     locked: bool = false
     pub look: u8
-    pub oni: bool = false
+    pub build: u8 = 0
 }
 
 /// What the buttons mean in menus, for everyone together. These never change, so nobody can lose the way.
@@ -191,7 +191,7 @@ fn demo_play(seed: u64, arena: u8) -> Play {
     let all = arena >= delta_blade_2701.sim.SMALL_ARENAS
     let who: [bool; 8] = [true, true, true, true, all, all, all, all]
     let demo = Play.new(delta_blade_2701.sim.Setup { arena, here: who, goal: 9, seed }, who, [2, 1, 2, 1, 2, 1, 2, 1], [0, 1, 2, 3, 4, 5, 6, 7])
-    demo.oni = [false, true, false, true, true, false, true, false]
+    demo.builds = [0, 1, 3, 4, 2, 1, 4, 3]
     demo
 }
 
@@ -447,14 +447,14 @@ fn Game.begin(mut g: Game) {
         g.begin_level(g.quest)
         return
     }
-    let (here, bots, levels, looks, oni) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [false; 8])
+    let (here, bots, levels, looks, builds) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [0u8; 8])
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let s = g.seats[i]
         here[i] = s.who != .Nobody
         bots[i] = s.who == .Bot
         levels[i] = s.level
         looks[i] = s.look
-        oni[i] = s.oni
+        builds[i] = s.build
     }
     let many = g.taken_seats().to_i32()
     g.make_teams()
@@ -470,7 +470,7 @@ fn Game.begin(mut g: Game) {
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, seed }, bots, levels, looks)
     g.play.replays = true
-    g.play.oni = oni
+    g.play.builds = builds
     g.live = true
     g.go(.Fight)
 }
@@ -496,7 +496,7 @@ fn Game.select_online(mut g: Game, input: playlet.Input) {
         if g.seats[i].who == .Nobody { continue }
         let pressed = masks[i] & delta_blade_2701.sim.ATTACK != 0
         if pressed && !g.selecting[i] {
-            g.seats[i].oni = !g.seats[i].oni
+            g.seats[i].build = next_build(g.seats[i].build)
             g.say(MOVE_SOUND)
         }
         g.selecting[i] = pressed
@@ -572,7 +572,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
                 g.seats[i] = Seat { look: pick % LOOKS, level }
                 if people & (1u64 << i) != 0 { g.seats[i].who = .Human }
-                g.seats[i].oni = pick >= LOOKS
+                g.seats[i].build = pick / LOOKS + 2 * packet(stage.input, 328 + 2 * i.to_u16(), 2).to_u8()
                 g.seats[i].locked = stage.input.pad.just_pressed(356 + 8 * i.to_u16())
             }
             if g.guest_limit > 0 {
@@ -670,6 +670,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
         }
         .Levels => g.press_levels(stage.input, n),
+        .Skills => g.press_skills(mut stage, n),
         .Join => if g.online() {
             g.pick_fighters(n, confirmed_inputs(stage.input))
         } else { g.press_join(stage.input, n) },
@@ -795,7 +796,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
         return
     }
     if change && s.who != .Nobody {
-        g.seats[g.seat].oni = !s.oni
+        g.seats[g.seat].build = next_build(s.build)
         g.say(MOVE_SOUND)
     }
     if n.up || n.down {
@@ -1091,7 +1092,7 @@ impl playlet.App for Game {
                 }
             } else if app.quest > 0 {
                 app.play.keys = app.settings
-                app.play.run(elapsed, app.quest_press(stage.input))
+                if app.play.card > 0 { app.close_card(stage.input, elapsed) } else { app.play.run(elapsed, app.quest_press(stage.input)) }
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
                 if stage.input.keys.just_pressed(playlet.key.F3) { app.steer = !app.steer }
@@ -1131,7 +1132,7 @@ impl playlet.App for Game {
             } else if app.screen == .Join || app.screen == .Arenas {
                 let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }
                 for seat in app.seats {
-                    if seat.who == .Human { summary.push(",${if seat.oni { seat.look + LOOKS } else { seat.look }}${if seat.locked { 1i32 } else { 0 }}") }
+                    if seat.who == .Human { summary.push(",${seat.look + LOOKS * seat.build}${if seat.locked { 1i32 } else { 0 }}") }
                 }
                 summary
             } else if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
@@ -1302,12 +1303,12 @@ test "fighters stay with their seats through color swaps and rematches" {
     let input = playlet.Input.new()
     input.keys.press(playlet.key.SPACE)
     g.press_join(input, nav(input))
-    assert !g.seats[0].oni && g.seats[1].oni
+    assert g.seats[0].build == 0 && g.seats[1].build == 1
     g.recolor(0, 1)
     g.begin()
-    assert g.play.looks[0] == 1 && !g.play.oni[0] && g.play.oni[1]
+    assert g.play.looks[0] == 1 && g.play.builds[0] == 0 && g.play.builds[1] == 1
     g.begin()
-    assert g.play.oni[1]
+    assert g.play.builds[1] == 1
 }
 
 test "confirmed attack switches only the online fighter who pressed it" {
@@ -1317,11 +1318,12 @@ test "confirmed attack switches only the online fighter who pressed it" {
     input.pad.press(413)
     g.select_online(input)
     g.select_online(input)
-    assert !g.seats[0].oni && g.seats[7].oni
+    assert g.seats[0].build == 0 && g.seats[7].build == 1
     g.select_online(playlet.Input.new())
     input.pad.press(38)
     g.select_online(input)
-    assert g.seats[0].oni && !g.seats[7].oni
+    // Each press goes on to the next fighter, and after the last one comes the first.
+    assert g.seats[0].build == 1 && g.seats[7].build == 2 && next_build(BUILDS - 1) == 0
 }
 
 test "mouse selects a scaled menu row once and leaves keyboard navigation alone" {

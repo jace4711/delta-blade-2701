@@ -64,7 +64,7 @@ export const seats = Array.from({ length: 8 }, (_, i) => i);
 function available(peers, pick, direction) {
   const taken = new Set(peers.values().filter(p => p.ready).map(p => p.pick & 7));
   const colors = seats.map(i => (pick + direction * (i + 1)) & 7);
-  return (pick & 8) | colors.find(color => !taken.has(color));
+  return (pick & ~7) | colors.find(color => !taken.has(color));
 }
 
 export function lineup(peers) {
@@ -84,13 +84,13 @@ export function lobbyMessage(peers, lineup, id) {
   return JSON.stringify({ id, ...lineup, ready: lineup.ready.length ? lineup.ready : undefined, kicks });
 }
 
-// The low three bits select a color and the fourth selects Oni.
+// The low three bits select a color, and the rest the fighter: Ronin, Oni, Kitsune, Kage or Shogun.
 export function lobbyPick(peers, seat, command, started) {
   if (!["fighter", "previous", "next", "lock"].includes(command)) return false;
   if (started) return true; // A pick can cross the last lock.
   if (command === "lock") seat.ready = !seat.ready;
   if (command === "lock" || seat.ready) return true;
-  seat.pick = command === "fighter" ? seat.pick ^ 8 : available(peers, seat.pick, command === "next" ? 1 : -1);
+  seat.pick = command === "fighter" ? (seat.pick + 8) % 40 : available(peers, seat.pick, command === "next" ? 1 : -1);
   return true;
 }
 

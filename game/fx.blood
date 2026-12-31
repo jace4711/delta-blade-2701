@@ -13,7 +13,7 @@ struct Bit {
     /// Which part of which robot: head, body, leg, arm or sash.
     part: u8 = 0
     look: u8 = 0
-    oni: bool = false
+    build: u8 = 0
 }
 
 /// A sound to play: which, how loud, from which side, and how fast.
@@ -60,7 +60,7 @@ fn Fx.ring(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bit
 fn Fx.light(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bits.push(Bit { kind: .Light, x, y, vx: 0.0, vy: 0.0, left: ticks, all: ticks, size, color }) }
 
 /// Something happened.
-fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], oni: [bool; 8]) {
+fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], builds: [u8; 8]) {
     let (x, y) = (e.x.to_f32() / 128.0, e.y.to_f32() / 128.0)
     let color = if e.who >= 0 { look_color(looks[e.who.to_u64()]) } else { 0xffffff }
     match e.what {
@@ -137,7 +137,7 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.shake = f.shake.max(3.0)
             f.noise(HIT_SOUND, 0.7, x)
         }
-        .Death => f.explode(e, s, looks, oni[e.who.to_u64()]),
+        .Death => f.explode(e, s, looks, builds[e.who.to_u64()]),
         .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, f.wide / 2.0),
         .RoundOver => f.noise(if e.who < 0 { DRAW_SOUND } else { ROUND_SOUND }, 0.7, f.wide / 2.0),
         .MatchOver => f.noise(MATCH_SOUND, 0.8, f.wide / 2.0),
@@ -156,7 +156,7 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
 }
 
 /// A robot flies apart.
-fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], oni: bool) {
+fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], build: u8) {
     let i = e.who.to_u64()
     let look = looks[i]
     let (x, y) = (e.x.to_f32() / 128.0, (e.y.to_f32() / 128.0).min(world(s.arena).1 - 10.0))
@@ -167,7 +167,7 @@ fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.
     let away = push + from.clamp(-4.0, 4.0)
     for one in [(0u8, -16.0f32), (1, 0.0), (2, 14.0), (2, 16.0), (3, -4.0), (3, 2.0), (4, 0.0)] {
         let left = 6000.0 + f.any(0.0, 60.0)
-        f.bits.push(Bit { kind: .Part, x, y: y + one.1, vx: away + f.any(-5.0, 5.0), vy: f.any(-11.0, -3.0), left, all: left, size: 1.0, color, spin: f.any(-0.3, 0.3), part: one.0, look, oni })
+        f.bits.push(Bit { kind: .Part, x, y: y + one.1, vx: away + f.any(-5.0, 5.0), vy: f.any(-11.0, -3.0), left, all: left, size: 1.0, color, spin: f.any(-0.3, 0.3), part: one.0, look, build })
     }
     f.sparks(x, y, 34, 12.0, color)
     f.sparks(x, y, 16, 8.0, 0xffffff)
@@ -249,7 +249,7 @@ fn Fx.draw(f: Fx, mut p: Pen, front: bool, flashes: bool) {
         match b.kind {
             .Trail => if !front { p.spot(DISK, b.x, b.y, b.size * (0.3 + k * 0.7), b.color, k * 0.5, 0.0, 0.0) },
             .Smoke => if !front { p.spot(DISK, b.x, b.y, b.size * (1.6 - k * 0.6), b.color, k * 0.4, 0.0, 0.0) },
-            .Part => if !front { p.sprite(p.art.part(b.part, b.look, b.oni), b.x, b.y, b.size, b.turn, false, 0.0, (k * 4.0).min(1.0), 0.9) },
+            .Part => if !front { p.sprite(p.art.part(b.part, b.look, b.build), b.x, b.y, b.size, b.turn, false, 0.0, (k * 4.0).min(1.0), 0.9) },
             .Spark => if front {
                 let long = (b.vx * b.vx + b.vy * b.vy).sqrt() * 2.0 + b.size
                 p.shape(RECT, b.x - long / 2.0, b.y - b.size / 2.0, long, b.size * k.max(0.3), b.color, k, std.f32.atan2(b.vy, b.vx), 0.0)

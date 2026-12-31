@@ -201,10 +201,8 @@ test("Quick Play survives host loss during a fight and a second migration", asyn
     await second.key(code, false);
     await second.sleep(100);
   }
-  await wait(second, state + '?.startsWith("arena,")');
-  await second.key("Escape", true);
-  await second.key("Escape", false);
-  await wait(second, 'document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU. P3 CPU")');
+  // The last line of the pause goes back to the lobby.
+  await wait(second, 'document.querySelector("#lobby").open && document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU")');
   await second.run(lock);
   await wait(second, state + '?.startsWith("arena,")');
 });

@@ -158,7 +158,7 @@ fn State.advance(mut s: State, pressed: [u8; 8], mut out: Vec<Event>) {
         if !s.robots[i].alive { continue }
         s.robots[i].carry(s.arena, s.clock)
         // The winner can do everything after the round too, but nobody can be hurt any more.
-        s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, mut out)
+        s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, 100, mut out)
     }
     if live && s.respawn { s.revive(inputs) }
     for i in 0..PLAYERS { s.release(i, mut out) }
@@ -312,7 +312,7 @@ fn Robot.make_way(mut r: Robot, wall: Rect) {
 }
 
 /// One robot's turn: what it wants, what it is busy with, and where that takes it.
-fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, mut out: Vec<Event>) {
+fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, legs: i32, mut out: Vec<Event>) {
     let pressed = (input & ~r.before) | r.queued
     r.before = input
     r.queued = 0
@@ -391,7 +391,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     // Left and right.
     if free {
         let (more, less) = if r.grounded { (gain(tune.RUN_GAIN), gain(tune.RUN_STOP)) } else { (gain(tune.AIR_GAIN), gain(tune.AIR_STOP)) }
-        r.vx = if dir == 0 { toward(r.vx, 0, less) } else { toward(r.vx, dir * speed(tune.RUN_SPEED), if r.vx * dir < 0 { more + less } else { more }) }
+        r.vx = if dir == 0 { toward(r.vx, 0, less) } else { toward(r.vx, dir * speed(tune.RUN_SPEED) * legs / 100, if r.vx * dir < 0 { more + less } else { more }) }
     } else if plunging { r.vx = 0 } else { r.vx = toward(r.vx, 0, gain(if r.grounded { tune.RUN_STOP } else { tune.AIR_STOP })) }
 
     // Up and down.

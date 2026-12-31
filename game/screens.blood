@@ -6,8 +6,12 @@ const DIM: u32 = 0x8f9cc4
 const GOLD: u32 = 0xffe27a
 
 fn Game.draw(mut g: Game) {
-    if g.screen == .Levels {
-        g.draw_levels()
+    // The hints name one device if one person plays, and all of them for more.
+    let many = if g.quest > 0 || g.screen == .Levels { g.pair } else { !g.online() && std.slice.any(g.seats[1..8], { s => s.who == .Human }) }
+    g.settings.hand = if many { 3 } else if g.pad { 2 } else if g.half { 1 } else { 0 }
+    g.play.keys.hand = g.settings.hand
+    if g.screen == .Levels || g.screen == .Skills {
+        if g.screen == .Levels { g.draw_levels() } else { g.draw_skills() }
         return
     }
     // Behind the menus there is a fight: the one that is paused or over, or one of bots.
@@ -38,7 +42,7 @@ fn Game.draw(mut g: Game) {
         .Options => g.draw_options(),
         .Keys => g.draw_keys(),
         .Help => g.draw_help(),
-        .Levels => (),
+        .Levels | .Skills => (),
     }
 }
 
@@ -124,7 +128,8 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
-        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 5),
+        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 6),
+        .Skills if x >= 300.0 && x < 980.0 => SKILL_LAYOUT.hit(y, 7),
         .Paused if x >= 440.0 && x < 840.0 => PAUSE_LAYOUT.hit(y, g.pause_lines()),
         .Result if g.age >= 1.0 && x >= 620.0 && x < 1210.0 => RESULT_LAYOUT.hit(y, if g.online() { 2 } else { 4 }),
         .Options if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, g.options()),
@@ -306,7 +311,7 @@ fn Game.draw_multiplayer(mut g: Game) {
         if g.roster == 0 {
             let x = 115.0 + i.to_f32() * 150.0
             g.pen.glow(x, 275.0, 214.0, color, 0.3)
-            g.model(look, false, x, 184.0, 3.4, 1.0)
+            g.model(look, 0, x, 184.0, 3.4, 1.0)
             g.pen.badge(look, x, 380.0, 22.0, 1.0)
         } else {
             let mine = i == g.lobby_seat
@@ -318,13 +323,13 @@ fn Game.draw_multiplayer(mut g: Game) {
             g.pen.bold("P${i + 1}  ${look_name(look)}", x + 52.0, y + 16.0, 1.5, color, 1.0)
             if here {
                 g.pen.glow(x + 64.0, y + 93.0, 140.0, color, 0.38)
-                g.model(look, g.seats[i].oni, x + 64.0, y + 47.0, 1.85, 1.0)
+                g.model(look, g.seats[i].build, x + 64.0, y + 47.0, 1.85, 1.0)
             }
             if here && i == 0 {
                 g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
                 g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
             }
-            let label = if !here { if g.guest_limit > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
+            let label = if !here { if g.guest_limit > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else { build_name(g.seats[i].build) }
             if g.seats[i].who == .Bot {
                 let level = g.seats[i].level
                 g.pen.mid(delta_blade_2701.bots.level_name(level), x + 184.0, y + 110.0, 1.0, level_color(level), 1.0)
@@ -336,8 +341,8 @@ fn Game.draw_multiplayer(mut g: Game) {
 }
 
 /// A robot that stands and moves a little.
-fn Game.model(mut g: Game, look: u8, oni: bool, x: f32, y: f32, scale: f32, shade: f32) {
-    let p = Pose { x: x - 16.0 * scale, y, scale, look, oni, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.25 + sin(g.time * 3.6) * 0.08, a: shade }
+fn Game.model(mut g: Game, look: u8, build: u8, x: f32, y: f32, scale: f32, shade: f32) {
+    let p = Pose { x: x - 16.0 * scale, y, scale, look, build, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.25 + sin(g.time * 3.6) * 0.08, a: shade }
     p.draw(mut g.pen)
 }
 
@@ -355,8 +360,8 @@ fn Game.card(mut g: Game, x: f32, y: f32, on: bool, here: bool, look: u8, i: u64
     g.pen.text("${i + 1}", x + 12.0, y + 10.0, 1.0, DIM, 1.0)
     if here {
         g.pen.glow(x + 70.0, y + 104.0, 230.0, color, 0.4)
-        g.model(look, g.seats[i].oni, x + 70.0, y + 36.0, 2.7, 1.0)
-        g.pen.mid(if g.seats[i].oni { "ONI" } else { "RONIN" }, x + 70.0, y + 178.0, 1.0, INK, 1.0)
+        g.model(look, g.seats[i].build, x + (if g.seats[i].build >= 2 { 78.0 } else { 70.0 }), y + 36.0, 2.7, 1.0)
+        g.pen.mid(build_name(g.seats[i].build), x + 70.0, y + 178.0, 1.0, INK, 1.0)
         g.pen.rect(x + 26.0, y + 168.0, 88.0, 3.0, 0x565c70, 1.0)
         g.pen.badge(look, x + 206.0 - wide(look_name(look), 1.5) / 2.0 - 18.0, y + 44.0, 20.0, 1.0)
         g.pen.bold(look_name(look), x + 206.0 - wide(look_name(look), 1.5) / 2.0 + 2.0, y + 32.0, 1.5, color, 1.0)
@@ -399,7 +404,7 @@ fn Game.draw_join(mut g: Game) {
     join_row(mut g.pen, "KEYBOARD RIGHT", key_name(1, b[1][SLOT_ATTACK]), key_name(1, b[1][SLOT_THROW]), 558.0)
     join_row(mut g.pen, "GAMEPADS", g.settings.pad(0), g.settings.pad(1), 580.0)
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 614.0, 1.0, 0xffb0a0, 1.0) } else if g.taken_seats() >= 2 { g.pen.mid(g.tip("ENTER OR CLICK HERE TO GO ON", "${g.settings.pad(9)} TO GO ON"), WIDE / 2.0, 610.0, 2.0, GOLD, 0.75 + sin(g.time * 5.0) * 0.25) }
-    g.foot(g.tip("LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     SPACE: RONIN OR ONI     ESC: BACK", "LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     ${g.settings.pad(3)}: RONIN OR ONI     ${g.settings.pad(1)}: BACK"))
+    g.foot(g.tip("LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     SPACE: SWITCH FIGHTER     ESC: BACK", "LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     ${g.settings.pad(3)}: SWITCH FIGHTER     ${g.settings.pad(1)}: BACK"))
 }
 
 fn Game.draw_arenas(mut g: Game) {
@@ -407,7 +412,7 @@ fn Game.draw_arenas(mut g: Game) {
     g.tiles(g.arena, g.taken_seats().to_i32())
     g.team_row()
     if g.online() {
-        let fighter = if g.seats[g.player].oni { "ONI" } else { "RONIN" }
+        let fighter = build_name(g.seats[g.player].build)
         g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
     } else { if g.bar > 0 {
@@ -484,7 +489,7 @@ fn Game.draw_result(mut g: Game) {
     g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
     g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
     let hop = sin(g.time * 7.0).abs() * 18.0
-    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], oni: g.play.oni[w], time: g.time, arm: -1.9 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
+    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], build: g.play.builds[w], time: g.time, arm: -1.9 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
     pose.draw(mut g.pen)
     g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
 
@@ -571,7 +576,11 @@ fn Game.draw_keys(mut g: Game) {
 }
 
 /// The keys of everyone for one thing.
-fn Settings.keys(s: Settings, slot: u64) -> str { "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / ${s.pad(s.binds[2][slot])}" }
+fn Settings.keys(s: Settings, slot: u64) -> str {
+    // Only what the player has in their hands, once that is known.
+    if s.hand < 3 { return s.name(s.hand.to_u64(), s.binds[s.hand.to_u64()][slot]) }
+    "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / ${s.pad(s.binds[2][slot])}"
+}
 
 fn Game.draw_help(mut g: Game) {
     g.heading("HOW TO PLAY")

@@ -204,6 +204,8 @@ test("host and guest can leave fighter selection for the main menu", async t => 
     await wait(leaving, "!location.hash && window.game && !document.querySelector('canvas').netState");
     await press(leaving, "ArrowDown");
     await leaving.run("game.frame(1 / 60)");
+    await press(leaving, "ArrowDown");
+    await leaving.run("game.frame(1 / 60)");
     await press(leaving, "Enter");
     await wait(leaving, "document.querySelector('#multiplayer').open");
     if (leaving === friend) {

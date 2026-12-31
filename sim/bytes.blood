@@ -7,7 +7,7 @@ namespace delta_blade_2701.sim
 /// Changes whenever the layout does. Bytes with another version are refused.
 pub const VERSION: u8 = 7
 /// The same with the campaign and the option to put the sword down at the end. Other matches do not need them.
-pub const LONG_VERSION: u8 = 9
+pub const LONG_VERSION: u8 = 10
 
 pub struct BadBytes {}
 

@@ -35,6 +35,8 @@ pub struct Settings {
     pub rodman: bool = false
     /// Whether gamepads have the signs of a PlayStation. Otherwise the letters of an Xbox.
     pub shapes: bool = false
+    /// What the hints are for: the left or the right half of the keyboard, a gamepad, or 3 for all of them. Not saved.
+    pub hand: u8 = 3
     /// Points that a match needs, one for each kill.
     pub goal: i32 = 5
     /// For the left and the right half of the keyboard, and for all gamepads.

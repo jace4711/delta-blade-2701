@@ -145,6 +145,15 @@ pub const LEAVE_MOST: i32 = 60
 pub const LEAVE_FAR: i32 = 533
 /// The jetpack of the campaign burns for this much of the usual time, in percent.
 pub const QUEST_FUEL: i32 = 50
+/// Each level is harder than the one before: how long a foe shows its blow, and how long it waits between two, in percent.
+pub const HARDER_CUE: [i32; 4] = [106, 96, 90, 84]
+pub const HARDER_CALM: [i32; 4] = [120, 100, 80, 64]
+/// What each step of a skill gives: speed and fuel in percent, ticks between slashes and between throws, and hearts of 60 foes.
+pub const SKILL_SPEED: i32 = 3
+pub const SKILL_FUEL: i32 = 8
+pub const SKILL_SLASH: i32 = 2
+pub const SKILL_STAR: i32 = 3
+pub const SKILL_HEARTS: i32 = 4
 /// How fast a tengu comes down, and the fire of a lantern ghost.
 pub const SWOOP_SPEED: i32 = 270
 pub const FIRE_SPEED: i32 = 150

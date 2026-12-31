@@ -16,7 +16,8 @@ export function seats(game, players, id, picks = players, guests = 0, cpu = 1, c
   for (const [i, level] of cpus.entries()) if (i) bits(game, 357 + 8 * i, level);
   for (const [index, player] of players.entries()) {
     bits(game, 229 + player, 1);
-    bits(game, 352 + 8 * player, picks[index]);
+    bits(game, 352 + 8 * player, picks[index] & 15);
+    bits(game, 328 + 2 * player, picks[index] >> 4);
   }
   bits(game, 237, id);
 }
