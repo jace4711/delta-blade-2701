@@ -2,22 +2,15 @@
 // against three bots, a gamepad, and saved settings. Pictures of it all land in build/pictures.
 //   npm run test:browser            in Chrome and Edge, if they are there
 //   npm run test:browser -- edge    in one of them
-import { createReadStream, existsSync, mkdirSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join } from "node:path";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { serve } from "./serve.mjs";
 import { find, open } from "./drive.mjs";
 import { root } from "./common.mjs";
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
 const folder = join(root, "build/web"), pictures = join(root, "build/pictures");
 mkdirSync(pictures, { recursive: true });
-const server = createServer((ask, reply) => {
-  const file = join(folder, ask.url.split("?")[0] === "/" ? "index.html" : ask.url.split("?")[0]);
-  if (!existsSync(file)) { reply.writeHead(404).end(); return; }
-  reply.writeHead(200, { "content-type": TYPES[extname(file)] ?? "text/plain" });
-  createReadStream(file).pipe(reply);
-});
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const server = await serve(folder, 0);
 const url = `http://127.0.0.1:${server.address().port}/?keep&chance=`;
 
 let bad = 0;
@@ -31,9 +24,15 @@ async function test(name) {
   const tap = async (...codes) => { for (const c of codes) { await page.key(c, true); await frames(); await page.key(c, false); await frames(2); } };
   const start = async (chance) => { await page.goto(url + chance); await page.run("game.pause(true)"); await frames(5); };
   // The colour of a place in the picture, which says what screen this is.
-  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(${x} * s, c.height - 1 - ${y} * s, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
+  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(Math.floor(${x} * s), c.height - 1 - Math.floor(${y} * s), 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
   const near = (a, b) => [0, 2, 4].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 10);
   const result = async () => (await color(200, 606)) === "1a2344" && (await color(1205, 200)) === "10162a";
+
+  await start(11);
+  await tap("Space"); await frames(60); await shot("duel-countdown");
+  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, "duel");
+  check(await result(), "Space starts a duel against a bot that runs to completion");
+  await shot("duel-result");
 
   // Every screen.
   await start(7);

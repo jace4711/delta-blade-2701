@@ -168,8 +168,11 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 g.say(OK_SOUND)
                 match g.line {
                     0 => {
-                        g.go(.Join)
-                        if g.taken_seats() == 0 {
+                        let quick = n.start || stage.input.hit(playlet.key.SPACE)
+                        if quick {
+                            for i in 0..4u64 { g.seats[i].who = .Nobody }
+                        }
+                        if quick || g.taken_seats() == 0 {
                             // Whoever pressed the button has the first seat, and a bot is ready to play.
                             let d: u8 = 0
                             for i in 2..DEVICES { if button(stage.input, i, 0, true) || button(stage.input, i, 9, true) { d = i } }
@@ -177,6 +180,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                             g.seats[1].who = .Bot
                             g.spare = true
                         }
+                        if quick { g.begin() } else { g.go(.Join) }
                     }
                     1 => g.open(.Help),
                     _ => g.open(.Options),
@@ -421,7 +425,8 @@ impl playlet.App for Game {
             app.luck = playlet.Rng.new(stage.chance)
             app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(4).to_u8())
         }
-        let dt = stage.dt.to_f32().min(0.1)
+        let elapsed = stage.dt.min(0.1)
+        let dt = elapsed.to_f32()
         app.time += dt
         app.age += dt
         app.press(mut stage)
@@ -430,7 +435,7 @@ impl playlet.App for Game {
         if app.screen == .Fight {
             let held: [u8; 4] = [0, 0, 0, 0]
             for i in 0..4u64 { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
-            app.play.run(dt, held)
+            app.play.run(elapsed, held)
             shake = app.play.fx.shake
             for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) }
             app.play.fx.noises.clear()
@@ -438,7 +443,7 @@ impl playlet.App for Game {
         }
         let calm = app.screen != .Fight && !app.live
         if calm {
-            app.demo.run(dt, [0, 0, 0, 0])
+            app.demo.run(elapsed, [0, 0, 0, 0])
             app.demo.fx.noises.clear()
             if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(4).to_u8()) }
         }
