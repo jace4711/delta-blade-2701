@@ -220,6 +220,20 @@ test("one link fills seven independent guest seats and rejects overflow and late
   assert.deepEqual(tick[0], inputs);
 });
 
+test("a Quick Play CPU can win and return the match to the public lobby", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const step = match(module, 1, [0], [0], 1);
+  const idle = Array(8).fill(0);
+  step([4096, 0, 0, 0, 0, 0, 0, 0], 1);
+  let cpuWon = false;
+  for (let i = 0; i < 1800; i++) {
+    const state = step(idle, 0);
+    if (state === "quick-end") return assert.ok(cpuWon);
+    cpuWon ||= state.split(",")[3] === "1";
+  }
+  assert.fail("the CPU match did not return to the lobby");
+});
+
 test("the server shows the last kill again, and two of three players can skip it", async () => {
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
   const attack = 32, games = [match(module, 7, [0, 1, 2]), match(module, 7, [0, 1, 2])];

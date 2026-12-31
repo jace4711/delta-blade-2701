@@ -8,6 +8,16 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const quick = role === "quick";
   let host = quick || role === "host";
   let slot = 0;
+  const waiting = new Map();
+  const capacity = document.querySelector("#capacity");
+  const guests = capacity.querySelector("select");
+  if (quick) {
+    for (const n of seats.slice(1)) guests.add(new Option(n, n));
+    guests.value = String(seats.length - 1);
+    guests.onchange = () => {
+      if (host && !step && !closed) roster();
+    };
+  }
   const panel = document.querySelector("#direct");
   const outgoing = panel.querySelector("#outgoing");
   const invite = document.querySelector("#invite");
@@ -62,18 +72,40 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function broadcast(message) {
     const data = JSON.stringify(message);
     for (const seat of peers.values()) send(seat, data);
+    if (quick && message[3] === "quick-end") queueMicrotask(returnToLobby);
+  }
+
+  function returnToLobby() {
+    if (closed) return;
+    cancel();
+    step = undefined;
+    for (const seat of peers.values()) seat.ready = false;
+    for (const [id, seat] of waiting) peers.set(id, seat);
+    waiting.clear();
+    panel.hidden = false;
+    roster();
   }
 
   function roster() {
     const choices = lineup(peers);
+    if (quick) {
+      capacity.hidden = false;
+      const last = choices.players.at(-1);
+      for (const option of guests.options) option.disabled = Number(option.value) < last;
+      choices.guests = Number(guests.value);
+    }
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
     outgoing.hidden = quick || !peer.open || peers.size === seats.length;
-    if (peers.size < 2 || choices.ready.length !== peers.size) return;
+    if ((!quick && peers.size < 2) || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-      step = match(module, seed, choices.players, choices.picks);
-      peer.disconnect();
+      for (const seat of peers.values()) {
+        seat.seq = seat.held = 0;
+        seat.mask = undefined;
+      }
+      step = match(module, seed, choices.players, choices.picks, choices.guests);
+      if (!quick) peer.disconnect();
       broadcast({ seed });
     } catch {
       fail();
@@ -82,16 +114,19 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function receive(seat, data) {
     if (lobbyPick(peers, seat, data, step)) return step ? undefined : roster();
-    if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
+    // Ordered inputs already in flight can precede a guest's next lock.
+    const draining = quick && !step && seat.seq > 0;
+    if ((!step && !draining) || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       if (!step && seat !== local) return seat.channel.close();
       return fail("Invalid player input.");
     }
-    if (seat === local && seat.seq === 1) cancel = run(step, peers, broadcast, fail);
+    if (step && seat === local && seat.seq === 1) cancel = run(step, peers, broadcast, fail);
   }
 
   function admit(channel) {
-    const id = seats.find(i => !peers.has(i));
-    if (closed || step || !channel.open || id === undefined) return channel.close();
+    const limit = quick ? Number(guests.value) : seats.length - 1;
+    const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
+    if (closed || (step && !quick) || !channel.open || id === undefined) return channel.close();
     if (channel.metadata !== version) {
       progress.textContent = mismatch;
       channel.send("mismatch");
@@ -101,16 +136,18 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     }
     channel.send(version);
     const seat = { id, channel, seq: 0, held: 0, kick: "kick " + ++serial };
-    peers.set(id, seat);
+    (step ? waiting : peers).set(id, seat);
     channel.on("close", () => {
-      if (closed || !peers.delete(id)) return;
+      if (closed || waiting.delete(id) || !peers.delete(id)) return;
       if (step) return fail();
       roster();
     });
     channel.on("data", data => {
       if (peers.get(id) === seat) receive(seat, data);
+      else channel.close();
     });
-    roster();
+    if (step) channel.send("waiting");
+    else roster();
   }
 
   function retry(message) {
@@ -154,6 +191,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         panel.hidden = true;
         peer.disconnect();
       }
+      if (quick && data === "waiting" && !local.seated) {
+        document.querySelector("#notice").textContent = "Match in progress · Seat reserved for the next match";
+        return;
+      }
+      local.seated = true;
       socket.onmessage({ data });
     });
     channel.on("close", () => {
@@ -184,7 +226,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (closed || peer !== client) return;
       if (quick) {
         if (!host) return join(id);
-        progress.textContent = "Quick Play · Public room";
+        progress.textContent = "";
         return roster();
       }
       if (host) {
@@ -206,7 +248,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       }
     });
     client.on("connection", channel => {
-      if (peer !== client || !host || step || channel.serialization !== "raw") return channel.close();
+      if (peer !== client || !host || (step && !quick) || channel.serialization !== "raw") return channel.close();
       channel.on("error", () => channel.close());
       channel.on("open", () => admit(channel));
     });

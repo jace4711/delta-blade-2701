@@ -257,7 +257,7 @@ fn Game.draw_multiplayer(mut g: Game) {
                 g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
                 g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
             }
-            let label = if !here { "OPEN" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
+            let label = if !here { if g.public_guests > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
             if here && g.seats[i].locked { g.pen.mid("READY", x + 184.0, y + 110.0, 1.25, 0x7fe39a, 1.0) }
             if mine { g.pen.mid("YOU", x + 184.0, y + 54.0, 1.25, GOLD, 1.0) }
             g.pen.mid(label, x + (if here { 184.0 } else { 144.0 }), y + 80.0, 1.5, if mine { GOLD } else if here { INK } else { DIM }, 1.0)

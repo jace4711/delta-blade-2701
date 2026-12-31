@@ -27,7 +27,7 @@ async function lobby(t, quick = false) {
   if (quick) {
     const host = await player("quick");
     await wait(host, '!document.querySelector("#picks").hidden');
-    return { host, guest: await player("quick"), wait };
+    return { host, player, wait };
   }
   const host = await player("host");
   let guest = await player("join");
@@ -39,13 +39,45 @@ async function lobby(t, quick = false) {
 }
 
 test("Quick Play pairs strangers without exposing private invites", async t => {
-  const { host, guest, wait } = await lobby(t, true);
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
   await wait(guest, '!document.querySelector("#picks").hidden');
   await wait(host, '!!document.querySelector("#kicks button")');
   for (const page of [host, guest]) {
     assert.ok(await page.run('["#outgoing", "#invite", "#join-room"].every(id => document.querySelector(id).hidden)'));
   }
   await host.shot("build/quick.png");
+});
+
+test("Quick Play fills guest seats with CPUs and reserves one for the next match", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  await host.run(`const guests = document.querySelector("#guests");
+    guests.value = "2";
+    guests.dispatchEvent(new Event("change"))`);
+  const grid = 'document.querySelector("#players").textContent';
+  await wait(host, grid + '.includes("P2 CPU. P3 CPU. P4 Closed")');
+  await host.shot("build/cpu.png");
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
+  await host.run(lock);
+  await wait(host, arena);
+  const guest = await player("quick");
+  await wait(guest, 'document.querySelector("#notice").textContent.includes("Seat reserved")');
+  await guest.shot("build/waiting.png");
+  await host.key("Escape", true);
+  await host.key("Escape", false);
+  await wait(guest, grid + '.includes("P2 Orange: You")');
+  await wait(host, grid + '.includes("P3 CPU")');
+  assert.ok(await host.run('document.querySelector("#guests").value === "2"'));
+  await guest.run(lock);
+  await host.run(lock);
+  await wait(host, arena);
+  await wait(guest, arena);
+  await host.key("Enter", true);
+  await host.key("Enter", false);
+  for (const page of [host, guest]) {
+    await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  }
 });
 
 test("a direct invite link joins without typing a code", async t => {

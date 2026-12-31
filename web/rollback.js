@@ -5,7 +5,8 @@ export function bits(game, base, value) {
   }
 }
 
-export function seats(game, players, id, picks = players) {
+export function seats(game, players, id, picks = players, guests = 0) {
+  bits(game, 241, guests);
   for (const [index, player] of players.entries()) {
     bits(game, 229 + player, 1);
     bits(game, 352 + 8 * player, picks[index]);
@@ -13,9 +14,9 @@ export function seats(game, players, id, picks = players) {
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks) {
+export function begin(game, seed, players, id, server = false, picks, guests) {
   bits(game, 251, server || id ? 3 : 1);
-  seats(game, players, id, picks);
+  seats(game, players, id, picks, guests);
   bits(game, 160, seed);
   game.frame(0);
 }

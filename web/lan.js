@@ -29,7 +29,7 @@ export function connect(token, canvas, word, game, direct) {
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
-  let id, players, picks, starting, host;
+  let id, players, picks, guests, starting, host;
   function choose(command) {
     if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
   }
@@ -85,18 +85,18 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function roster(message) {
-    ({ id, players, picks } = message);
+    ({ id, players, picks, guests } = message);
     host = id === 0;
     const ready = new Set(message.ready);
     choices.hidden = false;
     bits(game, 249, 1);
-    seats(game, players, id, picks);
+    seats(game, players, id, picks, guests);
     for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, picks[index]]));
     const descriptions = names.map((_, i) => {
       const pick = roster.get(i);
-      if (pick === undefined) return `P${i + 1} Open`;
+      if (pick === undefined) return `P${i + 1} ${guests ? i <= guests ? "CPU" : "Closed" : "Open"}`;
       const role = i === id ? "You" : "Connected";
       const fighter = pick >= names.length ? "Oni" : "Ronin";
       return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
@@ -130,8 +130,10 @@ export function connect(token, canvas, word, game, direct) {
       button.setAttribute("aria-label", "Kick " + descriptions[player]);
     }
     lock.textContent = ready.has(id) ? "Unlock" : "Lock in";
-    const hint = host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
-    notice.textContent = `${ready.size}/${players.length} ready · ${players.length < 2 ? "Waiting for guests" : hint}`;
+    const hint = players.length < 2
+      ? guests ? "Lock in to play against CPUs" : "Waiting for guests"
+      : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
+    notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
     if (players.length >= 2 && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
@@ -209,6 +211,7 @@ export function connect(token, canvas, word, game, direct) {
         const list = message.players;
         return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
+          (direct === "quick" ? uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1) : message.guests === undefined) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       return players && uint(message.seed) && message.seed && !message.invites;
@@ -240,7 +243,7 @@ export function connect(token, canvas, word, game, direct) {
         game.pause(true);
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, players, id, false, picks);
+        begin(game, message.seed, players, id, false, picks, guests);
         game.frame(0);
         sample();
         if (!host) requestAnimationFrame(guestFrame);
@@ -271,6 +274,17 @@ export function connect(token, canvas, word, game, direct) {
       } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
+      if (direct === "quick" && state === "quick-end") {
+        running = false;
+        pending.length = 0;
+        sent = probe = 0;
+        lastInput = lastMasks = undefined;
+        draw = true;
+        players = undefined;
+        game.pause(false);
+        lobby.showModal();
+        return;
+      }
       if (host || drawn || canvas.netInput !== lastInput) sample();
     } catch (error) {
       console.error(error);

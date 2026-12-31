@@ -46,6 +46,7 @@ pub struct Game {
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
     previous: [u8; 8] = [0; 8]
+    public_guests: u64 = 0
     roster: u64 = 0
     lobby_seat: u64 = 8
     pub live: bool = false
@@ -200,7 +201,7 @@ fn Game.seat_of(g: Game, device: u8) -> Option<u64> {
     std.slice.find_index(g.seats) { s => s.who == .Human && s.device == device }
 }
 fn Game.taken_seats(g: Game) -> u64 {
-    std.slice.to_vec(g.seats).filter({ s => s.who != .Nobody }).len()
+    std.slice.to_vec(g.seats).count({ s => s.who != .Nobody })
 }
 /// Sits down on the first empty seat, or takes one from a bot.
 fn Game.sit(mut g: Game, device: u8) -> bool {
@@ -219,7 +220,7 @@ fn Game.sit(mut g: Game, device: u8) -> bool {
 
 /// The seat of the only person who plays on this computer.
 fn Game.alone(g: Game) -> Option<u64> {
-    let people = std.slice.to_vec(g.seats).filter({ s => s.who == .Human }).len()
+    let people = std.slice.to_vec(g.seats).count({ s => s.who == .Human })
     if people == 1 { std.slice.find_index(g.seats) { s => s.who == .Human } } else { .None }
 }
 
@@ -376,16 +377,29 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
+            g.public_guests = packet(stage.input, 241, 3)
+            let people = packet(stage.input, 229, 8)
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
-                g.seats[i].look = pick % LOOKS
+                g.seats[i] = Seat { look: pick % LOOKS }
+                if people & (1u64 << i) != 0 { g.seats[i].who = .Human }
                 g.seats[i].oni = pick >= LOOKS
                 g.seats[i].locked = stage.input.pad.just_pressed(356 + 8 * i.to_u16())
             }
+            if g.public_guests > 0 {
+                let color = 0u8
+                for i in 1..=g.public_guests {
+                    if g.seats[i].who == .Human { continue }
+                    while std.slice.any(g.seats, { s => s.who == .Human && s.look == color }) { color += 1 }
+                    g.seats[i] = Seat { who: .Bot, look: color, locked: true }
+                    color += 1
+                }
+            }
+            g.roster = if g.public_guests > 0 { (2u64 << g.public_guests) - 1 } else { people }
         }
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
-            for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = g.seats[i].who == .Human }
+            for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = g.seats[i].who != .Nobody }
             g.go(.Arenas)
             g.demo.watch(0.0)
             g.guest = stage.input.pad.just_pressed(252)
@@ -394,7 +408,6 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         }
         if stage.input.pad.just_pressed(249) {
             g.go(.Multiplayer)
-            g.roster = packet(stage.input, 229, 8)
             g.lobby_seat = packet(stage.input, 237, 4)
             return
         }
@@ -758,6 +771,15 @@ impl playlet.App for Game {
         let elapsed = stage.dt.min(0.1)
         let dt = elapsed.to_f32()
         app.time += dt
+        if app.online() && app.public_guests > 0 && stage.input.pad.just_pressed(249) {
+            app.player = 8
+            app.guest = false
+            app.live = false
+            app.arena = 7
+            app.previous = [0; 8]
+            app.selecting = [false; 8]
+            app.go(.Multiplayer)
+        }
         let sample = app.online() && !stage.input.pad.just_pressed(253)
         let mask = if sample { app.sample(stage) } else { 0u64 }
         if sample && app.screen == .Keys && !app.guest {
@@ -805,7 +827,9 @@ impl playlet.App for Game {
         }
         if app.online() && advance {
             let s = app.play.now
-            let state = if app.screen == .Join || app.screen == .Arenas {
+            let state = if app.public_guests > 0 && (app.screen == .Result || app.screen == .Join) {
+                "quick-end"
+            } else if app.screen == .Join || app.screen == .Arenas {
                 let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }
                 for seat in app.seats {
                     if seat.who == .Human { summary.push(",${if seat.oni { seat.look + LOOKS } else { seat.look }}${if seat.locked { 1i32 } else { 0 }}") }
