@@ -9,15 +9,14 @@ if (asked.has("keep")) canvas.dataset.keep = "yes";
 const room = /^#(host|guest)=([a-f0-9-]{36})$/.exec(location.hash);
 try {
   let game = null;
-  if (room?.[1] !== "guest") {
-    if (!room) watchPads((...words) => game?.tell(...words));
-    game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: Number(asked.get("chance") ?? 0) });
-    window.game = game;
-    canvas.focus();
-  }
+  if (!room) watchPads((...words) => game?.tell(...words));
+  game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
+  if (room) game.pause(true);
+  window.game = game;
+  canvas.focus();
   if (room) {
     const { connect } = await import("./lan.js");
-    connect(room[2], canvas, word, game);
+    connect(room[2], canvas, word, game, room[1] === "host");
   } else word.remove();
 } catch (error) {
   console.error(error);

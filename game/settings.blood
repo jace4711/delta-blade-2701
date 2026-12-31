@@ -74,14 +74,14 @@ fn number(text: str) -> i32 {
 
 /// Which slot already has this key, as (set, slot). Up and jump of one player may share a key.
 fn Settings.taken(s: Settings, set: u64, slot: u64, key: u16) -> Option<(u64, u64)> {
-    for i in 0..3u64 {
-        // Gamepad buttons and keys have nothing to do with each other.
-        if (i == 2) != (set == 2) { continue }
-        for k in 0..SLOTS {
-            if s.binds[i][k] != key || (i == set && k == slot) { continue }
-            if i == set && ((k == 2 && (slot == SLOT_JUMP || slot == SLOT_JUMP_TOO)) || (slot == 2 && (k == SLOT_JUMP || k == SLOT_JUMP_TOO))) { continue }
-            return .Some((i, k))
-        }
+    let slots = [0u64, 1, 2, 3, 4, 5, 6, 7]
+    let start = if set == 2 { 2u64 } else { 0u64 }
+    let end = if set == 2 { 3u64 } else { 2u64 }
+    for i in start..end {
+        if std.slice.find_index(slots, { k =>
+            let shared = (k == 2 && (slot == SLOT_JUMP || slot == SLOT_JUMP_TOO)) || (slot == 2 && (k == SLOT_JUMP || k == SLOT_JUMP_TOO))
+            s.binds[i][k] == key && (i != set || (k != slot && !shared))
+        }) is .Some(k) { return .Some((i, k)) }
     }
     .None
 }
