@@ -365,12 +365,10 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if set < 2 {
             for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
             // The browser wants these for itself.
-            for k in [playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11] {
-                if got == k {
-                    g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
-                    g.say(NO_SOUND)
-                    return
-                }
+            if std.slice.find_index([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) is .Some(_) {
+                g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
+                g.say(NO_SOUND)
+                return
             }
         } else {
             for d in 2..DEVICES { for b in 0..17u16 { if b != 9 && button(stage.input, d, b, true) { got = b } } }

@@ -145,8 +145,7 @@ fn Play.name(m: Play, i: u64) -> str { if m.bots[i] { "CPU ${i + 1}" } else { "P
 
 /// Who has won how many rounds, along the upper edge.
 fn Play.score(m: Play, mut p: Pen) {
-    let many: f32 = 0.0
-    for r in m.now.robots { if r.here { many += 1.0 } }
+    let many = std.slice.to_vec(m.now.robots).filter({ r => r.here }).len().to_f32()
     let x = WIDE / 2.0 - many * 112.0
     for i in 0..4u64 {
         let r = m.now.robots[i]
