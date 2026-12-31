@@ -601,9 +601,14 @@ fn next_tile(at: u8, n: Nav) -> u8 {
 
 // ---- Every frame ----
 
+fn Pen.debug_keys(mut p: Pen, input: playlet.Input) {
+    if input.keys.just_pressed(playlet.key.F2) { p.hitboxes = !p.hitboxes }
+}
+
 impl playlet.App for Game {
     fn frame(mut app: Game, mut stage: playlet.Stage) {
         let server = stage.input.pad.just_pressed(254)
+        if !server { app.pen.debug_keys(stage.input) }
         if stage.fresh && !server {
             app.pen.load(mut stage.frame)
             load_sounds(mut stage.frame)
@@ -792,4 +797,21 @@ test "mouse selects a scaled menu row once and leaves keyboard navigation alone"
     stage.input.next_frame()
     g.press(mut stage)
     assert g.line == 0
+}
+
+test "hitboxes toggle once per F2 press" {
+    let p = Pen.new()
+    let input = playlet.Input.new()
+    assert !p.hitboxes
+    input.keys.press(playlet.key.F2)
+    p.debug_keys(input)
+    assert p.hitboxes
+    input.next_frame()
+    p.debug_keys(input)
+    assert p.hitboxes
+    input.keys.release(playlet.key.F2)
+    input.next_frame()
+    input.keys.press(playlet.key.F2)
+    p.debug_keys(input)
+    assert !p.hitboxes
 }
