@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { room } from "./lan.mjs";
 import { serve } from "./serve.mjs";
+import { timeline } from "../web/rollback.js";
 
 test("a room pairs one guest with the host and closes both streams together", { timeout: 5000 }, async (t) => {
   const server = await serve("web", 0, "127.0.0.1", room("host", "guest", undefined, ["https://game.test/#guest=guest"]));
@@ -58,4 +59,47 @@ test("only a paired room receives short-lived ICE credentials", async (t) => {
     assert.ok(!value.includes("private"));
   }
   assert.equal(mock.mock.callCount(), 1);
+});
+
+test("both seats confirm identical inputs after a full prediction window and a burst", () => {
+  function seat(host) {
+    const match = timeline(host), outgoing = [], confirmed = [], buttons = new Set();
+    const read = (base, width) => Array.from({ length: width }, (_, i) => Number(buttons.has(base + i)) << i)
+      .reduce((mask, value) => mask | value, 0);
+    const game = {
+      tell(op, code) { buttons.add(code); },
+      frame() {
+        if (buttons.has(32)) {
+          if (!confirmed.length) {
+            assert.equal(read(224, 5), 21);
+            assert.equal(read(192, 32), 0);
+          }
+          confirmed.push([read(33, 7), read(49, 7)]);
+        }
+        buttons.clear();
+      },
+    };
+    const tick = input => match.tick(game, () => input, data => outgoing.push(JSON.parse(data)));
+    return { match, tick, outgoing, confirmed };
+  }
+  const blue = seat(true), orange = seat(false);
+  assert(!blue.match.receive([0, 256, 0]));
+  assert(!orange.match.receive([1, 0, 0]));
+  const expected = [];
+  for (let i = 0; i < 12; i++) {
+    blue.tick((5 << 16) | i);
+    orange.tick(64 - i);
+    expected.push([i, 64 - i]);
+  }
+  for (const [a, b] of [[blue, orange], [orange, blue]]) {
+    assert(a.match.blocked);
+    for (const packet of b.outgoing) assert(a.match.receive(packet));
+    assert(!a.match.receive(b.outgoing[0]));
+    assert(!a.match.blocked);
+  }
+  for (const peer of [blue, orange]) {
+    peer.tick(0);
+    assert.deepEqual(peer.confirmed, expected);
+    assert.equal(peer.outgoing.length, 13);
+  }
 });
