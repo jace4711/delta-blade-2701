@@ -17,7 +17,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
-- (nobody)
+- 2026-12-31, Jace's AI: a much stronger Impossible that looks ahead with `sim.step`. Files: `bots/`, `headless/`, `tools/rate.mjs`, `game/rating.blood`. The other levels stay as they are.
 
 ## Questions
 
