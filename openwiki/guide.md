@@ -55,10 +55,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:37:48.943Z" }
+generated: { by: "codex", at: "2026-12-31T07:41:24.685Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:37:48.943Z
+    at: 2026-12-31T07:41:24.685Z
 ---
 
 # Delta Blade 2701
@@ -102,6 +102,11 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
+
+Refresh the same tab to return to the current screen with your selection intact.
+Local fights resume with the same positions and score. During a replay, refresh skips
+to the live match. Opening the game in a new tab starts at the title screen.
+Online rooms use their own reconnection flow.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
 Chrome and Edge allow. The other places are for bots. The small arenas are best for two to four robots

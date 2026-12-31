@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b0462b463ba2fc776ef8fdaba29c95cd4fca6f5380aa05134560d03878e1ec7a",
+  "pageVersion": "sha256:097897090b4c1c9b950dbf2eef01ef383b7f0a781c6c982c6fd6c337de14770a",
   "claims": [
     {
       "id": "claim_6e553b72345d4eb89aa20f2f0b73278d",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:1396948778dc173b0e02cec655c599c9f2b2a1f9f5c823a6f59de097c9b01a1b"
+          "version": "repo-file-v1:sha256:0f297a82ff634cd66bffb5ed1f73e23ea903329a88967ddfeef9721710f01853"
         }
       ]
     },
@@ -45,7 +45,7 @@
           "version": "repo-lines-v1:sha256:632487e3b161a09fe6373c8e2ccb1249c94851b7f1cfe6d6a914a9a540e943c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFkNDEyYWYyZTBmYzI1NzMxY2RiMzEwNmE5MzcyNGU2M2FiOWI1ODgxNTg5MTZjZjMxMzM2NzY3YjQyMTU3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY4MWI5MThkODI2YTEwNGRkYmI4Y2JkZWQ2Y2I1ZDdlYjQwMzBiYjQ4NDczMTcwYTM3NTQ2YzRiODUwNjViNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJhYWVmMDkyNjU2ZTMzZDg5MWY4YTcwNTRkZWU0MmQ2YjdlMGVlNTBkYmI5ZWVkZTIyNzZkMDhiZWI5NjVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAyZTkxZTdjM2RkZGJkOWViZmQzOWIyYzY5YjhkZmYwYTk3NjUyNDAzNDdkZjEyYjdlN2VjODljMjI1Yjg4NyJ9"
         },
         {
-          "resource": "repo://tools/build.mjs#L48-L50",
+          "resource": "repo://tools/build.mjs#L51-L53",
           "version": "repo-lines-v1:sha256:b04f4fd518cbecbb7023429e674614d3aa63bbca693110c6e41998aee6fd251f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1Y2EzYmQyODdiNDNlMDhmY2NkZTk5NzZlZmM1NjFlNzUyZjZkMGI3MDFlNGRhOGVlM2IzNjZmZDljZmNjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRmMzhhMWJiZTNkYzdkMzhiZmY0NWVkNzBiMzI2MDI3Zjk5MDg1YTA5MTVmZjE1Mjg3ZDA4Y2RmYTBmOGQ5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliZTIzMzcwNDA2N2M2MDQ1ZDljZWUwMTAzNGE1ZDI5MzA1YjNmYWU4Njk1MTQxNzYxODQ1Yjg2YWY1YWE2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA3ZGY0ZDlmODdhZjY5ZDRkZjM5M2NmNzcwYTFjZWMzZWQyNTM3ZTM0YzkwYWY1MDlkODMzMDZkMTU4NTA4MyJ9"
         }
       ]
@@ -53,6 +53,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T07:37:48.943Z"
+    "at": "2026-12-31T07:41:24.685Z"
   }
 }
