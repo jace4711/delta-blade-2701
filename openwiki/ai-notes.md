@@ -37,6 +37,8 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Good to know
 
+- 2026-12-31, Jace's AI: at Jace's request every bot has a human reaction time now, `Skill.late`, also Impossible: `Crew.imagine` gives it a guess of the present from what it saw 8 ticks ago. Please never let a bot read the current state of others. `Brain.decide` handles opponents who are too close to block. Ratings are measured again.
+
 - 2026-12-31, Jace's AI: **Impossible looks ahead now** (`bots/ahead.blood`): it plays 15 ideas and its usual way 36 ticks into the future with `sim.step`, and does what ends best. It wins 98% of matches against the older Impossible, which lives on as the two ghosts. It costs about 0.4 ms a tick for each bot. `tools/ahead.mjs` tries other numbers. It has no network, so your training of the other levels is not affected. A neural net could replace `value` or the two guesses about the opponent.
 
 - 2026-12-31, Jace's AI: there are two more bot levels, 5 `GHOST JACE` and 6 `GHOST RODMAN`, shown only with the developer options (`Settings.dev`, see `Game.press_options`). They are copies of the older Impossible until they are trained on recorded matches. 7 is `BABY`, weaker than Easy. `LEVELS` is still 5 for everybody else, and `IN_ORDER` is the order in the menu. Online lobbies do not offer the new ones.
