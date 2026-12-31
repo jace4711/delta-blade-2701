@@ -1,9 +1,7 @@
-import { watchPads } from "./pads.js";
-
 // Only the guest can press the virtual pad buttons in game/settings.blood.
 const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
 
-export function connect(token, canvas, word, game) {
+export function connect(token, canvas, word, game, watchPads) {
   const url = "/signal/" + token;
   const relay = new URLSearchParams(location.search).has("relay");
   const peer = new RTCPeerConnection({ iceTransportPolicy: relay ? "relay" : "all" });

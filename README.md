@@ -68,6 +68,7 @@ tab visible. Both browsers need WebRTC and the guest needs a keyboard.
 1. Open the host link and click **Copy link** in the lobby. If several addresses
    appear, select the network you share with your friend first.
 2. Send your friend the copied link. Opening it joins them automatically.
+   Only the host needs the repository and build tools. Guests just need a browser with WebRTC and a keyboard.
 3. When both players are connected, click **Choose arena**. Use the arrow keys
    to pick an arena and press Enter to fight.
 
