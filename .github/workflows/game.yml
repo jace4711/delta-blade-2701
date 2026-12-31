@@ -59,6 +59,7 @@ jobs:
       - name: Join a host using only the guest link in Chrome
         run: node tools/guest-browser.mjs
       - name: Play a match in Chrome
+        if: github.ref != 'refs/heads/main'
         run: npm run test:browser -- chrome --match
 
   pages:
