@@ -1,5 +1,5 @@
 /// Where the moving parts of an arena are, and what stops a robot or a sword.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 /// Where a platform is at a time.
 pub fn Mover.at(m: Mover, clock: i32) -> Rect {

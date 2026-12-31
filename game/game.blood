@@ -1,5 +1,5 @@
 /// The game around the matches: which screen is shown, and what the buttons do there.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 @derive(Copy, Eq)
 pub enum Screen { Title, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
@@ -63,7 +63,7 @@ pub fn Game.new() -> Game {
 }
 
 fn demo_play(seed: u64, arena: u8) -> Play {
-    Play.new(brawl.sim.Setup { arena, here: [true; 4], goal: 9, seed }, [true; 4], [2, 1, 2, 1], [0, 1, 2, 3])
+    Play.new(delta_blade_2701.sim.Setup { arena, here: [true; 4], goal: 9, seed }, [true; 4], [2, 1, 2, 1], [0, 1, 2, 3])
 }
 
 fn Game.go(mut g: Game, to: Screen) {
@@ -150,9 +150,9 @@ fn Game.begin(mut g: Game) {
         levels[i] = s.level
         looks[i] = s.look
     }
-    let arena = if g.arena < brawl.sim.ARENAS { g.arena } else { g.luck.below(brawl.sim.ARENAS.to_u64()).to_u8() }
+    let arena = if g.arena < delta_blade_2701.sim.ARENAS { g.arena } else { g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
-    g.play = Play.new(brawl.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
     g.live = true
     g.go(.Fight)
 }
@@ -185,7 +185,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         }
         .Join => g.press_join(stage.input, n),
         .Arenas => {
-            let many = brawl.sim.ARENAS + 1
+            let many = delta_blade_2701.sim.ARENAS + 1
             if n.left { g.arena = (g.arena + many - 1) % many }
             if n.right { g.arena = (g.arena + 1) % many }
             // Two rows: three above and two below.
@@ -278,7 +278,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
             // Nobody, easy, medium, hard, and round again.
-            let many = brawl.bots.LEVELS + 1
+            let many = delta_blade_2701.bots.LEVELS + 1
             g.spare = false
             let at: u8 = if s.who == .Nobody { 0 } else { s.level + 1 }
             let to = (at + (if n.down { 1 } else { many - 1 })) % many

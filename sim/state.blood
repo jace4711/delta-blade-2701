@@ -1,7 +1,7 @@
 /// What there is in a match. A `State` is a plain value: a copy of it is a complete save.
 ///
 /// Places and speeds are whole numbers: 256 of them are one unit, and speeds are per tick.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 /// How many parts a unit has.
 pub const UNIT: i32 = 256

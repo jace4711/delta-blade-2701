@@ -1,6 +1,6 @@
 /// Every rule of the game, one by one. Most tests put robots on the free floor in the middle of the
 /// Foundry, where nothing is in the way.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 const FLOOR: i32 = 328
 

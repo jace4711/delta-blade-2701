@@ -7,14 +7,14 @@ import { root, wasm } from "./common.mjs";
 const many = Number(process.argv[2] ?? 1000);
 mkdirSync(join(root, "build"), { recursive: true });
 const file = join("build", "headless.wasm");
-wasm("brawl.headless", file);
+wasm("delta_blade_2701.headless", file);
 const { instance } = await WebAssembly.instantiate(readFileSync(join(root, file)), {});
 const w = instance.exports;
 w.__wasm_call_ctors?.();
 const data = w.blood_alloc(16, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
 function call(op, seed, bytes) {
   new Uint8Array(w.memory.buffer, data, 7).set(bytes);
-  return Number(w.brawl(op, BigInt(seed), data, 7, out, 256));
+  return Number(w.delta_blade_2701(op, BigInt(seed), data, 7, out, 256));
 }
 
 const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor"];

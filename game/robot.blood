@@ -1,5 +1,5 @@
 /// Draws a robot: where its parts are in each move.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 /// How a robot is drawn. Places are pixels of the picture, from the top left corner of its body.
 @derive(Copy)
@@ -29,7 +29,7 @@ pub struct Pose {
 }
 
 /// How a robot of the match looks now. `part` is how much of the next tick has passed.
-pub fn pose_of(r: brawl.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f32) -> Pose {
+pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f32) -> Pose {
     let p = Pose { x, y, look, time, side: r.facing.to_f32(), armed: r.armed }
     let vx = r.vx.to_f32() / 256.0 * p.side
     let t = r.act_tick.to_f32() + part
@@ -60,7 +60,7 @@ pub fn pose_of(r: brawl.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f3
     if r.jet { p.flame = 1.0 }
     match r.act {
         .Slash => {
-            let (wind, act) = (brawl.sim.tune.SLASH_WINDUP.to_f32(), brawl.sim.tune.SLASH_ACTIVE.to_f32())
+            let (wind, act) = (delta_blade_2701.sim.tune.SLASH_WINDUP.to_f32(), delta_blade_2701.sim.tune.SLASH_ACTIVE.to_f32())
             if t < wind {
                 let k = (t + 1.0) / (wind + 1.0)
                 p.arm = -0.5 - 2.3 * k
@@ -72,7 +72,7 @@ pub fn pose_of(r: brawl.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f3
                 p.sword = -2.0 + 2.6 * k
                 p.lean += 4.0
             } else {
-                let k = (t - wind - act) / brawl.sim.tune.SLASH_RECOVERY.to_f32()
+                let k = (t - wind - act) / delta_blade_2701.sim.tune.SLASH_RECOVERY.to_f32()
                 p.arm = -0.7 + 0.2 * k
                 p.sword = 0.6 - 1.5 * k * k
                 p.lean += 4.0 * (1.0 - k)
@@ -80,7 +80,7 @@ pub fn pose_of(r: brawl.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f3
             p.back = 1.0
         }
         .Throw | .Star => {
-            let wind = if r.act == .Throw { brawl.sim.tune.THROW_WINDUP.to_f32() } else { brawl.sim.tune.STAR_WINDUP.to_f32() }
+            let wind = if r.act == .Throw { delta_blade_2701.sim.tune.THROW_WINDUP.to_f32() } else { delta_blade_2701.sim.tune.STAR_WINDUP.to_f32() }
             // Where the arm points when it lets go.
             let aim = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32() * p.side)
             if t < wind {
@@ -103,7 +103,7 @@ pub fn pose_of(r: brawl.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f3
                 p.leg_b = 0.9
                 p.lift_a = 9.0
                 p.lift_b = 9.0
-                if t < brawl.sim.tune.PLUNGE_WINDUP.to_f32() { p.arm = -2.6 }
+                if t < delta_blade_2701.sim.tune.PLUNGE_WINDUP.to_f32() { p.arm = -2.6 }
             } else {
                 p.bob = -5.0 * (1.0 - t / 24.0).max(0.0)
                 p.leg_a = -0.5

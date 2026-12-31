@@ -1,5 +1,5 @@
 /// What the players can change, and how it is kept for the next time.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 /// The devices: 0 and 1 share the keyboard, and 2 to 5 are gamepads.
 pub const DEVICES: u8 = 6
@@ -110,7 +110,7 @@ fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
     }
     out
 }
-fn slot_bit(k: u64) -> u8 { match k { 0 => brawl.sim.LEFT, 1 => brawl.sim.RIGHT, 2 => brawl.sim.UP, 3 => brawl.sim.DOWN, 4 | 5 => brawl.sim.JUMP, 6 => brawl.sim.ATTACK, _ => brawl.sim.THROW } }
+fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
 
 fn key_name(set: u64, k: u16) -> str {
     if k == NOTHING { return "-" }
@@ -168,10 +168,10 @@ test "keys and gamepads give the same input" {
     input.keys.press(playlet.key.A)
     input.keys.press(playlet.key.W)
     input.keys.press(playlet.key.K)
-    assert s.press(input, 0) == brawl.sim.LEFT | brawl.sim.UP | brawl.sim.JUMP
-    assert s.press(input, 1) == brawl.sim.ATTACK
+    assert s.press(input, 0) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.UP | delta_blade_2701.sim.JUMP
+    assert s.press(input, 1) == delta_blade_2701.sim.ATTACK
     // The stick of the second gamepad to the left, and A.
     input.pad.press(96 + 20)
     input.pad.press(96)
-    assert s.press(input, 3) == brawl.sim.LEFT | brawl.sim.JUMP && s.press(input, 2) == 0
+    assert s.press(input, 3) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.JUMP && s.press(input, 2) == 0
 }

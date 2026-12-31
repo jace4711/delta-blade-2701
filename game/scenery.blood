@@ -1,5 +1,5 @@
 /// Draws the arenas: the background, what is solid, the platforms and the beams.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 /// The colours of an arena: the sky from top to bottom, what is far away, and what is solid.
 @derive(Copy)
@@ -109,12 +109,12 @@ fn block(mut p: Pen, o: Place, t: Theme, x: f32, y: f32, w: f32, h: f32) {
 /// The solid parts. `clock` is the time of the fight, and `part` how much of the next tick has passed.
 fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
     let t = theme(arena)
-    for i in 0..brawl.sim.solid_count(arena) {
-        let r = brawl.sim.solid(arena, i)
+    for i in 0..delta_blade_2701.sim.solid_count(arena) {
+        let r = delta_blade_2701.sim.solid(arena, i)
         block(mut p, o, t, r.x.to_f32() * 2.0, r.y.to_f32() * 2.0, r.w.to_f32() * 2.0, r.h.to_f32() * 2.0)
     }
-    for i in 0..brawl.sim.mover_count(arena) {
-        let m = brawl.sim.mover(i)
+    for i in 0..delta_blade_2701.sim.mover_count(arena) {
+        let m = delta_blade_2701.sim.mover(i)
         let (a, b) = (m.at(clock), m.at(clock + 1))
         let x = (a.x.to_f32() + (b.x - a.x).to_f32() * part) / 128.0
         let y = (a.y.to_f32() + (b.y - a.y).to_f32() * part) / 128.0
@@ -128,8 +128,8 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
 
 /// The beams: a frame that is always there, a warning, and the beam itself.
 fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
-    for i in 0..brawl.sim.hazard_count(arena) {
-        let h = brawl.sim.hazard(i)
+    for i in 0..delta_blade_2701.sim.hazard_count(arena) {
+        let h = delta_blade_2701.sim.hazard(i)
         let (x, y, w, tall) = (h.area.x.to_f32() * 2.0, h.area.y.to_f32() * 2.0, h.area.w.to_f32() * 2.0, h.area.h.to_f32() * 2.0)
         let (now, since) = h.at(clock)
         let t = since.to_f32() + part
@@ -164,8 +164,8 @@ fn miniature(mut p: Pen, x: f32, y: f32, k: f32, arena: u8, time: f32) {
     let o = Place { x, y, k }
     p.inside(x, y, WIDE * k, HIGH * k)
     backdrop(mut p, o, arena, time)
-    for i in 0..brawl.sim.hazard_count(arena) {
-        let h = brawl.sim.hazard(i).area
+    for i in 0..delta_blade_2701.sim.hazard_count(arena) {
+        let h = delta_blade_2701.sim.hazard(i).area
         o.rect(mut p, RECT, h.x.to_f32() * 2.0, h.y.to_f32() * 2.0, h.w.to_f32() * 2.0, h.h.to_f32() * 2.0, 0xff4060, 0.3 + sin(time * 0.06) * 0.12, 0.0, 0.0)
     }
     stage_set(mut p, o, arena, time.to_i32(), 0.0)

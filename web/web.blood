@@ -1,7 +1,7 @@
-namespace brawl.web
+namespace delta_blade_2701.web
 
 /// The page calls this for everything; `playlet.web` says what `op` can be.
 @export("playlet")
 pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
-    playlet.web.serve<brawl.game.Game>({ => brawl.game.Game.new() }, op, handle, data, mut out)
+    playlet.web.serve<delta_blade_2701.game.Game>({ => delta_blade_2701.game.Game.new() }, op, handle, data, mut out)
 }

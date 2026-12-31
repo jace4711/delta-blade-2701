@@ -14,7 +14,7 @@ export const tools = join(root, ".tools");
 export const versions = { blood: "0.0.28", llvm: "23.1.7", binaryen: "129" };
 
 if (process.platform !== "win32" || process.arch !== "x64") {
-  console.error("This setup script is for 64-bit Windows. On Linux, use Playlet's tools/install.sh (see README).");
+  console.error("This setup script is for 64-bit Windows. On other platforms, provide the build tools on PATH.");
   process.exit(1);
 }
 if (!zlib.createZstdDecompress) {

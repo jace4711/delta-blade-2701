@@ -1,6 +1,6 @@
 /// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
 /// parts can fly apart. Nothing here comes from another game.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 /// What tells the four looks apart: a colour, and always a shape too.
 pub const LOOKS: u8 = 4

@@ -1,5 +1,5 @@
 /// Draws the screens around the matches.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 const INK: u32 = 0xe6ecff
 const DIM: u32 = 0x8f9cc4
@@ -51,17 +51,18 @@ fn Game.foot(mut g: Game, text: str) { g.pen.mid(text, WIDE / 2.0, 688.0, 1.0, D
 
 fn Game.draw_title(mut g: Game) {
     let size: f32 = 9.0
-    let w = wide(TITLE, size)
+    let name = TITLE.upper()
+    let w = wide(name, size)
     let y = 120.0 + sin(g.time * 1.6) * 5.0
     g.pen.rect(0.0, 112.0, WIDE, 160.0, 0x070a16, 0.55)
     g.pen.rect(0.0, 112.0, WIDE, 4.0, look_color(0), 0.9)
     g.pen.rect(0.0, 268.0, WIDE, 4.0, look_color(1), 0.9)
     // Each letter in the colour of a robot, with a dark edge.
-    for i in 0..TITLE.len() {
+    for i in 0..name.len() {
         let x = WIDE / 2.0 - w / 2.0 + i.to_f32() * 8.0 * size
         let hop = (sin(g.time * 2.4 - i.to_f32() * 0.5) - 0.8).max(0.0) * 30.0
-        g.pen.text(TITLE[i..i + 1], x + 7.0, y + 7.0 - hop, size, 0x05060c, 0.9)
-        g.pen.text(TITLE[i..i + 1], x, y - hop, size, look_color((i % 4).to_u8()), 1.0)
+        g.pen.text(name[i..i + 1], x + 7.0, y + 7.0 - hop, size, 0x05060c, 0.9)
+        g.pen.text(name[i..i + 1], x, y - hop, size, look_color((i % 4).to_u8()), 1.0)
     }
     g.pen.mid("ONE HIT. LAST ROBOT STANDING.", WIDE / 2.0, 292.0, 2.0, INK, 1.0)
     g.pen.panel(460.0, 376.0, 360.0, 196.0, 0x4a5a94, 0.92)
@@ -112,7 +113,7 @@ fn Game.draw_join(mut g: Game) {
             }
             .Bot => {
                 g.pen.mid("BOT", x + 141.0, 412.0, 2.0, 0xffffff, 1.0)
-                g.pen.mid(brawl.bots.level_name(s.level), x + 141.0, 450.0, 1.0, match s.level { 0 => 0x7fe39a, 1 => GOLD, _ => 0xff7a6a }, 1.0)
+                g.pen.mid(delta_blade_2701.bots.level_name(s.level), x + 141.0, 450.0, 1.0, match s.level { 0 => 0x7fe39a, 1 => GOLD, _ => 0xff7a6a }, 1.0)
                 if on { g.pen.mid("UP / DOWN: LEVEL", x + 141.0, 482.0, 1.0, GOLD, 1.0) }
             }
         }
@@ -127,17 +128,17 @@ fn Game.draw_join(mut g: Game) {
 
 fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
-    for i in 0..brawl.sim.ARENAS + 1 {
+    for i in 0..delta_blade_2701.sim.ARENAS + 1 {
         let (x, y) = if i < 3 { (52.0 + i.to_f32() * 400.0, 112.0f32) } else { (252.0 + (i - 3).to_f32() * 400.0, 392.0f32) }
         let on = i == g.arena
         if on { g.pen.rect(x - 7.0, y - 7.0, 390.0, 268.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
         g.pen.rect(x, y, 376.0, 254.0, 0x10162a, 1.0)
-        if i < brawl.sim.ARENAS { miniature(mut g.pen, x + 4.0, y + 4.0, 368.0 / WIDE, i, if on { g.time * 60.0 } else { 0.0 }) } else {
+        if i < delta_blade_2701.sim.ARENAS { miniature(mut g.pen, x + 4.0, y + 4.0, 368.0 / WIDE, i, if on { g.time * 60.0 } else { 0.0 }) } else {
             g.pen.rect(x + 4.0, y + 4.0, 368.0, 207.0, 0x1a2344, 1.0)
             for k in 0..4u8 { g.pen.badge(k, x + 80.0 + k.to_f32() * 72.0, y + 108.0 + sin(g.time * 4.0 + k.to_f32()) * 10.0, 40.0, 1.0) }
         }
-        g.pen.bold(if i < brawl.sim.ARENAS { brawl.sim.arena_name(i) } else { "SURPRISE ME" }, x + 10.0, y + 212.0, 1.0, if on { GOLD } else { INK }, 1.0)
-        g.pen.text(if i < brawl.sim.ARENAS { brawl.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 10.0, y + 231.0, 1.0, DIM, 1.0)
+        g.pen.bold(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 10.0, y + 212.0, 1.0, if on { GOLD } else { INK }, 1.0)
+        g.pen.text(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 10.0, y + 231.0, 1.0, DIM, 1.0)
     }
     g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK")
 }
@@ -243,7 +244,7 @@ fn Game.draw_help(mut g: Game) {
         let (x, y) = (40.0 + (i % 2).to_f32() * 604.0, 122.0 + (i / 2).to_f32() * 136.0)
         g.pen.panel(x, y, 596.0, 128.0, 0x36426c, 0.97)
         let p = Pose { x: x + 48.0, y: y + 40.0, look: (i % 4).to_u8(), time: g.time, scale: 1.25 }
-        let r = brawl.sim.Robot { here: true, alive: true, armed: true, grounded: true, act_tick: (t * 0.5).to_i32() }
+        let r = delta_blade_2701.sim.Robot { here: true, alive: true, armed: true, grounded: true, act_tick: (t * 0.5).to_i32() }
         let show = r
         match i {
             0 => {

@@ -2,7 +2,7 @@
 ///
 /// Lengths are in units: the arena is 640 wide and 360 high. Speeds are units per second. Times are
 /// ticks, and there are always 60 ticks in a second.
-namespace brawl.sim.tune
+namespace delta_blade_2701.sim.tune
 
 // ---- Sizes ----
 pub const ARENA_W: i32 = 640

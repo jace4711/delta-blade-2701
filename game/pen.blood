@@ -1,6 +1,6 @@
 /// Drawing. Everything goes onto a picture of 1280 x 720 first, which is then made as large as fits
 /// into the window. A unit of the arena is two pixels of that picture.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 pub const WIDE: f32 = 1280.0
 pub const HIGH: f32 = 720.0

@@ -3,7 +3,7 @@
 ///
 /// Robots always take their turns from slot 0 to slot 3, and hits are first all found and then all
 /// done, so it is no advantage to be first.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 pub struct Stepped { pub state: State, pub events: Vec<Event> }
 

@@ -2,7 +2,7 @@
 ///
 /// Every field goes through one function, [[State.pass]], both ways, so writing and reading cannot
 /// drift apart. NEXT-SERVER.md describes the layout.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 /// Changes whenever the layout does. Bytes with another version are refused.
 pub const VERSION: u8 = 1

@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "blood": {
+      "commit": "25e5aa21298d3039c9d1423f90fea8884ee4ce3d",
+      "computedHash": "79ff5e3df4acb3406b4028f84810f48324781d84fe49d4b19bee7b92e34fa8fc",
+      "skillPath": "skills/blood/SKILL.md",
+      "source": "anomalyco/blood",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

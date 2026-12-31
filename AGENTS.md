@@ -1,0 +1,56 @@
+# Repository Guidelines
+
+Always use the [Blood skill](.agents/skills/blood/SKILL.md) when working with Blood code.
+
+## Project Structure
+
+Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.
+`workspace.blood` groups the packages. Each package declares its dependencies
+in `package.blood`.
+
+- Put shared simulation logic in `sim/` and robot controllers in `bots/`.
+- Use `game/` for the Playlet frame loop, input handling, and rendering.
+- Keep browser integration in `web/`. It contains the Blood entry point,
+  HTML template, JavaScript gamepad support, and SVG icon.
+- Use `headless/` for execution without a browser and `tools/` for Node scripts.
+
+## Build and Run
+
+Always use the project’s Nix dev shell for builds and tests when one is
+available for your platform.
+
+On Apple Silicon Macs, run `nix develop` for Node.js 24, Blood, and the
+WebAssembly tools. Elsewhere, use Node.js 24 or newer. On Linux, put the `blood`
+executable on your PATH. Run commands from the repository root.
+
+- `npm run build` fetches Blood packages, compiles `delta_blade_2701.web` to WebAssembly,
+  and copies the browser assets into `build/web/`.
+- `npm start` serves the built game. Open the address printed by the server.
+- `npm test` runs Blood tests using the VM engine.
+
+Rebuild after changing source files or assets. The build replaces
+`build/web/`, so edit the originals and keep generated files out of Git.
+
+## Coding Style
+
+Indent Blood with four spaces. Match namespaces to package names, such as
+`delta_blade_2701.game`. Use PascalCase for types and uppercase names for constants.
+In JavaScript, use two spaces, ES modules, double quotes, semicolons, and
+camelCase functions such as `watchPads`. No formatter or lint script is configured.
+
+## Testing
+
+Write tests beside the Blood code they exercise. Name each test after an
+observable behavior, as in `test "the square goes to the right"` in
+`game/game.blood`. For movement changes, check both normal input and arena
+boundaries. For browser changes, rebuild and verify controls and rendering
+in the browser. No coverage threshold is configured.
+
+## Commits and Pull Requests
+
+Commit and push often.
+
+The initial commit uses an imperative summary. Sign commits and use
+Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
+Use the same format for PR titles. Describe the behavior change, list checks
+run, link relevant issues, and include a screenshot for visible changes.

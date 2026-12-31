@@ -1,5 +1,5 @@
 /// All sounds and both pieces of music. They are calculated when the game starts; there are no files.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 const JUMP_SOUND: u32 = 1
 const LAND_SOUND: u32 = 2
@@ -157,10 +157,10 @@ fn fight_music() -> Vec<f32> {
 }
 
 /// The beams are part of the arena and make no events, so their sounds follow the clock.
-fn beam_noise(now: brawl.sim.State, was: brawl.sim.State, mut f: Fx) {
+fn beam_noise(now: delta_blade_2701.sim.State, was: delta_blade_2701.sim.State, mut f: Fx) {
     if now.clock == was.clock { return }
-    for i in 0..brawl.sim.hazard_count(now.arena) {
-        let h = brawl.sim.hazard(i)
+    for i in 0..delta_blade_2701.sim.hazard_count(now.arena) {
+        let h = delta_blade_2701.sim.hazard(i)
         let (state, since) = h.at(now.clock)
         let x = (h.area.x + h.area.w / 2).to_f32() * 2.0
         if state == .Warning && since % 30 == 0 { f.noise(WARN_SOUND, 0.4, x) }

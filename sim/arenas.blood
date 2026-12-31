@@ -1,6 +1,6 @@
 /// The arenas, as lists of numbers. Everything is in units, from the top left corner; an arena is 640
 /// wide and 360 high. The code that uses these lists is in `arena.blood`.
-namespace brawl.sim
+namespace delta_blade_2701.sim
 
 /// A platform that goes from one place to another and back. A trip takes `ticks`, and it waits `rest`
 /// ticks at each end.

@@ -1,6 +1,6 @@
 /// Sparks, smoke, parts of robots, shaking and sounds: what the events of the match look and sound like.
 /// Nothing here has any influence on the match.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 @derive(Copy, Eq)
 enum Kind { Spark, Smoke, Ring, Part, Trail, Light }
@@ -55,7 +55,7 @@ fn Fx.ring(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bit
 fn Fx.light(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bits.push(Bit { kind: .Light, x, y, vx: 0.0, vy: 0.0, left: ticks, all: ticks, size, color }) }
 
 /// Something happened.
-fn Fx.hear(mut f: Fx, e: brawl.sim.Event, s: brawl.sim.State, looks: [u8; 4]) {
+fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
     let (x, y) = (e.x.to_f32() / 128.0, e.y.to_f32() / 128.0)
     let color = if e.who >= 0 { look_color(looks[e.who.to_u64()]) } else { 0xffffff }
     match e.what {
@@ -130,7 +130,7 @@ fn Fx.hear(mut f: Fx, e: brawl.sim.Event, s: brawl.sim.State, looks: [u8; 4]) {
 }
 
 /// A robot flies apart.
-fn Fx.explode(mut f: Fx, e: brawl.sim.Event, s: brawl.sim.State, looks: [u8; 4]) {
+fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
     let i = e.who.to_u64()
     let look = looks[i]
     let (x, y) = (e.x.to_f32() / 128.0, (e.y.to_f32() / 128.0).min(HIGH - 10.0))
@@ -155,7 +155,7 @@ fn Fx.explode(mut f: Fx, e: brawl.sim.Event, s: brawl.sim.State, looks: [u8; 4])
 }
 
 /// What goes on all the time: flames and traces.
-fn Fx.follow(mut f: Fx, s: brawl.sim.State, looks: [u8; 4]) {
+fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
     for i in 0..4u64 {
         let r = s.robots[i]
         if !r.alive { continue }
@@ -166,7 +166,7 @@ fn Fx.follow(mut f: Fx, s: brawl.sim.State, looks: [u8; 4]) {
             f.bits.push(Bit { kind: .Smoke, x: back + f.any(-4.0, 4.0), y: y + 26.0, vx: f.any(-0.6, 0.6), vy: f.any(2.0, 4.0), left, all: left, size: f.any(5.0, 10.0), color: 0xffa050 })
             if s.clock % 7 == 0 { f.noise(JET_SOUND, 0.16, x) }
         }
-        if r.act == .Plunge && r.act_tick >= brawl.sim.tune.PLUNGE_WINDUP { f.bits.push(Bit { kind: .Trail, x, y, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 26.0, color: look_color(looks[i]) }) }
+        if r.act == .Plunge && r.act_tick >= delta_blade_2701.sim.tune.PLUNGE_WINDUP { f.bits.push(Bit { kind: .Trail, x, y, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 26.0, color: look_color(looks[i]) }) }
     }
     for w in s.swords { if w.mode == .Flying { f.bits.push(Bit { kind: .Trail, x: w.x.to_f32() / 128.0, y: w.y.to_f32() / 128.0, vx: 0.0, vy: 0.0, left: 13.0, all: 13.0, size: 17.0, color: if w.owner >= 0 { look_color(looks[w.owner.to_u64()]) } else { 0xffffff } }) } }
     for w in s.stars { if w.on { f.bits.push(Bit { kind: .Trail, x: w.x.to_f32() / 128.0, y: w.y.to_f32() / 128.0, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 10.0, color: if w.owner >= 0 { look_color(looks[w.owner.to_u64()]) } else { 0xffffff } }) } }
@@ -194,7 +194,7 @@ fn Fx.tick(mut f: Fx, arena: u8, clock: i32) {
             .Part => {
                 b.vy += 0.5
                 // Parts lie on what is solid.
-                if brawl.sim.touching(arena, clock, brawl.sim.around((b.x * 128.0).to_i32(), ((b.y + 6.0) * 128.0).to_i32(), 512)).hit {
+                if delta_blade_2701.sim.touching(arena, clock, delta_blade_2701.sim.around((b.x * 128.0).to_i32(), ((b.y + 6.0) * 128.0).to_i32(), 512)).hit {
                     b.y -= b.vy
                     b.vy = if b.vy > 2.0 { -b.vy * 0.4 } else { 0.0 }
                     b.vx *= 0.7

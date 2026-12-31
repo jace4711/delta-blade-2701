@@ -1,6 +1,6 @@
 /// The rules of the game and nothing else: no drawing, sound, keys, browser or clock.
 Package {
-    name: "brawl.sim"
+    name: "delta_blade_2701.sim"
     version: "0.1.0"
     deps: []
     caps: []
