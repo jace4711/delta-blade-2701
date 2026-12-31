@@ -138,11 +138,31 @@ fn meets_soon(s: delta_blade_2701.sim.State, who: u64) -> u8 {
     0
 }
 
+/// How much its usual way counts while it runs to another place or baits somebody.
+const RUN_BONUS: i32 = 60
+/// After so many ticks in one place, every tick more makes staying there worse by so much.
+const STALE_AFTER: i32 = 60
+const STALE: i32 = 4
+
+/// What it costs to still be in the place where it has been for a while.
+fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
+    if b.home <= STALE_AFTER || !r.alive { return 0 }
+    let (x, y) = (r.middle().0 / UNIT, r.middle().1 / UNIT)
+    let away = std.num.min(std.num.max((x - b.home_x).abs(), (y - b.home_y).abs() * PLACE_X / PLACE_Y), PLACE_X)
+    (b.home - STALE_AFTER) * STALE * (PLACE_X + 8 - away) / PLACE_X
+}
+
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
 fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8) -> u8 {
     let w = b.ahead
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
+    // It has been here for too long: no more plans, it goes. Its usual way still blocks and attacks.
+    if b.home > RESTLESS + 5 {
+        b.idea = 255
+        b.was = usual
+        return usual
+    }
     if (s.tick + who.to_u32()) % w[11].to_u32() != 0 {
         // It keeps to the idea, or to its usual way.
         b.was = if b.idea == 255 { usual } else { b.idea }
@@ -164,7 +184,8 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
         let (hold, press) = if own { (usual & ~(ATTACK | THROW), usual & (ATTACK | THROW)) } else { (turned(IDEAS[n].0, right), IDEAS[n].1) }
         // An attack goes where it looks, so it has to turn to the opponent first.
         let start = if own { usual } else if press != 0 && hold & DOWN == 0 { (hold & ~(LEFT | RIGHT)) | press | turned(RIGHT, right) } else { hold | press }
-        let sum: i32 = if own { w[12] } else { 0 }
+        // While it runs somewhere, its usual way knows where to.
+        let sum: i32 = if own { w[12] + (if b.run > 0 { RUN_BONUS } else { 0 }) } else { 0 }
         let results: [i32; 3] = [0; 3]
         for guess in 0..(if threat { 3u64 } else { 2u64 }) {
             let t = s
@@ -184,7 +205,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                 t = delta_blade_2701.sim.step(t, all).state
                 left -= 1
             }
-            results[guess] = value(t, who, foe, left, w)
+            results[guess] = value(t, who, foe, left, w) - b.stale(t.robots[who])
         }
         sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
         if sum > best {
