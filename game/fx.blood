@@ -10,7 +10,7 @@ struct Bit {
     kind: Kind, x: f32, y: f32, vx: f32, vy: f32, left: f32, all: f32, size: f32, color: u32
     turn: f32 = 0.0
     spin: f32 = 0.0
-    /// Which part of which robot: head, body, leg, arm or jetpack.
+    /// Which part of which robot: head, body, leg, arm or sash.
     part: u8 = 0
     look: u8 = 0
 }

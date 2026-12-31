@@ -11,169 +11,174 @@ pub struct Pose {
     /// Seconds, for whatever goes on by itself.
     pub time: f32 = 0.0
     pub scale: f32 = 1.0
-    pub white: f32 = 0.0
     pub a: f32 = 1.0
-    /// Angles; 0 hangs down, and negative ones go forward and up.
-    pub arm: f32 = -0.5
-    pub back: f32 = 0.5
-    /// The angle of the sword; 0 points forward.
-    pub sword: f32 = -0.9
+    pub arm: f32 = -0.25
+    pub back: f32 = 0.0
+    pub sword: f32 = 1.37
     pub armed: bool = true
-    pub leg_a: f32 = 0.0
-    pub leg_b: f32 = 0.0
-    pub lift_a: f32 = 0.0
-    pub lift_b: f32 = 0.0
+    pub stride: f32 = 0.0
+    pub lift: f32 = 0.0
+    pub air: f32 = 0.0
+    pub low: f32 = 0.0
     pub bob: f32 = 0.0
     pub lean: f32 = 0.0
-    pub flame: f32 = 0.0
+    pub jet: bool = false
 }
 
-/// How a robot of the match looks now. `part` is how much of the next tick has passed.
+/// The simulation moves the whole fighter. Only the joints animate here.
 pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f32, time: f32) -> Pose {
-    let p = Pose { x, y, look, time, side: r.facing.to_f32(), armed: r.armed }
-    let vx = r.vx.to_f32() / 256.0 * p.side
-    let t = r.act_tick.to_f32() + part
-    p.lean = vx * 0.8
-    if r.grounded {
-        if vx.abs() > 0.3 {
-            let step = x / 11.0
-            p.leg_a = sin(step) * 0.75
-            p.leg_b = -sin(step) * 0.75
-            p.lift_a = (cos(step) * p.side).max(0.0) * 4.0
-            p.lift_b = (-cos(step) * p.side).max(0.0) * 4.0
-            p.bob = sin(step * 2.0).abs() * 2.0
-            p.back = sin(step) * 0.8
-            p.arm = -0.6 - sin(step) * 0.25
-        } else {
-            p.bob = sin(time * 4.0) * 0.8 + 0.8
-            p.arm = -0.5 + sin(time * 4.0) * 0.05
+    let p = Pose { x, y, look, time, side: r.facing.to_f32(), armed: r.armed, jet: r.jet }
+    let t = (r.act_tick.to_f32() + part).max(0.0)
+    let wave = sin(time * 4.0)
+    if !r.grounded {
+        p.air = 1.0
+        p.arm = wave * 0.07
+        p.back = wave * 0.08
+        p.sword = -0.92
+        if r.jet {
+            p.lean = 0.18
+            p.arm = 0.05 + 0.12 * wave
+            p.back = 0.22
+        } else if r.rising {
+            p.arm = -0.7
+            p.back = 0.55
         }
+    } else if r.vx.to_f32().abs() > 0.3 * delta_blade_2701.sim.UNIT.to_f32() {
+        let step = x / 11.0
+        p.stride = sin(step)
+        p.lift = cos(step) * p.side
+        p.lean = 0.24
+        p.bob = p.lift.abs() * 2.0
+        p.back = -p.stride * 0.8
+        p.arm = -0.5 + p.stride * 0.72
+        p.sword = -0.5 + p.stride * 0.4
+    } else if r.before & delta_blade_2701.sim.DOWN != 0 && r.act == .Free {
+        p.low = 1.0
+        p.lean = 0.32
+        p.sword = -0.18
+        p.arm = -0.9
     } else {
-        let rise = (r.vy.to_f32() / 256.0 / 5.0).clamp(-1.0, 1.0)
-        p.leg_a = -0.55 + rise * 0.25
-        p.leg_b = 0.45 - rise * 0.2
-        p.lift_a = 4.0 + rise * 2.0
-        p.lift_b = 1.0
-        p.back = 0.9 + rise * 0.6
-        p.arm = -0.8 - rise * 0.4
+        p.bob = wave
+        p.arm = if p.armed { -0.25 + 0.08 * wave } else { -0.5 + 0.18 * wave }
+        p.sword += cos(time * 4.0) * 0.04
+        if !p.armed { p.back = 0.26 - 0.15 * wave }
     }
-    if r.jet { p.flame = 1.0 }
     match r.act {
         .Slash => {
-            let (wind, act) = (delta_blade_2701.sim.tune.SLASH_WINDUP.to_f32(), delta_blade_2701.sim.tune.SLASH_ACTIVE.to_f32())
-            if t < wind {
-                let k = (t + 1.0) / (wind + 1.0)
-                p.arm = -0.5 - 2.3 * k
-                p.sword = -0.9 - 1.5 * k
-                p.lean -= 3.0 * k
-            } else if t < wind + act {
-                let k = ((t - wind) / act * 1.5).min(1.0)
-                p.arm = -2.6 + 1.9 * k
-                p.sword = -2.0 + 2.6 * k
-                p.lean += 4.0
-            } else {
-                let k = (t - wind - act) / delta_blade_2701.sim.tune.SLASH_RECOVERY.to_f32()
-                p.arm = -0.7 + 0.2 * k
-                p.sword = 0.6 - 1.5 * k * k
-                p.lean += 4.0 * (1.0 - k)
-            }
-            p.back = 1.0
+            let wind = delta_blade_2701.sim.tune.SLASH_WINDUP.to_f32()
+            let active = delta_blade_2701.sim.tune.SLASH_ACTIVE.to_f32()
+            let k = if t < wind { t * 3.0 / wind } else if t < wind + active {
+                3.0 + (t - wind) * 3.0 / active
+            } else { 6.0 + (t - wind - active) * 2.0 / delta_blade_2701.sim.tune.SLASH_RECOVERY.to_f32() }
+            let poses: [(f32, f32, f32); 8] = [
+                (-0.25, -0.92, 0.0), (-1.86, -2.3, -0.14), (-2.35, -2.8, -0.24), (-1.55, -0.86, 0.08),
+                (-0.9, -0.12, 0.26), (-0.25, 0.61, 0.32), (-0.08, 0.05, 0.2), (-0.2, -0.65, 0.06),
+            ]
+            let (arm, sword, lean) = poses[k.min(7.0).to_u64()]
+            p.arm = arm
+            p.sword = sword
+            p.lean = lean
+            p.back = 0.63 * sin(k * std.f32.PI / 8.0)
         }
         .Throw | .Star => {
-            let wind = if r.act == .Throw { delta_blade_2701.sim.tune.THROW_WINDUP.to_f32() } else { delta_blade_2701.sim.tune.STAR_WINDUP.to_f32() }
-            // Where the arm points when it lets go.
+            let (wind, recovery) = if r.act == .Throw {
+                (delta_blade_2701.sim.tune.THROW_WINDUP, delta_blade_2701.sim.tune.THROW_RECOVERY)
+            } else { (delta_blade_2701.sim.tune.STAR_WINDUP, delta_blade_2701.sim.tune.STAR_RECOVERY) }
+            let k = if t < wind.to_f32() { t * 4.0 / wind.to_f32() } else { 4.0 + (t - wind.to_f32()) * 4.0 / recovery.to_f32() }
+            let poses: [(f32, f32, f32); 8] = [
+                (-0.25, -0.92, 0.0), (-1.9, -2.15, -0.12), (-2.7, -2.9, -0.21), (-1.7, -0.77, 0.0),
+                (-1.0, 0.0, 0.25), (-0.62, 0.0, 0.29), (-0.35, 0.0, 0.16), (-0.15, 0.0, 0.05),
+            ]
+            let (arm, sword, lean) = poses[k.min(7.0).to_u64()]
             let aim = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32() * p.side)
-            if t < wind {
-                let k = (t + 1.0) / (wind + 1.0)
-                p.arm = aim - std.f32.HALF_PI - 1.7 * k
-                p.sword = aim
-                p.lean -= 4.0 * k
-            } else {
-                p.arm = aim - std.f32.HALF_PI + ((t - wind) / 9.0).min(1.0) * 0.6
-                p.lean += 3.0
-            }
+            p.arm = arm + aim
+            p.sword = sword + aim
+            p.lean = lean
+            p.back = 0.54 * sin(k * std.f32.PI / 8.0)
         }
-        .Plunge | .Landed => {
-            p.arm = -0.25
-            p.sword = std.f32.HALF_PI
-            p.back = -0.4
-            p.lean = 0.0
-            if r.act == .Plunge {
-                p.leg_a = -1.0
-                p.leg_b = 0.9
-                p.lift_a = 9.0
-                p.lift_b = 9.0
-                if t < delta_blade_2701.sim.tune.PLUNGE_WINDUP.to_f32() { p.arm = -2.6 }
-            } else {
-                p.bob = -5.0 * (1.0 - t / 24.0).max(0.0)
-                p.leg_a = -0.5
-                p.leg_b = 0.5
-                p.lift_a = 3.0
-                p.lift_b = 3.0
-            }
+        .Plunge => {
+            let wind = t < delta_blade_2701.sim.tune.PLUNGE_WINDUP.to_f32()
+            p.arm = if wind { -1.25 } else { 0.43 }
+            p.sword = if wind { -0.28 } else { std.f32.HALF_PI }
+            p.back = 0.6
+        }
+        .Landed => {
+            let duration = if r.spent { delta_blade_2701.sim.tune.PLUNGE_HIT } else { delta_blade_2701.sim.tune.PLUNGE_MISS }
+            p.low = (1.0 - t / duration.to_f32()).max(0.0)
+            p.lean = 0.45 * p.low
+            p.arm = -0.25 - 0.65 * p.low
+            p.sword = -0.92 + 0.8 * p.low
         }
         .Recoil => {
-            p.lean = -7.0
-            p.arm = -2.2
-            p.sword = -1.9
-            p.back = -1.6
-            p.leg_a = -0.7
+            let kick = sin(t * std.f32.PI / delta_blade_2701.sim.tune.CLASH_TICKS.to_f32())
+            p.lean = -0.48 * kick
+            p.arm = -0.25 - 1.32 * kick
+            p.back = 0.8 * kick
+            p.sword = -0.92 - 1.65 * kick
         }
         .Free => {}
     }
     p
 }
 
+
 /// One part that turns around a joint. `ox`, `oy` go from the joint to the middle of the part.
 fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32) {
     let (c, n) = (cos(turn), sin(turn))
     let (lx, ly) = (jx + ox * c - oy * n - 16.0, jy + ox * n + oy * c)
-    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale, turn * p.side, p.side < 0.0, p.white, p.a, shade)
+    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
 }
 
 pub fn Pose.draw(p: Pose, mut pen: Pen) {
-    let i = p.look.to_u64()
-    let (head, torso, leg, arm, pack, mark, sword) = (pen.art.heads[i], pen.art.torsos[i], pen.art.legs[i], pen.art.arms[i], pen.art.packs[i], pen.art.emblems[i], pen.art.sword)
-    let up = -p.bob
-    if p.flame > 0.0 {
+    let i = std.num.min(p.look, LOOKS - 1).to_u64()
+    let hip = 23.0 + p.low * 9.0 - p.bob
+    let (c, s) = (cos(p.lean), sin(p.lean))
+    if p.jet {
         let fire = flame_color(p.look)
-        let long = (38.0 + sin(p.time * 61.0) * 9.0) * p.flame
         let k = p.scale
-        pen.glow(p.x + (16.0 - p.side * 12.0) * k, p.y + 50.0 * k, 130.0 * k, fire, 0.7 * p.a)
-        for n in [0.0f32, 1.0] {
-            let fx = p.x + (16.0 + p.side * (-14.0 + n * 6.0)) * k
-            let fy = p.y + (32.0 + up) * k
-            pen.shape(TRIANGLE, fx - 6.0 * k, fy, 12.0 * k, long * k, fire, 0.9 * p.a, std.f32.PI, 0.0)
-            pen.shape(TRIANGLE, fx - 3.5 * k, fy, 7.0 * k, long * 0.72 * k, 0xffffff, p.a, std.f32.PI, 0.0)
-        }
+        let long = (28.0 + sin(p.time * 61.0) * 6.0) * k
+        let fx = p.x + (16.0 - p.side * 10.0) * k
+        let fy = p.y + (hip - 7.0) * k
+        pen.glow(fx, fy + long, 100.0 * k, fire, 0.7 * p.a)
+        pen.shape(TRIANGLE, fx - 5.0 * k, fy, 10.0 * k, long, fire, 0.9 * p.a, std.f32.PI, 0.0)
+        pen.shape(TRIANGLE, fx - 2.5 * k, fy, 5.0 * k, long * 0.72, 0xffffff, p.a, std.f32.PI, 0.0)
     }
-    p.scarf(mut pen, up)
-    p.part(mut pen, arm, 10.0 + p.lean * 0.6, 20.0 + up, p.back, 0.0, 6.0, 0.62)
-    p.part(mut pen, leg, 20.0, 31.0 - p.lift_b, p.leg_b, 0.0, 8.5, 0.72)
-    p.part(mut pen, pack, 5.0 + p.lean * 0.5, 25.0 + up, 0.0, 0.0, 0.0, 1.0)
-    p.part(mut pen, leg, 12.0, 31.0 - p.lift_a, p.leg_a, 0.0, 8.5, 1.0)
-    p.part(mut pen, torso, 16.0 + p.lean * 0.5, 24.0 + up, p.lean * 0.012, 0.0, 0.0, 1.0)
-    p.part(mut pen, mark, 15.0 + p.lean * 0.5, 23.5 + up, p.lean * 0.012, 0.0, 0.0, 1.0)
-    p.part(mut pen, head, 17.0 + p.lean, 9.0 + up * 1.2, p.lean * 0.02, 0.0, 0.0, 1.0)
-    let (jx, jy) = (14.0 + p.lean * 0.6, 21.0 + up)
+    let far = -0.68 * p.stride - 0.6 * p.low - 0.2 * p.air
+    let near = 0.72 * p.stride + 0.85 * p.low + 0.2 * p.air
+    // The floor stays at 48 even while the hips bob or crouch.
+    let knee_y = hip + 4.0 - 5.0 * p.air
+    let far_floor = 48.0 - 12.0 * p.air - p.lift.max(0.0) * 6.0
+    let near_floor = 48.0 - (-p.lift).max(0.0) * 6.0
+    let far_bend = far * 0.85 - 0.55 * p.low + 0.7 * p.air
+    let near_bend = near * 0.6 + 0.45 * p.low
+    p.part(mut pen, pen.art.boots[i], 20.0 - sin(far) * 7.0 - sin(far_bend) * 12.0, far_floor, far_bend, 0.0, -7.0, 1.0)
+    p.part(mut pen, pen.art.knees[i], 20.0, knee_y, far, 3.0, 4.0, 1.0)
+    p.part(mut pen, pen.art.shins[i], 13.0 - sin(near) * 8.0 - sin(near_bend) * 13.0, near_floor, near_bend, 0.0, -7.0, 1.0)
+    p.part(mut pen, pen.art.legs[i], 13.0, hip + 4.0, near, 0.0, 3.5, 1.0)
+    let ax = 16.0 + 8.0 * (c + s)
+    let ay = hip + 8.0 * (s - c)
+    p.part(mut pen, pen.art.far_arms[i], ax, ay, p.arm, 5.5, 6.5, 1.0)
+    p.part(mut pen, pen.art.torsos[i], 16.0, hip, p.lean, -2.0, -5.0, 1.0)
+    p.part(mut pen, pen.art.sashes[i], 10.0, hip - 1.0, 0.1 * sin(p.time * 6.0) + 0.36 * p.stride + p.low * 0.6, 0.0, 5.0, 1.0)
+    p.part(mut pen, pen.art.emblems[i], 16.0, hip, p.lean, 0.0, -6.0, 0.9)
+    p.part(mut pen, pen.art.heads[i], 16.0 + 4.0 * c + 10.0 * s, hip + 4.0 * s - 10.0 * c, p.lean * 0.45, 0.0, -6.5, 1.0)
+    p.part(mut pen, pen.art.arms[i], 16.0 - 5.0 * c + 8.0 * s, hip - 5.0 * s - 8.0 * c, p.back, -5.0, 7.0, 1.0)
     if p.armed {
-        // The hand is at the end of the arm.
-        p.part(mut pen, sword, jx - sin(p.arm) * 12.0, jy + cos(p.arm) * 12.0, p.sword, 19.0, 0.0, 1.0)
+        let (u, v) = (cos(p.arm), sin(p.arm))
+        p.part(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5, -0.5, 1.0)
     }
-    p.part(mut pen, arm, jx, jy, p.arm, 0.0, 6.0, 1.0)
 }
 
-
-/// A cloth in the robot's colour that blows behind its neck. It shows from far away who that is.
-fn Pose.scarf(p: Pose, mut pen: Pen, up: f32) {
-    let color = look_color(p.look)
-    let wind = 0.5 + (p.lean / 8.0).clamp(-0.3, 0.6)
-    for i in 0..6u64 {
-        let n = i.to_f32()
-        let wave = sin(p.time * 9.0 - n * 0.9) * (1.0 + n * 0.55)
-        let lx = 8.0 + p.lean - n * (3.0 + wind * 2.4)
-        let ly = 16.5 + up + n * (2.4 - wind * 2.6) + wave
-        let size = 6.5 - n * 0.55
-        pen.shape(RECT, p.x + (16.0 + p.side * (lx - 16.0) - 4.0) * p.scale, p.y + (ly - size / 2.0) * p.scale, 8.0 * p.scale, size * p.scale, color, p.a * (1.0 - n * 0.09), p.side * wave * 0.05, 0.0)
-    }
+test "Ronin guards low, crouches and releases the blade" {
+    let r = delta_blade_2701.sim.Robot { grounded: true, armed: true }
+    let idle = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
+    assert(idle.armed && idle.sword > 1.0)
+    r.before = delta_blade_2701.sim.DOWN
+    assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == 1.0)
+    r.act = .Throw
+    r.aim_x = 1
+    r.act_tick = delta_blade_2701.sim.tune.THROW_WINDUP
+    r.armed = false
+    let released = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
+    assert(!released.armed && released.low == 0.0)
 }
