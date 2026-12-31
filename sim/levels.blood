@@ -2,7 +2,7 @@
 /// than the picture. Its rules are in `quest.blood`.
 namespace delta_blade_2701.sim
 
-pub const LEVELS: u8 = 4
+pub const LEVELS: u8 = 6
 /// Level 1 is arena 8, level 2 is arena 9, and so on.
 pub const FIRST_LEVEL: u8 = 7
 
@@ -22,6 +22,10 @@ pub const TENGU: u8 = 9
 pub const WISP: u8 = 10
 /// An archer that hangs from a kite.
 pub const KITE: u8 = 11
+/// Beats the ground with its hammer, and fire runs along it.
+pub const SMITH: u8 = 12
+/// The lord of the colossus, at the end of the last level. Below half of its health it fights in another way.
+pub const SHOGUN: u8 = 13
 pub fn flies(kind: u8) -> bool { kind == TENGU || kind == WISP || kind == KITE }
 
 /// Someone to fight: what kind, where the feet are, and how far a player has to get until it comes.
@@ -165,32 +169,93 @@ const CASTLE_ITEMS: [Item; 11] = [
 ]
 const CASTLE_GATES: [(i32, i32); 4] = [(60, 540), (1120, 500), (2450, 340), (4140, 330)]
 
+// ---- 5: Ember forge. Everything learned so far, jets of flame, and smiths whose fire runs along the ground.
+
+const FORGE: [(i32, i32, i32, i32); 23] = [
+    (0, 312, 480, 48), (550, 300, 300, 60), (1160, 300, 420, 60), (1650, 276, 240, 84), (1960, 300, 520, 60), (2700, 300, 420, 60), (3190, 282, 220, 78), (3480, 312, 720, 48),
+    (250, 256, 100, 12), (600, 246, 90, 12), (700, 194, 110, 12), (1230, 246, 100, 12), (1480, 246, 90, 12), (1720, 222, 90, 12), (2040, 246, 100, 12), (2170, 194, 110, 12),
+    (2330, 246, 90, 12), (2780, 246, 90, 12), (3010, 246, 90, 12), (3250, 228, 90, 12), (3560, 256, 110, 12), (3720, 204, 120, 12), (3900, 256, 110, 12),
+]
+const FORGE_MOVERS: [Mover; 1] = [Mover { w: 80, h: 12, x0: 860, y0: 300, x1: 1070, y1: 300, ticks: 120, rest: 40 }]
+const FORGE_HAZARDS: [Hazard; 3] = [
+    Hazard { area: Rect { x: 1420, y: 0, w: 26, h: 300 }, late: 0, quiet: 150, warn: 60, deadly: 40 },
+    Hazard { area: Rect { x: 2948, y: 0, w: 26, h: 300 }, late: 60, quiet: 150, warn: 60, deadly: 40 },
+    Hazard { area: Rect { x: 3686, y: 0, w: 18, h: 312 }, late: 30, quiet: 170, warn: 60, deadly: 40 },
+]
+const FORGE_FOES: [Foe; 30] = [
+    Foe { kind: 1, x: 420, y: 312, at: 170 }, Foe { kind: 12, x: 720, y: 300, at: 470 }, Foe { kind: 1, x: 790, y: 300, at: 540 }, Foe { kind: 3, x: 760, y: 194, at: 570 }, Foe { kind: 10, x: 1130, y: 190, at: 880 },
+    Foe { kind: 8, x: 1225, y: 300, at: 1000 }, Foe { kind: 12, x: 1520, y: 300, at: 1260 }, Foe { kind: 3, x: 1520, y: 246, at: 1270 }, Foe { kind: 7, x: 1760, y: 276, at: 1450 }, Foe { kind: 9, x: 1820, y: 150, at: 1520 },
+    Foe { kind: 1, x: 2060, y: 300, at: 1720, guard: 50 }, Foe { kind: 3, x: 2220, y: 194, at: 1820, guard: 35 }, Foe { kind: 2, x: 2300, y: 300, at: 1860, guard: 50 }, Foe { kind: 8, x: 2420, y: 300, at: 1960, guard: 35 }, Foe { kind: 10, x: 2590, y: 150, at: 2260 },
+    Foe { kind: 7, x: 2735, y: 300, at: 2420 }, Foe { kind: 12, x: 3060, y: 300, at: 2790 }, Foe { kind: 5, x: 3055, y: 246, at: 2800 }, Foe { kind: 9, x: 3100, y: 150, at: 2860 }, Foe { kind: 6, x: 3330, y: 282, at: 3020 },
+    Foe { kind: 11, x: 3440, y: 220, at: 3100 }, Foe { kind: 1, x: 3530, y: 312, at: 3250 }, Foe { kind: 12, x: 3640, y: 312, at: 3330 }, Foe { kind: 5, x: 3610, y: 256, at: 3340 }, Foe { kind: 8, x: 3800, y: 312, at: 3460 },
+    Foe { kind: 3, x: 3780, y: 204, at: 3500 }, Foe { kind: 9, x: 3900, y: 150, at: 3560 }, Foe { kind: 6, x: 3950, y: 312, at: 3640 }, Foe { kind: 12, x: 4040, y: 312, at: 3720 }, Foe { kind: 7, x: 4060, y: 312, at: 3780 },
+]
+const FORGE_NESTS: [Nest; 29] = [
+    Nest { what: 4, x: 310, y: 312 }, Nest { what: 1, x: 440, y: 312 }, Nest { what: 4, x: 580, y: 300 }, Nest { what: 2, x: 660, y: 110 }, Nest { what: 3, x: 830, y: 300 },
+    Nest { what: 1, x: 1180, y: 300 }, Nest { what: 3, x: 1370, y: 300 }, Nest { what: 4, x: 1470, y: 300 }, Nest { what: 1, x: 1555, y: 300 }, Nest { what: 3, x: 1670, y: 276 },
+    Nest { what: 2, x: 1765, y: 110 }, Nest { what: 4, x: 1870, y: 276 }, Nest { what: 5, x: 1990, y: 300 }, Nest { what: 5, x: 2110, y: 300 }, Nest { what: 5, x: 2210, y: 300 },
+    Nest { what: 5, x: 2375, y: 300 }, Nest { what: 4, x: 2720, y: 300 }, Nest { what: 1, x: 2840, y: 300 }, Nest { what: 2, x: 2900, y: 110 }, Nest { what: 3, x: 3000, y: 300 },
+    Nest { what: 1, x: 3095, y: 300 }, Nest { what: 4, x: 3215, y: 282 }, Nest { what: 3, x: 3380, y: 282 }, Nest { what: 1, x: 3510, y: 312 }, Nest { what: 2, x: 3615, y: 110 },
+    Nest { what: 3, x: 3730, y: 312 }, Nest { what: 4, x: 3860, y: 312 }, Nest { what: 2, x: 3950, y: 110 }, Nest { what: 1, x: 4000, y: 312 },
+]
+const FORGE_ITEMS: [Item; 6] = [Item { kind: 0, x: 755, y: 180 }, Item { kind: 0, x: 1765, y: 208 }, Item { kind: 0, x: 2225, y: 180 }, Item { kind: 32, x: 2590, y: 225 }, Item { kind: 0, x: 3295, y: 214 }, Item { kind: 0, x: 3780, y: 190 }]
+const FORGE_GATES: [(i32, i32); 4] = [(60, 312), (1240, 300), (2760, 300), (4130, 312)]
+
+// ---- 6: Iron colossus. Up through the giant to the hall of the shogun. Higher than the picture, like the castle.
+
+const COLOSSUS: [(i32, i32, i32, i32); 21] = [
+    (0, 540, 500, 60), (570, 520, 260, 80), (900, 380, 120, 220), (1130, 240, 560, 60), (1760, 280, 110, 40), (1940, 330, 110, 40), (2110, 290, 120, 40), (2440, 300, 620, 60),
+    (3130, 360, 100, 40), (3340, 220, 140, 40), (3560, 270, 640, 330), (700, 464, 90, 12), (800, 410, 70, 12), (1230, 186, 90, 12), (1350, 134, 100, 12), (1560, 186, 90, 12),
+    (2560, 246, 100, 12), (2690, 194, 110, 12), (2850, 246, 90, 12), (3700, 212, 100, 12), (3980, 212, 100, 12),
+]
+const COLOSSUS_MOVERS: [Mover; 2] = [Mover { w: 70, h: 12, x0: 1040, y0: 400, x1: 1040, y1: 250, ticks: 120, rest: 40 }, Mover { w: 70, h: 12, x0: 3250, y0: 360, x1: 3250, y1: 230, ticks: 120, rest: 40 }]
+const COLOSSUS_HAZARDS: [Hazard; 2] = [
+    Hazard { area: Rect { x: 1480, y: 0, w: 26, h: 240 }, late: 0, quiet: 150, warn: 60, deadly: 40 },
+    Hazard { area: Rect { x: 3508, y: 0, w: 22, h: 600 }, late: 40, quiet: 130, warn: 60, deadly: 40 },
+]
+const COLOSSUS_FOES: [Foe; 24] = [
+    Foe { kind: 2, x: 420, y: 540, at: 200 }, Foe { kind: 12, x: 740, y: 520, at: 470 }, Foe { kind: 3, x: 745, y: 464, at: 500 }, Foe { kind: 9, x: 960, y: 300, at: 700 }, Foe { kind: 10, x: 1090, y: 170, at: 800 },
+    Foe { kind: 8, x: 1400, y: 240, at: 1215 }, Foe { kind: 3, x: 1400, y: 134, at: 1230 }, Foe { kind: 12, x: 1545, y: 240, at: 1360 }, Foe { kind: 7, x: 1575, y: 240, at: 1400 }, Foe { kind: 5, x: 1570, y: 186, at: 1405 },
+    Foe { kind: 11, x: 1850, y: 240, at: 1660 }, Foe { kind: 9, x: 1960, y: 200, at: 1740 }, Foe { kind: 1, x: 2000, y: 330, at: 1810 }, Foe { kind: 2, x: 2170, y: 290, at: 1910 }, Foe { kind: 10, x: 2335, y: 130, at: 2080 },
+    Foe { kind: 8, x: 2740, y: 300, at: 2490, guard: 50 }, Foe { kind: 3, x: 2745, y: 194, at: 2520, guard: 30 }, Foe { kind: 12, x: 2900, y: 300, at: 2560, guard: 40 }, Foe { kind: 1, x: 2985, y: 300, at: 2640, guard: 35 }, Foe { kind: 6, x: 3180, y: 360, at: 3030 },
+    Foe { kind: 9, x: 3290, y: 150, at: 3060 }, Foe { kind: 2, x: 3410, y: 220, at: 3150 }, Foe { kind: 11, x: 3420, y: 130, at: 3240 }, Foe { kind: 13, x: 3950, y: 270, at: 3620 },
+]
+const COLOSSUS_NESTS: [Nest; 20] = [
+    Nest { what: 4, x: 300, y: 540 }, Nest { what: 1, x: 460, y: 540 }, Nest { what: 3, x: 600, y: 520 }, Nest { what: 1, x: 680, y: 520 }, Nest { what: 3, x: 960, y: 380 },
+    Nest { what: 4, x: 1340, y: 240 }, Nest { what: 1, x: 1440, y: 240 }, Nest { what: 3, x: 1530, y: 240 }, Nest { what: 4, x: 1670, y: 240 }, Nest { what: 3, x: 1800, y: 280 },
+    Nest { what: 1, x: 2030, y: 330 }, Nest { what: 4, x: 2140, y: 290 }, Nest { what: 5, x: 2540, y: 300 }, Nest { what: 5, x: 2640, y: 300 }, Nest { what: 5, x: 2790, y: 300 },
+    Nest { what: 5, x: 2945, y: 300 }, Nest { what: 3, x: 3150, y: 360 }, Nest { what: 4, x: 3360, y: 220 }, Nest { what: 1, x: 3450, y: 220 }, Nest { what: 3, x: 3600, y: 270 },
+]
+const COLOSSUS_ITEMS: [Item; 8] = [Item { kind: 0, x: 1400, y: 120 }, Item { kind: 32, x: 1900, y: 235 }, Item { kind: 32, x: 2335, y: 225 }, Item { kind: 0, x: 2745, y: 180 }, Item { kind: 0, x: 3410, y: 206 }, Item { kind: 32, x: 3518, y: 190 }, Item { kind: 0, x: 3750, y: 198 }, Item { kind: 0, x: 4030, y: 198 }]
+const COLOSSUS_GATES: [(i32, i32); 4] = [(60, 540), (1590, 240), (3010, 300), (4140, 270)]
+
 // ---- Which list belongs to which level ------------------------------------------------------------
 
 pub fn is_level(arena: u8) -> bool { arena > FIRST_LEVEL && arena <= FIRST_LEVEL + LEVELS }
 fn level_w(id: u8) -> i32 { match id - FIRST_LEVEL { 1 => 3400, 2 => 3800, _ => 4200 } }
-fn level_h(id: u8) -> i32 { if id - FIRST_LEVEL == 4 { 600 } else { 360 } }
-fn level_movers(id: u8) -> u64 { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS.len(), 4 => CASTLE_MOVERS.len(), _ => 0 } }
-fn level_mover(id: u8, i: u64) -> Mover { if id - FIRST_LEVEL == 3 { SHRINE_MOVERS[i] } else { CASTLE_MOVERS[i] } }
-fn level_hazards(id: u8) -> u64 { if id - FIRST_LEVEL == 4 { CASTLE_HAZARDS.len() } else { 0 } }
-fn level_solids(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY.len(), 2 => ROOFS.len(), 3 => SHRINE.len(), _ => CASTLE.len() } }
+fn level_h(id: u8) -> i32 { if id - FIRST_LEVEL == 4 || id - FIRST_LEVEL == 6 { 600 } else { 360 } }
+fn level_movers(id: u8) -> u64 { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS.len(), 4 => CASTLE_MOVERS.len(), 5 => FORGE_MOVERS.len(), 6 => COLOSSUS_MOVERS.len(), _ => 0 } }
+fn level_mover(id: u8, i: u64) -> Mover { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS[i], 4 => CASTLE_MOVERS[i], 5 => FORGE_MOVERS[i], _ => COLOSSUS_MOVERS[i] } }
+fn level_hazards(id: u8) -> u64 { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS.len(), 5 => FORGE_HAZARDS.len(), 6 => COLOSSUS_HAZARDS.len(), _ => 0 } }
+fn level_hazard(id: u8, i: u64) -> Hazard { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS[i], 5 => FORGE_HAZARDS[i], _ => COLOSSUS_HAZARDS[i] } }
+fn level_solids(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY.len(), 2 => ROOFS.len(), 3 => SHRINE.len(), 4 => CASTLE.len(), 5 => FORGE.len(), _ => COLOSSUS.len() } }
 fn level_solid(id: u8, i: u64) -> Rect {
-    let b = match id - FIRST_LEVEL { 1 => VALLEY[i], 2 => ROOFS[i], 3 => SHRINE[i], _ => CASTLE[i] }
+    let b = match id - FIRST_LEVEL { 1 => VALLEY[i], 2 => ROOFS[i], 3 => SHRINE[i], 4 => CASTLE[i], 5 => FORGE[i], _ => COLOSSUS[i] }
     Rect { x: b.0, y: b.1, w: b.2, h: b.3 }
 }
-pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), 3 => SHRINE_FOES.len(), _ => CASTLE_FOES.len() } }
-pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], 3 => SHRINE_FOES[i], _ => CASTLE_FOES[i] } }
-pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), 3 => SHRINE_NESTS.len(), _ => CASTLE_NESTS.len() } }
-pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], 3 => SHRINE_NESTS[i], _ => CASTLE_NESTS[i] } }
+pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), 3 => SHRINE_FOES.len(), 4 => CASTLE_FOES.len(), 5 => FORGE_FOES.len(), _ => COLOSSUS_FOES.len() } }
+pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], 3 => SHRINE_FOES[i], 4 => CASTLE_FOES[i], 5 => FORGE_FOES[i], _ => COLOSSUS_FOES[i] } }
+pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), 3 => SHRINE_NESTS.len(), 4 => CASTLE_NESTS.len(), 5 => FORGE_NESTS.len(), _ => COLOSSUS_NESTS.len() } }
+pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], 3 => SHRINE_NESTS[i], 4 => CASTLE_NESTS[i], 5 => FORGE_NESTS[i], _ => COLOSSUS_NESTS[i] } }
 /// Now and then one of these comes instead of a ronin.
-fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else if level == 4 { TENGU } else { THROWER } } }
+fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else if level == 5 { SMITH } else if level >= 4 { TENGU } else { THROWER } } }
 /// Who waits in a thicket, in a heap or behind a post.
 fn lurker(level: u8, n: u32) -> u8 { match n { 0 => RONIN, 1 => if level >= 3 { DUELIST } else { RONIN }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
-pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), _ => CASTLE_ITEMS.len() } }
-pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], _ => CASTLE_ITEMS[i] } }
+pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), 4 => CASTLE_ITEMS.len(), 5 => FORGE_ITEMS.len(), _ => COLOSSUS_ITEMS.len() } }
+pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], 4 => CASTLE_ITEMS[i], 5 => FORGE_ITEMS[i], _ => COLOSSUS_ITEMS[i] } }
 /// The last of them is the end.
 pub const GATES: u64 = 4
-pub fn gate(id: u8, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], 3 => SHRINE_GATES[i], _ => CASTLE_GATES[i] } }
+pub fn gate(id: u8, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], 3 => SHRINE_GATES[i], 4 => CASTLE_GATES[i], 5 => FORGE_GATES[i], _ => COLOSSUS_GATES[i] } }
 /// What players can do at the start of a level, before its scrolls.
-fn level_tools(level: u8) -> u8 { match level { 1 => 0, 2 => DIVE_SCROLL, 3 => DIVE_SCROLL | THROW_SCROLL, _ => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL } }
-pub fn level_name(level: u8) -> str { match level { 1 => "SAKURA VALLEY", 2 => "LANTERN ROOFTOPS", 3 => "MOONLIT SHRINE", _ => "SKY CASTLE" } }
+fn level_tools(level: u8) -> u8 { match level { 1 => 0, 2 => DIVE_SCROLL, 3 => DIVE_SCROLL | THROW_SCROLL, 4 => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL, _ => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL | JET_SCROLL } }
+pub fn level_name(level: u8) -> str { match level { 1 => "SAKURA VALLEY", 2 => "LANTERN ROOFTOPS", 3 => "MOONLIT SHRINE", 4 => "SKY CASTLE", 5 => "EMBER FORGE", _ => "IRON COLOSSUS" } }
