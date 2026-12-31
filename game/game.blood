@@ -575,7 +575,6 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
-            // Nobody, easy, medium, hard, and round again.
             let many = delta_blade_2701.bots.LEVELS + 1
             g.spare = false
             let at: u8 = if s.who == .Nobody { 0 } else { s.level + 1 }
@@ -1078,4 +1077,21 @@ test "hitboxes toggle once per F2 press" {
     input.keys.press(playlet.key.F2)
     p.debug_keys(input)
     assert !p.hitboxes
+}
+
+test "empty seats cycle through Impossible and Expert and back" {
+    let g = Game.new()
+    g.seat = 7
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.UP)
+    let up = nav(input)
+    g.press_join(input, up)
+    assert g.seats[7].who == .Bot && delta_blade_2701.bots.level_name(g.seats[7].level) == "IMPOSSIBLE"
+    g.press_join(input, up)
+    assert delta_blade_2701.bots.level_name(g.seats[7].level) == "EXPERT"
+    input.keys.release(playlet.key.UP)
+    input.keys.press(playlet.key.DOWN)
+    g.press_join(input, nav(input))
+    g.press_join(input, nav(input))
+    assert g.seats[7].who == .Nobody
 }

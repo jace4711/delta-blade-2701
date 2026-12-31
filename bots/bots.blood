@@ -34,9 +34,14 @@ const EASY: Skill = Skill { late: 25, think: 16, parry: 12, strike: 35, toss: 6,
 const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22 }
 const HARD: Skill = Skill { late: 11, think: 4, parry: 80, strike: 85, toss: 14, rest: 10 }
 
-pub const LEVELS: u8 = 3
-pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD"][std.num.min(level, LEVELS - 1).to_u64()].clone() }
-fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD][std.num.min(level, LEVELS - 1).to_u64()] }
+const EXPERT: Skill = Skill { late: 5, think: 2, parry: 92, strike: 94, toss: 16, rest: 5 }
+const IMPOSSIBLE: Skill = Skill { late: 0, think: 1, parry: 100, strike: 100, toss: 0, rest: 0 }
+
+pub const LEVELS: u8 = 5
+const TOP: u8 = LEVELS - 1
+fn level_index(level: u8) -> u64 { if level < LEVELS { level.to_u64() } else { 2 } }
+pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE"][level_index(level)].clone() }
+fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD, EXPERT, IMPOSSIBLE][level_index(level)] }
 
 /// So many ticks without a hit are too many.
 const BORED: i32 = 900
@@ -74,7 +79,7 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = levels[i]
-        c.brains[i].weights = MODELS[std.num.min(levels[i], LEVELS - 1).to_u64()]
+        c.brains[i].weights = MODELS[level_index(levels[i])]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
     }
@@ -82,10 +87,12 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
 }
 
 // Output of node tools/train.mjs, in difficulty order.
-const MODELS: [[i8; 9]; 3] = [
+const MODELS: [[i8; 9]; 5] = [
     [30, 9, 2, 2, 0, 8, 13, 0, 0],
     [42, 19, 2, 2, 5, 2, 11, -8, -1],
     [30, 14, 2, 2, 0, -4, 7, -8, 0],
+    [48, 16, 2, 5, -6, -4, 14, 8, -2],
+    [51, 29, 18, 5, -12, 8, 9, 16, -4],
 ]
 
 /// Headless self-play supplies two candidate networks in place of the shipped ones.
@@ -211,13 +218,13 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let (dx, dy) = (fx - mx, fy - my)
 
     // ---- Does something fly at it? ----
-    if b.alarm == 0 {
+    if b.alarm == 0 || (b.level == TOP && me.act == .Free && me.slash_wait == 0) {
         let danger = b.incoming(who, me, old, late)
         if danger != 0 {
             b.alarm = 24
             if chance(mut b.luck, defense(b.weights, k.parry, dx.abs())) {
                 let turn = if danger > 0 { RIGHT } else { LEFT }
-                if me.armed && me.act == .Free {
+                if me.armed && me.act == .Free && (b.level != TOP || me.slash_wait == 0) {
                     b.was = turn | ATTACK
                     return b.was
                 }
@@ -278,11 +285,11 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     } else if hot(arena, clock, mx + way_x(out) * 14) { out = out & ~(LEFT | RIGHT) }
 
     // ---- Attacks ----
-    if me.act == .Free && b.rest == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < 25 {
+    if me.act == .Free && b.rest == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if b.level == TOP { 7 } else { 25 }) {
         let hit = b.attack(k, me, them, arena, clock, mx, my, dx, dy)
         if hit != 0 {
             out = hit | (out & JUMP)
-            b.rest = k.rest + delta_blade_2701.sim.roll(mut b.luck, 12).to_i32()
+            b.rest = if b.level == TOP { 0 } else { k.rest + delta_blade_2701.sim.roll(mut b.luck, 12).to_i32() }
         }
     }
     b.was = out
@@ -383,7 +390,7 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
     } else if up < -26 && (gx - mx).abs() < 40 && me.grounded {
         // It is below: over the closer end of what it stands on.
         out = if delta_blade_2701.sim.roll(mut b.luck, 8) == 0 || b.go & (LEFT | RIGHT) == 0 { if mx < delta_blade_2701.sim.arena_w(arena) / 2 { RIGHT } else { LEFT } } else { b.go & (LEFT | RIGHT) }
-    } else if me.grounded && (gx - mx).abs() > 90 && delta_blade_2701.sim.roll(mut b.luck, 14) == 0 { out |= JUMP }
+    } else if b.level != TOP && me.grounded && (gx - mx).abs() > 90 && delta_blade_2701.sim.roll(mut b.luck, 14) == 0 { out |= JUMP }
     out
 }
 
@@ -391,14 +398,17 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
 fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
     let side = if dx >= 0 { RIGHT } else { LEFT }
     if me.armed {
+        if b.level == TOP && dy.abs() < 13 && dx.abs() < 80 &&
+            (!them.armed || them.slash_wait > 8 || dx.abs() > 65) && them.act != .Slash && them.act != .Throw {
+            return side | THROW
+        }
         if me.slash_wait == 0 && dx.abs() < 60 && dy.abs() < 32 { return if chance(mut b.luck, slash(b.weights, k.strike, dx.abs(), dy.abs())) { side | ATTACK } else { 0 } }
         // From above.
         if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
         if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && chance(mut b.luck, k.toss) { return side | THROW }
         return 0
     }
-    if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return side | ATTACK }
-    let _ = them
+    if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && (b.level == TOP || chance(mut b.luck, k.strike / 5)) { return side | ATTACK }
     0
 }
 
