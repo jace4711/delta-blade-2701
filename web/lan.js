@@ -366,7 +366,9 @@ export function connect(token, canvas, word, game, direct) {
     leave.hidden = !state.startsWith("pick,");
     if (direct === "quick" && state === "quick-end") {
       running = false;
-      pending.length = unconfirmed.length = 0;
+      // The reopened dialog may consume the keyup that follows Escape.
+      release();
+      unconfirmed.length = 0;
       sent = probe = 0;
       lastInput = lastMasks = undefined;
       draw = true;
