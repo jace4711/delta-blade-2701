@@ -34,7 +34,7 @@ const sum = ARENAS.map(() => ({ matches: 0, ticks: 0, rounds: 0, draws: 0, longe
 const wins = [0, 0, 0], played = [0, 0, 0], slots = new Array(8).fill(0);
 const began = performance.now();
 for (let i = 0; i < many; i++) {
-  const arena = i % 7, turn = Math.floor(i / 7), robots = arena < 4 ? 2 + turn % 3 : 2 + turn % 7, seed = 1000 + i;
+  const arena = i % 7, turn = Math.floor(i / 7), robots = 2 + turn % 7, seed = 1000 + i;
   const levels = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (i * 5 + k + (i >> 4)) % 3);
   const result = call(1, seed, [arena, robots, ...levels, 5]);
   if (result) { bad++; console.error(`Match with seed ${seed} in ${ARENAS[arena]} with ${robots} robots: ${WRONG[result] ?? result}`); continue; }

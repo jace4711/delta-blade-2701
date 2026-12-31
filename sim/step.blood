@@ -17,10 +17,7 @@ pub fn step(from: State, inputs: [u8; 8]) -> Stepped {
 // ---- Rounds ---------------------------------------------------------------------------------------
 
 pub fn begin(setup: Setup) -> State {
-    let many: i32 = 0
-    for h in setup.here { if h { many += 1 } }
-    // More than four robots need more room than a small arena has.
-    let arena = if fits(setup.arena, many) { setup.arena } else { SMALL_ARENAS + setup.arena % (ARENAS - SMALL_ARENAS) }
+    let arena = setup.arena % ARENAS
     let s = State { arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
@@ -37,7 +34,9 @@ fn State.new_round(mut s: State) {
     s.freeze = 0
     s.winner = -1
     let order: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
-    for i in 1..spawns(s.arena) {
+    let many: i32 = 0
+    for r in s.robots { if r.here { many += 1 } }
+    for i in 1..spawns(s.arena, many) {
         let k = roll(mut s.rng, i.to_u32() + 1).to_u64()
         let was = order[i]
         order[i] = order[k]

@@ -1,5 +1,5 @@
 /// The arenas, as lists of numbers. Everything is in units, from the top left corner. The
-/// first four are 640 wide and 360 high, for up to four robots; the big ones are 1120 by 630, for eight. The code that uses these lists is in `arena.blood`.
+/// first four are 640 wide and 360 high, best for up to four robots; the big ones are 1120 by 630, best for more. All of them take eight. The code that uses these lists is in `arena.blood`.
 namespace delta_blade_2701.sim
 
 /// A platform that goes from one place to another and back. A trip takes `ticks`, and it waits `rest`
@@ -21,9 +21,10 @@ pub const ARENAS: u8 = 7
 pub const SMALL_ARENAS: u8 = 4
 pub fn arena_w(id: u8) -> i32 { if id < SMALL_ARENAS { 640 } else { 1120 } }
 pub fn arena_h(id: u8) -> i32 { if id < SMALL_ARENAS { 360 } else { 630 } }
-/// How many robots can begin there.
-pub fn spawns(id: u8) -> u64 { if id < SMALL_ARENAS { 4 } else { 8 } }
-pub fn fits(id: u8, robots: i32) -> bool { id < ARENAS && robots <= spawns(id).to_i32() }
+/// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
+pub fn spawns(id: u8, robots: i32) -> u64 { if id < SMALL_ARENAS && robots <= 4 { 4 } else { 8 } }
+/// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
+pub fn roomy(id: u8, robots: i32) -> bool { id < ARENAS && (robots <= 4 || id >= SMALL_ARENAS) }
 
 // ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
 
@@ -37,7 +38,7 @@ const FOUNDRY: [Rect; 8] = [
     Rect { x: 12, y: 176, w: 96, h: 12 },
     Rect { x: 532, y: 176, w: 96, h: 12 },
 ]
-const FOUNDRY_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 176, facing: 1 }, Spawn { x: 580, y: 176, facing: -1 }]
+const FOUNDRY_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 176, facing: 1 }, Spawn { x: 580, y: 176, facing: -1 }, Spawn { x: 152, y: 256, facing: 1 }, Spawn { x: 488, y: 256, facing: -1 }, Spawn { x: 320, y: 196, facing: 1 }, Spawn { x: 320, y: 328, facing: -1 }]
 const FOUNDRY_SAFE: [(i32, i32); 3] = [(320, 196), (152, 256), (488, 256)]
 
 // ---- 1: Skybridge. Open pits between the islands. -------------------------------------------------
@@ -53,7 +54,7 @@ const SKYBRIDGE: [Rect; 9] = [
     Rect { x: 270, y: 154, w: 100, h: 12 },
     Rect { x: 312, y: 256, w: 16, h: 56 },
 ]
-const SKYBRIDGE_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }]
+const SKYBRIDGE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }, Spawn { x: 254, y: 312, facing: 1 }, Spawn { x: 386, y: 312, facing: -1 }, Spawn { x: 320, y: 154, facing: 1 }, Spawn { x: 320, y: 256, facing: -1 }]
 const SKYBRIDGE_SAFE: [(i32, i32); 3] = [(320, 154), (90, 300), (550, 300)]
 
 // ---- 2: Clockwork. Platforms that move. -----------------------------------------------------------
@@ -72,7 +73,7 @@ const CLOCKWORK_MOVERS: [Mover; 3] = [
     Mover { w: 72, h: 12, x0: 136, y0: 268, x1: 136, y1: 168, ticks: 130, rest: 30 },
     Mover { w: 72, h: 12, x0: 432, y0: 168, x1: 432, y1: 268, ticks: 130, rest: 30 },
 ]
-const CLOCKWORK_SPAWNS: [Spawn; 4] = [Spawn { x: 80, y: 328, facing: 1 }, Spawn { x: 560, y: 328, facing: -1 }, Spawn { x: 54, y: 208, facing: 1 }, Spawn { x: 586, y: 208, facing: -1 }]
+const CLOCKWORK_SPAWNS: [Spawn; 8] = [Spawn { x: 80, y: 328, facing: 1 }, Spawn { x: 560, y: 328, facing: -1 }, Spawn { x: 54, y: 208, facing: 1 }, Spawn { x: 586, y: 208, facing: -1 }, Spawn { x: 180, y: 328, facing: 1 }, Spawn { x: 460, y: 328, facing: -1 }, Spawn { x: 320, y: 130, facing: 1 }, Spawn { x: 468, y: 168, facing: -1 }]
 const CLOCKWORK_SAFE: [(i32, i32); 3] = [(320, 130), (110, 328), (530, 328)]
 
 // ---- 3: Reactor. Beams that switch on after a warning. --------------------------------------------
@@ -93,7 +94,7 @@ const REACTOR_HAZARDS: [Hazard; 3] = [
     Hazard { area: Rect { x: 466, y: 0, w: 32, h: 328 }, late: 120, quiet: 240, warn: 90, deadly: 60 },
     Hazard { area: Rect { x: 304, y: 0, w: 32, h: 328 }, late: 315, quiet: 240, warn: 90, deadly: 60 },
 ]
-const REACTOR_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 248, facing: 1 }, Spawn { x: 580, y: 248, facing: -1 }]
+const REACTOR_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 248, facing: 1 }, Spawn { x: 580, y: 248, facing: -1 }, Spawn { x: 186, y: 168, facing: 1 }, Spawn { x: 454, y: 168, facing: -1 }, Spawn { x: 250, y: 248, facing: 1 }, Spawn { x: 390, y: 248, facing: -1 }]
 const REACTOR_SAFE: [(i32, i32); 3] = [(252, 248), (388, 248), (320, 328)]
 
 // ---- 4: Depot. Big and solid, with many floors. --------------------------------------------------

@@ -627,7 +627,7 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
     for a in 0..ARENAS {
-        for i in 0..spawns(a) {
+        for i in 0..PLAYERS {
             let p = spawn(a, i)
             let body = Rect { x: p.x - tune.ROBOT_W / 2, y: p.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
             assert !touching(a, 0, body).hit
@@ -775,11 +775,16 @@ test "a saved match has the size that openwiki/server.md says" {
     assert s.to_bytes().len() == 2575
 }
 
-test "eight robots get a big arena, and everyone a place of their own" {
-    let s = begin(Setup { arena: 1, here: [true; 8], seed: 4 })
-    assert s.arena >= SMALL_ARENAS && s.living() == 8
-    for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }
-    // Four fit into a small one, whatever their slots are.
+test "eight robots can fight in every arena, and everyone gets a place of their own" {
+    for a in 0..ARENAS {
+        let s = begin(Setup { arena: a, here: [true; 8], seed: 4 })
+        assert s.arena == a && s.living() == 8
+        for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }
+        // Nobody falls or is hurt while they only stand there.
+        let _ = play(mut s, NOTHING, 60)
+        assert s.living() == 8
+    }
+    // Four in a small one, whatever their slots are.
     let four = begin(Setup { arena: 1, here: [false, false, true, true, false, false, true, true], seed: 4 })
     assert four.arena == 1 && four.living() == 4
 }

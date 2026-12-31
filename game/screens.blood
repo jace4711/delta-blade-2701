@@ -89,9 +89,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
         .Arenas => {
             let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
             let .Some(r) = TILES_LAYOUT.hit(y, 2) else { return }
-            let arena = (r * 4 + col).to_u8()
-            if arena < delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.fits(arena, g.taken_seats().to_i32()) { return }
-            g.arena = arena
+            g.arena = (r * 4 + col).to_u8()
             n.ok = n.ok || click
             return
         },
@@ -274,7 +272,7 @@ fn Game.draw_join(mut g: Game) {
     join_row(mut g.pen, "KEYBOARD RIGHT", key_name(1, b[1][SLOT_ATTACK]), key_name(1, b[1][SLOT_THROW]), 558.0)
     join_row(mut g.pen, "GAMEPADS", "A", "B", 580.0)
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 614.0, 1.0, 0xffb0a0, 1.0) } else if g.taken_seats() >= 2 { g.pen.mid("ENTER OR START TO GO ON", WIDE / 2.0, 610.0, 2.0, GOLD, 0.75 + sin(g.time * 5.0) * 0.25) }
-    g.foot("LEFT / RIGHT: SEAT     SPACE / Y: RONIN OR ONI     ESC: BACK     5+ NEED A BIG ARENA")
+    g.foot("LEFT / RIGHT: SEAT     SPACE / Y: RONIN OR ONI     ESC: BACK")
 }
 
 fn Game.draw_arenas(mut g: Game) {
@@ -287,8 +285,10 @@ fn Game.draw_arenas(mut g: Game) {
     } else { g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK") }
 }
 
-/// All arenas in two rows; those without room for everyone are dark.
+/// All arenas in two rows. The row that suits this many robots shines, but any arena can be chosen.
 fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
+    g.pen.bold("BEST FOR 2 TO 4", 30.0, 92.0, 1.5, if robots <= 4 { GOLD } else { DIM }, 1.0)
+    g.pen.bold("BEST FOR 5 TO 8", 30.0, 362.0, 1.5, if robots > 4 { GOLD } else { DIM }, 1.0)
     for i in 0..delta_blade_2701.sim.ARENAS + 1 {
         let (x, y) = (COLUMNS_LAYOUT.at(i.to_u64() % 4), TILES_LAYOUT.at(i.to_u64() / 4))
         let on = i == chosen
@@ -301,11 +301,6 @@ fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
         }
         g.pen.bold(if real { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 12.0, y + 172.0, 1.5, if on { GOLD } else { INK }, 1.0)
         g.pen.text(if real { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 12.0, y + 206.0, 1.0, DIM, 1.0)
-        if real { g.pen.text(if i < delta_blade_2701.sim.SMALL_ARENAS { "UP TO 4" } else { "UP TO 8" }, x + 222.0, y + 178.0, 1.0, DIM, 1.0) }
-        if real && !delta_blade_2701.sim.fits(i, robots) {
-            g.pen.rect(x, y, 296.0, 236.0, 0x07080f, 0.8)
-            g.pen.mid("TOO SMALL", x + 148.0, y + 76.0, 2.0, 0xff7a6a, 1.0)
-        }
     }
 }
 

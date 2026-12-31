@@ -90,12 +90,12 @@ async function test(name) {
     check(await result(), `one person and three bots finish a match in arena ${arena + 1}`);
   }
 
-  // One person against seven bots in each big arena.
+  // One person against seven bots in each big arena, and in a small one, which is allowed too.
   const eight = async (chance) => { await start(chance); await tap("Enter"); for (let i = 0; i < 6; i++) await tap("ArrowRight", ...(i ? ["ArrowDown"] : [])); await tap("ArrowRight", "ArrowDown"); };
-  for (let arena = 5; arena < 8; arena++) {
+  for (const arena of [5, 6, 7, 1]) {
     await eight(60 + arena); if (arena === 5) await shot("join-eight");
     await tap("Enter"); if (arena === 5) await shot("arenas-eight");
-    for (let i = 5; i <= arena; i++) await tap("ArrowRight");
+    for (let i = 1; i <= arena; i++) await tap("ArrowRight");
     await tap("Enter"); await frames(110);
     await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, `seven-bots-arena-${arena}`);
     check(await result(), `one person and seven bots finish a match in arena ${arena}`);
@@ -113,7 +113,7 @@ async function test(name) {
 
   // The real speed, with eight robots in a big arena, in real time.
   await eight(51);
-  await tap("Enter", "ArrowRight", "Enter");
+  await tap("Enter", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight", "Enter");
   await frames(130);
   const work = await page.run(`(() => { const t = []; for (let i = 0; i < 600; i++) { const a = performance.now(); game.frame(1 / 60); game.gl.readPixels(0, 0, 1, 1, game.gl.RGBA, game.gl.UNSIGNED_BYTE, new Uint8Array(4)); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[300], t[594], t[599]]; })()`);
   console.log(`  a picture with eight robots takes ${work.map((v) => v.toFixed(2)).join(" / ")} ms (middle, 99 %, slowest); 16.7 ms are allowed`);

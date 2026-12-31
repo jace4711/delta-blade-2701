@@ -93,8 +93,8 @@ On the join screen, highlight a player or bot with Left or Right and press Space
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
-Chrome and Edge allow. The other places are for bots. The small arenas are for up to four robots. With five or more,
-only the three big ones can be chosen, and the camera follows the fight.
+Chrome and Edge allow. The other places are for bots. The small arenas are best for two to four robots
+and the big ones for five to eight, but any arena can be chosen. The camera follows the fight.
 
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
@@ -137,7 +137,7 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
 
 The host plays with WASD and F/G by default. Each guest uses the
 arrows and K/L on their own device. The lobby marks your seat with **You**.
-Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
+Large arenas suit groups of five or more, but the host can choose any. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Browsers render locally
 and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.

@@ -161,8 +161,8 @@ fn Game.begin(mut g: Game) {
     }
     let many = g.taken_seats().to_i32()
     let arena = g.arena
-    // By chance, but only one that has room for everyone.
-    while !delta_blade_2701.sim.fits(arena, many) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
+    // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
+    while arena >= delta_blade_2701.sim.ARENAS || (g.arena >= delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many)) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
     g.play.replays = true
@@ -257,14 +257,10 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         } else { g.press_join(stage.input, n) },
         .Arenas => {
             if g.online() { g.select_online(stage.input) }
-            // Two rows of four. Small arenas are left out if there are too many robots.
+            // Two rows of four: the small arenas, and the big ones.
             let many = delta_blade_2701.sim.ARENAS + 1
-            let robots = g.taken_seats().to_i32()
             let by = if n.left { many - 1 } else if n.right { 1 } else if n.up || n.down { 4 } else { 0 }
-            if by > 0 && !(by == 4 && robots > 4) {
-                g.arena = (g.arena + by) % many
-                while g.arena < delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.fits(g.arena, robots) { g.arena = (g.arena + (if by == 4 { 1 } else { by })) % many }
-            }
+            g.arena = (g.arena + by) % many
             if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
             if n.ok || n.start {
                 g.say(OK_SOUND)
@@ -384,7 +380,6 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     } else if start {
         if g.taken_seats() >= 2 {
             g.say(OK_SOUND)
-            if g.arena < delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.fits(g.arena, g.taken_seats().to_i32()) { g.arena = delta_blade_2701.sim.SMALL_ARENAS }
             g.go(.Arenas)
         } else {
             g.say(NO_SOUND)
