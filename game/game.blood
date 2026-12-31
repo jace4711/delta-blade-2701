@@ -20,7 +20,7 @@ pub struct Seat {
 
 /// What the buttons mean in menus, for everyone together. These never change, so nobody can lose the way.
 @derive(Copy)
-struct Nav { up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, start: bool }
+struct Nav { up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, start: bool, target: u64 = 0, pick: u8 = 0 }
 
 pub struct Game {
     pen: Pen
@@ -202,7 +202,24 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
-    if !g.online() && !g.waiting { g.point(stage, mut n) }
+    if g.online() {
+        let target = packet(stage.input, 49, 6)
+        if target != 0 {
+            let i = target % 8
+            if target / 8 != menu_id(g.screen) { return }
+            match g.screen {
+                .Arenas => {
+                    if !g.can_pick(i.to_u8()) { return }
+                    g.arena = i.to_u8()
+                },
+                .Paused if i < 5 => g.line = i,
+                .Result if i < 2 && g.age >= 1.0 => g.line = i,
+                .Options => g.line = i,
+                .Help | .Join => (),
+                _ => return,
+            }
+        }
+    } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
@@ -517,9 +534,11 @@ impl playlet.App for Game {
         let dt = elapsed.to_f32()
         app.time += dt
         let sample = app.online() && !stage.input.pad.just_pressed(253)
-        let mask = if sample { app.sample(stage.input) } else { 0u64 }
+        let mask = if sample { app.sample(stage) } else { 0u64 }
         if sample && app.screen == .Keys && !app.guest {
-            app.press_keys(mut stage, nav(stage.input))
+            let n = nav(stage.input)
+            if !app.waiting { app.point(stage, mut n) }
+            app.press_keys(mut stage, n)
             if app.screen != .Keys { mask |= 32768 }
         }
         if sample { stage.saves.push(("net-input", "$mask")) }

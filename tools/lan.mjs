@@ -59,12 +59,19 @@ export async function room(host, guest, invites, address, port) {
         let packet;
         try { packet = JSON.parse(data); } catch { return ws.close(1008); }
         if (!step || !Array.isArray(packet) || packet.length !== 2 || packet[0] !== seat.seq + 1 ||
-            !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] > (role === "host" ? 0x9ffff : 255)) return ws.close(1008);
+            !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] >= 2 ** 26) return ws.close(1008);
+        const input = packet[1];
+        const target = input >>> 20;
+        const goal = (input >>> 16) & 15;
+        if (role === "host" ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return ws.close(1008);
         seat.seq++;
-        // Preserve taps that arrive between ticks, then hold only movement and combat.
-        seat.mask = (seat.mask ?? 0) | (packet[1] & 65535);
-        seat.held = packet[1] & 127;
-        if (role === "host" && seat.seq === 1) run(Math.max(1, packet[1] >>> 16));
+        // A hover must not replace a tap or combine two item numbers in one tick.
+        const previous = seat.mask ?? 0;
+        const buttons = (previous | input) & 65535;
+        const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
+        seat.mask = (selection << 16) | buttons;
+        seat.held = input & 127;
+        if (role === "host" && seat.seq === 1) run(Math.max(1, goal));
       });
       if (role === "host") ws.send(JSON.stringify({ invites }));
       lobby();
