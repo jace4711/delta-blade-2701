@@ -298,7 +298,7 @@ test "shuriken fly only from unarmed robots, three in a row at the same height" 
     assert s.stars[0].x - s.stars[1].x == gap && s.stars[1].x - s.stars[2].x == gap
 }
 
-test "shuriken can be thrown again after 1.2 seconds, and not before" {
+test "shuriken can be thrown again after 0.7 seconds, and not before" {
     let s = fight(2)
     disarm(mut s, 0)
     put(mut s, 1, 600, 176, 1)
@@ -310,8 +310,8 @@ test "shuriken can be thrown again after 1.2 seconds, and not before" {
         let _ = play(mut s, if t % 2 == 0 { NOTHING } else { first(ATTACK) }, 1)
         if s.robots[0].act == .Star && was != .Star { throws.push(t) }
     }
-    assert throws.len() == 2
-    assert throws[0] >= 71 && throws[0] <= 72 && throws[1] - throws[0] >= 72 && throws[1] - throws[0] <= 73
+    assert throws.len() == 4
+    assert throws[0] >= 41 && throws[0] <= 42 && throws[1] - throws[0] >= 42 && throws[1] - throws[0] <= 43
 }
 
 test "shuriken only go to the left or to the right" {

@@ -1,5 +1,5 @@
 /// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
-/// parts can fly apart. The Ronin parts follow the approved concept in docs/shinobi.
+/// parts can fly apart. The two fighters follow docs/shinobi and docs/oni.
 namespace delta_blade_2701.game
 
 /// What tells the looks apart: a colour, and always a shape too.
@@ -23,21 +23,26 @@ pub fn flame_color(look: u8) -> u32 {
 fn look_palette(look: u8) -> str {
     let palettes = ["m#1f93e6 l#8adcff d#125a9c", "m#ee7414 l#ffc07a d#9c440c", "m#26bd60 l#98f7bc d#146c3a", "m#e348a6 l#ffb4e2 d#8e2468", "m#bb832a l#ffe544 d#70361f", "m#d9262f l#ff948c d#841420", "m#bcc6dc l#ffffff d#76809a", "m#7f48e4 l#cdaeff d#4a2596"]
     let own = palettes[std.num.min(look, LOOKS - 1).to_u64()]
-    "$own k#18151b b#242426 g#414143 r#d1005c p#ff59ee a#582841 o#b65e4d h#fca956 w#ffffff y#ffe27a s#dfe9ff t#8fa0c4"
+    "$own k#18151b b#242426 g#414143 r#d1005c p#ff59ee a#582841 o#b65e4d h#fca956 w#ffffff y#ffe27a s#dfe9ff t#8fa0c4 u#04c6b6 n#132e64 j#54698c e#ffad00 c#9b9b8c f#442d1e q#775431 z#af9259"
+}
+
+fn sprite_index(look: u8, oni: bool) -> u64 {
+    let color = std.num.min(look, LOOKS - 1)
+    (if oni { color + LOOKS } else { color }).to_u64()
 }
 
 pub struct Art {
     pub atlas: playlet.Atlas
-    pub heads: [playlet.Sprite; 8]
-    pub torsos: [playlet.Sprite; 8]
-    pub legs: [playlet.Sprite; 8]
-    pub arms: [playlet.Sprite; 8]
-    pub sashes: [playlet.Sprite; 8]
-    pub emblems: [playlet.Sprite; 8]
-    pub far_arms: [playlet.Sprite; 8]
-    pub knees: [playlet.Sprite; 8]
-    pub shins: [playlet.Sprite; 8]
-    pub boots: [playlet.Sprite; 8]
+    pub heads: [playlet.Sprite; 16]
+    pub torsos: [playlet.Sprite; 16]
+    pub legs: [playlet.Sprite; 16]
+    pub arms: [playlet.Sprite; 16]
+    pub sashes: [playlet.Sprite; 16]
+    pub emblems: [playlet.Sprite; 16]
+    pub far_arms: [playlet.Sprite; 16]
+    pub knees: [playlet.Sprite; 16]
+    pub shins: [playlet.Sprite; 16]
+    pub boots: [playlet.Sprite; 16]
     pub sword: playlet.Sprite
     pub star: playlet.Sprite
 }
@@ -45,21 +50,23 @@ pub struct Art {
 pub fn Art.new() -> Art {
     let a = playlet.Atlas.new(512, 256)
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 8], torsos: [none; 8], legs: [none; 8], arms: [none; 8], sashes: [none; 8], emblems: [none; 8], far_arms: [none; 8], knees: [none; 8], shins: [none; 8], boots: [none; 8], sword: none, star: none }
+    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 16], torsos: [none; 16], legs: [none; 16], arms: [none; 16], sashes: [none; 16], emblems: [none; 16], far_arms: [none; 16], knees: [none; 16], shins: [none; 16], boots: [none; 16], sword: none, star: none }
     let marks = [MARK_RING, MARK_TRIANGLE, MARK_SQUARE, MARK_CROSS, MARK_DIAMOND, MARK_DOWN, MARK_GEAR, MARK_DOT]
     for look in 0..LOOKS {
         let p = look_palette(look)
-        let i = look.to_u64()
-        art.heads[i] = a.art(p, HAT)
-        art.torsos[i] = a.art(p, TORSO)
-        art.legs[i] = a.art(p, THIGH)
-        art.arms[i] = a.art(p, ARM)
-        art.sashes[i] = a.art(p, SASH)
-        art.far_arms[i] = a.art(p, FAR_ARM)
-        art.knees[i] = a.art(p, KNEE)
-        art.shins[i] = a.art(p, SHIN)
-        art.boots[i] = a.art(p, BOOT)
-        art.emblems[i] = a.art(p, marks[i])
+        for oni in [false, true] {
+            let i = sprite_index(look, oni)
+            art.heads[i] = a.art(p, if oni { ONI_HAT } else { HAT })
+            art.torsos[i] = a.art(p, if oni { ONI_TORSO } else { TORSO })
+            art.legs[i] = a.art(p, if oni { ONI_THIGH } else { THIGH })
+            art.arms[i] = a.art(p, if oni { ONI_ARM } else { ARM })
+            art.sashes[i] = a.art(p, if oni { ONI_SASH } else { SASH })
+            art.far_arms[i] = a.art(p, if oni { ONI_FAR_ARM } else { FAR_ARM })
+            art.knees[i] = a.art(p, if oni { ONI_KNEE } else { KNEE })
+            art.shins[i] = a.art(p, if oni { ONI_SHIN } else { SHIN })
+            art.boots[i] = a.art(p, if oni { ONI_BOOT } else { BOOT })
+            art.emblems[i] = a.art(p, marks[look.to_u64()])
+        }
     }
     art.sword = a.art("k#241c30 d#514861 g#9286a6 h#c1b6d9 m#9789b5 w#e8e2ff", SWORD)
     art.star = a.art("k#253448 w#f7f8ef s#bacbd2 m#7699b0 d#46647d", STAR)
@@ -68,15 +75,15 @@ pub fn Art.new() -> Art {
 }
 
 /// A part by its number: head, body, leg, arm or sash.
-fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
-    let i = std.num.min(look, LOOKS - 1).to_u64()
+fn Art.part(a: Art, part: u8, look: u8, oni: bool) -> playlet.Sprite {
+    let i = sprite_index(look, oni)
     let parts = [a.heads[i], a.torsos[i], a.legs[i], a.arms[i], a.sashes[i]]
     parts[std.num.min(part, 4).to_u64()]
 }
 
 test "unknown looks and parts use the violet sash" {
     let art = Art.new()
-    let sash = art.part(255, 255)
+    let sash = art.part(255, 255, false)
     assert(sash.x == art.sashes[7].x && sash.y == art.sashes[7].y)
     assert(look_name(255) == "VIOLET" && look_color(255) == look_color(7))
 }
@@ -302,4 +309,154 @@ smwmmkkdmwm.
 .mwmdkkmmwms
 wwmd....mmws
 wss.......ww
+"
+
+const ONI_HAT: str = "
+...nmm...mmn..
+..nmm.....mmn.
+..nmm.....mmn.
+...nmmkkkmmn..
+...knmmmmmkn..
+..kkkjjjjjjkk.
+.kkzkkgggggg..
+...kkbeekkek..
+...kkgjjjjgg..
+.....kwgbwk...
+......wkkw....
+..............
+"
+const ONI_TORSO: str = "
+......kkkkk...
+...ggkjjkkk...
+...kkgkjjkkg..
+...qzkkkjjjj..
+...kkzgggbkj..
+...kqkbmmmmk..
+...qkkggnnnk..
+...kkgkkkkkk..
+....kkggkk....
+....kkkgkk....
+.....kggk.....
+....kkjjjk....
+..kbbbkggggg..
+..kuuukkkkkggg
+..bbbbbbbbbb..
+...bbbbbbbb...
+"
+const ONI_FAR_ARM: str = "
+.jjg............
+.jjgg...........
+.kkk............
+.ggk............
+....kjj.........
+....kjkf........
+....jkffk.......
+.....kfqqq......
+......kkffk.....
+........fkcc....
+........kcckcc..
+.........c.kgbc.
+.........k..g.b.
+............b...
+"
+const ONI_ARM: str = "
+..........ggg.
+..........kgg.
+........kkzqk.
+........kkkkz.
+......ffqqqqz.
+......kkkffqq.
+........kkkkk.
+......mmmmmkk.
+.......kkjjk..
+.......kb.k...
+.....fkqqk....
+.....ffkq.....
+....kkffk.....
+...fqqqk......
+...kkkf.......
+...ggk........
+.ccccc........
+cbcb.jc.......
+b.c..bc.......
+.....b........
+"
+const ONI_SASH: str = "
+....
+.kb.
+.gg.
+.gg.
+.gg.
+.kg.
+.kg.
+....
+"
+const ONI_THIGH: str = "
+..bbbb..
+..bbbb..
+..bbbb..
+..bbbb..
+....kfg.
+..mmmqf.
+..ggkkk.
+.gjkfff.
+.kkqqqg.
+..kffff.
+.ffffff.
+.fmmmmf.
+"
+const ONI_SHIN: str = "
+.kgggk
+.jccck
+.kbbbk
+.jccck
+.kkkkk
+..kb..
+..kb..
+.kkk..
+.kbk..
+.kb...
+..b...
+..b...
+..b...
+..b...
+.kk...
+.kg...
+.ggb..
+.kkk..
+"
+const ONI_KNEE: str = "
+kkbbb.....
+kkbbb.....
+kkbbb.....
+kkbbb.....
+kkbbb.....
+kkbbb.....
+.ffkkgg...
+.kfqqqgg..
+.bkfffff..
+.kkkfqqqq.
+...kffffff
+....kffmmm
+..........
+"
+const ONI_BOOT: str = "
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...bbb..
+...kkbb.
+..kbbkk.
+..kbbk..
+..kk....
+kkk.....
+kkg.....
+.kg.....
+.kj.....
+..k.....
 "
