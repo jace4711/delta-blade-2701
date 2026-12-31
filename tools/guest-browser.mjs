@@ -3,11 +3,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { open } from "./drive.mjs";
 import { room } from "./lan.mjs";
-import { serve } from "./serve.mjs";
 
 test("a fresh browser joins the host using only the guest link", async (t) => {
   const host = crypto.randomUUID(), guest = crypto.randomUUID(), invites = [];
-  const server = await serve("build/web", 0, "127.0.0.1", room(host, guest, undefined, invites));
+  const server = await room(host, guest, invites, "127.0.0.1", 0);
   t.after(() => {
     server.closeAllConnections();
     server.close();
