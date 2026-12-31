@@ -1,6 +1,6 @@
 # Straw-hat Ronin
 
-[Character concept](concept.png) · [Transparent pose sheet](poses.png)
+[Character concept](concept.png) · [Transparent pose sheet](poses.png) · [Selection](selection.png) · [Battle](battle.png)
 
 ![Straw-hat Ronin motion studies](moves.gif)
 

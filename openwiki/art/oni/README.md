@@ -1,6 +1,6 @@
 # Oni
 
-[Character concept](concept.png) · [Transparent pose sheet](poses.png)
+[Character concept](concept.png) · [Transparent pose sheet](poses.png) · [Selection](selection.png)
 
 ![Oni motion studies](moves.gif)
 

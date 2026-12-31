@@ -1,7 +1,7 @@
 # The rules on a server, or on every player's computer
 
-The LAN and internet launchers use [one server](tools/lan.mjs) for two to eight players.
-It runs [the game](tools/match.mjs) at 60 ticks per second and sends all eight input masks
+The LAN and internet launchers use [one server](../tools/lan.mjs) for two to eight players.
+It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
@@ -11,7 +11,7 @@ always give exactly the same match, on every computer.
 
 The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies and no permissions, so it cannot
 read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
-in Node.js without a browser; [tools/matches.mjs](tools/matches.mjs) shows how.
+in Node.js without a browser; [tools/matches.mjs](../tools/matches.mjs) shows how.
 
 ## The step function
 
@@ -20,9 +20,9 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (any number; the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
-- `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](sim/state.blood).
+- `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
 
 ## The input format
@@ -57,10 +57,10 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 | 8 × 37 | The swords |
 | 72 × 21 | The shuriken |
 
-The order inside of a robot, a sword and a shuriken is that of the `pass` functions in [sim/bytes.blood](sim/bytes.blood),
+The order inside of a robot, a sword and a shuriken is that of the `pass` functions in [sim/bytes.blood](../sim/bytes.blood),
 which do both the writing and the reading. If you change a field, raise `VERSION` there.
 
-## A way to build it
+## Alternative design using state snapshots
 
 1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
 2. **The server sends the state,** for example 20 times a second. 2575 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
@@ -77,15 +77,8 @@ joins late or lost track.
 
 ## Where it fits into the game
 
-In the game itself, the only place that calls `step` is `Play.tick` in [game/play.blood](game/play.blood). That is where a
-client would be connected. It also asks the bots for
-their buttons, so in an online match only the host may do that and has to send them with the others.
+[Play.tick](../game/play.blood) gathers input, advances the simulation and handles events for sounds and effects. [Rollback](../game/rollback.blood) also calls `step` to replay inputs after a correction. It keeps the resulting state so those events do not play twice.
 
-The same match needs the same `Setup`, so the host has to send it when a match begins: arena, seats, goal and seed.
-`Game.begin` makes it, and picks the seed and a surprise arena by chance.
+The same match needs the same arena, seats, goal and seed. The [server](../tools/lan.mjs) distributes match inputs and state checks. Keep bot decisions consistent across clients by using the same input masks for each tick.
 
-Sounds and effects come from `events` in `Play.tick`. Steps that are made again must not show them twice.
-
-The game is WebAssembly and has no network of its own. The page can give it input with `game.tell` (see [web/lan.js](web/lan.js)).
-The game hands its button byte to the page
-through Playlet's way of saving things, under the name `net-input`.
+The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the WebSocket.
