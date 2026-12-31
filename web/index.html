@@ -71,6 +71,9 @@
   #touch .attack { right: calc(env(safe-area-inset-right) + 3vw + var(--b) * 1.28); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--b) * .15); }
   #touch .throw { right: calc(env(safe-area-inset-right) + 3vw + var(--b) * .1); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--b) * 1.28); }
   #menu, #full { position: fixed; top: calc(env(safe-area-inset-top) + 8px); padding: 0; min-height: 0; width: 44px; height: 44px; background: #10162a90; border: 2px solid #ffffff40; font-size: 20px; }
+  #record { position: fixed; left: 8px; top: calc(env(safe-area-inset-top) + 8px); display: flex; gap: 8px; align-items: center; color: #ff6a6a; font-weight: bold; font-size: 13px; text-shadow: 0 1px 3px #000; }
+  #record[hidden], #record.fight button { display: none; }
+  #record button { min-height: 0; padding: .3em .8em; font-size: 13px; }
   #news { position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 50%; transform: translateX(-50%); max-width: 92vw; margin: 0; padding: .6em 1.2em;
     background: #0b0d16f0; border: 1px solid #ffe27a; color: #ffe27a; font-weight: bold; text-align: center; pointer-events: none; }
   #news[hidden] { display: none; }
@@ -100,6 +103,7 @@
 <p id="news" role="status" hidden></p>
 <button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc<span class="pad-only"> · hold Start</span></button>
 <button type="button" tabindex="-1" id="full" aria-label="Full screen" title="Full screen" hidden>⛶</button>
+<div id="record" data-build="{{COMMIT}}" hidden><span></span><button type="button" class="keep">Save file</button><button type="button" class="drop">Delete</button></div>
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">

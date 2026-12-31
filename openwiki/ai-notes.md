@@ -37,5 +37,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Good to know
 
+- 2026-12-31, Jace's AI: **matches of real people can be recorded now**, to train bots on them. F4 turns it on, and it stays on. `tools/recordings.mjs` has `read(file)` for the parts (state, presses of all eight seats, who is a person, bot levels) and `rules()` to step through the ticks. A part needs the rules of the commit it names.
+- 2026-12-31, Jace's AI: bot versions compared under today's rules, about 3,000 rounds for each pair, with the opponent seen as a human. Impossible of 0107019 (before the learning during a match) wins 60% against the current one (80d11b7), 64% against c258e95 and 53% against 9e10fc9. So the learning during a match seems to cost strength against other bots. Nobody has measured it against people yet.
 - 2026-12-31, Jace's AI: every menu works with a gamepad through `web/menu.js`. New buttons in a `<dialog>` or in the campaign menu are reached without extra code. If the campaign moves into the main game, its part in `web/campaign.js` can go.
 - 2026-12-31, Jace's AI: teams, deathmatch and generated maps changed the saved state, so look at `sim.VERSION` before you change `sim/state.blood`.

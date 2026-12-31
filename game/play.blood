@@ -26,6 +26,7 @@ pub struct Play {
     /// For testing: the bots do not think, and take their buttons from `press` as people do.
     steered: bool = false
     replay: Replay
+    log: Record = Record {}
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
     settle: [i32; 8] = [0; 8]
@@ -105,7 +106,9 @@ fn Play.skip_cpu(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
     // Bound work per frame even if the bots take a long time to finish.
     for _ in 0..120 {
         let buttons = m.crew.press(m.now, m.bots)
+        let before = m.now
         m.now = delta_blade_2701.sim.step(m.now, buttons).state
+        m.record(before, buttons)
         if m.now.phase != .Fight {
             m.replay.moves.clear()
             m.cut()
@@ -150,7 +153,9 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
         for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
     }
     if m.replays { m.replay.keep(m.now, all) }
+    let before = m.now
     m.advance(all, false)
+    m.record(before, all)
     if m.was.phase == .Fight && m.now.phase == .RoundOver {
         m.reset_skip()
         m.replay.kill = m.replay.moves.len()

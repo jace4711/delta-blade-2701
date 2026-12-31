@@ -2,6 +2,7 @@
 import { connect } from "./lan.js";
 import { start } from "./playlet.js";
 import { watchPads } from "./pads.js";
+import { watchRecord } from "./record.js";
 import { watchFull, watchTouch } from "./touch.js";
 
 const word = document.getElementById("word"), canvas = document.querySelector("canvas");
@@ -103,6 +104,8 @@ try {
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
+  // 420 is the switch for recording.
+  watchRecord(canvas, () => game.tell(8, 420, 9, 420));
   canvas.focus();
   if (room) {
     connect(direct ? inviteCode : room[2], canvas, word, game, direct);

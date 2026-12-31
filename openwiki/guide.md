@@ -200,6 +200,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds. Each leaves from where you are at that moment, so they are staggered while you fall or jump.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
+- **F4** records your matches, also online, so that bots can learn from them. It is not a video: it keeps the state and all presses, which play the same match again. Nothing leaves the browser until you choose **Save file** in a menu. `node tools/recordings.mjs file.gz` checks a file.
 - **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
