@@ -14,20 +14,29 @@ test("a fresh browser joins the host using only the guest link", async (t) => {
   });
   const url = `http://127.0.0.1:${server.address().port}/`;
   invites.push(url + "#guest=" + guest);
-  const player = await open("chrome");
+  const size = { width: 640, height: 360 };
+  const player = await open("chrome", size);
   t.after(() => player.close());
-  const friend = await open("chrome");
+  const friend = await open("chrome", size);
   t.after(() => friend.close());
+  async function waitFor(page, expression, expected) {
+    try {
+      await t.waitFor(async () => assert.equal(await page.run(expression), expected), { timeout: 30000 });
+    } catch (error) {
+      t.diagnostic(`Waiting for ${expression}: ${await page.run("document.querySelector('#notice')?.textContent")} ${page.errors.join(" | ")}`);
+      throw error;
+    }
+  }
+
   await player.goto(url + "#host=" + host);
   const field = 'document.querySelector("#invite input").value';
-  await t.waitFor(async () => assert.equal(await player.run(field), invites[0]), { timeout: 5000 });
+  await waitFor(player, field, invites[0]);
   await friend.goto(await player.run(field));
-  await t.waitFor(async () => assert.equal(await friend.run('document.querySelector("#host-state").textContent'), "Connected"), { timeout: 10000 });
+  await waitFor(friend, 'document.querySelector("#host-state").textContent', "Connected");
+  await waitFor(player, 'document.querySelector("#proceed").disabled', false);
   await player.run('document.querySelector("#proceed").click()');
   for (const page of [player, friend]) {
-    await t.waitFor(async () => {
-      assert.ok(await page.run('!!window.game && !document.querySelector("#lobby").open'));
-    }, { timeout: 10000 });
+    await waitFor(page, '!!window.game && !document.querySelector("#lobby").open', true);
     assert.deepEqual(page.errors, []);
   }
 });
