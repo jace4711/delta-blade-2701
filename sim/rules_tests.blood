@@ -6,7 +6,7 @@ const FLOOR: i32 = 328
 
 /// Robots 0 to `n - 1` in a fight, without spawn protection, far from each other.
 priv fn fight(n: u64) -> State {
-    let s = begin(Setup { here: [true, n > 1, n > 2, n > 3], seed: 7 })
+    let s = begin(Setup { here: [true, n > 1, n > 2, n > 3, false, false, false, false], seed: 7 })
     s.phase = .Fight
     s.left = 0
     let at: [i32; 4] = [230, 400, 40, 600]
@@ -31,7 +31,7 @@ priv fn disarm(mut s: State, i: u64) {
 }
 
 /// Goes on for some ticks with the same buttons held, and collects what happened.
-priv fn play(mut s: State, inputs: [u8; 4], ticks: i32) -> Vec<Event> {
+priv fn play(mut s: State, inputs: [u8; 8], ticks: i32) -> Vec<Event> {
     let all: Vec<Event> = []
     for _ in 0..ticks {
         let next = step(s, inputs)
@@ -47,8 +47,8 @@ priv fn count(events: Vec<Event>, what: What) -> i32 {
     n
 }
 
-const NOTHING: [u8; 4] = [0, 0, 0, 0]
-priv fn first(buttons: u8) -> [u8; 4] { [buttons, 0, 0, 0] }
+const NOTHING: [u8; 8] = [0; 8]
+priv fn first(buttons: u8) -> [u8; 8] { [buttons, 0, 0, 0, 0, 0, 0, 0] }
 priv fn feet(s: State, i: u64) -> i32 { s.robots[i].y / UNIT + tune.ROBOT_H }
 
 // ---- Run and jump ----
@@ -253,7 +253,7 @@ test "any unarmed robot can take any loose sword, and an armed one cannot" {
     let _ = play(mut s, NOTHING, 1)
     assert s.robots[1].armed && s.swords[0].mode == .Held && s.swords[0].owner == 1
     // It can throw that one like its own.
-    let events = play(mut s, [0, THROW, 0, 0], tune.THROW_WINDUP + 1)
+    let events = play(mut s, [0, THROW, 0, 0, 0, 0, 0, 0], tune.THROW_WINDUP + 1)
     assert count(events, .Throw) == 1 && s.swords[0].mode == .Flying && !s.robots[1].armed
 }
 
@@ -408,7 +408,7 @@ test "two slashes that meet push both robots back and hurt neither" {
     let s = fight(2)
     put(mut s, 0, 300, FLOOR, 1)
     put(mut s, 1, 330, FLOOR, -1)
-    let events = play(mut s, [ATTACK, ATTACK, 0, 0], tune.SLASH_WINDUP + 1)
+    let events = play(mut s, [ATTACK, ATTACK, 0, 0, 0, 0, 0, 0], tune.SLASH_WINDUP + 1)
     assert count(events, .Clash) == 1 && count(events, .Death) == 0
     assert s.robots[0].act == .Recoil && s.robots[1].act == .Recoil && s.robots[0].vx < 0 && s.robots[1].vx > 0
     let _ = play(mut s, NOTHING, 30)
@@ -423,7 +423,7 @@ test "slashes that are not quite at the same time also clash, while both are act
         // Out of reach of the robot, but not of its blade.
         put(mut s, 1, 345, FLOOR, -1)
         let events = play(mut s, first(ATTACK), late)
-        for e in play(mut s, [ATTACK, ATTACK, 0, 0], 12) { events.push(e) }
+        for e in play(mut s, [ATTACK, ATTACK, 0, 0, 0, 0, 0, 0], 12) { events.push(e) }
         assert count(events, .Clash) == 1 && s.robots[0].alive && s.robots[1].alive
     }
 }
@@ -432,7 +432,7 @@ test "a slash at the back of a robot that slashes away from it is no clash" {
     let s = fight(2)
     put(mut s, 0, 300, FLOOR, 1)
     put(mut s, 1, 322, FLOOR, 1)
-    let events = play(mut s, [ATTACK, ATTACK, 0, 0], tune.SLASH_WINDUP + 1)
+    let events = play(mut s, [ATTACK, ATTACK, 0, 0, 0, 0, 0, 0], tune.SLASH_WINDUP + 1)
     assert count(events, .Clash) == 0 && s.robots[0].alive && !s.robots[1].alive
 }
 
@@ -526,25 +526,25 @@ test "nothing hurts a robot in the first second, unless it attacks" {
     assert t.robots[1].guard == 0
     let u = fight(2)
     u.robots[1].guard = tune.SPAWN_GUARD
-    let _ = play(mut u, [0, ATTACK, 0, 0], 1)
+    let _ = play(mut u, [0, ATTACK, 0, 0, 0, 0, 0, 0], 1)
     assert u.robots[1].guard == 0
 }
 
 test "a round begins with a countdown, in which nobody moves" {
-    let s = begin(Setup { here: [true, true, true, true], seed: 3 })
+    let s = begin(Setup { here: [true, true, true, true, false, false, false, false], seed: 3 })
     let was = s.robots[2].x
-    let events = play(mut s, [RIGHT | JUMP, LEFT, RIGHT, ATTACK], tune.COUNTDOWN)
+    let events = play(mut s, [RIGHT | JUMP, LEFT, RIGHT, ATTACK, 0, 0, 0, 0], tune.COUNTDOWN)
     assert count(events, .Count) == 4 && s.phase == .Fight && s.robots[2].x == was && s.robots[2].guard == tune.SPAWN_GUARD
 }
 
 test "the last robot wins the round, and enough rounds win the match" {
-    let s = begin(Setup { here: [true, true, false, false], goal: 2, seed: 3 })
+    let s = begin(Setup { here: [true, true, false, false, false, false, false, false], goal: 2, seed: 3 })
     let rounds: i32 = 0
     let over: i32 = 0
     for _ in 0..3000 {
         if s.phase == .Fight {
             s.robots[1].guard = 0
-            s.robots[1].y = (tune.ARENA_H + 30) * UNIT
+            s.robots[1].y = (arena_h(0) + 30) * UNIT
         }
         let events = play(mut s, NOTHING, 1)
         rounds += count(events, .RoundOver)
@@ -559,7 +559,7 @@ test "everything stands still for a moment after a kill, and buttons pressed the
     let _ = play(mut s, first(ATTACK), tune.SLASH_WINDUP + 1)
     assert s.freeze == tune.KILL_FREEZE
     let was = s.robots[2]
-    let _ = play(mut s, [0, 0, JUMP, 0], 2)
+    let _ = play(mut s, [0, 0, JUMP, 0, 0, 0, 0, 0], 2)
     let _ = play(mut s, NOTHING, tune.KILL_FREEZE - 2)
     assert s.robots[2].y == was.y && s.freeze == 0
     assert count(play(mut s, NOTHING, 1), .Jump) == 1
@@ -569,12 +569,12 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
     for a in 0..ARENAS {
-        for i in 0..PLAYERS {
+        for i in 0..spawns(a) {
             let p = spawn(a, i)
             let body = Rect { x: p.x - tune.ROBOT_W / 2, y: p.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
             assert !touching(a, 0, body).hit
             assert touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit
-            for k in 0..hazard_count(a) { assert !hazard(k).area.fine().meets(body) }
+            for k in 0..hazard_count(a) { assert !hazard(a, k).area.fine().meets(body) }
             for k in 0..i {
                 let q = spawn(a, k)
                 let (dx, dy) = ((p.x - q.x).abs(), (p.y - q.y).abs())
@@ -583,8 +583,8 @@ test "arenas are fair: nobody begins in reach of another, or in danger, or in th
         }
         for i in 0..SAFE_SPOTS {
             let at = safe_spot(a, i)
-            assert touching(a, 0, around(at.0 * UNIT, at.1 * UNIT, 4 * UNIT)).hit && at.1 < 340
-            for k in 0..hazard_count(a) { assert !hazard(k).area.meets(Rect { x: at.0, y: at.1 - 8, w: 1, h: 1 }) || at.0 == 320 }
+            assert touching(a, 0, around(at.0 * UNIT, at.1 * UNIT, 4 * UNIT)).hit && at.1 < arena_h(a) - 20
+            for k in 0..hazard_count(a) { assert !hazard(a, k).area.meets(Rect { x: at.0, y: at.1 - 8, w: 1, h: 1 }) || at.0 == 320 }
         }
     }
 }
@@ -604,7 +604,7 @@ test "a robot falls into a pit and is destroyed, even with protection" {
 test "a platform carries robots and swords along" {
     let s = fight(2)
     s.arena = 2
-    let p = mover(0).at(0)
+    let p = mover(2, 0).at(0)
     put(mut s, 0, p.x / UNIT + 36, p.y / UNIT, 1)
     put(mut s, 1, 560, 328, 1)
     s.swords[1] = Sword { mode: .Stuck, ride: 0, x: p.x + 10 * UNIT, y: p.y }
@@ -612,13 +612,13 @@ test "a platform carries robots and swords along" {
     // It has to touch the platform once before it stands on it.
     let _ = play(mut s, NOTHING, 1)
     let from = s.robots[0].x
-    let start = mover(0).at(s.clock).x
+    let start = mover(2, 0).at(s.clock).x
     for _ in 0..100 {
         let _ = play(mut s, NOTHING, 1)
         assert s.robots[0].grounded
     }
-    let gone = mover(0).at(s.clock).x - p.x
-    assert gone > 60 * UNIT && s.robots[0].x - from == mover(0).at(s.clock).x - start && s.swords[1].x == p.x + 10 * UNIT + gone
+    let gone = mover(2, 0).at(s.clock).x - p.x
+    assert gone > 60 * UNIT && s.robots[0].x - from == mover(2, 0).at(s.clock).x - start && s.swords[1].x == p.x + 10 * UNIT + gone
     // Up and down as well.
     let u = fight(2)
     u.arena = 2
@@ -626,12 +626,12 @@ test "a platform carries robots and swords along" {
     put(mut u, 1, 560, 328, 1)
     for _ in 0..300 {
         let _ = play(mut u, NOTHING, 1)
-        assert u.robots[0].grounded && feet(u, 0) == mover(1).at(u.clock).y / UNIT
+        assert u.robots[0].grounded && feet(u, 0) == mover(2, 1).at(u.clock).y / UNIT
     }
 }
 
 test "the beam warns first and then destroys" {
-    let h = hazard(0)
+    let h = hazard(3, 0)
     assert h.warn >= 60
     let s = fight(2)
     s.arena = 3
@@ -646,7 +646,7 @@ test "the beam warns first and then destroys" {
 // ---- Same input, same result ----
 
 /// Buttons that look like someone plays badly, from a generator of its own.
-priv fn mash(mut luck: u64, was: [u8; 4]) -> [u8; 4] {
+priv fn mash(mut luck: u64, was: [u8; 8]) -> [u8; 8] {
     let now = was
     for i in 0..PLAYERS { if roll(mut luck, 8) == 0 { now[i] = roll(mut luck, 128).to_u8() } }
     now
@@ -655,9 +655,9 @@ priv fn mash(mut luck: u64, was: [u8; 4]) -> [u8; 4] {
 priv fn same_twice(arena: u8) -> bool {
     let marks: Vec<u64> = []
     for again in [false, true] {
-        let s = begin(Setup { arena, here: [true; 4], goal: 2, seed: 11 })
+        let s = begin(Setup { arena, here: [true, true, true, true, false, false, false, false], goal: 2, seed: 11 })
         let luck: u64 = 99
-        let input: [u8; 4] = [0; 4]
+        let input: [u8; 8] = [0; 8]
         for t in 0..400u64 {
             input = mash(mut luck, input)
             s = step(s, input).state
@@ -674,9 +674,9 @@ test "the same input gives the same match, tick by tick, in arena 2" { assert sa
 test "the same input gives the same match, tick by tick, in arena 3" { assert same_twice(3) }
 
 test "a match can be saved as bytes and go on from there" {
-    let s = begin(Setup { arena: 2, here: [true; 4], goal: 2, seed: 5 })
+    let s = begin(Setup { arena: 2, here: [true, true, true, true, false, false, false, false], goal: 2, seed: 5 })
     let luck: u64 = 4
-    let input: [u8; 4] = [0; 4]
+    let input: [u8; 8] = [0; 8]
     for _ in 0..500 {
         input = mash(mut luck, input)
         s = step(s, input).state
@@ -694,7 +694,7 @@ test "a match can be saved as bytes and go on from there" {
 priv fn refused(b: Vec<u8>) -> bool { (try from_bytes(b)).is_err() }
 
 test "bytes that are no match are refused" {
-    let bytes = begin(Setup { here: [true; 4] }).to_bytes()
+    let bytes = begin(Setup { here: [true, true, true, true, false, false, false, false] }).to_bytes()
     assert !refused(bytes)
     assert refused([])
     let short = bytes.clone()
@@ -708,11 +708,34 @@ test "bytes that are no match are refused" {
 test "a step leaves the state that it was given alone" {
     let s = fight(2)
     let was = s.checksum()
-    let _ = step(s, [RIGHT | ATTACK, JUMP, 0, 0])
+    let _ = step(s, [RIGHT | ATTACK, JUMP, 0, 0, 0, 0, 0, 0])
     assert s.checksum() == was
 }
 
 test "a saved match has the size that NEXT-SERVER.md says" {
-    let s = begin(Setup { here: [true, true, false, false] })
-    assert s.to_bytes().len() == 1035
+    let s = begin(Setup { here: [true, true, false, false, false, false, false, false] })
+    assert s.to_bytes().len() == 2031
+}
+
+test "eight robots get a big arena, and everyone a place of their own" {
+    let s = begin(Setup { arena: 1, here: [true; 8], seed: 4 })
+    assert s.arena >= SMALL_ARENAS && s.living() == 8
+    for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }
+    // Four fit into a small one, whatever their slots are.
+    let four = begin(Setup { arena: 1, here: [false, false, true, true, false, false, true, true], seed: 4 })
+    assert four.arena == 1 && four.living() == 4
+}
+
+test "the same input gives the same match with eight robots" { assert same_twice_big() }
+priv fn same_twice_big() -> bool {
+    let (a, b) = (begin(Setup { arena: 5, here: [true; 8], goal: 2, seed: 11 }), begin(Setup { arena: 5, here: [true; 8], goal: 2, seed: 11 }))
+    let luck: u64 = 99
+    let input: [u8; 8] = [0; 8]
+    for t in 0..260u64 {
+        input = mash(mut luck, input)
+        a = step(a, input).state
+        b = step(b, input).state
+        if t % 20 == 0 && a.checksum() != b.checksum() { return false }
+    }
+    a.checksum() == b.checksum()
 }

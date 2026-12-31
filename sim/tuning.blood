@@ -1,12 +1,10 @@
 /// Every number that decides how the game feels. Change one, run `npm run build`, and play.
 ///
-/// Lengths are in units: the arena is 640 wide and 360 high. Speeds are units per second. Times are
+/// Lengths are in units: a small arena is 640 wide and 360 high, and a big one 1120 by 630. Speeds are units per second. Times are
 /// ticks, and there are always 60 ticks in a second.
 namespace delta_blade_2701.sim.tune
 
 // ---- Sizes ----
-pub const ARENA_W: i32 = 640
-pub const ARENA_H: i32 = 360
 pub const ROBOT_W: i32 = 16
 pub const ROBOT_H: i32 = 24
 /// A robot can be hit a little inside its outline, so a hit always looks like one.
