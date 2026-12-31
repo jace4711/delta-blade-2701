@@ -148,10 +148,32 @@ export function connect(token, canvas, word, game, direct) {
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
   let lastInput, lastSample = 0, lastMasks;
+  const unconfirmed = [];
+  let attempts = 0, firstSent = 0, round = 0;
   function sendInput(input) {
-    lastInput = input;
-    const data = JSON.stringify([++sent, input]);
-    socket.send(data);
+    if (input !== undefined) {
+      lastInput = input;
+      sent++;
+      if (!unconfirmed.length) firstSent = lastSample;
+      unconfirmed.push(input);
+      attempts = 0;
+    }
+    if (!unconfirmed.length) return;
+    const channel = socket.inputs;
+    const fast = channel?.readyState === "open" && channel.bufferedAmount <= 65536 &&
+      input !== 128 && unconfirmed.length < 10 && lastSample - firstSent < 200;
+    if (fast && attempts >= 3) return;
+    const packet = [sent - unconfirmed.length + 1, ...unconfirmed];
+    if (round) packet.unshift(round);
+    const data = JSON.stringify(packet);
+    // Flush reliably on blur, congestion or a prolonged gap in acknowledgments.
+    if (fast) {
+      channel.send(data);
+      attempts++;
+    } else {
+      socket.send(data);
+      unconfirmed.length = 0;
+    }
     if (canvas.traffic) {
       canvas.traffic.up += data.length;
       canvas.traffic.sent++;
@@ -166,8 +188,8 @@ export function connect(token, canvas, word, game, direct) {
     const transmit = host || input !== lastInput || (!probe && lastSample - sentAt >= 1000);
     pending.push({ input, seq: transmit ? sent + 1 : undefined });
     if (pending.length > 12) pending.shift();
+    sendInput(transmit ? input : undefined);
     if (!transmit) return;
-    sendInput(input);
     if (!probe) {
       probe = sent;
       sentAt = lastSample;
@@ -247,6 +269,7 @@ export function connect(token, canvas, word, game, direct) {
       }
       if (message.seed) {
         clearTimeout(starting);
+        if (direct === "quick" && !host) round++;
         running = true;
         game.pause(true);
         lobby.close();
@@ -267,6 +290,9 @@ export function connect(token, canvas, word, game, direct) {
         canvas.ping = Math.round(performance.now() - sentAt);
         probe = 0;
       }
+      if (unconfirmed.length) {
+        unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
+      }
       // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
       const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
       if (index >= 0) pending.splice(0, index + 1);
@@ -285,7 +311,7 @@ export function connect(token, canvas, word, game, direct) {
       leave.hidden = !state.startsWith("pick,");
       if (direct === "quick" && state === "quick-end") {
         running = false;
-        pending.length = 0;
+        pending.length = unconfirmed.length = 0;
         sent = probe = 0;
         lastInput = lastMasks = undefined;
         draw = true;
