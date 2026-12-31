@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:c56a28d69cd21287bf0aa39f98fc0aff24e54a9bbcc69b1494491af562c44fbd",
+  "pageVersion": "sha256:c0ae7508d9b15762df84dba00818c88fa25c18a26039d076f0a2b0f14ecfa5d2",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -69,7 +69,7 @@
       "statement": "Space or gamepad Y changes the selected local fighter. Online players choose fighters before arena selection.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L636-L666",
+          "resource": "repo://game/game.blood#L643-L673",
           "version": "repo-lines-v1:sha256:ea7c1f121750e1bee47c7c037f99223d79afa576dcfe85baf57fedc35e4319a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDg5MTZmMWNmODljODNjZjc5ODE4YjQxNGFmOGI3Mzg1MjIxM2FjODllYmQyMWI2ZmFmM2E4YzJiOWFmNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNzZlNWFlY2M1NDExZGY3Zjc1MzNkY2UwZWE2MWEzMmM2NDcyNGE1OGEwZTM1OWFlMDQ5MmU5ODQ1MjdhYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNjdlYmYyZThiYjUxZjMyNzcyMGI1ZWFiZDlmYmQ2Yjg5N2Y3Y2VjYjQ0OTkxYTVjNDVkYjZmOWFjOTA5YzYifQ"
         },
         {
@@ -84,11 +84,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -102,11 +102,11 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:24e6eeb03b6352edb97dc505a1495b6533dc5137a81b5108e9c019b8d18d04be"
+          "version": "repo-file-v1:sha256:6130821a7dce7ba4311a3aa93b4d075a0039109c45ab266634cd5d800ef6da97"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:afb986d5aae1c2255290b90cfe9cc63dcae998f796a30f8534b766b1ad9f9160"
+          "version": "repo-file-v1:sha256:92a92ead91209e153b94b534b384b33aaf95cac8b307414c1592419778298d12"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -114,7 +114,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         }
       ]
     },
@@ -148,15 +148,15 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:24e6eeb03b6352edb97dc505a1495b6533dc5137a81b5108e9c019b8d18d04be"
+          "version": "repo-file-v1:sha256:6130821a7dce7ba4311a3aa93b4d075a0039109c45ab266634cd5d800ef6da97"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:81a2a9e47e8f093da0ec712e571744473ccbe0f29a46f8d02ce1a113e590bae1"
+          "version": "repo-file-v1:sha256:60183a94f0f6ffba416db2b08a4719b94185e26a80961dcad8051d5d97a3b459"
         }
       ]
     },
@@ -170,7 +170,7 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:a5e8d3cc9887a5b9c0fe19597c791506116f5bf0ffc1849207bd55d07f82a1b9"
+          "version": "repo-file-v1:sha256:cdbf21710eb9b03cd344932c217eb8dc10529ce4997af6eea77222ac66bbf8de"
         },
         {
           "resource": "repo://sim/state.blood",
@@ -178,7 +178,7 @@
         },
         {
           "resource": "repo://sim/step.blood",
-          "version": "repo-file-v1:sha256:4534a4b017050a1009ca29103ec97f7c6a6fb3b16c60327ad8a9f0072065eae9"
+          "version": "repo-file-v1:sha256:2e49a127279470f66bac0deda315301216323832d728400edcb9584cb296d5a2"
         }
       ]
     },
@@ -188,11 +188,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:afb986d5aae1c2255290b90cfe9cc63dcae998f796a30f8534b766b1ad9f9160"
+          "version": "repo-file-v1:sha256:92a92ead91209e153b94b534b384b33aaf95cac8b307414c1592419778298d12"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -200,7 +200,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/main.js",
@@ -226,11 +226,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:81a2a9e47e8f093da0ec712e571744473ccbe0f29a46f8d02ce1a113e590bae1"
+          "version": "repo-file-v1:sha256:60183a94f0f6ffba416db2b08a4719b94185e26a80961dcad8051d5d97a3b459"
         },
         {
           "resource": "repo://web/peer.js",
@@ -248,11 +248,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:81a2a9e47e8f093da0ec712e571744473ccbe0f29a46f8d02ce1a113e590bae1"
+          "version": "repo-file-v1:sha256:60183a94f0f6ffba416db2b08a4719b94185e26a80961dcad8051d5d97a3b459"
         },
         {
           "resource": "repo://web/peer.js",
@@ -276,7 +276,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://game/pen.blood",
@@ -294,7 +294,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://tools/build.mjs",
@@ -312,7 +312,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:ebce724b59267df6e198228e51fc940fa59a5e203098cb345d1beb52cac61744"
+          "version": "repo-file-v1:sha256:fc6104ef1b1b204dc66006935c5a3c1e0676407ea67d9c5b8bd2127c47cd87e6"
         },
         {
           "resource": "repo://web/peer.js",
@@ -326,7 +326,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://web/peer.js",
@@ -340,11 +340,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:8991004f761676b52c8ebe3ef96d40a723a56be253235b4872968f03dfd98130"
+          "version": "repo-file-v1:sha256:92c1d677d2ed734a8cb351a277b01e8c0243bc54213b86ca272035fd303264f0"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:afb986d5aae1c2255290b90cfe9cc63dcae998f796a30f8534b766b1ad9f9160"
+          "version": "repo-file-v1:sha256:92a92ead91209e153b94b534b384b33aaf95cac8b307414c1592419778298d12"
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
@@ -360,11 +360,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:81a2a9e47e8f093da0ec712e571744473ccbe0f29a46f8d02ce1a113e590bae1"
+          "version": "repo-file-v1:sha256:60183a94f0f6ffba416db2b08a4719b94185e26a80961dcad8051d5d97a3b459"
         },
         {
           "resource": "repo://web/peer.js",
@@ -382,7 +382,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/peer.js",
@@ -392,25 +392,29 @@
     },
     {
       "id": "claim_8700856d30c6476aaf015a7a83ff0172",
-      "statement": "Each of the five CPU levels uses nine signed bytes for slash timing, spacing and defense and can down smash over safe ground.",
+      "statement": "Each CPU uses a small neural network to choose movement, jumps, Down, melee and throws every tick. It can combine Down and melee in the air for a down smash. Easy through Hard use eight hidden neurons each. Expert and Impossible use twelve each. All five networks together use 1,824 bytes of weights. On an empty local seat, press Up once for Impossible or twice for Expert.",
       "evidence": [
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:c0c4170456ab51fc6fa49a4a613770c8c475a882c8149b0f788a17be312dbcf9"
+          "version": "repo-file-v1:sha256:cb0c4cf727518229888630331709c325e522cadb53690e93eec92281ff70f924"
+        },
+        {
+          "resource": "repo://bots/models.blood",
+          "version": "repo-file-v1:sha256:88ed496a2e18d7a619782988cb408296e5685811465b6492e969ec2dc5dc5e4f"
         }
       ]
     },
     {
       "id": "claim_a51946db599546f3ba969fa7cc6bd886",
-      "statement": "The trainer fixes slash weights for the first three levels, trains Expert against Hard and Impossible against Expert, and verifies embedded models on separate seeds after swapping seats.",
+      "statement": "Run `node tools/train.mjs` to train locally through self-play and tune against repeatable player inputs. It writes the selected weights to `bots/models.blood`. Rebuild with `npm run build` to play them. Run `node tools/train.mjs --evaluate` to check the embedded models on separate seeds and opponent timings. It reports unfinished matches separately and counts rounds from completed matches.",
       "evidence": [
         {
           "resource": "repo://headless/headless.blood",
-          "version": "repo-file-v1:sha256:b6ed6a74d44cd40d9f7d6618abf2b75a7bc844ff713f533840f65dd5146f5d00"
+          "version": "repo-file-v1:sha256:836163481d2337df25c819dd971f30eb44bfc85dcb4124ce7e0ef4faca9b96b8"
         },
         {
           "resource": "repo://tools/train.mjs",
-          "version": "repo-file-v1:sha256:67e9dc685f68dc31ac69b1d40ba16f4135770d5605b3e4252919dfb01183e1c1"
+          "version": "repo-file-v1:sha256:04807842c51fc0cc5de05d54d07f241c789182c24607715e0817809345c511de"
         }
       ]
     },
@@ -420,11 +424,11 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:ebce724b59267df6e198228e51fc940fa59a5e203098cb345d1beb52cac61744"
+          "version": "repo-file-v1:sha256:fc6104ef1b1b204dc66006935c5a3c1e0676407ea67d9c5b8bd2127c47cd87e6"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:167577cb00efb0a1d1ffeda0dc8ba25a17aec1e389f0acb5230ec04fdf140b39"
+          "version": "repo-file-v1:sha256:a0cd9915831a8c279169dd2729eaa8de7644d62185506176177490ad7242460d"
         },
         {
           "resource": "repo://web/peer.js",
@@ -434,33 +438,29 @@
     },
     {
       "id": "claim_aac653b1a17b4fe4b75370c454e7f19b",
-      "statement": "Each CPU learns human opponents’ swing distances, ranged attacks and evasions separately during the match, while CPU-only fights bypass adaptation.",
+      "statement": "Each CPU tracks how far away each opponent swings, how often they use ranged attacks and how much time they spend airborne. The network uses these observations during the match. They reset for the next match. The weights stay fixed during play.",
       "evidence": [
         {
           "resource": "repo://bots/adaptation.blood",
-          "version": "repo-file-v1:sha256:7dbb6c8db1263518af597299e7d564ea253d363877c646d8a580061ed2015c5b"
+          "version": "repo-file-v1:sha256:f49d245822855827780ea93be78bc8932be213df3fe5ca65ce1dcdb6cb287a89"
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:c0c4170456ab51fc6fa49a4a613770c8c475a882c8149b0f788a17be312dbcf9"
-        },
-        {
-          "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:2422e196602eb789ef0b20d0fa3a990fe29b16fd13abc5294730a9a6cd7ee6d1"
+          "version": "repo-file-v1:sha256:cb0c4cf727518229888630331709c325e522cadb53690e93eec92281ff70f924"
         }
       ]
     },
     {
       "id": "claim_149879073a3742a191f3760ff7b518ca",
-      "statement": "Against a human, the CPU adjusts timing and defense according to the pair's round wins, targeting 20%, 50%, 80%, 90% or 100% from Easy to Impossible.",
+      "statement": "The training targets for CPU round wins are Easy 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. The score never overrides the network’s buttons. These targets are goals for tuning. Results against simulated opponents can differ from yours, and Impossible can lose.",
       "evidence": [
         {
-          "resource": "repo://bots/adaptation.blood",
-          "version": "repo-file-v1:sha256:7dbb6c8db1263518af597299e7d564ea253d363877c646d8a580061ed2015c5b"
+          "resource": "repo://bots/bots.blood",
+          "version": "repo-file-v1:sha256:cb0c4cf727518229888630331709c325e522cadb53690e93eec92281ff70f924"
         },
         {
-          "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:c0c4170456ab51fc6fa49a4a613770c8c475a882c8149b0f788a17be312dbcf9"
+          "resource": "repo://tools/train.mjs",
+          "version": "repo-file-v1:sha256:04807842c51fc0cc5de05d54d07f241c789182c24607715e0817809345c511de"
         }
       ]
     },
@@ -503,6 +503,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T09:17:06.914Z"
+    "at": "2026-12-31T09:34:43.724Z"
   }
 }
