@@ -14,6 +14,7 @@ pub struct Seat {
     pub device: u8 = 0
     pub level: u8 = 1
     pub look: u8
+    pub oni: bool = false
 }
 
 /// What the buttons mean in menus, for everyone together. These never change, so nobody can lose the way.
@@ -37,6 +38,7 @@ pub struct Game {
     /// The match, which only means something while `live`.
     pub play: Play
     guest: bool = false
+    selecting: [bool; 2] = [false; 2]
     pub live: bool = false
     /// Bots that fight behind the title.
     demo: Play
@@ -67,7 +69,9 @@ fn demo_play(seed: u64, arena: u8) -> Play {
     // A big arena is full, and a small one has four of them.
     let all = arena >= delta_blade_2701.sim.SMALL_ARENAS
     let who: [bool; 8] = [true, true, true, true, all, all, all, all]
-    Play.new(delta_blade_2701.sim.Setup { arena, here: who, goal: 9, seed }, who, [2, 1, 2, 1, 2, 1, 2, 1], [0, 1, 2, 3, 4, 5, 6, 7])
+    let demo = Play.new(delta_blade_2701.sim.Setup { arena, here: who, goal: 9, seed }, who, [2, 1, 2, 1, 2, 1, 2, 1], [0, 1, 2, 3, 4, 5, 6, 7])
+    demo.oni = [false, true, false, true, true, false, true, false]
+    demo
 }
 
 fn Game.go(mut g: Game, to: Screen) {
@@ -141,13 +145,14 @@ fn Game.recolor(mut g: Game, i: u64, by: u8) {
 
 /// A match with the people and bots that are seated.
 fn Game.begin(mut g: Game) {
-    let (here, bots, levels, looks) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8])
+    let (here, bots, levels, looks, oni) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [false; 8])
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let s = g.seats[i]
         here[i] = s.who != .Nobody
         bots[i] = s.who == .Bot
         levels[i] = s.level
         looks[i] = s.look
+        oni[i] = s.oni
     }
     let many = g.taken_seats().to_i32()
     let arena = g.arena
@@ -155,6 +160,7 @@ fn Game.begin(mut g: Game) {
     while !delta_blade_2701.sim.fits(arena, many) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play.oni = oni
     g.live = true
     g.go(.Fight)
 }
@@ -165,6 +171,18 @@ fn Game.network_match(mut g: Game) {
     let _ = g.sit(0)
     let _ = g.sit(REMOTE)
     g.go(.Arenas)
+}
+
+// Both peers see the same confirmed attack bits, including held buttons.
+fn Game.select_online(mut g: Game, input: playlet.Input) {
+    for i in 0..2u64 {
+        let pressed = input.pad.just_pressed(38 + 16 * i.to_u16())
+        if pressed && !g.selecting[i] {
+            g.seats[i].oni = !g.seats[i].oni
+            g.say(MOVE_SOUND)
+        }
+        g.selecting[i] = pressed
+    }
 }
 
 fn Game.online(g: Game) -> bool { g.seats[1].device == REMOTE }
@@ -207,6 +225,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         }
         .Join => g.press_join(stage.input, n),
         .Arenas => {
+            if g.online() { g.select_online(stage.input) }
             // Two rows of four. Small arenas are left out if there are too many robots.
             let many = delta_blade_2701.sim.ARENAS + 1
             let robots = g.taken_seats().to_i32()
@@ -285,6 +304,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
 fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     let start = input.keys.just_pressed(playlet.key.ENTER) || input.keys.just_pressed(playlet.key.PAD_ENTER) || n.start
     let back = input.keys.just_pressed(playlet.key.ESCAPE)
+    let change = input.keys.just_pressed(playlet.key.SPACE) || std.slice.any([2u8, 3, 4, 5], { d => button(input, d, 3, true) })
     for d in 0..DEVICES {
         let set = g.settings.binds[std.num.min(d, 2).to_u64()]
         let attack = button(input, d, set[SLOT_ATTACK], true)
@@ -307,6 +327,10 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     if n.left { g.seat = (g.seat + 7) % 8 }
     if n.right { g.seat = (g.seat + 1) % 8 }
     let s = g.seats[g.seat]
+    if change && s.who != .Nobody {
+        g.seats[g.seat].oni = !s.oni
+        g.say(MOVE_SOUND)
+    }
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
             // Nobody, easy, medium, hard, and round again.
@@ -551,4 +575,33 @@ test "the guest fighter ignores the host keyboard and accepts only remote contro
     guest.pad.press(196)
     assert g.settings.press(guest, g.seats[0].device) == 0
     assert g.settings.press(guest, g.seats[1].device) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.ATTACK
+}
+
+test "fighters stay with their seats through color swaps and rematches" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    let _ = g.sit(1)
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.SPACE)
+    g.press_join(input, nav(input))
+    assert !g.seats[0].oni && g.seats[1].oni
+    g.recolor(0, 1)
+    g.begin()
+    assert g.play.looks[0] == 1 && !g.play.oni[0] && g.play.oni[1]
+    g.begin()
+    assert g.play.oni[1]
+}
+
+test "confirmed attack switches only the online fighter who pressed it" {
+    let g = Game.new()
+    g.network_match()
+    let input = playlet.Input.new()
+    input.pad.press(54)
+    g.select_online(input)
+    g.select_online(input)
+    assert !g.seats[0].oni && g.seats[1].oni
+    g.select_online(playlet.Input.new())
+    input.pad.press(38)
+    g.select_online(input)
+    assert g.seats[0].oni && !g.seats[1].oni
 }
