@@ -711,3 +711,8 @@ test "a step leaves the state that it was given alone" {
     let _ = step(s, [RIGHT | ATTACK, JUMP, 0, 0])
     assert s.checksum() == was
 }
+
+test "a saved match has the size that NEXT-SERVER.md says" {
+    let s = begin(Setup { here: [true, true, false, false] })
+    assert s.to_bytes().len() == 1035
+}
