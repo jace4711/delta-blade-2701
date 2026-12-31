@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e61ab9f33c7144a02ae9837bb9fdd30410994a3d316494f9b18d2eaca00fcd4",
+  "pageVersion": "sha256:6559a1b88fe711a3ee52d06358fb77298b6057fddd401b39c0ef6e2fcc8a91e7",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -404,7 +404,7 @@
       "evidence": [
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:46e77304e308708d3d64e12e800e7746edba2457cf84795bf16c966633bb73ab"
+          "version": "repo-file-v1:sha256:d7aa74eefa51cebd2a75932064b1437bc7c939bd72b9bbdbdaf359a60e1d110d"
         }
       ]
     },
@@ -443,10 +443,42 @@
           "version": "repo-file-v1:sha256:7ba235ee794a059610707c4f5a3b2facee5b03c930eab888b05a4e1e2578d55b"
         }
       ]
+    },
+    {
+      "id": "claim_aac653b1a17b4fe4b75370c454e7f19b",
+      "statement": "Each CPU learns human opponents’ swing distances, ranged attacks and evasions separately during the match, while CPU-only fights bypass adaptation.",
+      "evidence": [
+        {
+          "resource": "repo://bots/adaptation.blood",
+          "version": "repo-file-v1:sha256:7dbb6c8db1263518af597299e7d564ea253d363877c646d8a580061ed2015c5b"
+        },
+        {
+          "resource": "repo://bots/bots.blood",
+          "version": "repo-file-v1:sha256:d7aa74eefa51cebd2a75932064b1437bc7c939bd72b9bbdbdaf359a60e1d110d"
+        },
+        {
+          "resource": "repo://game/play.blood",
+          "version": "repo-file-v1:sha256:0a87fb1864716ea8dfe8596c230bde3db5d7aae6d2dd76ae7ed4537891a6abb7"
+        }
+      ]
+    },
+    {
+      "id": "claim_149879073a3742a191f3760ff7b518ca",
+      "statement": "Against a human, the CPU adjusts timing and defense according to the pair's round wins, targeting 20%, 50%, 80%, 90% or 100% from Easy to Impossible.",
+      "evidence": [
+        {
+          "resource": "repo://bots/adaptation.blood",
+          "version": "repo-file-v1:sha256:7dbb6c8db1263518af597299e7d564ea253d363877c646d8a580061ed2015c5b"
+        },
+        {
+          "resource": "repo://bots/bots.blood",
+          "version": "repo-file-v1:sha256:d7aa74eefa51cebd2a75932064b1437bc7c939bd72b9bbdbdaf359a60e1d110d"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:55:08.666Z"
+    "at": "2026-12-31T09:00:51.606Z"
   }
 }

@@ -9,6 +9,8 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-9f25b4f413c17f24b66e2a24
+    resource: repo://bots/adaptation.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
@@ -65,10 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:55:08.666Z" }
+generated: { by: "codex", at: "2026-12-31T09:00:51.606Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:55:08.666Z
+    at: 2026-12-31T09:00:51.606Z
 ---
 
 # Delta Blade 2701
@@ -114,6 +116,10 @@ On the join screen, highlight a player or bot with Left or Right and press Space
 Space or Start on the title begins a fight against one bot at once.
 
 Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Impossible or twice for Expert. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
+
+During a match, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. CPU-only fights keep their trained behavior.
+
+The CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
 In Quick Play, private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
