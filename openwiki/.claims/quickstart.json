@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:9be76f68349fded9c997537d8848f54e6a27816c8ad5fa0b0123b698850fa722",
+  "pageVersion": "sha256:bd4617c1729d194bfa4c622dfa0b9dd7638a9e2f02a1a9ff1c3c8fb53055dbb2",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -42,7 +42,7 @@
         },
         {
           "resource": "repo://web/main.js#L80-L118",
-          "version": "repo-lines-v1:sha256:12c9420ca5ed98141752500d450a4e2ae032cac4eccf85b1eeed695028e7e5bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
+          "version": "repo-lines-v1:sha256:017e55139f0a6d7ec7599c65664c2a86a02f67f4b834a67eab87937b643e3aea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
         }
       ]
     },
@@ -88,11 +88,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:feaa3940edc22e8b5a44d495e5ec8b112568575a5967a2275aca581d9529a6ba"
+          "version": "repo-file-v1:sha256:7283205cecfde7aa88b8665c7732909e2b5e365ad6e458c550f88e879eb349fd"
         }
       ]
     },
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         }
       ]
     },
@@ -182,7 +182,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/match.js",
@@ -204,7 +204,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/match.js",
@@ -222,7 +222,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:fbbea3b9385271915ad2e6391bedb0757d61785543efcc681b95f680b319c6c7"
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
         },
         {
           "resource": "repo://web/peer.js",
@@ -236,7 +236,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:fbbea3b9385271915ad2e6391bedb0757d61785543efcc681b95f680b319c6c7"
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
         },
         {
           "resource": "repo://web/peer.js",
@@ -254,11 +254,11 @@
         },
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:fbbea3b9385271915ad2e6391bedb0757d61785543efcc681b95f680b319c6c7"
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/peer.js",
@@ -269,6 +269,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:06:18.174Z"
+    "at": "2026-12-31T08:11:03.842Z"
   }
 }

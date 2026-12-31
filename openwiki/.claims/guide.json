@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2a7d54aeb6c7a436489076c96610d653008fd43c9d4b3ae88c86d7fc4b3797d8",
+  "pageVersion": "sha256:5b6a0bed0f6566ffc02dccde03883f456d5b104a8d3872dc596c32226764745f",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -42,7 +42,7 @@
         },
         {
           "resource": "repo://web/main.js#L80-L118",
-          "version": "repo-lines-v1:sha256:12c9420ca5ed98141752500d450a4e2ae032cac4eccf85b1eeed695028e7e5bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
+          "version": "repo-lines-v1:sha256:017e55139f0a6d7ec7599c65664c2a86a02f67f4b834a67eab87937b643e3aea:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
         }
       ]
     },
@@ -88,11 +88,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:feaa3940edc22e8b5a44d495e5ec8b112568575a5967a2275aca581d9529a6ba"
+          "version": "repo-file-v1:sha256:7283205cecfde7aa88b8665c7732909e2b5e365ad6e458c550f88e879eb349fd"
         }
       ]
     },
@@ -114,7 +114,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         }
       ]
     },
@@ -147,12 +147,12 @@
       "statement": "The server runs at 60 ticks per second and clients predict up to 12 ticks.",
       "evidence": [
         {
-          "resource": "repo://web/lan.js#L150-L158",
-          "version": "repo-lines-v1:sha256:3ed54fffc41e3aa554560820791dde1be6a6226ee7251ec46d235f528564c8f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ0ZGNlYzBjMTRiMWM0NGNmZGFjYjhlODIzZjAzNGQ3YTU3MjVjNmU0ODQxYWUyNzdhZTQ5NmZhNmY0NDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQ1N2RmNTM5ZDcyYTc1YmQ3NTgwMDM4ZjI5ZTk0MmI1ODMwNzkxNTM2ZWUzMzdlMzgwMDUxMTNmN2VjZmYzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3ZmYzY2U3YmE2ZmE0NzU0MDVmMWI5NWQ5OTkxMDVlMjYyZmY2NmJjMDAwZDk1YjZmYjc5NGQxMzhlNWM1ZCJ9"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
-          "resource": "repo://web/match.js#L98-L117",
-          "version": "repo-lines-v1:sha256:7407464bf30fa63a625a649ac233a6381dc6e44af0d3d666d0f328c528519910:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYjJjMTNkNzMzYzdjNjZiNWQ4YjRlYTk1NmUzYjY3NDBmYzJiNTQwN2ZhNjYzM2RiNTQ0NTRhNDhjNmQwMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNDcwM2FiOTFlMzc0OTE2ODgwNzczNWI4OTQ5ZGU0Y2RkMTRlYzEyMDlhMWYwNmNiNDk2ZjcxOWM4NTA2YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YTZmMmI2NDE5ODJhZjQ0MWVmMjQ5MGI3OWFiYTdlMDU4MGRjMzM2MzhlYjMyM2NhMGFmNjA3NDM1NzBlYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://web/match.js",
+          "version": "repo-file-v1:sha256:19535a0e353c1467ad85bfe310dcca9137ee6ae83e5d8a1e91d9de161127a39f"
         }
       ]
     },
@@ -196,11 +196,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:48353b442c93b74777797c226806a9b803acfd33e0ef5c8a9ddcf8369786a1ad"
+          "version": "repo-file-v1:sha256:227b933340ecaebde19cab36d4048f0df946bb0216b0be84795d32d57af72a8e"
         }
       ]
     },
@@ -222,7 +222,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/match.js",
@@ -244,7 +244,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/match.js",
@@ -298,7 +298,7 @@
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:48353b442c93b74777797c226806a9b803acfd33e0ef5c8a9ddcf8369786a1ad"
+          "version": "repo-file-v1:sha256:227b933340ecaebde19cab36d4048f0df946bb0216b0be84795d32d57af72a8e"
         }
       ]
     },
@@ -308,7 +308,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:fbbea3b9385271915ad2e6391bedb0757d61785543efcc681b95f680b319c6c7"
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
         },
         {
           "resource": "repo://web/peer.js",
@@ -326,21 +326,43 @@
         },
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:fbbea3b9385271915ad2e6391bedb0757d61785543efcc681b95f680b319c6c7"
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:e95791505446973d453a3ac420c29dc089da1cf30134ca4e093dc7ed28d2cb69"
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
         },
         {
           "resource": "repo://web/peer.js",
           "version": "repo-file-v1:sha256:4e9adbbadeedcc64e0bb494bafd7290ea62674d7d9b344d72ee8bad50747ee5b"
         }
       ]
+    },
+    {
+      "id": "claim_542f3600840f44fd9970c5bb49d7e842",
+      "statement": "On Choose Your Fighter, Back or Escape exits multiplayer to the main menu. Leaving an active LAN match disconnects the other players.",
+      "evidence": [
+        {
+          "resource": "repo://tools/guest-browser.mjs",
+          "version": "repo-file-v1:sha256:925c4dae41d2f262401c2e719c1044def50d51d9c49fccdc981f5ee3d9d13011"
+        },
+        {
+          "resource": "repo://tools/lan.mjs",
+          "version": "repo-file-v1:sha256:0ecffc2ad2fe2db33358fcd6390859434263e07b3eb87d76bb4245b8748d1230"
+        },
+        {
+          "resource": "repo://web/index.html",
+          "version": "repo-file-v1:sha256:3c802ca8616842bc37c217230a4872f3803c4c502f9da0d10b27b0d77e2119b9"
+        },
+        {
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:06:18.174Z"
+    "at": "2026-12-31T08:11:03.842Z"
   }
 }

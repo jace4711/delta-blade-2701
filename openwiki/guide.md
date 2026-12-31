@@ -41,6 +41,8 @@ sources:
     resource: repo://tools/build.mjs
   - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
     resource: repo://tools/direct-browser.mjs
+  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
+    resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
@@ -57,10 +59,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:06:18.174Z" }
+generated: { by: "codex", at: "2026-12-31T08:11:03.842Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:06:18.174Z
+    at: 2026-12-31T08:11:03.842Z
 ---
 
 # Delta Blade 2701
@@ -183,6 +185,8 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    for everyone and click to fight. Enter starts the highlighted arena.
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
+
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. In a LAN match, leaving disconnects everyone.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.
