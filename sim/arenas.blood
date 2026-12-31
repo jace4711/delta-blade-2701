@@ -56,7 +56,7 @@ const SKYBRIDGE: [Rect; 9] = [
     Rect { x: 270, y: 154, w: 100, h: 12 },
     Rect { x: 312, y: 256, w: 16, h: 56 },
 ]
-const SKYBRIDGE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }, Spawn { x: 254, y: 312, facing: 1 }, Spawn { x: 386, y: 312, facing: -1 }, Spawn { x: 320, y: 154, facing: 1 }, Spawn { x: 320, y: 256, facing: -1 }]
+const SKYBRIDGE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }, Spawn { x: 245, y: 312, facing: 1 }, Spawn { x: 395, y: 312, facing: -1 }, Spawn { x: 320, y: 154, facing: 1 }, Spawn { x: 320, y: 256, facing: -1 }]
 const SKYBRIDGE_SAFE: [(i32, i32); 3] = [(320, 154), (90, 300), (550, 300)]
 
 // ---- 2: Clockwork. Platforms that move. -----------------------------------------------------------
