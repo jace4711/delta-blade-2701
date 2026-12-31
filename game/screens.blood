@@ -140,7 +140,7 @@ fn Game.draw_arenas(mut g: Game) {
         g.pen.bold(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 10.0, y + 212.0, 1.0, if on { GOLD } else { INK }, 1.0)
         g.pen.text(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 10.0, y + 231.0, 1.0, DIM, 1.0)
     }
-    g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK")
+    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     BLUE: HOST     ORANGE: GUEST" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
 }
 
 fn Game.draw_result(mut g: Game) {
@@ -170,7 +170,8 @@ fn Game.draw_result(mut g: Game) {
         y += 44.0
     }
     let names = ["REMATCH", "ANOTHER ARENA", "OTHER PLAYERS", "MAIN MENU"]
-    for i in 0..4u64 {
+    let options: u64 = if g.online() { 2 } else { 4 }
+    for i in 0..options {
         let on = i == g.line
         let at = 398.0 + i.to_f32() * 52.0
         g.pen.rect(620.0, at, 590.0, 44.0, if on { 0x33447c } else { 0x141b34 }, 1.0)

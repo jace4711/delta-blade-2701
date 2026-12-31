@@ -15,6 +15,7 @@ fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM
 const NOTHING: u16 = 999
 
 // Gamepad buttons as `web/pads.js` numbers them: each pad has 32 of its own, and the first begins at 64.
+const REMOTE: u8 = DEVICES
 const PAD_FIRST: u16 = 64
 const PAD_EACH: u16 = 32
 /// The window lost the focus, or a gamepad was unplugged.
@@ -97,7 +98,8 @@ fn button(input: playlet.Input, d: u8, code: u16, fresh: bool) -> bool {
 
 /// What a device does now, as the rules want it.
 fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
-    let set = s.binds[std.num.min(d, 2).to_u64()]
+    // The network guest has a dedicated pad after the four physical pads.
+    let set = if d == REMOTE { [0u16, 1, 2, 3, 2, NOTHING, 4, 5] } else { s.binds[std.num.min(d, 2).to_u64()] }
     let out: u8 = 0
     for k in 0..SLOTS {
         // The stick always works as well.

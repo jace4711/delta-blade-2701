@@ -10,7 +10,7 @@ const room = /^#(host|guest)=([a-f0-9-]{36})$/.exec(location.hash);
 try {
   let game = null;
   if (room?.[1] !== "guest") {
-    watchPads((...words) => game?.tell(...words));
+    if (!room) watchPads((...words) => game?.tell(...words));
     game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: Number(asked.get("chance") ?? 0) });
     window.game = game;
     canvas.focus();

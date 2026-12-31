@@ -4,7 +4,7 @@ import { room } from "./lan.mjs";
 import { serve } from "./serve.mjs";
 
 test("a room pairs one guest with the host and closes both streams together", { timeout: 5000 }, async (t) => {
-  const server = await serve("web", 0, "127.0.0.1", room("host", "guest"));
+  const server = await serve("web", 0, "127.0.0.1", room("host", "guest", undefined, ["https://game.test/#guest=guest"]));
   t.after(() => {
     server.closeAllConnections();
     server.close();
@@ -16,7 +16,13 @@ test("a room pairs one guest with the host and closes both streams together", { 
   assert.equal((await fetch(url + "guest")).status, 409);
   const host = await fetch(url + "host");
   const reader = host.body.pipeThrough(new TextDecoderStream()).getReader();
-  assert.equal((await reader.read()).value, "data: ready\n\n");
+  let greeting = "";
+  while (!greeting.includes("data: ready")) {
+    const { value, done } = await reader.read();
+    assert.ok(!done);
+    greeting += value;
+  }
+  assert.equal(greeting, 'event: invites\ndata: ["https://game.test/#guest=guest"]\n\ndata: ready\n\n');
   assert.equal((await post("guest", "bad")).status, 400);
   assert.equal((await post("guest", "x".repeat(65537))).status, 413);
   const answer = JSON.stringify({ type: "answer", sdp: "test\r\n" });

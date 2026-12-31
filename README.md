@@ -11,13 +11,15 @@ After building, run `npm run lan` on the host. Open the host link there.
 Share only the guest link for the network both computers use. Keep the host
 tab visible. Both browsers need WebRTC and the guest needs a keyboard.
 
-1. The host presses Enter on Play.
-2. The guest presses K to replace the bot.
-3. The host presses Enter to choose an arena, then Enter to fight.
+1. Open the host link and click **Copy link** in the lobby. If several addresses
+   appear, select the network you share with your friend first.
+2. Send your friend the copied link. Opening it joins them automatically.
+3. When both players are connected, click **Choose arena**. Use the arrow keys
+   to pick an arena and press Enter to fight.
 
-With default bindings the host uses WASD and F/G, the guest uses the arrows
-and K/L. The guest sees live video. Audio plays on the host only.
-If disconnected, reload both links to start over.
+The host controls blue with WASD and F/G by default. The guest controls orange
+with the arrows and K/L. Spawn positions can switch sides between rounds. The guest sees live video. Audio plays on the host only.
+If disconnected, both players can click **Rejoin lobby** to start over.
 
 The launcher serves the build on all IPv4 interfaces and exchanges connection
 details over HTTP. Keep it off public networks. Anyone with the guest URL can
@@ -30,8 +32,8 @@ with a DNS route to your hostname. Run on the computer with the tunnel credentia
 
     GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
 
-Open the private host link locally and send the full HTTPS guest link, including
-the fragment, to one friend. Use the same controls as LAN play. Keep the server
+Open the private host link locally. Click **Copy link** in the lobby and send
+the copied HTTPS guest link to one friend. Use the same controls as LAN play. Keep the server
 running and the host tab visible. Ctrl+C stops hosting. Restarting generates new
 links. Anyone with the guest link can watch and control Player 2 when free.
 
