@@ -55,10 +55,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:44:36.525Z" }
+generated: { by: "codex", at: "2026-12-31T07:55:09.061Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:44:36.525Z
+    at: 2026-12-31T07:55:09.061Z
 ---
 
 # Delta Blade 2701
@@ -152,7 +152,7 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 You can pick a fighter as soon as you enter either lobby, even if you’re alone.
 Press W/S to switch between Ronin and Oni and A/D to change color, or use
 the buttons below the player cards. Friends can still join while you choose.
-Your picks carry over when the host confirms the roster.
+With at least two players, the lobby closes automatically when everyone locks in.
 
 ### Direct play with WebRTC
 
@@ -160,7 +160,7 @@ Use the same game version and keep the game tabs visible. A static copy works.
 
 1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
-3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either a direct or LAN lobby, the host can click **Kick P2** to remove player 2, or use the corresponding button for another guest. Removed players can rejoin. Click **Confirm fighters** when everyone is connected.
+3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.
 
@@ -168,11 +168,9 @@ The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windo
 
 ### Choose fighters and play
 
-Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. Use W/S to change fighters and A/D to change colors, or use the lobby buttons. These choices carry into confirmation.
+Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. Use W/S to change fighters and A/D to change colors, or use the lobby buttons.
 
-1. Once everyone joins, the host clicks **Confirm fighters** to lock the roster.
-   On your **You** card, click the portrait to switch fighters, the color name to
-   cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
+1. Click **Lock in** when ready or **Unlock** to change your pick.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
    Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
    On a controller, use the stick or D-pad and A or X to lock in.

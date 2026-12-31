@@ -43,10 +43,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:44:36.525Z" }
+generated: { by: "codex", at: "2026-12-31T07:55:09.061Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:44:36.525Z
+    at: 2026-12-31T07:55:09.061Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -61,13 +61,11 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Before confirming fighters, hosts in either lobby can use **Kick P2** to remove player 2. Kicked guests can rejoin. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Removed guests can rejoin while the lobby is open. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
 
 Switching tabs pauses play for everyone. The lobby marks your seat with **You**.
 
-In the lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Once everyone joins, the host clicks **Confirm fighters** to close the roster. Everyone keeps their picks and can still change them before locking in.
-
-Click your portrait to switch fighters, your color name to cycle colors and **Choosing** to lock in. Click **Ready** to unlock. Once everyone is ready, the host can hover to highlight an arena and click to start. The host also controls shared menus with the mouse.
+In the lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Click **Lock in** when ready or **Unlock** to change your pick. With at least two players, the last lock opens arena selection automatically. The host can hover over an arena and click to start.
 
 The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests can use WASD, arrows or a gamepad to choose and F, K or gamepad A or X to lock in. Both roles support gamepads. Guests attack and throw with F/G, K/L or gamepad X/B. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
