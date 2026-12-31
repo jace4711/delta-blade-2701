@@ -6,8 +6,10 @@ tags: [game, multiplayer, testing]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:43:42.321Z
+    at: 2026-12-31T05:47:42.282Z
 sources:
+  - id: openwiki-source-0082cf869525abcd5a68d595
+    resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
   - id: openwiki-source-8c4945d690283acdcbf4c382
@@ -20,7 +22,7 @@ sources:
     resource: repo://web/index.html
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
-generated: { by: "codex", at: "2026-12-31T05:43:42.321Z" }
+generated: { by: "codex", at: "2026-12-31T05:47:42.282Z" }
 ---
 
 # Build, play and test Delta Blade 2701
@@ -33,9 +35,9 @@ Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix
 
 After building, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
 
-Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
-The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
+Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your fighter with **You**. Wait for everyone before choosing **Choose arena**. That locks the roster.
 
 The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-friends-over-the-internet).
 
@@ -50,3 +52,5 @@ Start in `sim/` for the rules, including `sim/tuning.blood` for movement and com
 ## Verify changes
 
 Run `npm test` for LAN and Blood tests. For simulation changes, `npm run matches` checks headless bot matches for stalls and replay differences. For browser changes, rebuild before running `npm run test:browser` and inspect the screenshots in `build/pictures/`.
+
+To reproduce the guest-link check from CI, run `node tools/guest-browser.mjs` after building. It checks that a guest can join a host in Chrome using only the link.

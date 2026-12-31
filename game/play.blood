@@ -12,6 +12,9 @@ pub struct Play {
     pub looks: [u8; 8]
     pub oni: [bool; 8] = [false; 8]
     pub fx: Fx
+    /// Whether the last kill of each round is shown again.
+    pub replays: bool = false
+    replay: Replay
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
     settle: [i32; 8] = [0; 8]
@@ -28,7 +31,7 @@ pub struct Play {
 
 pub fn Play.new(setup: delta_blade_2701.sim.Setup, bots: [bool; 8], levels: [u8; 8], looks: [u8; 8]) -> Play {
     let s = delta_blade_2701.sim.begin(setup)
-    Play { now: s, was: s, crew: delta_blade_2701.bots.Crew.new(levels, setup.seed + 17), bots, looks, fx: Fx { wide: world(s.arena).0, ..Fx.new() } }
+    Play { now: s, was: s, crew: delta_blade_2701.bots.Crew.new(levels, setup.seed + 17), bots, looks, replay: Replay.new(s), fx: Fx { wide: world(s.arena).0, ..Fx.new() } }
 }
 
 /// The camera shows all living robots, as large as it can. A small arena is always shown whole.
@@ -61,11 +64,19 @@ fn Play.watch(mut m: Play, dt: f32) {
 
 /// Goes on for `dt` seconds. `press` is what the players do now.
 fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
+    if m.replay.on {
+        m.rerun(dt, press)
+        return
+    }
     for i in 0..delta_blade_2701.sim.PLAYERS { m.held[i] = m.held[i] | press[i] }
     m.rest += dt * 60.0
     // Allow for floating-point error when several frames add up to one tick.
     let due = 1.0 - 0.000000001
     while m.rest >= due {
+        if m.replay_due() {
+            m.rewind()
+            break
+        }
         m.rest -= 1.0
         m.tick(m.held)
         m.held = if m.rest >= due { press } else { [0; 8] }
@@ -78,6 +89,13 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
     let bots = m.crew.press(m.now, m.bots)
     let all = press
     for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
+    if m.replays { m.replay.keep(m.now, all) }
+    m.advance(all, false)
+    if m.was.phase == .Fight && m.now.phase == .RoundOver { m.replay.kill = m.replay.moves.len() }
+}
+
+/// One step of the rules, with its sounds and effects. `again` is for a replay.
+fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     m.was = m.now
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
@@ -100,6 +118,8 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
             m.count = e.other
             m.count_age = 0.0
         }
+        // Who won the round was announced already.
+        if again && e.what == .RoundOver { continue }
         if e.what == .Pickup { m.settle[e.who.to_u64()] = 8 }
         m.fx.hear(e, m.now, m.looks, m.oni)
     }

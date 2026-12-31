@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import test from "node:test";
 import { WebSocket } from "ws";
+import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
+import { match } from "./match.mjs";
 
 async function pair(t) {
   const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
@@ -141,4 +143,44 @@ test("one link fills seven independent guest seats and rejects overflow and late
   clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
   do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
   assert.deepEqual(tick[0], inputs);
+});
+
+test("the server shows the last kill again, and two of three players can skip it", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const attack = 32, games = [match(module, 7, [0, 1, 2]), match(module, 7, [0, 1, 2])];
+  let luck = 9, tick = 0;
+  const chance = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
+  // Returns how far the match went in this frame. A replay goes back, and its end goes forward again.
+  function frame(...three) {
+    const states = games.map(step => step([...three, 0, 0, 0, 0, 0], 0));
+    assert.equal(states[0], states[1]);
+    const before = tick;
+    tick = Number(states[0].split(",")[0]);
+    return tick - before;
+  }
+  function untilReplay() {
+    let masks = [0, 0, 0];
+    for (let i = 0; i < 20000; i++) {
+      if (i % 10 === 0) masks = masks.map(() => (chance() < 0.4 ? 1 : 0) | (chance() < 0.4 ? 2 : 0) | (chance() < 0.3 ? 16 : 0) | (chance() < 0.5 ? attack : 0));
+      if (frame(...masks) < -50) return;
+    }
+    assert.fail("no replay");
+  }
+  function untilOver(...three) {
+    for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
+    assert.fail("the replay does not end");
+  }
+  for (const step of games) {
+    step([4096, attack, attack, 0, 0, 0, 0, 0], 5);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 0);
+  }
+  untilReplay();
+  frame(0, 0, 0);
+  // One of three is not enough, so it takes its 4.4 seconds.
+  const whole = untilOver(attack, 0, 0);
+  assert.ok(whole > 200 && whole < 270, `${whole} frames`);
+  untilReplay();
+  frame(0, 0, 0);
+  const skipped = untilOver(attack, 0, attack);
+  assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
 });

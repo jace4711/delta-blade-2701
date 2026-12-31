@@ -14,7 +14,7 @@ fn Game.draw(mut g: Game) {
         .Multiplayer => g.draw_multiplayer(),
         .Join => if g.online() { g.draw_picks() } else { g.draw_join() },
         .Arenas => g.draw_arenas(),
-        .Fight => {
+        .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
             g.play.score(mut g.pen)
             g.play.words(mut g.pen)
         }

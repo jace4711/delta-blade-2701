@@ -26,7 +26,7 @@ executable on your PATH. Run commands from the repository root.
 - `npm run build` fetches Blood packages, compiles `delta_blade_2701.web` to WebAssembly,
   and copies the browser assets into `build/web/`.
 - `npm start` serves the built game. Open the address printed by the server.
-- `npm test` runs Blood tests using the VM engine.
+- `npm test` runs the full LAN and Blood suites. Agents use the scoped commands below.
 
 Rebuild after changing source files or assets. The build replaces
 `build/web/`, so edit the originals and keep generated files out of Git.
@@ -40,11 +40,21 @@ camelCase functions such as `watchPads`. No formatter or lint script is configur
 
 ## Testing
 
-Write tests beside the Blood code they exercise. Name each test after an
-observable behavior, as in `test "the square goes to the right"` in
-`game/game.blood`. For movement changes, check both normal input and arena
-boundaries. For browser changes, rebuild and verify controls and rendering
-in the browser. No coverage threshold is configured.
+Choose the smallest set of tests that covers the changed behavior, affected
+callers, and relevant edge cases. Run only those tests and confirm the intended
+tests ran. Skip full suites and end-to-end runs. Humans play the game to verify
+the complete experience.
+
+- For Blood, run `node tools/test.mjs -k "running starts and stops quickly"`
+  with a name or substring relevant to the change. Add `--list` to preview matches.
+- For LAN, run `npm ci` if dependencies are missing and `npm run build` if
+  `build/web/game.wasm` is missing or stale. Then run
+  `node --test --test-name-pattern="guest input" tools/lan.test.mjs`
+  with the relevant name pattern.
+- For browser changes, rebuild and check only the affected controls or rendering.
+
+Write tests beside the Blood code they exercise and name them after observable
+behavior. For movement changes, cover normal input and arena boundaries.
 
 ## Commits
 
