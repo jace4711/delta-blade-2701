@@ -197,7 +197,7 @@ export function connect(token, canvas, word, game, direct) {
     try {
       if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
       const message = JSON.parse(data);
-      if (direct === "join" && !validHostMessage(message)) throw new Error("Invalid host message");
+      if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
       if (message.players) {
         if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||

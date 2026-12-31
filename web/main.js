@@ -10,7 +10,7 @@ const asked = new URLSearchParams(location.search);
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
 const inviteCode = /^#direct-join=([0-9]{6})$/.exec(location.hash)?.[1];
-const direct = inviteCode ? "join" : /^#direct-(host|join)$/.exec(location.hash)?.[1];
+const direct = inviteCode ? "join" : /^#direct-(host|join|quick)$/.exec(location.hash)?.[1];
 const room = direct || (location.protocol === "http:" && roomHash.exec(location.hash));
 const stats = document.querySelector("#stats");
 const rate = document.querySelector("#rate");

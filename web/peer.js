@@ -5,7 +5,9 @@ const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
 
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
-  const host = role === "host";
+  const quick = role === "quick";
+  let host = quick || role === "host";
+  let slot = 0;
   const panel = document.querySelector("#direct");
   const outgoing = panel.querySelector("#outgoing");
   const invite = document.querySelector("#invite");
@@ -20,6 +22,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const prefix = "delta-blade-2701-";
   let peer, module, step, cancel, joining, closed = false;
   const socket = {
+    get isHost() { return host; },
     readyState: WebSocket.OPEN,
     close() {
       if (closed) return;
@@ -39,7 +42,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     },
   };
 
-  function fail(reason = "Direct connection lost. Rejoin with a room code.") {
+  function fail(reason = quick ? "Disconnected. Try Quick Play again." : "Direct connection lost. Rejoin with a room code.") {
     if (closed) return;
     socket.close();
     socket.onclose({ reason });
@@ -64,7 +67,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function roster() {
     const choices = lineup(peers);
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
-    outgoing.hidden = !peer.open || peers.size === seats.length;
+    outgoing.hidden = quick || !peer.open || peers.size === seats.length;
     if (peers.size < 2 || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
@@ -115,17 +118,21 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     joining = null;
     previous?.close();
     if (closed) return;
+    if (quick) {
+      if (++slot >= 8) return fail("No open rooms. Try Quick Play again.");
+      host = true;
+      return register();
+    }
     form.hidden = false;
     progress.textContent = message;
     input.select();
   }
 
-  function join(event) {
-    event.preventDefault();
+  function join(id) {
     if (joining || !peer.open) return;
     form.hidden = true;
     progress.textContent = "Connecting…";
-    const channel = peer.connect(prefix + input.value, { serialization: "raw", reliable: true, metadata: version });
+    const channel = peer.connect(id, { serialization: "raw", reliable: true, metadata: version });
     joining = channel;
     let verified = false;
     const timeout = setTimeout(() => {
@@ -156,6 +163,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       else retry("Room full or closed. Check the code and try again.");
     });
     channel.on("error", () => {
+      clearTimeout(timeout);
       if (joining !== channel || closed) return;
       if (local.channel) fail();
       else retry("Couldn’t connect. Check the code and try again.");
@@ -165,11 +173,20 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function register(attempt = 0) {
     const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
     const room = String(number).padStart(6, "0");
-    const client = new window.Peer(host ? prefix + room : undefined, {
+    const id = quick ? prefix + "quick-" + version + "-" + slot : prefix + room;
+    const client = new window.Peer(host ? id : undefined, {
       config: { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] },
     });
+    const previous = peer;
     peer = client;
+    previous?.destroy();
     client.on("open", () => {
+      if (closed || peer !== client) return;
+      if (quick) {
+        if (!host) return join(id);
+        progress.textContent = "Quick Play · Public room";
+        return roster();
+      }
       if (host) {
         code.value = room;
         const url = new URL(location.href);
@@ -189,7 +206,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       }
     });
     client.on("connection", channel => {
-      if (!host || step || channel.serialization !== "raw") return channel.close();
+      if (peer !== client || !host || step || channel.serialization !== "raw") return channel.close();
       channel.on("error", () => channel.close());
       channel.on("open", () => admit(channel));
     });
@@ -203,6 +220,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     });
     client.on("error", error => {
       if (closed || peer !== client || step || local.channel || (host && peers.size > 1)) return;
+      if (quick && host && error.type === "unavailable-id") {
+        host = false;
+        return register();
+      }
       if (host && error.type === "unavailable-id" && attempt < 4) {
         return register(attempt + 1);
       }
@@ -214,8 +235,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   panel.hidden = false;
   enableCopy(code, copy, progress);
-  form.onsubmit = join;
-  document.querySelector("#notice").textContent = host ? "Creating room…" : "Join with code";
+  form.onsubmit = event => {
+    event.preventDefault();
+    join(prefix + input.value);
+  };
+  document.querySelector("#notice").textContent = quick ? "Finding players…" : host ? "Creating room…" : "Join with code";
   progress.textContent = "Connecting to PeerJS Cloud…";
   async function start() {
     await import("./peerjs.min.js");

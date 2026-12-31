@@ -3,7 +3,7 @@ import test from "node:test";
 import { open } from "./drive.mjs";
 import { serve } from "./serve.mjs";
 
-async function lobby(t) {
+async function lobby(t, quick = false) {
   const server = await serve("build/web", 0);
   t.after(() => server.close());
   const url = process.env.GAME_URL ?? `http://127.0.0.1:${server.address().port}/`;
@@ -24,6 +24,11 @@ async function lobby(t) {
       throw error;
     }
   }
+  if (quick) {
+    const host = await player("quick");
+    await wait(host, '!document.querySelector("#picks").hidden');
+    return { host, guest: await player("quick"), wait };
+  }
   const host = await player("host");
   let guest = await player("join");
   await wait(host, '!document.querySelector("#outgoing").hidden');
@@ -32,6 +37,16 @@ async function lobby(t) {
   assert.match(code, /^[0-9]{6}$/);
   return { host, guest, code, player, wait };
 }
+
+test("Quick Play pairs strangers without exposing private invites", async t => {
+  const { host, guest, wait } = await lobby(t, true);
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await wait(host, '!!document.querySelector("#kicks button")');
+  for (const page of [host, guest]) {
+    assert.ok(await page.run('["#outgoing", "#invite", "#join-room"].every(id => document.querySelector(id).hidden)'));
+  }
+  await host.shot("build/quick.png");
+});
 
 test("a direct invite link joins without typing a code", async t => {
   const { host, guest, code, wait } = await lobby(t);
