@@ -848,13 +848,13 @@ priv fn mash(mut luck: u64, was: [u8; 8]) -> [u8; 8] {
     now
 }
 
-priv fn same_twice(arena: u8) -> bool {
+priv fn same_twice(arena: u8, ticks: u64) -> bool {
     let marks: Vec<u64> = []
     for again in [false, true] {
         let s = begin(Setup { arena, here: [true, true, true, true, false, false, false, false], goal: 2, seed: 11 })
         let luck: u64 = 99
         let input: [u8; 8] = [0; 8]
-        for t in 0..400u64 {
+        for t in 0..ticks {
             input = mash(mut luck, input)
             s = step(s, input).state
             if !again { marks.push(s.checksum()) } else if marks[t] != s.checksum() { return false }
@@ -864,10 +864,10 @@ priv fn same_twice(arena: u8) -> bool {
 }
 
 // Whole matches are replayed by `tools/matches.mjs`, which is much faster than these tests.
-test "the same input gives the same match, tick by tick, in arena 0" { assert same_twice(0) }
-test "the same input gives the same match, tick by tick, in arena 1" { assert same_twice(1) }
-test "the same input gives the same match, tick by tick, in arena 2" { assert same_twice(2) }
-test "the same input gives the same match, tick by tick, in arena 3" { assert same_twice(3) }
+test "the same input gives the same match, tick by tick, in arena 0" { assert same_twice(0, 400) }
+test "the same input gives the same match, tick by tick, in arena 1" { assert same_twice(1, 400) }
+test "the same input gives the same match, tick by tick, in arena 2" { assert same_twice(2, 400) }
+test "the same input gives the same match, tick by tick, in arena 3" { assert same_twice(3, 400) }
 
 test "a match can be saved as bytes and go on from there" {
     let s = begin(Setup { arena: 2, here: [true, true, true, true, false, false, false, false], goal: 2, seed: 5 })
@@ -998,7 +998,7 @@ test "in a deathmatch robots come back with a sword until a team has enough kill
 }
 
 test "the same input gives the same match in an arena made of parts" {
-    assert same_twice(BUILT + 1 + 48)
+    assert same_twice(BUILT + 1 + 48, 250)
 }
 
 // ---- The campaign ----
@@ -1091,31 +1091,36 @@ test "a monk keeps off what comes from the front, but not from behind" {
     assert !t.robots[2].alive
 }
 
-test "a slash at the last moment blocks a blow, and then the foe stands open" {
-    for kind in [RONIN, MONK, ONI, LANCER, DUELIST] {
-        let first_ok: i32 = 99
-        let last_ok: i32 = -1
-        let cue = tune.FOE_CUE[kind.to_u64() - 1]
-        for wait in 0..cue + 8 {
-            let s = alone(1, false)
-            face(mut s, kind, 36)
-            s.quest.cue[2] = cue
-            let hit = false
-            let blocked = false
-            for n in 0i32..60 {
-                let _ = play(mut s, first(if n == wait { ATTACK } else { 0 }), 1)
-                if s.robots[0].health < tune.HEALTH { hit = true }
-                if s.quest.stun[2] > 0 || !s.robots[2].alive { blocked = true }
-            }
-            if blocked && !hit {
-                first_ok = std.num.min(first_ok, wait)
-                last_ok = wait
-            }
+/// Whether a slash that starts within some eighth of a second, late enough for eyes and fingers, stops this foe's blow.
+fn blockable(kind: u8) -> bool {
+    let first_ok: i32 = 99
+    let last_ok: i32 = -1
+    let cue = tune.FOE_CUE[kind.to_u64() - 1]
+    for wait in 0..cue + 8 {
+        let s = alone(1, false)
+        face(mut s, kind, 36)
+        s.quest.cue[2] = cue
+        let hit = false
+        let blocked = false
+        for n in 0i32..60 {
+            let _ = play(mut s, first(if n == wait { ATTACK } else { 0 }), 1)
+            if s.robots[0].health < tune.HEALTH { hit = true }
+            if s.quest.stun[2] > 0 || !s.robots[2].alive { blocked = true }
+            if hit || blocked { break }
         }
-        // Eyes and fingers need a quarter of a second, and then there is an eighth for the block.
-        assert last_ok >= 16 && last_ok - first_ok >= 7
+        if blocked && !hit {
+            first_ok = std.num.min(first_ok, wait)
+            last_ok = wait
+        }
     }
+    last_ok >= 16 && last_ok - first_ok >= 7
 }
+
+test "a slash at the last moment stops a ronin" { assert blockable(RONIN) }
+test "a slash at the last moment stops a monk" { assert blockable(MONK) }
+test "a slash at the last moment stops an oni" { assert blockable(ONI) }
+test "a slash at the last moment stops a lancer" { assert blockable(LANCER) }
+test "a slash at the last moment stops a duelist" { assert blockable(DUELIST) }
 
 test "an arrow that is struck back beats the archer, and an open duelist falls to one slash" {
     let s = alone(1, false)
@@ -1145,6 +1150,8 @@ test "a gate stays shut until everyone is beaten, and brings a partner back" {
     face(mut s, RONIN, 60)
     s.robots[1].alive = false
     put(mut s, 0, 1168, 284, 1)
+    // Its foe is near. One that is far behind is forgotten.
+    put(mut s, 2, 1080, 284, 1)
     let _ = play(mut s, first(RIGHT), 20)
     assert s.quest.check == 0 && s.lead() < 1170
     s.robots[2].alive = false

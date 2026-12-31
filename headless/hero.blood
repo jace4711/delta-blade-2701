@@ -33,7 +33,7 @@ fn worth(s: delta_blade_2701.sim.State, i: u64) -> i32 {
         near = std.num.min(near, (f.x / delta_blade_2701.sim.UNIT - x).abs() + (f.y - r.y).abs() / delta_blade_2701.sim.UNIT)
     }
     // Meeting somebody is good, and so is getting close to them.
-    v + x + s.quest.next.to_i32() * 700 - (if s.living() > 1 { near * 5 / 4 } else { 0 })
+    v + x + s.quest.next.to_i32() * 700 - (if near < 700 || std.slice.any([2u64, 3, 4, 5, 6, 7], { k => s.robots[k].alive }) { near * 5 / 4 } else { 0 })
 }
 
 /// `clumsy` of 100 decisions are random, like those of somebody who does not see everything in time. Writes how
@@ -46,11 +46,13 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
     let lost: i32 = 0
     let found: i32 = 0
     let far: i32 = 0
+    // When somebody last hit a foe or got farther.
+    let moved: u32 = 0
     while s.phase != .MatchOver && s.tick < 28800 {
         for i in 0..2u64 {
             if since[i] < STEP || !s.robots[i].alive { continue }
             since[i] = 0
-            if delta_blade_2701.sim.roll(mut luck, 100) < clumsy {
+            if delta_blade_2701.sim.roll(mut luck, 100) < clumsy || s.tick % 480 >= 380 && s.tick - moved > 300 {
                 chosen[i] = delta_blade_2701.sim.roll(mut luck, PLANS.to_u32()).to_u64()
                 continue
             }
@@ -73,6 +75,15 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
         for i in 0..2u64 {
             press[i] = plan(chosen[i], since[i])
             since[i] += 1
+            // Strike back at the last moment, when somebody close is about to strike.
+            for k in 2..8u64 {
+                let (h, f) = (s.robots[i], s.robots[k])
+                if !h.alive || !f.alive || s.quest.cue[k] != 4 { continue }
+                let by = (f.x - h.x) / delta_blade_2701.sim.UNIT
+                if by.abs() > 90 || ((f.y - h.y) / delta_blade_2701.sim.UNIT).abs() > 40 || delta_blade_2701.sim.roll(mut luck, 100) < clumsy { continue }
+                press[i] = (if by < 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }) | delta_blade_2701.sim.ATTACK
+                since[i] = STEP
+            }
         }
         let was = s
         s = delta_blade_2701.sim.step(s, press).state
@@ -80,6 +91,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
             let by = s.robots[i].health - was.robots[i].health
             if by < 0 { lost -= by } else if was.robots[i].alive && was.quest.wait == 0 { found += by }
         }
+        if s.lead() > far + 8 || s.robots[0].kills + s.robots[1].kills != was.robots[0].kills + was.robots[1].kills { moved = s.tick }
         far = std.num.max(far, s.lead())
     }
     let numbers: [i32; 6] = [s.tick.to_i32(), s.quest.deaths, lost, found, s.quest.check.to_i32(), far]

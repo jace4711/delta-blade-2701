@@ -33,10 +33,6 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
-  - id: openwiki-source-0b00bd0f6a888ec2a3ba3e05
-    resource: repo://sim/campaign.js
-  - id: openwiki-source-853ed4910ad010b7466656fc
-    resource: repo://sim/missions.js
   - id: openwiki-source-13987881d311d7955917c862
     resource: repo://sim/rules_tests.blood
   - id: openwiki-source-850538979786c24090fa7bbc
@@ -59,12 +55,6 @@ sources:
     resource: repo://tools/matches.mjs
   - id: openwiki-source-feee9bf33b125a7ac86ddb0c
     resource: repo://tools/train.mjs
-  - id: openwiki-source-88eb32f040b416fde9ed4d78
-    resource: repo://web/campaign.html
-  - id: openwiki-source-f1c853b330f063016b5e5eb7
-    resource: repo://web/campaign.js
-  - id: openwiki-source-384f7098386e8af05f3511c8
-    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -85,7 +75,7 @@ verified:
 
 # Delta Blade 2701
 
-Choose **Campaign** at the lower left for The Bell Thief, or **Play** for arena combat.
+Choose **Campaign** for the levels, or **Play** for arena combat.
 The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
 two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round.
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
@@ -131,22 +121,30 @@ On a Mac with Apple Silicon, run `nix develop` first, which brings the tools (se
 The finished game is the folder `build/web`. It is only files, so any web host can show it. Opening
 `index.html` with a double click does not work, because browsers want a web server for this.
 
-## Campaign · The Bell Thief
+## Campaign
 
-Start with **Needle Pass** to play all four missions in order. You can also choose any mission directly.
-Choose **Play solo** for Ren or **Host co-op** to invite a friend. Share the six digits privately.
-On the same build, your friend opens **Campaign**, enters the code and selects **Join as Aya**.
-Keep both tabs visible. The host runs the game. PeerJS Cloud and Cloudflare STUN help connect
-the browsers directly, so players can see one another’s IP addresses. If disconnected, open a new room.
+Three levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops** and **Moonlit Shrine**.
+Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-Move east with **D**, back up with **A**, and hold **S** in the reeds to hide.
-Approach a sentry from behind and press **J** for a silent strike. At a chasm,
-jump with **W**, press **W** again near the top, then dash with **K** toward the far bank.
-The yellow bar under your health shows when the next dash is ready.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, and shuriken and putting the sword down in level 3.
+**Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
-Gather at each mirror to restore health and set a checkpoint for both players.
-Defeat returns the team there. The host can tap **J** to skip a cutscene.
-**Escape** pauses solo play. **Leave** returns to the campaign menu.
+**Strike just before a foe's blow lands to stop it.** A ring closes around the foe before every blow. A foe whose blow was stopped stands open for a moment, and every cut counts twice. An arrow that you strike flies back.
+
+| Foe | What it does |
+|-----|--------------|
+| Ronin | One slash beats it |
+| Shield monk | Stops slashes from the front until its own blow is stopped |
+| Archer | Shoots arrows |
+| Ambusher | Hides above you. Look for the eyes and the falling leaves |
+| Star thrower | Throws shuriken |
+| Oni captain | Takes four slashes and hits hard |
+| Lancer | Lunges from far away |
+| Duelist | Parries slashes until its own blow is stopped |
+
+You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and they open once every foe before them is beaten.
+
+For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. A partner who falls comes back at the next gate. Co-op is on one computer for now, not online.
 
 ## Play
 
@@ -183,7 +181,7 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
-A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. In the campaign, A jumps, X strikes, B dashes, and Start pauses solo play or, held, leaves.
+A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. While the arena is chosen, **X** (or H on the keyboard) turns *Sword drop* on, and then everyone can put the sword down in that match. It is off at first, and always off online.
 
 On a phone or tablet, tap the menus. In a fight, buttons appear on the screen: a stick to move and crouch, and JUMP (hold for the jetpack), ATTACK and THROW. ☰ pauses or goes back. The buttons fade after 10 seconds without a touch, or after 1 second once somebody plays with a gamepad. The next touch brings them back. Turn the phone sideways for a larger picture.
 

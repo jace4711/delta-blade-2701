@@ -47,6 +47,8 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 const MENU_ROTATE: u64 = 7
 /// The button above the arenas. The numbers 1 to 7 are the robots next to it.
 const MENU_MODE: u64 = 60
+/// The switch for putting the sword down.
+const MENU_DROP: u64 = 61
 fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }

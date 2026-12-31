@@ -42,15 +42,27 @@ pub struct Play {
     eye_x: f32 = 0.0
     eye_y: f32 = 0.0
     zoom: f32 = 0.0
+    /// In the campaign: words about something new, how long they have been there, and which foes were met.
+    said: str = ""
+    told: str = ""
+    said_color: u32 = 0
+    said_age: f32 = 999.0
+    met: u32 = 0
+    /// The controls, for what the words say.
+    keys: Settings
 }
 
 pub fn Play.new(setup: delta_blade_2701.sim.Setup, bots: [bool; 8], levels: [u8; 8], looks: [u8; 8]) -> Play {
     let s = delta_blade_2701.sim.begin(setup)
-    Play { now: s, was: s, crew: delta_blade_2701.bots.Crew.new(levels, setup.seed + 17), bots, looks, replay: Replay.new(s), fx: Fx { wide: world(s.arena).0, ..Fx.new() } }
+    Play { now: s, was: s, crew: delta_blade_2701.bots.Crew.new(levels, setup.seed + 17), bots, looks, keys: Settings.new(), replay: Replay.new(s), fx: Fx { wide: world(s.arena).0, ..Fx.new() } }
 }
 
 /// The camera shows all living robots, and a sword for those without one, as large as it can. Between fights it does not come as close.
 fn Play.watch(mut m: Play, dt: f32) {
+    if m.now.quest.level > 0 {
+        m.follow_heroes(dt)
+        return
+    }
     let (w, h) = world(m.now.arena)
     let least = WIDE / w
     let (x0, y0, x1, y1) = (w, h, 0.0f32, 0.0f32)
@@ -96,7 +108,7 @@ fn Play.watch(mut m: Play, dt: f32) {
 }
 
 fn Play.cpu_battle(m: Play) -> bool {
-    if m.now.phase != .Fight || m.now.respawn || m.steered || m.people() == 0 { return false }
+    if m.now.phase != .Fight || m.now.respawn || m.now.quest.level > 0 || m.steered || m.people() == 0 { return false }
     let slots: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
     !std.slice.any(slots, { i => m.now.robots[i].here && !m.bots[i] && m.now.robots[i].alive })
 }
@@ -186,6 +198,7 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
         m.fx.torn = 0.0
         m.zoom = 0.0
     }
+    if m.now.quest.level > 0 { m.quest_news(next.events, m.keys) }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, prev) = (m.now.robots[i], m.was.robots[i])
         if r.alive && prev.alive && m.now.phase == .Fight {
@@ -241,11 +254,21 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     let debug = tags && p.hitboxes
     let part = if debug || n.freeze > 0 { 1.0 } else { m.rest.to_f32().clamp(0.0, 1.0) }
     let moving = n.phase == .Fight || n.phase == .RoundOver
+    let level = n.quest.level
+    let time = n.tick.to_f32() + part
     p.flat()
-    backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part, m.eye_x - world(n.arena).0 / 2.0)
-    p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
+    if level > 0 {
+        land(mut p, level, m.eye_x, time)
+        p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
+        m.things(mut p, time)
+        ground(mut p, level, n.arena, m.eye_x, WIDE / 2.0 / m.zoom.max(0.1) + 40.0, time)
+    } else {
+        backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part, m.eye_x - world(n.arena).0 / 2.0)
+        p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
+    }
     m.fx.draw(mut p, false, s.flash)
-    stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, if moving { m.was.clock } else { n.clock }, if moving && n.clock != m.was.clock { part } else { 0.0 })
+    let (clock, along) = (if moving { m.was.clock } else { n.clock }, if moving && n.clock != m.was.clock { part } else { 0.0 })
+    if level == 0 { stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) } else { moving_parts(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) }
     beams(mut p, n.arena, n.clock, 0.0, s.flash)
 
     for i in 0..delta_blade_2701.sim.PLAYERS {
@@ -282,12 +305,21 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, o) = (n.robots[i], m.was.robots[i])
         if !r.here || !r.alive { continue }
+        if n.quest.cue[i] < 0 {
+            m.lurk(mut p, i, r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, time)
+            continue
+        }
         m.robot(mut p, i, r, between(o.x, r.x, part), between(o.y, r.y, part), part, tags)
     }
     for i in 0..n.stars.len() {
         let (w, o) = (n.stars[i], m.was.stars[i])
         if !w.on { continue }
         let (x, y) = if o.on { (between(o.x, w.x, part), between(o.y, w.y, part)) } else { (w.x.to_f32() / 128.0, w.y.to_f32() / 128.0) }
+        let back = w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.RETURN_SPEED)
+        if level > 0 && (back || w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.ARROW_SPEED)) {
+            arrow(mut p, x, y, if w.vx < 0 { -1.0 } else { 1.0 }, back)
+            continue
+        }
         p.glow(x, y, 60.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.8)
         p.sprite(p.art.star, x, y, 1.5, (n.tick.to_f32() + part) * 0.6, false, 0.0, 1.0, 1.0)
     }
@@ -309,11 +341,15 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         }
     }
     p.flat()
+    if level > 0 { falling(mut p, level, m.eye_x, time) }
     if s.flash && m.fx.flash > 0.0 { p.rect(0.0, 0.0, WIDE, HIGH, 0xffffff, m.fx.flash * 0.18) }
 }
 
 fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32, y: f32, part: f32, tags: bool) {
     let color = look_color(m.looks[i])
+    let kind = m.now.quest.kinds[i]
+    let hero = m.now.quest.level == 0 || i < delta_blade_2701.sim.HEROES
+    let large = LARGE * (if hero { 1.0 } else { foe_size(kind) })
     let (mx, my) = (x + 16.0, y + 24.0)
     let side = r.facing.to_f32()
     let t = (r.act_tick.to_f32() + part - 1.0).max(0.0)
@@ -365,33 +401,47 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         }
     }
     // Drawn a little larger than the box that counts, from the feet up.
-    pose.scale = LARGE
-    pose.x -= 16.0 * (LARGE - 1.0)
-    pose.y -= 48.0 * (LARGE - 1.0)
+    pose.scale = large
+    pose.x -= 16.0 * (large - 1.0)
+    pose.y -= 48.0 * (large - 1.0)
+    if !hero {
+        // Who is about to strike leans back for it.
+        if m.now.quest.cue[i] > 0 && r.act == .Free {
+            pose.arm = -2.1
+            pose.sword = -2.5
+            pose.lean = -0.18
+        }
+        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK
+        if own { pose.armed = false }
+    }
     pose.draw(mut p)
+    if !hero {
+        arms(mut p, kind, pose, r, m.now.quest.stun[i] > 0)
+        m.sign(mut p, i, mx, my, part)
+    }
     if r.act == .Plunge && r.act_tick >= delta_blade_2701.sim.tune.PLUNGE_WINDUP { p.shape(TRIANGLE, mx - 13.0, y + 50.0, 26.0, 26.0, 0xffffff, 0.75, std.f32.PI, 0.0) }
-    if r.guard > 0 && m.now.phase == .Fight { p.spot(RING, mx, my, 76.0 + sin(m.time * 12.0) * 3.0, color, (r.guard.to_f32() / 20.0).min(1.0) * 0.7, 0.0, 0.9) }
+    if r.guard > 0 && m.now.phase == .Fight && hero { p.spot(RING, mx, my, 76.0 + sin(m.time * 12.0) * 3.0, color, (r.guard.to_f32() / 20.0).min(1.0) * 0.7, 0.0, 0.9) }
 
     // Above the head: whose robot it is. Below that, only when they matter: fuel and shuriken.
     let head = y - 48.0 * (LARGE - 1.0)
     let top = head - 17.0
     let big = 1.0 / m.zoom.max(0.1)
-    if tags && m.now.second != 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
-    if tags { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
-    if r.fuel < delta_blade_2701.sim.FUEL_FULL {
+    if tags && m.now.second != 0 && m.now.quest.level == 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
+    if tags && hero && (m.now.quest.level == 0 || m.now.robots[1].here) { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
+    if hero && m.now.can(delta_blade_2701.sim.JET_SCROLL) && r.fuel < delta_blade_2701.sim.FUEL_FULL {
         let k = r.fuel.to_f32() / delta_blade_2701.sim.FUEL_FULL.to_f32()
         let bx = mx - side * 35.0 - 3.0
         p.rect(bx - 1.0, y + 5.0, 8.0, 36.0, 0x05060c, 0.8)
         p.rect(bx + 1.0, y + 7.0 + 32.0 * (1.0 - k), 4.0, 32.0 * k, if k < 0.25 { 0xff5a4a } else { 0xffc94a }, 1.0)
     }
-    if !r.armed {
+    if !r.armed && hero && m.now.can(delta_blade_2701.sim.STAR_SCROLL) {
         // Three shuriken: pale until the next throw is ready.
         let ready = r.star_wait == 0
         for k in 0..3u64 { p.sprite(p.art.star, mx + (k.to_f32() - 1.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, if ready { 1.0 } else { 0.25 }, 1.0) }
     }
     // What it can still take, under the feet, once it was hurt.
-    let all = delta_blade_2701.sim.tune.HEALTH
-    if r.health < all {
+    let all = if hero { delta_blade_2701.sim.tune.HEALTH } else { delta_blade_2701.sim.tune.FOE_HEALTH[std.num.max(kind, 1).to_u64() - 1] }
+    if r.health < all && r.health > 0 {
         let left = mx - all.to_f32() * 4.0
         p.rect(left - 2.0, y + 51.0, all.to_f32() * 8.0 + 3.0, 9.0, 0x05060c, 0.9)
         for k in 0..all { p.rect(left + k.to_f32() * 8.0, y + 53.0, 7.0, 5.0, if k >= r.health { 0x3a2030 } else if r.health * 2 <= all { 0xff4a3a } else { 0x5affa0 }, 1.0) }

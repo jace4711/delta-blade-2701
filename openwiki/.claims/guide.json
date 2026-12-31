@@ -463,42 +463,6 @@
           "version": "repo-file-v1:sha256:c0c4170456ab51fc6fa49a4a613770c8c475a882c8149b0f788a17be312dbcf9"
         }
       ]
-    },
-    {
-      "id": "claim_6b240bff05d847b4bf99da75ab76be20",
-      "statement": "The Bell Thief has four selectable missions, solo play and one guest through a six-digit same-build PeerJS room using Cloudflare STUN.",
-      "evidence": [
-        {
-          "resource": "repo://sim/missions.js",
-          "version": "repo-file-v1:sha256:1bdde377a8cdcb68ce84f79ae8cc1c99622348456528be56fcca8df00c51d2e0"
-        },
-        {
-          "resource": "repo://web/campaign.html",
-          "version": "repo-file-v1:sha256:c1ecaf35b515bb04bca7f9d621bf3988bb704a4e1389ac683108c635c4e9d597"
-        },
-        {
-          "resource": "repo://web/campaign.js",
-          "version": "repo-file-v1:sha256:e280f66cfb235fe0fd6e4b15479bade0cb4f099e294629e7156915815c77d51d"
-        },
-        {
-          "resource": "repo://web/coop.js",
-          "version": "repo-file-v1:sha256:876e196d25312f95d5a2bf37f541b8a1f73fd59107afcd12a829b43c230f1766"
-        }
-      ]
-    },
-    {
-      "id": "claim_27358dadcb4b47f190641c296b0493c0",
-      "statement": "The campaign uses A/D, W, S, J and K for motion, double jump, concealment, strike and dash. Players gather at mirrors to heal and set shared respawn points.",
-      "evidence": [
-        {
-          "resource": "repo://sim/campaign.js",
-          "version": "repo-file-v1:sha256:c6d1441db7df0152d7406e191fc1f8d9a9c8fa1490bc6483cd1b7e39329d796c"
-        },
-        {
-          "resource": "repo://web/campaign.js",
-          "version": "repo-file-v1:sha256:e280f66cfb235fe0fd6e4b15479bade0cb4f099e294629e7156915815c77d51d"
-        }
-      ]
     }
   ],
   "verification": {

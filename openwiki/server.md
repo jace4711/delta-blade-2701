@@ -27,10 +27,6 @@ sources:
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
-  - id: openwiki-source-f1c853b330f063016b5e5eb7
-    resource: repo://web/campaign.js
-  - id: openwiki-source-384f7098386e8af05f3511c8
-    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -72,12 +68,6 @@ The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies
 read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
 in Node.js without a browser; [tools/matches.mjs](../tools/matches.mjs) shows how.
 
-## Campaign rooms
-
-[The Bell Thief](guide.md#campaign--the-bell-thief) uses separate six-digit rooms for one host and one guest.
-The host simulates both ninjas. The guest sends a six-bit input mask when keys change and receives
-snapshots with nearby enemies at most 20 times per second. Leaving ends the room.
-
 ## The step function
 
 ```
@@ -85,7 +75,7 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch), `drop` (players can put the sword down) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
@@ -106,7 +96,7 @@ gamepads and bots all give this byte. Empty slots give 0.
 
 ## The state format
 
-`state.to_bytes()` gives the whole match in 2610 bytes, and `from_bytes(bytes)` gives it back, or fails with
+`state.to_bytes()` gives the whole match in 2610 bytes (a little more in the campaign or with the sword drop), and `from_bytes(bytes)` gives it back, or fails with
 `BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
 but not whether a match makes sense, so a server should never accept a state from a player.
 `state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
@@ -116,7 +106,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 7 |
+| 1 | Version of the format, now 7, or 8 with the campaign or the sword drop: then their fields follow at the end |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
 | 8 × 37 | The swords |

@@ -194,6 +194,11 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
         let r = delta_blade_2701.sim.solid(arena, i)
         block(mut p, o, t, r.x.to_f32() * 2.0, r.y.to_f32() * 2.0, r.w.to_f32() * 2.0, r.h.to_f32() * 2.0)
     }
+    moving_parts(mut p, o, arena, clock, part)
+}
+
+fn moving_parts(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
+    let t = theme(arena)
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
         let m = delta_blade_2701.sim.mover(arena, i)
         let (a, b) = (m.at(clock), m.at(clock + 1))

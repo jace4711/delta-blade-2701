@@ -63,7 +63,7 @@ const ROOFS: [(i32, i32, i32, i32); 24] = [
 const ROOFS_FOES: [Foe; 23] = [
     Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 1, x: 640, y: 290, at: 290 }, Foe { kind: 3, x: 945, y: 212, at: 590 }, Foe { kind: 2, x: 1000, y: 266, at: 650 }, Foe { kind: 7, x: 1250, y: 300, at: 900 }, Foe { kind: 3, x: 1360, y: 194, at: 980 },
     Foe { kind: 2, x: 1960, y: 312, at: 1610 }, Foe { kind: 4, x: 1905, y: 130, at: 1620 }, Foe { kind: 3, x: 2020, y: 204, at: 1660 }, Foe { kind: 8, x: 2130, y: 312, at: 1780 },
-    Foe { kind: 1, x: 2340, y: 284, at: 1980 }, Foe { kind: 1, x: 2420, y: 284, at: 2030 }, Foe { kind: 4, x: 2560, y: 90, at: 2230 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 2, x: 2720, y: 262, at: 2360 },
+    Foe { kind: 1, x: 2340, y: 284, at: 1980 }, Foe { kind: 1, x: 2420, y: 284, at: 2030 }, Foe { kind: 4, x: 2560, y: 90, at: 2230 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 1, x: 2720, y: 262, at: 2400 },
     Foe { kind: 7, x: 3310, y: 312, at: 2980 }, Foe { kind: 2, x: 3420, y: 312, at: 3060 }, Foe { kind: 3, x: 3460, y: 204, at: 3090 }, Foe { kind: 4, x: 3370, y: 90, at: 3095 },
     Foe { kind: 1, x: 3600, y: 312, at: 3250 }, Foe { kind: 8, x: 3650, y: 312, at: 3260 }, Foe { kind: 2, x: 3700, y: 312, at: 3330 }, Foe { kind: 4, x: 3560, y: 90, at: 3335 },
 ]

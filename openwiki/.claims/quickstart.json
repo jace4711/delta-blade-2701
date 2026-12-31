@@ -309,28 +309,6 @@
           "version": "repo-file-v1:sha256:35763ddd01b1ce70c4047a85229e96550dc8cdd979d0214ee3e9c0c97430e79d"
         }
       ]
-    },
-    {
-      "id": "claim_b23444bd2e924614b13834169f3b1009",
-      "statement": "Campaign offers solo play and same-build co-op with a six-digit code. Its scoped tests run with node --test tools/campaign.test.mjs.",
-      "evidence": [
-        {
-          "resource": "repo://tools/campaign.test.mjs",
-          "version": "repo-file-v1:sha256:85d7374266f5fffa9c3ff7aebd9d102dc1ab3c37d240e046752cd637efbd05d2"
-        },
-        {
-          "resource": "repo://web/campaign.html",
-          "version": "repo-file-v1:sha256:c1ecaf35b515bb04bca7f9d621bf3988bb704a4e1389ac683108c635c4e9d597"
-        },
-        {
-          "resource": "repo://web/coop.js",
-          "version": "repo-file-v1:sha256:876e196d25312f95d5a2bf37f541b8a1f73fd59107afcd12a829b43c230f1766"
-        },
-        {
-          "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:ebce724b59267df6e198228e51fc940fa59a5e203098cb345d1beb52cac61744"
-        }
-      ]
     }
   ],
   "verification": {

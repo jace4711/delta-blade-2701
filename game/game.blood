@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq, std.Json)
-pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels }
 
 /// Who plays in a slot.
 @derive(Copy, Eq, std.Json)
@@ -86,6 +86,14 @@ pub struct Game {
     nudge_time: f32 = 0.0
     noises: Vec<u32> = []
     jukebox: Jukebox = Jukebox {}
+    /// Whether everyone can put the sword down in the next match.
+    pub drop: bool = false
+    /// The level of the campaign that is played, or 0. Then one or two devices, and how far they got.
+    quest: u8 = 0
+    pair: bool = false
+    heroes: [u8; 2] = [0, 1]
+    deeds: Deeds = Deeds {}
+    record: bool = false
 }
 
 pub fn Game.new() -> Game {
@@ -115,6 +123,8 @@ struct Page {
 }
 
 fn Game.page(g: Game) -> str {
+    // A level begins again from the title.
+    if g.quest > 0 || g.screen == .Levels { return Game.new().page() }
     let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Help)
     let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
     std.json.encode(Page {
@@ -280,7 +290,7 @@ fn Game.lead(mut g: Game, input: playlet.Input) {
 /// Before a fight, the first gamepad that is used gets the seat of someone who was only guessed to be at the
 /// keyboard. In a fight, whoever plays alone can go on with any device.
 fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
-    if g.online() { return false }
+    if g.online() || g.quest > 0 { return false }
     let .Some(i) = g.alone() else { return false }
     let own = g.seats[i].device
     if g.screen == .Fight {
@@ -362,6 +372,11 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
         g.say(MOVE_SOUND)
         return true
     }
+    if item == MENU_DROP {
+        g.drop = !g.drop
+        g.say(MOVE_SOUND)
+        return true
+    }
     if item == 0 || item >= delta_blade_2701.sim.PLAYERS { return false }
     let now = g.crowd_now()
     let all = ((now % 256) | (now / 256)).to_u8()
@@ -381,6 +396,10 @@ fn one_of(luck: u64, first: u8, end: u8) -> u8 {
 
 /// A match with the people and bots that are seated.
 fn Game.begin(mut g: Game) {
+    if g.quest > 0 {
+        g.begin_level(g.quest)
+        return
+    }
     let (here, bots, levels, looks, oni) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [false; 8])
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let s = g.seats[i]
@@ -402,7 +421,7 @@ fn Game.begin(mut g: Game) {
     // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
     while rotate == 0 && (arena >= delta_blade_2701.sim.ARENAS || (g.arena == delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many))) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
-    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, seed }, bots, levels, looks)
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, seed }, bots, levels, looks)
     g.play.replays = true
     g.play.oni = oni
     g.live = true
@@ -518,6 +537,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
             g.arriving = false
             g.mode = 0
+            g.drop = false
             g.crowd = 0
             g.make_teams()
             // Straight on to the next fight, in the arena of the last one.
@@ -571,10 +591,17 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     }
                     2 => g.open(.Help),
                     3 => g.open(.Options),
-                    _ => stage.saves.push(("campaign", "open")),
+                    _ => {
+                        // Whoever opened it is the first player.
+                        g.heroes[0] = starter(stage.input) ?? 0u8
+                        g.pair = false
+                        g.go(.Levels)
+                        g.line = std.num.min(g.deeds.open - 1, 2)
+                    }
                 }
             }
         }
+        .Levels => g.press_levels(stage.input, n),
         .Join => if g.online() {
             g.pick_fighters(n, confirmed_inputs(stage.input))
         } else { g.press_join(stage.input, n) },
@@ -617,7 +644,10 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     5 => g.go(.Join),
                     _ => {
                         g.live = false
-                        g.go(if g.online() { .Arenas } else { .Title })
+                        let level = g.quest.to_u64()
+                        g.quest = 0
+                        g.go(if level > 0 { .Levels } else if g.online() { .Arenas } else { .Title })
+                        if level > 0 { g.line = level - 1 }
                     }
                 }
             }
@@ -904,7 +934,7 @@ impl playlet.App for Game {
         if stage.input.pad.just_pressed(420) { app.recording = !app.recording }
         // What is left of a part goes out before the match is paused, left or forgotten.
         if app.play.log.moves.len() > 0 && (app.screen != .Fight || !app.recording || stage.input.pad.just_pressed(247)) { app.play.stop_part() }
-        app.play.log.on = app.recording && app.live
+        app.play.log.on = app.recording && app.live && app.quest == 0
         for part in app.play.log.done { stage.saves.push(("match", part.clone())) }
         app.play.log.done.clear()
         if stage.fresh && !server {
@@ -914,6 +944,7 @@ impl playlet.App for Game {
             app.jukebox.playing = 0
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
             app.rating = Rating.from_text(stage.saved.get(app.settings.rating_key()) ?? "")
+            app.deeds = Deeds.from_text(stage.saved.get("campaign-done") ?? "")
             app.idle = Rating.from_text(stage.saved.get(if app.settings.rodman { "rating" } else { "rating-rodman" }) ?? "")
         }
         if !app.lucky && !server {
@@ -969,6 +1000,9 @@ impl playlet.App for Game {
                     held = confirmed_inputs(stage.input)
                     app.play.confirm(held)
                 }
+            } else if app.quest > 0 {
+                app.play.keys = app.settings
+                app.play.run(elapsed, app.quest_press(stage.input))
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
                 if stage.input.keys.just_pressed(playlet.key.F3) { app.steer = !app.steer }
@@ -982,7 +1016,12 @@ impl playlet.App for Game {
             shake = app.play.fx.shake
             if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 100.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
-            if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
+            if app.quest > 0 {
+                if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
+                    app.end_level()
+                    stage.save("campaign-done", app.deeds.to_text())
+                }
+            } else if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
                 if !server && app.rate() { stage.save(app.settings.rating_key(), app.rating.to_text()) }
                 app.go(.Result)
             }
@@ -1018,7 +1057,7 @@ impl playlet.App for Game {
 
         // The fight has music of its own, which is quieter in a pause.
         let fighting = app.screen == .Fight || app.screen == .Paused
-        let (tune, loud) = app.jukebox.choose(fighting, app.play.now.round, dt)
+        let (tune, loud) = app.jukebox.choose(fighting, if app.quest > 0 { app.quest.to_i32() } else { app.play.now.round }, dt)
         app.jukebox.play(mut stage.frame, tune, app.settings.music.to_f32() / 100.0 * 0.6 * loud * (if app.screen == .Paused { 0.3 } else { 1.0 }))
 
         if app.online() && stage.input.pad.just_pressed(255) { return }

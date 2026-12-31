@@ -5,6 +5,8 @@ description: Jace's verdict on the first version of The Bell Thief, and what the
 
 # Campaign: make it the same game
 
+**Done on 2026-12-31:** The Bell Thief was replaced by a campaign on the arena's own rules (`sim/quest.blood`, `sim/levels.blood`, `game/quest.blood`, `game/land.blood`). Jace's words below are about the old one, and still hold for new levels.
+
 A note from Jace, for Rodman and the AI that works on the campaign.
 
 Jace played The Bell Thief for about 45 seconds and closed it. It works, but it sucks:

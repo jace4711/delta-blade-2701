@@ -297,20 +297,6 @@
           "version": "repo-file-v1:sha256:50128623ee033d146273881b7ffe30b7c861af00f7b88a44eb5e21012425a25c"
         }
       ]
-    },
-    {
-      "id": "claim_e61a01e446d2480bbdd10ec53660d666",
-      "statement": "Campaign rooms carry one guest’s six-bit input and host snapshots with nearby enemies at up to 20 Hz. Disconnect ends play.",
-      "evidence": [
-        {
-          "resource": "repo://web/campaign.js",
-          "version": "repo-file-v1:sha256:e280f66cfb235fe0fd6e4b15479bade0cb4f099e294629e7156915815c77d51d"
-        },
-        {
-          "resource": "repo://web/coop.js",
-          "version": "repo-file-v1:sha256:876e196d25312f95d5a2bf37f541b8a1f73fd59107afcd12a829b43c230f1766"
-        }
-      ]
     }
   ],
   "verification": {

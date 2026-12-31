@@ -27,8 +27,6 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-ed001c12dbdbc50106eea029
-    resource: repo://tools/campaign.test.mjs
   - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
@@ -37,10 +35,6 @@ sources:
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
-  - id: openwiki-source-88eb32f040b416fde9ed4d78
-    resource: repo://web/campaign.html
-  - id: openwiki-source-384f7098386e8af05f3511c8
-    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -71,12 +65,10 @@ Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix
 
 In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start.
 
-## Chapter I
+## Campaign
 
-Choose **Campaign** at the lower left. Start **Needle Pass** solo or select **Host co-op**
-and privately share the six-digit code with a friend. They enter it under **Join as Aya**
-on the same build. See the [campaign controls](guide.md#campaign--the-bell-thief).
-Run `node --test tools/campaign.test.mjs` for the focused campaign checks.
+Choose **Campaign** in the title menu, then a level. See the [levels, foes and controls](guide.md#campaign).
+Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 
 ## Play online
 
