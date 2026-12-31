@@ -275,6 +275,24 @@ fn Game.end_level(mut g: Game) {
     g.note = done
 }
 
+const CHAPTERS: [str; 6] = [
+    "LAST NIGHT THE SHOGUN TOOK OUR BELL. THIS MORNING THE CHERRY TREES RANG.",
+    "WE HUNG A LANTERN ON EVERY ROOF THAT HEARD THE BELL LEAVE THE VALLEY.",
+    "THE SHRINE KEEPER KNOWS WHY THE SHOGUN NEEDS A BELL.",
+    "THE CASTLE FLOATS ON A HUNDRED BELLS. OURS IS THE ONLY ONE STILL RINGING.",
+    "THE SMITHS HAVE ORDERS TO CAST A HEART BIG ENOUGH TO MOVE A MOUNTAIN.",
+    "WITH EVERY BEAT THE COLOSSUS TAKES ONE MORE STEP TOWARD HOME.",
+]
+
+const CODAS: [str; 6] = [
+    "A TRAIL OF BRONZE SHAVINGS LEADS UP TO THE ROOFS.",
+    "THE LAST LANTERN SWINGS ABOVE THE SHRINE. THERE IS NO WIND.",
+    "THE KEEPER SIGNS WITH BOTH HANDS. A BELL REMEMBERS THE WAY HOME.",
+    "BELOW THE CASTLE A HAMMER ANSWERS EVERY RING.",
+    "THE MOULD IS EMPTY. FROM INSIDE THE GIANT YOU HEAR THE VALLEY BELL.",
+    "AT DAWN WE HANG THE BELL BACK IN ITS TREE. THIS TIME A CHILD RINGS IT.",
+]
+
 const LEVEL_HINTS: [str; 6] = [
     "THE SWORD, AND THE DIVE",
     "THROW THE SWORD",
@@ -327,6 +345,9 @@ fn Game.draw_levels(mut g: Game) {
         }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
+    if g.line < SKILLS_LINE && (g.line < g.deeds.open || g.settings.dev) {
+        g.pen.mid(CHAPTERS[g.line], WIDE / 2.0, 664.0, 1.5, INK, 1.0)
+    }
     if g.online() && g.guest { g.foot("WAITING FOR THE HOST TO CHOOSE A LEVEL")
         return
     }
@@ -511,7 +532,8 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.rect(0.0, 250.0, WIDE, 130.0, 0x080b18, 0.85)
         p.rect(0.0, 247.0, WIDE, 3.0, GOLD, 1.0)
         p.rect(0.0, 380.0, WIDE, 3.0, GOLD, 1.0)
-        p.mid(if q.level == delta_blade_2701.sim.LEVELS { "CAMPAIGN COMPLETE" } else { "LEVEL ${q.level} CLEAR" }, WIDE / 2.0, 268.0, 4.0, GOLD, 1.0)
+        p.mid(if q.level == delta_blade_2701.sim.LEVELS { "CAMPAIGN COMPLETE" } else { "LEVEL ${q.level} CLEAR" }, WIDE / 2.0, 254.0, 4.0, GOLD, 1.0)
+        p.mid(CODAS[q.level.to_u64() - 1], WIDE / 2.0, 318.0, 1.5, INK, 1.0)
         p.mid("TIME ${clock_text(n.clock)}     DEATHS ${q.deaths}     KILLS ${n.robots[0].kills + n.robots[1].kills}", WIDE / 2.0, 344.0, 1.5, INK, 1.0)
         return
     }
@@ -777,4 +799,11 @@ test "online campaign uses shared base stats and confirmed actions for scrolls" 
     g.play.now.clock = 120
     g.end_level()
     assert g.host_open == 3 && g.deeds.open == 3 && g.deeds.skills[0] == 1 && g.deeds.got[1] == 5
+}
+
+test "chapter lines fit the campaign menu and clear banner" {
+    assert CHAPTERS.len() == delta_blade_2701.sim.LEVELS.to_u64() && CODAS.len() == CHAPTERS.len()
+    for i in 0..CHAPTERS.len() {
+        assert wide(CHAPTERS[i], 1.5) <= WIDE && wide(CODAS[i], 1.5) <= WIDE
+    }
 }
