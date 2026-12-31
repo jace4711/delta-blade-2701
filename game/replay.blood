@@ -40,6 +40,8 @@ fn Replay.new(s: delta_blade_2701.sim.State) -> Replay { Replay { from: s, middl
 fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
     if now.phase != .Fight && now.phase != .RoundOver { return }
     let many = r.moves.len()
+    // What follows a replay belongs to a round that was already shown.
+    if many == 0 && now.phase != .Fight { return }
     if many == 0 { r.from = now }
     if now.phase == .Fight {
         if many == REPLAY_BEFORE { r.middle = now }
@@ -225,6 +227,31 @@ test "the replay shows the kill again at 70 percent speed, and then the match go
     // 100 pictures for 70 ticks, and one tick more to go back.
     assert frames >= ticks * 10 / 7 && frames <= ticks * 10 / 7 + 3
     assert m.now.phase == .Countdown && m.now.tick == live.tick + 1
+}
+
+test "a kill right after the start of the next round is shown again too" {
+    let m = last_kill(0)
+    while m.replay.on { m.run(1.0 / 60.0, [0; 8]) }
+    for _ in 0..600 { if m.now.phase == .Countdown { m.run(1.0 / 60.0, [0; 8]) } }
+    assert m.now.phase == .Fight
+    for i in 0..2u64 {
+        m.now.robots[i].x = (300 + i.to_i32() * 24) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 304 * delta_blade_2701.sim.UNIT
+    }
+    m.now.robots[0].facing = 1
+    m.now.robots[1].health = 1
+    m.now.robots[1].guard = 0
+    for _ in 0..30 { m.run(1.0 / 60.0, [0; 8]) }
+    m.run(1.0 / 60.0, [delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0])
+    for _ in 0..120 { if !m.replay.on { m.run(1.0 / 60.0, [0; 8]) } }
+    let live = m.replay.live
+    assert m.replay.on && m.now.phase == .Fight && m.now.round == live.round
+    let same = false
+    while m.replay.on {
+        m.run(1.0 / 60.0, [0; 8])
+        if m.replay.on && m.now.phase == .RoundOver { same = m.now.winner == live.winner && m.now.living() == live.living() }
+    }
+    assert same
 }
 
 test "holding attack skips the replay, but only if enough players do" {
