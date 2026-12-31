@@ -1,5 +1,7 @@
 # Repository Guidelines
 
+Always use the [Blood skill](.agents/skills/blood/SKILL.md) when working with Blood code.
+
 ## Project Structure
 
 Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.
