@@ -31,8 +31,6 @@ sources:
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
-  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
-    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
@@ -43,10 +41,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:23:13.153Z" }
+generated: { by: "codex", at: "2026-12-31T07:30:46.748Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:23:13.153Z
+    at: 2026-12-31T07:30:46.748Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -61,7 +59,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game** and privately share the six-digit code. Guests select **Join with code**. Check each guest ID with your friend before clicking **Allow**. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game** and privately share the six-digit code. Guests select **Join with code**. Guests join automatically. Before confirming fighters, hosts in either lobby can use **Kick P2** to remove player 2. Kicked guests can rejoin. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
 
 Switching tabs pauses play for everyone. The lobby marks your seat with **You**.
 

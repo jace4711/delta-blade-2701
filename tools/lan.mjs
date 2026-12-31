@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { acceptInput, lineup, lobbyPick, match, run, seats } from "../web/match.js";
+import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "../web/match.js";
 import { serve } from "./serve.mjs";
 
 export async function room(host, guest, invites, address, port) {
@@ -12,7 +12,7 @@ export async function room(host, guest, invites, address, port) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
   const peers = new Map();
-  let step, clock;
+  let step, clock, serial = 0;
 
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
@@ -26,7 +26,7 @@ export async function room(host, guest, invites, address, port) {
     }
     sockets.handleUpgrade(req, socket, head, ws => {
       if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
-      const seat = { ws, id, pick: id, privateLink: role === "host", seq: 0, held: 0, alive: true };
+      const seat = { ws, id, kick: "kick " + ++serial, pick: id, privateLink: role === "host", seq: 0, held: 0, alive: true };
       peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
       ws.on("error", () => ws.terminate());
@@ -51,6 +51,13 @@ export async function room(host, guest, invites, address, port) {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
         const command = data.toString();
         if (lobbyPick(seat, command, step)) return step ? undefined : lobby();
+        if (seat.id === 0 && !step && command.startsWith("kick ")) {
+          const guest = peers.values().find(player => player.id !== 0 && player.kick === command);
+          if (!guest) return;
+          peers.delete(guest.id);
+          guest.ws.close(1000, "Removed by the host.");
+          return lobby();
+        }
         if (seat.id === 0 && !step && command === "start") {
           if (peers.size < 2) return lobby();
           const seed = randomInt(1, 2 ** 32);
@@ -78,7 +85,7 @@ export async function room(host, guest, invites, address, port) {
     const roster = lineup(peers);
     for (const [id, seat] of peers) {
       if (seat.ws.bufferedAmount > 65536) seat.ws.terminate();
-      else seat.ws.send(JSON.stringify({ id, ...roster }));
+      else seat.ws.send(lobbyMessage(peers, roster, id));
     }
   }
 

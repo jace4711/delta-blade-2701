@@ -64,6 +64,11 @@ export function lineup(peers) {
   return { players, picks: players.map(i => peers.get(i).pick ?? i) };
 }
 
+export function lobbyMessage(peers, lineup, id) {
+  const kicks = id === 0 ? lineup.players.slice(1).map(i => peers.get(i).kick) : undefined;
+  return JSON.stringify({ id, ...lineup, kicks });
+}
+
 // The low three bits select a color and the fourth selects Oni.
 export function lobbyPick(seat, command, started) {
   if (!["fighter", "previous", "next"].includes(command)) return false;

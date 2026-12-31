@@ -3,7 +3,7 @@ import test from "node:test";
 import { open } from "./drive.mjs";
 import { serve } from "./serve.mjs";
 
-test("direct guests join by six-digit code after host approval and receive confirmed frames on a static site", async t => {
+test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
   const server = await serve("build/web", 0);
   t.after(() => server.close());
   const url = process.env.GAME_URL ?? `http://127.0.0.1:${server.address().port}/`;
@@ -25,7 +25,7 @@ test("direct guests join by six-digit code after host approval and receive confi
     }
   }
   const host = await player("host");
-  const guest = await player("join");
+  let guest = await player("join");
   await wait(host, '!document.querySelector("#outgoing").hidden');
   await wait(guest, '!document.querySelector("#join-room").hidden');
   const code = await host.run('document.querySelector("#room-code").value');
@@ -39,15 +39,18 @@ test("direct guests join by six-digit code after host approval and receive confi
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
   await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
-  const request = 'document.querySelector("#requests button")';
-  await wait(host, `!!${request}`);
-  assert.equal(await host.run('document.querySelector("#proceed").disabled'), true);
+  const kick = 'document.querySelector("#kicks button")';
+  await wait(host, '!document.querySelector("#proceed").disabled');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  assert.equal(await guest.run(kick), null);
+  assert.equal(await host.run(kick + ".textContent"), "Kick P2");
   await host.shot("build/direct.png");
-  await host.run('document.querySelector("#requests .deny").click()');
+  await host.run(kick + ".click()");
+  await wait(guest, 'document.querySelector("#lobby.offline")?.open');
+  await wait(host, 'document.querySelector("#proceed").disabled');
+  guest = await player("join");
   await wait(guest, '!document.querySelector("#join-room").hidden');
-  await guest.run(submit);
-  await wait(host, `!!${request}`);
-  await host.run(request + ".click()");
+  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
   await wait(host, '!document.querySelector("#proceed").disabled');
   await host.run('document.querySelector("#proceed").click()');
   async function press(page, key) {
