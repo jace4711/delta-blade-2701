@@ -36,7 +36,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, each player presses Attack on the arena screen to switch their own fighter.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
