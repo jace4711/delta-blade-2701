@@ -125,7 +125,7 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 
 On a phone or tablet, tap the menus. In a fight, buttons appear on the screen: a stick to move and crouch, and JUMP (hold for the jetpack), ATTACK and THROW. ☰ pauses or goes back. Turn the phone sideways for a larger picture.
 
-Click **⛶** in the top right corner to fill the screen, where the browser allows it. On a computer it is there in the menus and while the match is paused. In Chrome and Edge, hold Escape to leave. **F11** works too.
+Click **⛶ Fullscreen** in the top right corner to fill the screen, where the browser allows it. In a fight and on phones it is only the sign ⛶. In Chrome and Edge, hold Escape to leave. **F11** works too.
 
 Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies (hidden while crouching), cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
 

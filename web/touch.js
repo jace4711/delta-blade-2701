@@ -79,13 +79,21 @@ export function watchTouch(canvas, tell) {
   addEventListener("blur", release);
 }
 
-/// The button that fills the screen. With a mouse it is only there in the menus, out of the way of the fight.
+/// The button that fills the screen. With a mouse it says so in the menus, and is only a faint sign in a fight.
 export function watchFull(canvas) {
   const full = document.querySelector("#full"), page = document.documentElement;
   if (!page.requestFullscreen) return;
   let fight = false;
-  const show = () => { full.hidden = fight && root.hidden; };
+  const show = () => {
+    const on = !!document.fullscreenElement;
+    full.hidden = false;
+    full.classList.toggle("quiet", fight && root.hidden);
+    full.textContent = fight || !root.hidden ? "⛶" : on ? "⛶ Exit fullscreen" : "⛶ Fullscreen";
+    full.title = on ? "Exit fullscreen" : "Fullscreen";
+    full.setAttribute("aria-label", full.title);
+  };
   show();
+  document.addEventListener("fullscreenchange", show);
   canvas.addEventListener("fight", event => { fight = event.detail; show(); });
   full.onclick = async () => {
     canvas.focus();
