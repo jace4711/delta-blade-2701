@@ -20,7 +20,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
-- (nobody)
+- 2026-12-31, Jace's AI: bots that keep moving, bait and counterattack, in bots/bots.blood, bots/ahead.blood and the numbers in game/rating.blood.
 
 ## Questions
 
