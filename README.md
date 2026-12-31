@@ -75,8 +75,8 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
 3. When everyone is connected, click **Choose arena**. Use the arrow keys
    to pick an arena and press Enter to fight.
 
-The host controls blue with WASD and F/G by default. Each guest uses the
-arrows and K/L on their own device. The lobby marks your fighter with **You**.
+Each browser uses its own Player 1 bindings for the assigned fighter.
+By default, move with WASD, attack with F and throw with G. The lobby marks your fighter with **You**.
 Choosing an arena locks the roster. Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Browsers render locally

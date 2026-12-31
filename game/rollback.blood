@@ -41,7 +41,7 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 }
 
 fn Game.sample(g: Game, input: playlet.Input) -> u64 {
-    let mask = g.settings.press(input, if g.guest { REMOTE } else { 0 }).to_u64()
+    let mask = g.settings.press(input, 0).to_u64()
     if input.pad.just_pressed(AWAY) { mask = 128 }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16
@@ -55,6 +55,17 @@ fn Game.sample(g: Game, input: playlet.Input) -> u64 {
     if n.back { mask |= 8192 }
     if n.start { mask |= 16384 }
     mask
+}
+
+test "guests use local keyboard bindings without sending menu commands" {
+    let g = Game.new()
+    g.network_match(129, 7)
+    g.guest = true
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.D)
+    input.keys.press(playlet.key.F)
+    input.keys.press(playlet.key.ENTER)
+    assert g.sample(input) == (delta_blade_2701.sim.RIGHT | delta_blade_2701.sim.ATTACK).to_u64()
 }
 
 test "late movement replaces prediction and both seats converge on the same state" {

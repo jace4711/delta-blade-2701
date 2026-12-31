@@ -14,9 +14,8 @@ export function connect(token, canvas, word, game, host) {
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   let id, players;
-  document.querySelector("#controls").textContent = host
-    ? "WASD to move · F to attack · G to throw"
-    : "Arrows to move · K to attack · L to throw";
+  document.querySelector("#controls").textContent =
+    "Default controls · WASD to move · F to attack · G to throw";
   notice.textContent = "Joining lobby…";
   proceed.hidden = !host;
   lobby.onclose = () => {
@@ -124,17 +123,6 @@ export function connect(token, canvas, word, game, host) {
   function release() {
     game.tell(12);
     if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
-  }
-  if (!host) {
-    const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
-    for (const type of ["keydown", "keyup"]) {
-      addEventListener(type, e => {
-        if (!running || !keys.has(e.code) || e.repeat) return;
-        if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
-        e.preventDefault();
-        game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
-      });
-    }
   }
   addEventListener("blur", release);
 

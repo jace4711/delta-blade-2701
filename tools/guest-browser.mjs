@@ -72,6 +72,12 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   for (const page of [player, friend]) {
     await waitFor(page, '!!window.game && !document.querySelector("#lobby").open', true);
   }
+  for (const [key, mask] of Object.entries({ KeyA: 1, KeyD: 2, KeyW: 20, KeyS: 8, KeyF: 32, KeyG: 64 })) {
+    await friend.key(key, true);
+    await waitFor(friend, 'document.querySelector("canvas").netInput', mask);
+    await friend.key(key, false);
+    await waitFor(friend, 'document.querySelector("canvas").netInput', 0);
+  }
   await player.key("Enter", true);
   await player.sleep(100);
   await player.key("Enter", false);
