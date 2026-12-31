@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:545e63a708593e7bdeea6226f64846e8e4b9ea186221f33a1553cd71328a3b37",
+  "pageVersion": "sha256:855685cba9cc3e3642bb96eb7894000a66a4d6e859cd3cb2a945c4f33e9b5374",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -19,7 +19,7 @@
           "version": "repo-lines-v1:sha256:3f3e8ff5350845d6d3c623a21f45a8703011359ab86ac11b7a5f1222023fa160:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY2MDE1NTQxMjJlZmU4NTVkNTZlMTBjYzliYWYyMDMxY2EzZjRhYjExY2RiYTIyZjFlYmM1ZDM5YTc1NTgyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNTkzOTg3NzI5MjZiMmVmNGMyOTljZGFkYTliNmE4NjQyYjc1NWUyOTJkMTRjM2YyY2VmMDRiMGRiZjI2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVlYmFmNDRmZGMwZDNiZDlkMDczMTUzNmU2OGFkNDZiNDhmZGVjNWI4NmVjYTg4NGY5Y2NjMzNkYmE1NTE0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVlNDdjYWYxZTQ4M2FlZDMwNDI0MzdiMzRmNzEzZDVhNGY1OWU4M2RjZWU4NjI0ZTczZDRkNTFkOTRiMDEzMCJ9"
         },
         {
-          "resource": "repo://tools/build.mjs#L7-L13",
+          "resource": "repo://tools/build.mjs#L9-L15",
           "version": "repo-lines-v1:sha256:6ec2962499fcf6f2a63e424d9d110e7d7448c2994ec03fcd1a1ae5934784c7fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUxNDJlYzJiMjQ1ODkyY2RjMWZmZDA1MjhlYmFhNGM0NTYxNzQ4ZDg4NzRkMTcyYzhiM2ViNTA3YjNkODRmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBkZWYyZTBmZWRjYjhmMDM1Mzg5NjQzMjEzMTMzMWM2NjFhN2FiMjA2YzgxOTJkYzdkN2JiOWZhNmIzNzI4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjcwZDg5ZDQ2MWNhZDI0MTU0ZTRlMzM4Y2MzZjk2MmViMjJkMjZiZTZjZWMzZDFiOGZiZGMwYjg3NzRkYzY4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWY5MzAxMTk5ZDkzZWRjYzU2YmVmM2UyYjIzY2RhZGRhZjkwZTUxOWI4YWMwMDUyMTI2NzlmNTE5YWQyNzgyNyJ9"
         }
       ]
@@ -74,7 +74,7 @@
         },
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:dfe8d7f8e48be49a994c8379d1a98ca0aeac3070c935ed963680f8c3652f93c8"
+          "version": "repo-file-v1:sha256:27351dedd5d80f7c846d005ee721a6f4be6553d025cd0036fe24552772f4fdbc"
         },
         {
           "resource": "repo://web/lan.js",
@@ -180,7 +180,7 @@
       "evidence": [
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:dfe8d7f8e48be49a994c8379d1a98ca0aeac3070c935ed963680f8c3652f93c8"
+          "version": "repo-file-v1:sha256:27351dedd5d80f7c846d005ee721a6f4be6553d025cd0036fe24552772f4fdbc"
         },
         {
           "resource": "repo://web/lan.js",
@@ -215,8 +215,8 @@
       "statement": "From npm start, Create Cloudflare link uses cloudflared for a temporary public guest URL. Copy link shares the guest URL and Open lobby opens the private host link. Repeated requests reuse the tunnel until shutdown.",
       "evidence": [
         {
-          "resource": "repo://tools/cloudflare.mjs#L4-L37",
-          "version": "repo-lines-v1:sha256:ff8727f1a1c3ff4b3bba87a444db099c7c81c83ab3f1a192c79e7e6645561317:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzdkYzY3OWU0ZmZmM2FlMDQ0ZWI3ZDA1ZTA1NjM2YTk2YmQyOGIwMzgxNmJmNmRjYmFjMmNmNTI2Nzc2YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZjdkZjY2MWJhMzBiN2FiNjgxMTY1ZWUzZDQ4NDhlNmYzODAxNWFhNmJiYjY1MGNhNzViMTkxMDliOGU4ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NjBhNjEwYTU2MDNjZjY0MjI2NmU0OTg3MjkxOTcyMDBkMmRkMzAyYzZmMTVkZTkwZmQxY2I5YWM1OGYwMTMifQ"
+          "resource": "repo://tools/cloudflare.mjs#L5-L38",
+          "version": "repo-lines-v1:sha256:aaa68a42babefa9a014c4f8a09b1f2972e19c2fcde4b52cd2cb56de6ce2b78f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiYzdkYzY3OWU0ZmZmM2FlMDQ0ZWI3ZDA1ZTA1NjM2YTk2YmQyOGIwMzgxNmJmNmRjYmFjMmNmNTI2Nzc2YjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliNjJmNjBkODU5MGE1NzljZjQ2ZjhkNjczNzhjNGM1NzJiOTYyY2VjY2RiOTBjN2E1ZjdiNDJiOTYwNzgyYTQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzZjdkZjY2MWJhMzBiN2FiNjgxMTY1ZWUzZDQ4NDhlNmYzODAxNWFhNmJiYjY1MGNhNzViMTkxMDliOGU4ODgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3NjBhNjEwYTU2MDNjZjY0MjI2NmU0OTg3MjkxOTcyMDBkMmRkMzAyYzZmMTVkZTkwZmQxY2I5YWM1OGYwMTMifQ"
         },
         {
           "resource": "repo://tools/lan.mjs#L16-L30",
@@ -234,15 +234,23 @@
     },
     {
       "id": "claim_f54e9fc8df454a6ebffdff2c1f36707b",
-      "statement": "The Apple Silicon dev shell includes cloudflared. With both tunnel settings unset, npm run internet creates a temporary public guest link. P1 receives the invite on joining or inheriting the lobby.",
+      "statement": "By default, `npm run build` downloads `cloudflared` into `node_modules` and reuses it on later builds. With both tunnel settings unset, npm run internet creates a temporary public guest link. P1 receives the invite on joining or inheriting the lobby.",
       "evidence": [
         {
-          "resource": "repo://flake.nix#L23-L30",
-          "version": "repo-lines-v1:sha256:ef77b9e8232f752506e4e878e3dc84a752258d8c627389dd8afac3f3350e3126:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjljYTg5MWJmZjdhYzFmN2NlYWFlNDBlZjA1MTA2NmJlOWVmZTQ3YjRlNDI4MWU4NmMzMTliZTJjNTVlYmNlNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzEwZWNjMTUzYmYxN2NiYzMzZjE3MmMxY2I2ODU0NTNmYjNmMjNlM2QyOTE1ZDg5MzczZGE0ODNjN2QyODJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmIzZjI3N2ViYTAyN2NlY2I0MmM3Yzc4MzQ1YTRkODg2MDcwN2M4NjkyOWZlMWViNzYxYzAyMmNhZTk1ZjE3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDNjNzY3M2U5YTg4ODRlYThjMzRhOGI3NThjM2ZlOTMzMDI3ZWFmMTBhNThmN2E0OGNlMDdiZDcwMDE1YjkyOCJ9"
+          "resource": "repo://package.json",
+          "version": "repo-file-v1:sha256:1e5658d66f6761adca3ee05df2c24300b9d43a2e8e9da9dee233a9ad921001db"
+        },
+        {
+          "resource": "repo://tools/build.mjs",
+          "version": "repo-file-v1:sha256:af38f3910507e3d369c1f99395b2b19b0aa42491cbd98ca2bb9f793711775b2a"
+        },
+        {
+          "resource": "repo://tools/internet.mjs",
+          "version": "repo-file-v1:sha256:33ed583680e5551cdc15f5425bbaf467e863fa2a2a28364a6f37bd5c1bf1c62e"
         },
         {
           "resource": "repo://tools/internet.mjs#L6-L21",
-          "version": "repo-lines-v1:sha256:80c3f8ad4330f19862d37259d0432730c672e26efc4886e03f04a6b0c1833fec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNmFmZjYyM2U0Y2Q5N2IxYjRlNGQ1OGJmMTJlMTFlYjc1YjJmMzE0NTIxNjY0NTkwZmJjNmRiNTYyZTQ3YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlhNmQ2YWIwNmRjMjk4NjNhN2RlZTg4NzA3NmUyMzIyNzRjMjI5ZDRjN2ZkZDg0YTNhNDYwNDgxODU3YmIxMDQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2ZjUyMTRmNGY4NTgzMDJkMDI4YzkzZmQ5MjU5MmY2NDUzYzFlNGU1ZTMxMGZkY2M4M2FjZmVlYzZjYmNlYmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzMGY3ZjY1ZGJkMjg5YjcyZTNlZTBhZjM0ZGNkYzQzMjU3OGQ3YzlmZGMzZTE4NjEwMjY3ODQzNTNiZjUyYTEifQ"
+          "version": "repo-lines-v1:sha256:19839f693499a82955200a18af7f329f1d9e6ab0f98df040536fe8a38cb91325:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3ZjZlYTY0MjRmZWI0OGFhMGNkMjU0NTg4NTY3NDlmMDgxZTFmMWYwODdjOGUxNjk0ZDVmYjdlMjhkMGZkZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJlZGJkYmFhZDliOWNhNzE4MTBhZjcxY2FjMjhjNWU1ZjYzNDViZTk2MTc2ZTQyMDc5ODU5ZGU5NTlhMDc1NGIifQ"
         },
         {
           "resource": "repo://tools/lan.mjs#L54-L64",
@@ -283,6 +291,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:21:48.870Z"
+    "at": "2026-12-31T06:26:23.003Z"
   }
 }

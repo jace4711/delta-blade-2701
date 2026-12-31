@@ -9,8 +9,6 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
-  - id: openwiki-source-3eda5d2b85501c78fc0ba02d
-    resource: repo://flake.nix
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-7ac14828c6a22600323dc232
@@ -55,10 +53,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:21:48.870Z" }
+generated: { by: "codex", at: "2026-12-31T06:26:23.003Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:21:48.870Z
+    at: 2026-12-31T06:26:23.003Z
 ---
 
 # Delta Blade 2701
@@ -170,7 +168,7 @@ everyone. Click **Rejoin lobby** to start over.
 
 ## Invite friends over the internet
 
-The Apple Silicon Nix shell includes `cloudflared`. Elsewhere, install it on the server computer.
+By default, `npm run build` downloads `cloudflared` into `node_modules` and reuses it on later builds.
 After building, run `npm start`.
 Open the local game and choose **Multiplayer → Create Cloudflare link**.
 Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join. Join first to host.

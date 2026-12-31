@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6c5cd9cb0e5ac035b2a702cafc6172629324152965af0d9575534ec3b5c70ca4",
+  "pageVersion": "sha256:ecd6f66f38a0d9f59290cfb8ff793d7e18f6b4105004d1a8345d9b0971f1ace3",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:dfe8d7f8e48be49a994c8379d1a98ca0aeac3070c935ed963680f8c3652f93c8"
+          "version": "repo-file-v1:sha256:27351dedd5d80f7c846d005ee721a6f4be6553d025cd0036fe24552772f4fdbc"
         },
         {
           "resource": "repo://web/lan.js",
@@ -86,7 +86,7 @@
       "evidence": [
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:f2032b5a1499c12eddcd7b964f394fffcd67d364da7bd869fe3129a93f828407"
+          "version": "repo-file-v1:sha256:af38f3910507e3d369c1f99395b2b19b0aa42491cbd98ca2bb9f793711775b2a"
         },
         {
           "resource": "repo://web/lan.js",
@@ -117,6 +117,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:19:25.767Z"
+    "at": "2026-12-31T06:26:23.003Z"
   }
 }

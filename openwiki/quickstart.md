@@ -9,8 +9,6 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
-  - id: openwiki-source-3eda5d2b85501c78fc0ba02d
-    resource: repo://flake.nix
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -49,10 +47,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
+generated: { by: "codex", at: "2026-12-31T06:26:23.003Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:19:25.767Z
+    at: 2026-12-31T06:26:23.003Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -67,7 +65,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-The Apple Silicon Nix shell includes `cloudflared`. On other systems, install it on the computer running the game server. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
+By default, `npm run build` downloads `cloudflared` into `node_modules` and reuses it on later builds. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
