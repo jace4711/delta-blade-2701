@@ -43,6 +43,8 @@ in the browser. No coverage threshold is configured.
 
 ## Commits and Pull Requests
 
+Commit and push often.
+
 The initial commit uses an imperative summary. Sign commits and use
 Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
 Use the same format for PR titles. Describe the behavior change, list checks
