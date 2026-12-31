@@ -10,7 +10,7 @@ struct Bit {
     kind: Kind, x: f32, y: f32, vx: f32, vy: f32, left: f32, all: f32, size: f32, color: u32
     turn: f32 = 0.0
     spin: f32 = 0.0
-    /// Which part of which robot: head, body, leg, arm or jetpack.
+    /// Which part of which robot: head, body, leg, arm or sash.
     part: u8 = 0
     look: u8 = 0
 }
@@ -125,6 +125,14 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.ring(x, y, 110.0, 24.0, 0xffffff)
             f.light(x, y, 200.0, 24.0, 0xbfd8ff)
             f.noise(BACK_SOUND, 0.6, x)
+        }
+        .Hit => {
+            f.sparks(x, y, 16, 9.0, color)
+            f.sparks(x, y, 8, 7.0, 0xffffff)
+            f.ring(x, y, 80.0, 9.0, 0xff5a4a)
+            f.light(x, y, 180.0, 7.0, 0xff8a7a)
+            f.shake = f.shake.max(3.0)
+            f.noise(HIT_SOUND, 0.7, x)
         }
         .Death => f.explode(e, s, looks),
         .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, f.wide / 2.0),

@@ -30,12 +30,23 @@ pub const LATE_JUMP: i32 = 6
 pub const EARLY_JUMP: i32 = 6
 
 // ---- Jetpack ----
-/// 0.8 seconds of thrust.
-pub const JET_TICKS: i32 = 48
+/// 1.2 seconds of thrust.
+pub const JET_TICKS: i32 = 72
 /// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
 pub const JET_GAIN: i32 = 950
 pub const JET_SPEED: i32 = 135
+
+// ---- Health ----
+/// What a robot can take in one round. A thrown sword, a plunge, a beam and a pit destroy it at once.
+pub const HEALTH: i32 = 6
+/// Two slashes destroy a robot ...
+pub const SLASH_HURT: i32 = 3
+/// ... or six shuriken.
+pub const STAR_HURT: i32 = 1
+/// A slash that hits pushes the other robot away.
+pub const HIT_PUSH: i32 = 220
+pub const HIT_LIFT: i32 = 70
 
 // ---- Slash ----
 pub const SLASH_WINDUP: i32 = 3
@@ -70,12 +81,14 @@ pub const SWORD_RETURN: i32 = 180
 
 // ---- Shuriken ----
 pub const STAR_WINDUP: i32 = 3
-pub const STAR_RECOVERY: i32 = 9
+pub const STAR_RECOVERY: i32 = 5
 pub const STAR_SPEED: i32 = 320
 pub const STAR_SIZE: i32 = 8
-pub const STAR_AMMO: i32 = 3
-/// One comes back every 1.5 seconds.
-pub const STAR_REFILL: i32 = 90
+/// One throw is three shuriken, one behind the other: so many, and so many ticks apart.
+pub const STAR_ROW: i32 = 3
+pub const STAR_GAP: i32 = 4
+/// The next throw is possible after 1.2 seconds.
+pub const STAR_WAIT: i32 = 72
 
 // ---- Plunge ----
 /// The robot hangs in the air this long first, as a warning.

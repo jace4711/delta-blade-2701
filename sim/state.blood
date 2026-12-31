@@ -6,7 +6,7 @@ namespace delta_blade_2701.sim
 /// How many parts a unit has.
 pub const UNIT: i32 = 256
 pub const PLAYERS: u64 = 8
-pub const STARS: u64 = 48
+pub const STARS: u64 = 72
 
 /// From units per second to parts per tick.
 pub fn speed(per_second: i32) -> i32 { per_second * UNIT / 60 }
@@ -47,6 +47,8 @@ pub struct Robot {
     /// Someone plays with this one.
     pub here: bool = false
     pub alive: bool = false
+    /// From [[tune.HEALTH]] down to 0.
+    pub health: i32 = 0
     /// The top left corner.
     pub x: i32 = 0
     pub y: i32 = 0
@@ -69,12 +71,16 @@ pub struct Robot {
     pub act_tick: i32 = 0
     /// The slash has met another one, or the plunge has hit someone.
     pub spent: bool = false
+    /// Whom this slash has cut already, one bit for each slot. It hurts everyone only once.
+    pub cut: u8 = 0
     /// Where a throw goes: -1, 0 or 1 each way.
     pub aim_x: i32 = 0
     pub aim_y: i32 = 0
     pub armed: bool = false
-    pub stars: i32 = 0
+    /// Ticks until it can throw shuriken again.
     pub star_wait: i32 = 0
+    /// How high the first one of the row was thrown. The others follow it in a straight line.
+    pub star_y: i32 = 0
     /// Ticks in which nothing can hurt it, at the start of a round.
     pub guard: i32 = 0
     /// Attack and throw buttons that were pressed a moment too early.
@@ -189,7 +195,7 @@ pub struct State {
     pub rng: u64 = 0
     pub robots: [Robot; 8]
     pub swords: [Sword; 8]
-    pub stars: [Star; 48]
+    pub stars: [Star; 72]
 }
 
 /// How a match begins.
@@ -218,6 +224,8 @@ pub enum What {
     Slash, Throw, Star, Plunge, PlungeMiss
     Deflect, StarBroken, Clash
     SwordStuck, StarGone, Pickup, SwordLost, SwordBack
+    /// `who` was hurt by `other`, and is still there.
+    Hit
     /// `who` was destroyed by `other`, or by the arena if that is -1.
     Death
     /// The numbers of the countdown are in `other`: 3, 2, 1, and 0 for the start.

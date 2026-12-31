@@ -21,7 +21,7 @@ pub fn begin(setup: Setup) -> State {
     for h in setup.here { if h { many += 1 } }
     // More than four robots need more room than a small arena has.
     let arena = if fits(setup.arena, many) { setup.arena } else { SMALL_ARENAS + setup.arena % (ARENAS - SMALL_ARENAS) }
-    let s = State { arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 48] }
+    let s = State { arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
     for i in 0..PLAYERS { s.robots[i].here = setup.here[i] }
@@ -51,7 +51,7 @@ fn State.new_round(mut s: State) {
         next += 1
         s.robots[i] = Robot {
             here: true, alive: true, x: (at.x - tune.ROBOT_W / 2) * UNIT, y: (at.y - tune.ROBOT_H) * UNIT, facing: at.facing, grounded: true,
-            fuel: FUEL_FULL, armed: true, stars: tune.STAR_AMMO, guard: tune.SPAWN_GUARD, before: old.before, wins: old.wins, kills: old.kills,
+            fuel: FUEL_FULL, armed: true, health: tune.HEALTH, guard: tune.SPAWN_GUARD, before: old.before, wins: old.wins, kills: old.kills,
         }
         s.swords[i] = Sword { mode: .Held, owner: i.to_i32() }
     }
@@ -191,13 +191,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     let (mx, my) = r.middle()
 
     if live && r.guard > 0 { r.guard -= 1 }
-    if r.stars < tune.STAR_AMMO {
-        r.star_wait += 1
-        if r.star_wait >= tune.STAR_REFILL {
-            r.stars += 1
-            r.star_wait = 0
-        }
-    }
+    r.star_wait = std.num.max(r.star_wait - 1, 0)
 
     // What it was busy with goes on, or is over.
     if r.act != .Free {
@@ -205,7 +199,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
         let long = match r.act {
             .Slash => tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.SLASH_RECOVERY,
             .Throw => tune.THROW_WINDUP + tune.THROW_RECOVERY,
-            .Star => tune.STAR_WINDUP + tune.STAR_RECOVERY,
+            .Star => tune.STAR_WINDUP + (tune.STAR_ROW - 1) * tune.STAR_GAP + tune.STAR_RECOVERY,
             .Landed => if r.spent { tune.PLUNGE_HIT } else { tune.PLUNGE_MISS },
             .Recoil => tune.CLASH_TICKS,
             .Plunge | .Free => 1000000,
@@ -217,14 +211,17 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if pressed & THROW != 0 { r.want_throw = tune.EARLY_ATTACK + 1 }
     if r.act == .Free {
         if dir != 0 { r.facing = dir }
-        if r.want_attack > 0 && (r.armed || r.stars > 0) {
+        if r.want_attack > 0 && (r.armed || r.star_wait == 0) {
             r.want_attack = 0
             r.guard = 0
             r.act_tick = 0
             r.spent = false
+            r.cut = 0
             if !r.armed {
                 r.act = .Star
-                r.aim(dir, lean)
+                r.star_wait = tune.STAR_WAIT
+                r.aim_x = r.facing
+                r.aim_y = 0
             } else if !r.grounded && held(input, DOWN) {
                 r.act = .Plunge
                 r.jet = false
@@ -245,7 +242,8 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
         // Fingers are never quite on time: the direction can still come a moment later.
         if dir != 0 || lean != 0 {
             if dir != 0 { r.facing = dir }
-            r.aim(dir, lean)
+            // Shuriken only go to the left or to the right.
+            if r.act == .Throw { r.aim(dir, lean) } else { r.aim_x = r.facing }
         }
     }
     r.want_attack = std.num.max(r.want_attack - 1, 0)
@@ -364,15 +362,16 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
         s.robots[i].armed = false
         out.push(Event { what: .Throw, who: i.to_i32(), x, y })
     }
-    if r.act == .Star && r.act_tick == tune.STAR_WINDUP && r.stars > 0 {
-        let v = speed(tune.STAR_SPEED) * slant / 256
+    // Three in a row, which all follow the same line.
+    let after = r.act_tick - tune.STAR_WINDUP
+    if r.act == .Star && after >= 0 && after % tune.STAR_GAP == 0 && after / tune.STAR_GAP < tune.STAR_ROW {
+        if after == 0 { s.robots[i].star_y = y }
         for k in 0..STARS {
             if s.stars[k].on { continue }
-            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y, vx: r.aim_x * v, vy: r.aim_y * v }
-            s.robots[i].stars -= 1
-            out.push(Event { what: .Star, who: i.to_i32(), x, y })
+            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y: s.robots[i].star_y, vx: r.aim_x * speed(tune.STAR_SPEED) }
             break
         }
+        out.push(Event { what: .Star, who: i.to_i32(), x, y: s.robots[i].star_y })
     }
 }
 
@@ -516,12 +515,14 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
     }
 }
 
-/// Finds everyone who is hit in this tick, and then destroys them all at once.
+/// Finds everyone who is hit in this tick, and then hurts or destroys them all at once.
 fn State.hits(mut s: State, mut out: Vec<Event>) {
     let dead: [bool; 8] = [false; 8]
     let by: [i32; 8] = [-1; 8]
     let struck: [bool; 8] = [false; 8]
-    let used: [bool; 48] = [false; 48]
+    let used: [bool; 72] = [false; 72]
+    let pain: [i32; 8] = [0; 8]
+    let push: [i32; 8] = [0; 8]
     for v in 0..PLAYERS {
         let r = s.robots[v]
         if !r.alive { continue }
@@ -536,7 +537,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         for k in 0..STARS {
             let w = s.stars[k]
             if w.on && w.owner != v.to_i32() && w.edge().meets(hurt) {
-                dead[v] = true
+                pain[v] += tune.STAR_HURT
                 by[v] = w.owner
                 used[k] = true
             }
@@ -552,8 +553,15 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             let a = s.robots[k]
             let plunged = a.plunge_deadly() && a.spike().meets(hurt)
             if plunged { struck[k] = true }
-            if plunged || (a.slash_deadly() && a.blade().meets(hurt)) {
+            if plunged {
                 dead[v] = true
+                by[v] = k.to_i32()
+            }
+            let bit = 1u8 << v.to_u8()
+            if a.slash_deadly() && a.cut & bit == 0 && a.blade().meets(hurt) {
+                s.robots[k].cut = a.cut | bit
+                pain[v] += tune.SLASH_HURT
+                push[v] = a.facing
                 by[v] = k.to_i32()
             }
         }
@@ -561,8 +569,18 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
     for k in 0..STARS { if used[k] { s.stars[k].on = false } }
     for k in 0..PLAYERS { if struck[k] { s.robots[k].spent = true } }
     for v in 0..PLAYERS {
-        if !dead[v] { continue }
         let (x, y) = s.robots[v].middle()
+        if !dead[v] && pain[v] == 0 { continue }
+        s.robots[v].health = if dead[v] { 0 } else { std.num.max(s.robots[v].health - pain[v], 0) }
+        if s.robots[v].health > 0 {
+            if push[v] != 0 {
+                s.robots[v].vx = push[v] * speed(tune.HIT_PUSH)
+                s.robots[v].vy = -speed(tune.HIT_LIFT)
+                s.robots[v].rising = false
+            }
+            out.push(Event { what: .Hit, who: v.to_i32(), other: by[v], x, y })
+            continue
+        }
         s.robots[v].alive = false
         s.robots[v].act = .Free
         s.robots[v].jet = false

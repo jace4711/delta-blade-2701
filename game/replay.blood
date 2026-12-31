@@ -95,6 +95,8 @@ fn Play.cut(mut m: Play) {
     m.zoom = 0.0
     m.rest = 0.0
     m.held = [0; 8]
+    m.settle = [0; 8]
+    m.turn = [0; 8]
 }
 
 /// Back to the match, which goes on with its next tick.
@@ -138,6 +140,15 @@ fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
     let slow = (dt * REPLAY_SPEED).to_f32()
     m.time += slow
     m.watch(slow)
+}
+
+/// One tick of an online match, with presses that both computers agree on. Only these move the replay and
+/// count as votes, so both computers begin and leave it at the same tick.
+fn Play.confirm(mut m: Play, press: [u8; 8]) {
+    if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else {
+        m.tick(press)
+        m.time += 1.0 / 60.0
+    }
 }
 
 /// Says that this is a replay, and how to skip it. Small, because a kill can be anywhere, also down in a pit.
@@ -212,4 +223,37 @@ test "an attack button that is still held from the fight does not skip the repla
     let m = last_kill(1)
     for _ in 0..60 { m.run(1.0 / 60.0, [hit, 0, 0, 0, 0, 0, 0, 0]) }
     assert m.replay.on && m.replay.votes == 0
+}
+
+/// One computer in an online match, until the replay was skipped.
+priv fn online_replay() -> delta_blade_2701.sim.State {
+    let hit = delta_blade_2701.sim.ATTACK
+    let g = Game.new()
+    g.network_match()
+    g.begin()
+    for _ in 0..240u64 { g.play.confirm([0; 8]) }
+    g.play.now.robots[1].alive = false
+    let input = playlet.Input.new()
+    for _ in 0..200u64 {
+        if g.play.replay.on { break }
+        g.play.confirm([0; 8])
+        if g.play.now.phase != .RoundOver || g.play.replay.on { continue }
+        // What is only guessed never shows the next round before the replay.
+        let sure = g.play.now
+        g.predict(input, 0)
+        assert g.play.now.phase == .RoundOver
+        g.play.now = sure
+    }
+    assert g.play.replay.on
+    g.play.confirm([0; 8])
+    // One of two is not enough.
+    for _ in 0..40u64 { g.play.confirm([hit, 0, 0, 0, 0, 0, 0, 0]) }
+    assert g.play.replay.on
+    for _ in 0..26u64 { g.play.confirm([hit, hit, 0, 0, 0, 0, 0, 0]) }
+    assert !g.play.replay.on && g.play.now.phase == .Countdown
+    g.play.now
+}
+
+test "online, the replay needs both votes, and both computers leave it with the same match" {
+    assert online_replay() == online_replay()
 }
