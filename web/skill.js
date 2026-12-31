@@ -2,7 +2,7 @@
 
 const PREFIX = "delta-blade-2701.";
 
-// `12-3-1534-50-20-ab`: matches won and lost, the rating inside, rounds won and lost, and a check against typing mistakes.
+// `12-3-1534-50-20-d3`: matches won and lost, the rating inside, rounds won and lost, and a check against typing mistakes.
 export function code(won, lost, rating, roundsWon = 0, roundsLost = 0) {
   const text = [won, lost, rating, roundsWon, roundsLost].join("-");
   return text + "-" + check(text);
@@ -18,8 +18,7 @@ export function parse(text) {
 }
 
 function check(text) {
-  let sum = 7;
-  for (const letter of text) sum = (sum * 31 + letter.charCodeAt(0)) % 1296;
+  const sum = Array.from(text).reduce((value, letter) => (value * 31 + letter.charCodeAt(0)) % 1296, 7);
   return sum.toString(36).padStart(2, "0");
 }
 
@@ -34,7 +33,8 @@ export function watchSkill(canvas, release) {
       if (typed === null || typed.trim() === mine) return;
       const text = parse(typed);
       if (!text) return alert("That is not a skill code. Nothing was changed.");
-      localStorage.setItem(PREFIX + key, text);
+      try { localStorage.setItem(PREFIX + key, text); }
+      catch { return alert("Could not save your skill. Check browser storage and try again."); }
       location.reload();
     });
   });

@@ -41,13 +41,14 @@ fn Rating.to_text(r: Rating) -> str {
 /// Until rounds were counted there was no "r" with their two numbers in front.
 fn Rating.from_text(text: str) -> Rating {
     let n: Vec<i32> = []
-    if !text.starts_with("r,") {
-        n.push(0)
-        n.push(0)
+    let body = std.text.strip_prefix(text, "r,") catch {
+        std.NotFound => {
+            n.push(0)
+            n.push(0)
+            text
+        }
     }
-    let parts = text.split(",")
-    let rounds = parts[0] == "r"
-    for part in if rounds { parts[1..parts.len()].to_vec() } else { parts } {
+    for part in body.split(",") {
         if part.len() == 0 || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Rating {} }
         n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Rating {} }).to_i32())
     }
@@ -77,21 +78,20 @@ fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32) {
         -std.num.max((stakes * e / std.num.max(sides, 1) + 50) / 100, 1)
     }
     r.past.push(std.num.clamp(r.now() + by, 500, 9999))
-    if r.past.len() > HISTORY { r.past = r.past[r.past.len() - HISTORY..r.past.len()].to_vec() }
+    if r.past.len() > HISTORY { r.past.drop_front(r.past.len() - HISTORY) }
+}
+
+fn Game.humans(g: Game) -> Vec<u64> {
+    let seats: Vec<u64> = [0, 1, 2, 3, 4, 5, 6, 7]
+    seats.filter({ i => g.play.now.robots[i].here && !g.play.bots[i] })
 }
 
 /// The seat of the one person whom the rating is about, if the match says something about them.
 fn Game.rated_seat(g: Game) -> Option<u64> {
     if g.steer { return .None }
     if g.online() { return if g.player < 8 && g.play.now.robots[g.player].here && !g.play.bots[g.player] { .Some(g.player) } else { .None } }
-    let who: Option<u64> = .None
-    for i in 0..delta_blade_2701.sim.PLAYERS {
-        if !g.play.now.robots[i].here || g.play.bots[i] { continue }
-        // Two people at one computer: nobody knows whose rating it is.
-        if who is .Some(_) { return .None }
-        who = .Some(i)
-    }
-    who
+    let people = g.humans()
+    if people.len() == 1 { .Some(people[0]) } else { .None }
 }
 
 /// Counts the match that just ended. Returns whether it did.
@@ -104,8 +104,7 @@ fn Game.rate(mut g: Game) -> bool {
     let won = n.winner == me.to_i32() || n.allied(n.winner, me.to_i32())
     let sum: i32 = 0
     let many: i32 = 0
-    let people: i32 = 0
-    for i in 0..delta_blade_2701.sim.PLAYERS { if n.robots[i].here && !g.play.bots[i] { people += 1 } }
+    let people = g.humans().len()
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if i == me || !n.robots[i].here || n.allied(i.to_i32(), me.to_i32()) { continue }
         // Only ghosts count among the bots: nobody gets better by beating Baby. With several people in the match the bots

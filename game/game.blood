@@ -922,9 +922,7 @@ fn Game.volume_steps(mut g: Game, stage: playlet.Stage, by: i32) -> i32 {
 
 fn Game.change_user(mut g: Game) {
     g.settings.rodman = !g.settings.rodman
-    let now = g.idle.to_text()
-    g.idle = Rating.from_text(g.rating.to_text())
-    g.rating = Rating.from_text(now)
+    std.mem.swap(mut g.rating, mut g.idle)
     g.rated = 0
 }
 
