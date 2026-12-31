@@ -35,8 +35,8 @@ const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 1
 const HARD: Skill = Skill { late: 11, think: 4, parry: 80, strike: 85, toss: 14, rest: 10 }
 
 pub const LEVELS: u8 = 3
-pub fn level_name(level: u8) -> str { match level { 0 => "EASY", 1 => "MEDIUM", _ => "HARD" } }
-fn skill(level: u8) -> Skill { match level { 0 => EASY, 1 => MEDIUM, _ => HARD } }
+pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD"][std.num.min(level, LEVELS - 1).to_u64()].clone() }
+fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD][std.num.min(level, LEVELS - 1).to_u64()] }
 
 /// So many ticks without a hit are too many.
 const BORED: i32 = 900
@@ -194,15 +194,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
 
     // ---- Where to go ----
     if b.think > 0 { b.think -= 1 } else {
-        b.think = k.think
-        b.notice(mx, my, k.think + 1)
+        b.think = k.think - 1
+        b.notice(mx, my, k.think)
         // Nothing has happened for long: what it does now leads nowhere, so it goes somewhere else.
-        if b.calm > BORED && b.calm % 300 <= k.think && b.wander <= 0 {
+        if b.calm > BORED && b.calm % 300 < k.think && b.wander <= 0 {
             b.wander = 60 + delta_blade_2701.sim.roll(mut b.luck, 60).to_i32()
             b.wander_go = (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { LEFT } else { RIGHT }) | (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { JUMP } else { 0 })
         }
         if b.wander > 0 {
-            b.wander -= k.think + 1
+            b.wander -= k.think
             b.go = b.wander_go
         } else {
             let (gx, gy) = b.goal(who, me, old, fx, fy, mx, my)
@@ -255,15 +255,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
 /// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
 fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> i32 {
     let (mx, my) = me.middle()
-    for w in old.swords {
-        if w.mode != .Flying || w.owner == who.to_i32() { continue }
-        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
-        if side != 0 { return side }
+    if std.slice.find_index(old.swords, { w => w.mode == .Flying && w.owner != who.to_i32() &&
+        arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
+        let w = old.swords[i]
+        return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
-    for w in old.stars {
-        if !w.on || w.owner == who.to_i32() { continue }
-        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
-        if side != 0 { return side }
+    if std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() &&
+        arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
+        let w = old.stars[i]
+        return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
     0
 }
@@ -272,7 +272,7 @@ fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta
 fn arrives(dx: i32, dy: i32, vx: i32, vy: i32) -> i32 {
     if vx == 0 || dx * vx > 0 { return 0 }
     let ticks = (dx / vx).abs()
-    if ticks < 3 || ticks > 9 || (dy + vy * ticks).abs() > 18 * UNIT { return 0 }
+    if ticks < 5 || ticks > 9 || (dy + vy * ticks).abs() > 18 * UNIT { return 0 }
     if dx > 0 { 1 } else { -1 }
 }
 
@@ -357,10 +357,17 @@ fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: de
         if dx.abs() < 42 && dy.abs() < 24 { return if chance(mut b.luck, k.strike) { side | ATTACK } else { 0 } }
         // From above.
         if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
-        if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return side | THROW }
+        if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && chance(mut b.luck, k.toss) { return side | THROW }
         return 0
     }
     if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return side | ATTACK }
     let _ = them
     0
+}
+
+test "incoming weapons arrive five to nine ticks away" {
+    assert arrives(4, 0, -1, 0) == 0
+    assert arrives(5, 0, -1, 0) == 1
+    assert arrives(-9, 0, 1, 0) == -1
+    assert arrives(-10, 0, 1, 0) == 0
 }
