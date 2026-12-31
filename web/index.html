@@ -80,8 +80,11 @@
     button, input, select { padding: 4px 6px; min-height: 32px; }
     .row:not([hidden]) { gap: 6px; margin: 4px; }
   }
+  #campaign { position: fixed; left: 12px; bottom: 12px; padding: .55em 1em; background: #841837; color: white; text-decoration: none; font-weight: bold; }
+  body:has(dialog[open], #leave:not([hidden]), #touch.fight) #campaign { display: none; }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
+<a id="campaign" href="./{{VERSION}}/web/campaign.html">Campaign ↗</a>
 <div id="touch" hidden>
   <div class="stick fighting" aria-label="Move"><i></i></div>
   <button type="button" tabindex="-1" class="round jump fighting" data-pad="0">Jump</button>
