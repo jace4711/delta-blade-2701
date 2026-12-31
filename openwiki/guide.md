@@ -23,6 +23,8 @@ sources:
     resource: repo://game/play.blood
   - id: openwiki-source-0395079cc8149f52926017e8
     resource: repo://game/quest.blood
+  - id: openwiki-source-005ae9de50bc9309fab5ea55
+    resource: repo://game/rating.blood
   - id: openwiki-source-7ac14828c6a22600323dc232
     resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -74,7 +76,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T23:58:58.839Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T23:58:58.839Z
+    at: 2027-01-01T00:00:45.527Z
 ---
 
 # Delta Blade 2701
@@ -235,6 +237,8 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds. Each leaves from where you are at that moment, so they are staggered while you fall or jump.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken. BLOCKED! above a robot says that it worked.
 - **F4** records your matches, also online, so that bots can learn from them. It is not a video: it keeps the state and all presses, which play the same match again. Tap it: holding it does nothing. Nothing leaves the browser until you choose **Save file** in a menu. Only at `npm start` on your own computer the server also writes each part into `recordings/`, one file for each day, which Git ignores. `node tools/recordings.mjs file.gz` checks a file.
+- **Local autosave** keeps campaign progress, learned skills, controls, settings and match records in this browser. Local play remembers the arena, teams mode, respawn, goal and sword drops. Clearing site data removes these saves.
+- **Unrated results** show separate match and round totals for the selected user after a fight against ordinary bots. These results leave skill unchanged. Matches with multiple people on one keyboard or with bot steering enabled do not count toward a personal record.
 - **Your skill** changes only in matches against **Ghost**, or against people online. It goes up with a won match and down with a lost one, and stays in this browser. Baby is at 1%, Easy at 10% and Impossible at 100%, and whoever beats Impossible most of the time goes above that. It starts at the place of Medium, and the first ten matches count three times as much. The places come from `node tools/rate.mjs`, where the bots play each other, so run it after every change to the bots and copy the numbers to `bots/ghost.blood`. While one person plays alone against bots, the bots do not adjust to them, because that would hide how good they are. Not rated are matches with any other bot as an opponent, two people at one computer, and matches with several people and bots as opponents. Other people online count as equally strong, since ratings are not exchanged yet.
 - **Export / import skill** in the settings shows a short code that brings the skill to another browser. With the developer options, **Select user** switches between Jace and Rodman, who each have their own.
 - **Bots have human reaction times.** They see everyone else late: Baby by 0.52 seconds, Easy 0.37, Medium 0.27, Hard 0.22, Expert 0.17, Impossible 0.13. A sword thrown from closer than that cannot be blocked on sight, so near an armed opponent they back off, jump, throw first or attack, and better levels do so more often. `node tools/reactions.mjs matches.gz` measures reactions in recorded matches.
