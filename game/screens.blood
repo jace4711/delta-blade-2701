@@ -168,7 +168,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
             let (cx, cy) = place_of(g.seat)
             let who = g.seats[g.seat].who
             // On a card: the cross, the fighter, and arrows for the color or for how good the bot is.
-            if who == .Nobody { n.down = true } else if x >= cx + 262.0 && y < cy + 34.0 { n.pick = delta_blade_2701.sim.THROW } else if x < cx + 120.0 { n.pick = delta_blade_2701.sim.DOWN } else if x < cx + 206.0 { n.up = true } else { n.down = true }
+            if who == .Nobody { n.down = true } else if x >= cx + (if g.seat == 0 { 206.0 } else { 262.0 }) && y < cy + 34.0 { n.pick = delta_blade_2701.sim.THROW } else if x < cx + 120.0 { n.pick = delta_blade_2701.sim.DOWN } else if x < cx + 206.0 { n.up = true } else { n.down = true }
             return
         },
         .Arenas => {
@@ -386,10 +386,19 @@ fn Game.draw_join(mut g: Game) {
         let s = g.seats[i]
         let (x, y) = place_of(i)
         let on = i == g.seat
-        g.card(x, y, on, s.who != .Nobody, s.look, i)
-        if s.who != .Nobody && !g.pad { g.pen.mid("X", x + 279.0, y + 8.0, 1.5, 0xffb0a0, 1.0) }
+        g.card(x, y, on, i == 0 || s.who != .Nobody, s.look, i)
+        if s.who != .Nobody && !g.pad {
+            if i == 0 { g.pen.mid("DISABLE", x + 250.0, y + 8.0, 1.0, 0xffb0a0, 1.0) }
+            else { g.pen.mid("X", x + 279.0, y + 8.0, 1.5, 0xffb0a0, 1.0) }
+        }
         match s.who {
             .Nobody => {
+                if i == 0 {
+                    g.pen.mid("PLAYER 1", x + 206.0, y + 88.0, 1.5, DIM, 1.0)
+                    g.pen.mid("DISABLED", x + 206.0, y + 122.0, 1.0, 0xffb0a0, 1.0)
+                    g.pen.mid(g.tip("CLICK TO ENABLE", "DOWN TO ENABLE"), x + 206.0, y + 162.0, 1.0, GOLD, 1.0)
+                    continue
+                }
                 g.pen.mid("EMPTY", x + 206.0, y + 62.0, 2.0, 0x565c70, 1.0)
                 g.pen.mid(if on { g.tip("DOWN / CLICK: ADD A BOT", "DOWN: ADD A BOT") } else { g.tip("CLICK: ADD A BOT", "${g.settings.pad(0)}: JOIN") }, x + 180.0, y + 112.0, 1.0, if on { GOLD } else { DIM }, 1.0)
             }
