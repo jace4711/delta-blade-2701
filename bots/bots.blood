@@ -88,11 +88,11 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
 
 // Output of node tools/train.mjs, in difficulty order.
 const MODELS: [[i8; 9]; 5] = [
-    [30, 9, 2, 2, 0, 8, 13, 0, 0],
-    [42, 19, 2, 2, 5, 2, 11, -8, -1],
-    [30, 14, 2, 2, 0, -4, 7, -8, 0],
-    [48, 16, 2, 5, -6, -4, 14, 8, -2],
-    [51, 29, 18, 5, -12, 8, 9, 16, -4],
+    [30, 9, 2, 2, 0, 14, 3, 8, 0],
+    [42, 19, 2, 2, 5, 2, 9, 0, 1],
+    [30, 14, 2, 2, 0, -4, 3, 0, 0],
+    [38, 20, 4, 3, 12, 4, 8, 8, 2],
+    [51, 25, 16, 7, -6, 0, 9, 8, -4],
 ]
 
 /// Headless self-play supplies two candidate networks in place of the shipped ones.
@@ -288,7 +288,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if me.act == .Free && b.rest == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if b.level == TOP { 7 } else { 25 }) {
         let hit = b.attack(k, me, them, arena, clock, mx, my, dx, dy)
         if hit != 0 {
-            out = hit | (out & JUMP)
+            out = if hit & DOWN != 0 { hit } else { hit | (out & JUMP) }
             b.rest = if b.level == TOP { 0 } else { k.rest + delta_blade_2701.sim.roll(mut b.luck, 12).to_i32() }
         }
     }
@@ -353,14 +353,14 @@ fn Brain.goal(mut b: Brain, me: delta_blade_2701.sim.Robot, old: delta_blade_270
         }
         if best is .Some(p) { return p }
         // Nothing to pick up: it keeps away, and shuriken do the rest.
-        let away = if mx < fx { fx - 170 } else { fx + 170 }
+        let away = if mx < fx { fx - 150 } else { fx + 150 }
         return (std.num.clamp(away, 30, delta_blade_2701.sim.arena_w(old.arena) - 30), fy)
     }
     let gap = spacing(b.weights, b.rest)
     let distance = (mx - fx).abs()
     if threatened && me.slash_wait > 0 && distance < 60 && (my - fy).abs() < 32 &&
         chance(mut b.luck, defense(b.weights, skill(b.level).parry, distance)) {
-        gap = std.num.max(gap, 74)
+        gap = std.num.max(gap, 56)
     }
     if gap == 0 { return (fx, fy) }
     let side = if mx < fx { -1 } else { 1 }
@@ -398,17 +398,19 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
 fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
     let side = if dx >= 0 { RIGHT } else { LEFT }
     if me.armed {
+        if !me.grounded && dy >= 24 && dx.abs() < 13 {
+            let floor = ground(arena, clock, mx, my + 12)
+            if floor >= my + dy && floor < 1000 { return DOWN | ATTACK }
+        }
         if b.level == TOP && dy.abs() < 13 && dx.abs() < 80 &&
             (!them.armed || them.slash_wait > 8 || dx.abs() > 65) && them.act != .Slash && them.act != .Throw {
             return side | THROW
         }
         if me.slash_wait == 0 && dx.abs() < 60 && dy.abs() < 32 { return if chance(mut b.luck, slash(b.weights, k.strike, dx.abs(), dy.abs())) { side | ATTACK } else { 0 } }
-        // From above.
-        if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
         if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && chance(mut b.luck, k.toss) { return side | THROW }
         return 0
     }
-    if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && (b.level == TOP || chance(mut b.luck, k.strike / 5)) { return side | ATTACK }
+    if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && (b.level == TOP || chance(mut b.luck, k.strike / 2)) { return side | ATTACK }
     0
 }
 
@@ -437,9 +439,20 @@ test "CPU spacing closes after recovery and defensive retreats stay in bounds" {
     let right = delta_blade_2701.sim.arena_w(s.arena) - 24
     let b = Brain { weights: [0, 0, 0, 0, 0, 8, 7, 0, 10] }
     assert b.goal(me, s, false, 100, 50, 80, 50).0 == 92
-    assert b.goal(me, s, true, 100, 50, 80, 50).0 == 26
+    assert b.goal(me, s, true, 100, 50, 80, 50).0 == 44
     assert b.goal(me, s, true, 50, 50, 30, 50).0 == 24
     assert b.goal(me, s, true, right - 26, 50, right - 6, 50).0 == right
     b.rest = 16
     assert b.goal(me, s, false, 200, 50, 150, 50).0 == 122
+}
+
+test "every CPU down smashes over safe ground but not over pits or through platforms" {
+    let me = delta_blade_2701.sim.Robot { armed: true, slash_wait: 4 }
+    for level in 0..LEVELS {
+        let b = Brain { level, weights: MODELS[level.to_u64()] }
+        let k = skill(level)
+        assert b.attack(k, me, me, 0, 0, 320, 290, 0, 26) == (DOWN | ATTACK)
+        assert b.attack(k, me, me, 1, 0, 200, 260, 0, 42) == 0
+        assert b.attack(k, me, me, 0, 0, 320, 150, 0, 70) == 0
+    }
 }
