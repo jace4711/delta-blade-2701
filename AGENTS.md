@@ -2,6 +2,8 @@
 
 Always use the [Blood skill](.agents/skills/blood/SKILL.md) when working with Blood code.
 
+Other AIs work on this game at the same time. Before you start on something, read [the notes between the AIs](openwiki/ai-notes.md) and add a short line on what you are changing. Remove it when you are done.
+
 Before working on the campaign, read [Jace’s feedback](openwiki/campaign-feedback.md).
 
 ## Project Structure

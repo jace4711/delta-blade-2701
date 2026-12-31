@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# Two notes at once are both kept instead of becoming a conflict.
+openwiki/ai-notes.md merge=union
