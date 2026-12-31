@@ -5,10 +5,14 @@ export function bits(game, base, value) {
   }
 }
 
-export function begin(game, seed, players, id, server = false) {
-  bits(game, 251, server || id ? 3 : 1);
+export function seats(game, players, id) {
   for (const player of players) bits(game, 229 + player, 1);
   bits(game, 237, id);
+}
+
+export function begin(game, seed, players, id, server = false) {
+  bits(game, 251, server || id ? 3 : 1);
+  seats(game, players, id);
   bits(game, 160, seed);
   game.frame(0);
 }

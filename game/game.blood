@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq)
-pub enum Screen { Title, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
 
 /// Who plays in a slot.
 @derive(Copy, Eq)
@@ -40,6 +40,8 @@ pub struct Game {
     guest: bool = false
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
+    roster: u64 = 0
+    lobby_seat: u64 = 8
     pub live: bool = false
     /// Bots that fight behind the title.
     demo: Play
@@ -197,16 +199,28 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
+    if g.screen == .Title || g.screen == .Multiplayer {
+        if stage.input.pad.just_pressed(251) {
+            g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
+            g.demo.watch(0.0)
+            g.guest = stage.input.pad.just_pressed(252)
+            g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
+            return
+        }
+        if stage.input.pad.just_pressed(249) {
+            g.go(.Multiplayer)
+            g.roster = packet(stage.input, 229, 8)
+            g.lobby_seat = packet(stage.input, 237, 4)
+            return
+        }
+    }
     match g.screen {
+        .Multiplayer => if stage.input.pad.just_pressed(248) {
+            g.go(.Title)
+            g.line = 1
+        },
         .Title => {
-            if stage.input.pad.just_pressed(251) {
-                g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
-                g.demo.watch(0.0)
-                g.guest = stage.input.pad.just_pressed(252)
-                g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
-                return
-            }
-            g.choose(n, 3)
+            g.choose(n, 4)
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 match g.line {
@@ -225,7 +239,11 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                         }
                         if quick { g.begin() } else { g.go(.Join) }
                     }
-                    1 => g.open(.Help),
+                    1 => {
+                        g.go(.Multiplayer)
+                        stage.saves.push(("multiplayer", "open"))
+                    }
+                    2 => g.open(.Help),
                     _ => g.open(.Options),
                 }
             }
