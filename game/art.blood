@@ -68,11 +68,20 @@ pub struct Art {
     pub star: playlet.Sprite
 }
 
-pub fn Art.new() -> Art {
-    let a = playlet.Atlas.new(512, 1024)
+/// Without any pictures, for a game that nobody looks at, like in a test. Painting them takes long.
+fn Art.blank() -> Art {
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 56], torsos: [none; 56], legs: [none; 56], arms: [none; 56], sashes: [none; 56], emblems: [none; 56], far_arms: [none; 56], knees: [none; 56], shins: [none; 56], boots: [none; 56], loose: [none; 112], sword: none, star: none }
+    Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 56], torsos: [none; 56], legs: [none; 56], arms: [none; 56], sashes: [none; 56], emblems: [none; 56], far_arms: [none; 56], knees: [none; 56], shins: [none; 56], boots: [none; 56], loose: [none; 112], sword: none, star: none }
+}
+
+pub fn Art.new() -> Art {
+    let a = playlet.Atlas.new(512, 512)
+    let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
+    let art = Art.blank()
     let marks = [MARK_RING, MARK_TRIANGLE, MARK_SQUARE, MARK_CROSS, MARK_DIAMOND, MARK_DOWN, MARK_GEAR, MARK_DOT]
+    // Every fighter wears the same sign for a colour.
+    let signs: [playlet.Sprite; 8] = [none; 8]
+    for look in 0..LOOKS { signs[look.to_u64()] = a.art(look_palette(look), marks[look.to_u64()]) }
     for build in 0..BUILDS {
         let parts = build_parts(build)
         for look in 0..LOOKS {
@@ -87,7 +96,7 @@ pub fn Art.new() -> Art {
             art.knees[i] = a.art(p, parts[6])
             art.shins[i] = a.art(p, parts[7])
             art.boots[i] = a.art(p, parts[8])
-            art.emblems[i] = a.art(p, marks[look.to_u64()])
+            art.emblems[i] = signs[look.to_u64()]
         }
     }
     // The loose pieces are taller, so they get rows of their own.

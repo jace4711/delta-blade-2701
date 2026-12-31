@@ -122,10 +122,12 @@ pub struct Pen {
     top: f32 = 0.0
 }
 
-pub fn Pen.new() -> Pen { Pen { art: Art.new(), font: playlet.Font.new(), frame: playlet.Frame.new() } }
+pub fn Pen.new() -> Pen { Pen { art: Art.blank(), font: playlet.Font.new(), frame: playlet.Frame.new() } }
 
 /// Gives the host what it has to keep. It asks again if it has lost it.
-fn Pen.load(p: Pen, mut f: playlet.Frame) {
+/// The fighters are painted here for the first time, because only a host shows them.
+fn Pen.load(mut p: Pen, mut f: playlet.Frame) {
+    if p.art.sword.w == 0 { p.art = Art.new() }
     f.shader(SHAPES, SHAPE_SHADER)
     f.shader(SPRITES, "$SHARP$SPRITE_PIXELS")
     f.shader(LETTERS, "$SHARP$LETTER_PIXELS")

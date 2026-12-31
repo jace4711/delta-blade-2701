@@ -218,10 +218,10 @@ test "only the one person at this browser is rated, and a teammate's win counts"
     g.play.bots[1] = false
     assert !g.rate() && g.rating.losses == 1
     g.play.bots[1] = true
-    // Other bots do not count.
-    g.play.crew.brains[1].chosen = 4
+    // Other bots do not count as opponents.
+    g.play.crew.brains[2].chosen = 4
     assert !g.rate() && g.rating.losses == 1
-    g.play.crew.brains[1].chosen = delta_blade_2701.bots.GHOST
+    g.play.crew.brains[2].chosen = delta_blade_2701.bots.GHOST
     g.steer = true
     assert !g.rate()
 }
