@@ -37,10 +37,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
+generated: { by: "codex", at: "2026-12-31T08:29:18.190Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:26:06.230Z
+    at: 2026-12-31T08:29:18.190Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -58,13 +58,7 @@ In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that s
 
 Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Each waiting connection reserves one CPU seat without receiving frames or controlling a fighter. When the match ends or the host backs out of arena selection, the lobby reopens with those guests seated. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. The new host restores capacity and players restore their fighter picks with readiness cleared. Host loss after arena selection begins or in a private room ends the session.
 
-### How direct matches recover lost updates
-
-[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The reliable channel carries lobby messages and recovery batches. Once the host receives a guest input on the unordered channel, it also sends live updates back on that channel with retransmissions disabled.
-
-Each live update includes the current tick and up to two previous ticks. Every 12 ticks (200 ms at 60 Hz), the host sends a reliable copy of the ticks since the previous batch. It also flushes pending ticks when the unordered channel is unavailable or congested and when Quick Play returns to the lobby.
-
-The [guest](../web/lan.js) buffers early arrivals for up to 12 ticks, ignores duplicates and applies ticks in order. It checks the simulation state after each tick and disconnects on a mismatch.
+[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests can send inputs over a separate unordered channel with retransmissions disabled. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
