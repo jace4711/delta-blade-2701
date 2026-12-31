@@ -1,15 +1,11 @@
 # The rules on a server, or on every player's computer
 
-**What is there today:** `npm run lan` and `npm run internet` let one guest join. The host's browser plays the whole
-game and sends it as video, and the guest sends key presses, which arrive in the game as one more gamepad
-(`REMOTE` in [game/settings.blood](game/settings.blood)). So a guest sees the answer to a press only after it went to the host and the
-picture came back.
+**What is there today:** `npm run lan` and `npm run internet` let one guest join. Both browsers run the whole game and
+send each other only their button presses ([web/rollback.js](web/rollback.js), [game/rollback.blood](game/rollback.blood)). Each one guesses what the
+other presses for up to 12 ticks, and plays those ticks again when the real presses arrive.
 
-**What this page is for:** the rules allow eight players, but that way has room for one guest. For more guests there are two ways:
-
-- *Keep the video.* Give each guest a seat and an input device of their own, as `REMOTE` is for the first one. The host sends one video to each guest, so its upload has to carry all of them. The delay stays.
-- *Send only button presses.* Everyone runs the same rules and gets eight bytes for each tick. That needs very little of
-  any connection and the picture stays sharp, but it is more work. The rest of this page explains what is in place for it.
+**What this page is for:** the rules allow eight players, but that connection has room for one guest. This page explains
+the parts that more guests, or a server, would build on.
 
 **In one sentence:** the rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. The same start and the same presses
@@ -93,4 +89,5 @@ The same match needs the same `Setup`, so the host has to send it when a match b
 Sounds and effects come from `events` in `Play.tick`. Steps that are made again must not show them twice.
 
 The game is WebAssembly and has no network of its own. The page can give it input with `game.tell` (see [web/lan.js](web/lan.js)).
-There is no way yet for the game to hand button bytes or a state to the page; that has to be added.
+The game hands its button byte to the page
+through Playlet's way of saving things, under the name `net-input`.
