@@ -55,10 +55,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
+generated: { by: "codex", at: "2026-12-31T06:21:48.870Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:19:25.767Z
+    at: 2026-12-31T06:21:48.870Z
 ---
 
 # Delta Blade 2701
@@ -130,8 +130,7 @@ Turn on **Settings → Performance HUD** to see frames per second below the scor
 The game remembers your choice and starts with the HUD off. Local play shows Local.
 In an online match, PING measures how long it takes the server to acknowledge an
 input, including the wait for its next tick. The arrows show incoming and outgoing
-match data in KB/s (1 KB = 1,000 bytes) and messages per second. A dash means
-the browser cannot report packet loss over WebSockets.
+match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 
 ## Two to eight players online
 
