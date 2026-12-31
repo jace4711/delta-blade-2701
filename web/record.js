@@ -12,16 +12,16 @@ async function parts(mode) {
   return (await wait(open)).transaction("parts", mode).objectStore("parts");
 }
 
-export function watchRecord(canvas, toggle) {
+export function watchRecord(canvas, toggle, hold) {
   const box = document.querySelector("#record"), text = box.querySelector("span");
   const keep = box.querySelector(".keep"), drop = box.querySelector(".drop");
   // Rules change, so a part belongs to the commit that it was played with.
   const build = box.dataset.build;
   const session = crypto.randomUUID?.() ?? String(Date.now());
-  let on = false, seconds = 0, sure;
+  let on = false, seconds = 0, sure, since = 0, folder = false;
   const show = () => {
     box.hidden = !on;
-    text.textContent = "● REC " + (seconds < 60 ? Math.round(seconds) + " s" : Math.floor(seconds / 60) + " min");
+    text.textContent = "● REC " + (seconds < 60 ? Math.round(seconds) + " s" : Math.floor(seconds / 60) + " min") + (folder ? ", saved in the recordings folder" : "");
     keep.disabled = drop.disabled = !seconds;
     drop.textContent = sure ? "Really delete?" : "Delete";
   };
@@ -36,7 +36,16 @@ export function watchRecord(canvas, toggle) {
   addEventListener("keydown", event => {
     if (event.key !== "F4" || event.altKey || event.ctrlKey) return;
     event.preventDefault();
-    if (!event.repeat) turn();
+    if (event.repeat) return;
+    since = performance.now();
+    hold(true);
+  }, true);
+  addEventListener("keyup", event => {
+    if (event.key !== "F4") return;
+    hold(false);
+    // Holding it is for something else.
+    if (since && performance.now() - since < 500) turn();
+    since = 0;
   }, true);
   canvas.addEventListener("fight", event => box.classList.toggle("fight", event.detail));
   canvas.addEventListener("match", async event => {
@@ -47,6 +56,10 @@ export function watchRecord(canvas, toggle) {
       const ticks = event.detail.split(";")[4].length / 16;
       await wait((await parts("readwrite")).add({ data, ticks }));
       seconds += ticks / 60;
+      // The server on this computer, `tools/serve.mjs`, writes it into a folder. No other place takes it.
+      if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+        folder = await fetch("/recording", { method: "POST", body: data }).then(answer => answer.status === 204, () => false);
+      }
       show();
     } catch (error) { fail(error); }
   });

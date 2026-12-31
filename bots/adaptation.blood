@@ -2,7 +2,7 @@ namespace delta_blade_2701.bots
 
 const LAST_SWING: i32 = delta_blade_2701.sim.tune.SLASH_WINDUP + delta_blade_2701.sim.tune.SLASH_ACTIVE - 1
 
-const WIN_TARGETS: [i32; 5] = [20, 50, 80, 90, 100]
+const WIN_TARGETS: [i32; 8] = [20, 50, 80, 90, 100, 60, 60, 5]
 
 // Only rounds won by this pair count. A one-win deficit adds 40 percentage points.
 fn Skill.balance(mut k: Skill, wins: i32, losses: i32, level: u8, mut w: [i8; 9]) {
@@ -13,7 +13,7 @@ fn Skill.balance(mut k: Skill, wins: i32, losses: i32, level: u8, mut w: [i8; 9]
     k.attack_interval = 1 + std.num.max(0, -adjustment) / 4
     w[7] = std.num.clamp(w[7].to_i32() + adjustment, -128, 127).to_i8()
     // Impossible starts at the strike cap. Tighten its slash timing after a loss.
-    if level == TOP { w[4] = std.num.min(127, w[4].to_i32() + adjustment).to_i8() }
+    if sharp(level) { w[4] = std.num.clamp(w[4].to_i32() + adjustment, -128, 127).to_i8() }
 }
 
 // One profile per CPU/human pair. Only the CPU's delayed view supplies observations.
@@ -154,4 +154,29 @@ test "repeated long swings teach earlier slashes and short swings reverse the pr
         if dx == 50 { assert w[0] > MODELS[1][0] }
     }
     assert h.reach == -2
+}
+
+test "a ghost aims for three of five rounds, and eases off when it wins more" {
+    for level in LEVELS..ALL_LEVELS {
+        let k = skill(level)
+        let w = MODELS[level.to_u64()]
+        k.balance(3, 2, level, mut w)
+        assert w == MODELS[level.to_u64()] && k.strike == skill(level).strike
+        k.balance(5, 0, level, mut w)
+        assert k.strike < skill(level).strike && k.attack_interval > 1 && w[4] < MODELS[level.to_u64()][4]
+        k = skill(level)
+        w = MODELS[level.to_u64()]
+        k.balance(0, 5, level, mut w)
+        assert w[4] > MODELS[level.to_u64()][4]
+    }
+}
+
+test "steady bots neither learn nor hold back" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[1].act = .Throw
+    let c = Crew.new([TOP; 8], 17)
+    c.steady = true
+    for _ in 0..40u64 { let _ = c.press(s, [true, false, false, false, false, false, false, false]) }
+    assert c.habits[0][1].ranged == 0
 }

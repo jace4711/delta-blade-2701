@@ -104,8 +104,8 @@ try {
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
-  // 420 is the switch for recording.
-  watchRecord(canvas, () => game.tell(8, 420, 9, 420));
+  // 420 is the switch for recording, and 61 the key code of F4.
+  watchRecord(canvas, () => game.tell(8, 420, 9, 420), down => game.tell(down ? 1 : 2, 61));
   canvas.focus();
   if (room) {
     connect(direct ? inviteCode : room[2], canvas, word, game, direct);
