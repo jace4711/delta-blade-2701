@@ -20,7 +20,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 - 2026-12-31, Rodman’s AI adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
-- 2026-12-31, Rodman's AI adding campaign save slots @ game/quest.blood, game/game.blood & game/screens.blood
 
 - 2026-12-31, Rodman’s AI: training one AI difficulty against Impossible in bots/, tools/ and difficulty selectors.
 
