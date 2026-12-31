@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7be36aba717802aceaad6eff9b539f8e268f315bfd5fa1f20db9c4d3bfe69d65",
+  "pageVersion": "sha256:91c2e52fcbe118903df75ddb2292921cce07a93f9cd3327de791efe06fab3e4c",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -89,10 +89,40 @@
           "version": "repo-lines-v1:sha256:b7c334e0fcb3701d689679933e07ad16b6c6c01ef3ef52a608509c895e809fb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MDBhN2RiNDEzM2MzYjY4ZDI2YjZlOTZhZGFlZWFjMDE1M2Q0NTU1ZjE3ZTMxYWYxMTMyMDgyOGY3M2FlNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1Mjg0Y2YwMzE0N2M0YjI2OWM0Njk5ZTg2ZGMwYjQ1MDEyMWIzYzViMTY3ZjdjNWY4ZGY5NzdlOTUwNjAxZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhMGY0YTc3M2UyYzFhZGQ5YWVjMWRiYmE2MDI3OTM0YjE2N2U5NWY2YmU4OWFjNGM4Njk0ZTFmY2NjNzNlYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ODViOTA0NjQ4MTlmMDhmMzE2ZTg1YmU0ZGI1Yjg2ZGJmYWY1YTg4YzEzYmE1N2YxMjEyZmVhMmUzNjI0NDQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_fb723b18a33f4f3a9d3c286c126285f3",
+      "statement": "Guests load the game from the host without installation.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L72-L73",
+          "version": "repo-lines-v1:sha256:2fad1bbca9afdd7ea11511ff6044a8745398430137cc96097ac21739ca21d5a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRhOTNmM2RhOWM0NThkNmJmNDk1NTUyNTk4YjI2ZmEyODkxZTEwMzQ2OTYyMzA5ZTZjNjU3NzI0ZDFlMGZjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ0NDY5MjM4YWI5ODAzYzFlMzMyOWRjNTkzZjFjMTg4Yzc5NmZiM2ZjNDI1YjRjZWM3YTk1N2JjNDY1MThhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E2MzAxYjU0NDg5NmExOGQ5M2NhNmE2MWRhMjFmNzZjY2RiOWVkZmI2MDM0MDFiNTUzZTYwYmMxNTQyY2Q4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmEzMjhkNzIxZGU5MGJkZWM4MmZiMGY3MjhhYTRhYjc0YTc4YTQwM2U0MDUxZGM5N2NmNjdmN2YzZWJlMTc2YyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_7eac80e535b94ca5a905be79a8b945b2",
+      "statement": "Switching tabs pauses play.",
+      "evidence": [
+        {
+          "resource": "repo://README.md#L81-L85",
+          "version": "repo-lines-v1:sha256:58a9d548f4d16c31f0b0cc2d53dfccbd28af7903a23a114bdfe8a6cfc597643a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUyMzNjNzIxY2U3ZTBkZjc2N2Y1MjllNDY2ZDE0MDMzMWNmZDE1ZGY0YzE4ZjhkZTRmZWI0MDZiOTE4YjBjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkzZjJiZjg5YzI1ZmE1MzMzZThmYjcxYmQ3NTA1MzA4YzE0MDQxZjk0MjMwMDAzOTIxMjUyOGE0YTYzNDdiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE1YjQzNjIzOGUyNTRmNmQzYzI3MTc1M2QyM2Q2MmJjMDEyNTQwNWI5OWMwZTJjMTQ2MmJlNDlhYjJiOWNhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFiYmExZTA1NzI5NTc4ZTg5MDgzZjIzNjYyY2I1MTJkMThhMGVjNzU5N2ZiMjZlNDY1OTkzNzZmYTdjYWI2MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3d35e6ca352a418b8a95aaccecd82417",
+      "statement": "CI runs node tools/guest-browser.mjs after building to test joining by link in Chrome.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/game.yml#L24-L29",
+          "version": "repo-lines-v1:sha256:740ca9fe749ae812c4190f201cd50d0ff0850546fe9b8fb3fed9e5a25bf8c842:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQyMTlhODdlNDAwM2ViYjZjMGU1OTRjNjk4MGI2MjZjZTQ3MTg0MmIxMzI0NGNmZjJmNGU5M2JhNDdjZTRiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYwYTZmMzViMzBiYjk1ZTA5NGJkNjM1MzE3M2ExMjEzN2QyYmEzMzM2ODI3MTA5ODk0NjY2Mjg3ZDAzYzM1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQ2M2VhYzFmNzllMDQ2MWI1NDJjYzMzODYwY2ViOWQ2MWY3N2UxZmY1ZGFhODIzM2EyYTg1MWJmNzM0NWViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODVkY2UzN2EyOTI1ZjgyMzBjMjkzYzMwODI2NWJkNDkyMWMzMTZhYzE5MGMwNzkxMGFhMDIxYTA1ZTZiYTVhMiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T05:39:05.604Z"
+    "at": "2026-12-31T05:40:33.151Z"
   }
 }
