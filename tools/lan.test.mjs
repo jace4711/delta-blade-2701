@@ -29,12 +29,30 @@ async function pair(t, first = "blue") {
   }
   const blue = connect(first);
   assert.deepEqual(await blue.read(), { invites: ["http://game.test/#guest=orange"] });
-  assert.deepEqual(await blue.read(), { id: 0, players: [0], picks: [0] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0], picks: [0], kicks: [] });
   const orange = connect("orange");
-  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1], picks: [0, 1] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1], picks: [0, 1], kicks: ["kick 2"] });
   assert.deepEqual(await orange.read(), { id: 1, players: [0, 1], picks: [0, 1] });
   return { blue, orange, connect };
 }
+
+test("only the lobby host can kick and stale kicks spare replacement guests", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  const closed = once(orange, "close");
+  blue.send("kick 2");
+  assert.deepEqual((await blue.read()).players, [0]);
+  assert.equal((await closed)[1].toString(), "Removed by the host.");
+  const next = connect("orange");
+  assert.equal((await next.read()).id, 1);
+  assert.deepEqual((await blue.read()).kicks, ["kick 3"]);
+  blue.send("kick 2");
+  blue.send("fighter");
+  assert.deepEqual((await blue.read()).picks, [8, 1]);
+  const rejected = once(next, "close");
+  next.send("kick 1");
+  assert.equal((await rejected)[0], 1008);
+  assert.deepEqual((await blue.read()).players, [0]);
+});
 
 test("lobby picks survive arrivals, host migration and match start", { timeout: 5000 }, async t => {
   const { blue, orange, connect } = await pair(t);
@@ -118,7 +136,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
   await orange.read();
   blue.close();
   assert.deepEqual((await orange.read()).invites, ["http://game.test/#guest=orange"]);
-  assert.deepEqual(await orange.read(), { id: 0, players: [0, 2], picks: [1, 2] });
+  assert.deepEqual(await orange.read(), { id: 0, players: [0, 2], picks: [1, 2], kicks: ["kick 3"] });
   await third.read();
   const local = connect("blue");
   assert.ok((await local.read()).invites);
@@ -126,7 +144,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
   await third.read();
   orange.close();
   assert.deepEqual((await third.read()).invites, ["http://game.test/#guest=orange"]);
-  assert.deepEqual(await third.read(), { id: 0, players: [0, 1], picks: [2, 1] });
+  assert.deepEqual(await third.read(), { id: 0, players: [0, 1], picks: [2, 1], kicks: ["kick 4"] });
   await local.read();
   third.send("start");
   assert.ok((await third.read()).seed);

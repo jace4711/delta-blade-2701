@@ -24,6 +24,7 @@ export function connect(token, canvas, word, game, direct) {
   const notice = document.querySelector("#notice");
   const proceed = document.querySelector("#proceed");
   const invite = document.querySelector("#invite");
+  const kicks = document.querySelector("#kicks");
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
@@ -92,6 +93,15 @@ export function connect(token, canvas, word, game, direct) {
       const fighter = pick >= names.length ? "Oni" : "Ronin";
       return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}`;
     }).join(". ");
+    kicks.hidden = !host || players.length < 2;
+    if (host && !running) {
+      kicks.replaceChildren(...message.kicks.map((command, index) => {
+        const button = document.createElement("button");
+        button.textContent = "Kick P" + (players[index + 1] + 1);
+        button.onclick = () => choose(command);
+        return button;
+      }));
+    }
     if (starting && players.length >= 2) return;
     clearTimeout(starting);
     starting = undefined;
@@ -224,7 +234,7 @@ export function connect(token, canvas, word, game, direct) {
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
-    choices.hidden = true;
+    choices.hidden = kicks.hidden = true;
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
     notice.textContent = event?.reason || (direct ? "Disconnected. Rejoin with a room code." : "Disconnected. Rejoin using the same link.");

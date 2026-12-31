@@ -25,7 +25,7 @@
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
   #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
-  #direct .row { flex-wrap: wrap; }
+  #direct .row, #kicks { flex-wrap: wrap; }
   #direct input { flex: 0 1 9em; min-width: 8em; text-align: center; }
   #room-code { color: #ffe27a; font-weight: bold; letter-spacing: .2em; }
   #notice:focus { outline: none; }
@@ -47,7 +47,7 @@
     <button class="primary" data-direct="host">Host game</button>
     <button data-direct="join">Join with code</button>
   </div>
-  <p class="hint">Share one six-digit code with up to seven friends. The host approves each guest.</p>
+  <p class="hint">Share one six-digit code with up to seven friends. Anyone with the code joins automatically.</p>
   <button type="button" class="back">Back</button>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
@@ -68,10 +68,10 @@
         pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
       <button class="primary">Join</button>
     </form>
-    <div id="requests"></div>
     <p role="status" id="progress"></p>
     <p class="hint">PeerJS Cloud connects players. Cloudflare STUN helps find your address. Peers can see your IP.</p>
   </section>
+  <div id="kicks" class="row" hidden></div>
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
