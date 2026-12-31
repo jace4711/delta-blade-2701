@@ -61,6 +61,10 @@ behavior. For movement changes, cover normal input and arena boundaries.
 Pull the latest changes from `main` before every small change. Commit each
 change and push it directly to `main`. Do not open pull requests.
 
+Run `git pull --rebase origin main` immediately before every push. If Git
+rejects the push because `main` advanced, repeat the pull and push until
+the push succeeds. Never force-push to `main`.
+
 The initial commit uses an imperative summary. Sign commits and use
 Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
 In your final report, describe the behavior change, list checks
