@@ -25,5 +25,7 @@ jobs:
         run: npm run build
       - name: Run Blood tests
         run: npm test
+      - name: Join a host using only the guest link in Chrome
+        run: node tools/guest-browser.mjs
       - name: Play a match in Chrome
         run: npm run test:browser -- chrome --match

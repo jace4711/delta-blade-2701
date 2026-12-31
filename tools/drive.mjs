@@ -9,7 +9,7 @@ const PLACES = {
   chrome: [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"],
   edge: ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"],
 };
-export const find = (name) => PLACES[name].find(existsSync);
+export const find = (name) => PLACES[name].find((path) => path && existsSync(path));
 
 const KEYS = { Enter: ["Enter", 13], Escape: ["Escape", 27], Space: [" ", 32], ArrowLeft: ["ArrowLeft", 37], ArrowUp: ["ArrowUp", 38], ArrowRight: ["ArrowRight", 39], ArrowDown: ["ArrowDown", 40], Backspace: ["Backspace", 8] };
 

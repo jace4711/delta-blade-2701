@@ -70,6 +70,7 @@ visible. Both browsers need WebSockets, WebGL 2 and WebAssembly. The guest needs
 1. Open the host link and click **Copy link** in the lobby. If several addresses
    appear, select the network you share with your friend first.
 2. Send your friend the copied link. Opening it joins them automatically.
+   The browser loads the game from the host. Guests need no repository access or installation.
 3. When both players are connected, click **Choose arena**. Use the arrow keys
    to pick an arena and press Enter to fight.
 
@@ -93,7 +94,8 @@ with a DNS route to your hostname. Run on the computer with the tunnel credentia
     GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
 
 Open the private host link locally. Click **Copy link** in the lobby and send
-the copied HTTPS guest link to one friend. Use the same controls as LAN play. Keep the server
+the copied HTTPS guest link to one friend. Opening the link loads the game and joins
+the lobby automatically. Use the same controls as LAN play. Keep the server
 running and both tabs visible. Ctrl+C stops hosting. Restarting generates new
 links. Anyone with the guest link can watch and control Player 2 when free.
 
