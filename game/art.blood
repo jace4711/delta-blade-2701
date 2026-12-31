@@ -1,0 +1,248 @@
+/// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
+/// parts can fly apart. Nothing here comes from another game.
+namespace brawl.game
+
+/// What tells the four looks apart: a colour, and always a shape too.
+pub const LOOKS: u8 = 4
+pub fn look_name(look: u8) -> str { match look { 0 => "BLUE", 1 => "ORANGE", 2 => "GREEN", _ => "PINK" } }
+pub fn look_color(look: u8) -> u32 { match look { 0 => 0x4fb8ff, 1 => 0xff9330, 2 => 0x4fe08a, _ => 0xff72c0 } }
+fn look_palette(look: u8) -> str {
+    let own = match look {
+        0 => "m#3f9fe8 l#a8e0ff d#1f5fa8",
+        1 => "m#ee7f22 l#ffc98a d#a84a10",
+        2 => "m#38b86c l#a8f5c4 d#1c7446",
+        _ => "m#e65aa8 l#ffc0e2 d#9a2c6e",
+    }
+    "$own k#0c1020 v#101a30 w#ffffff y#ffe27a g#6d7890 G#aab4c8 b#141c30 s#dfe9ff t#8fa0c4"
+}
+
+pub struct Art {
+    pub atlas: playlet.Atlas
+    pub heads: [playlet.Sprite; 4]
+    pub torsos: [playlet.Sprite; 4]
+    pub legs: [playlet.Sprite; 4]
+    pub arms: [playlet.Sprite; 4]
+    pub packs: [playlet.Sprite; 4]
+    pub emblems: [playlet.Sprite; 4]
+    pub sword: playlet.Sprite
+    pub star: playlet.Sprite
+}
+
+pub fn Art.new() -> Art {
+    let a = playlet.Atlas.new(256, 128)
+    let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
+    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 4], torsos: [none; 4], legs: [none; 4], arms: [none; 4], packs: [none; 4], emblems: [none; 4], sword: none, star: none }
+    for look in 0..LOOKS {
+        let p = look_palette(look)
+        let i = look.to_u64()
+        art.heads[i] = a.art(p, match look { 0 => HEAD_ROUND, 1 => HEAD_EARS, 2 => HEAD_BOX, _ => HEAD_CREST })
+        art.torsos[i] = a.art(p, TORSO)
+        art.legs[i] = a.art(p, LEG)
+        art.arms[i] = a.art(p, ARM)
+        art.packs[i] = a.art(p, PACK)
+        art.emblems[i] = a.art(p, match look { 0 => MARK_RING, 1 => MARK_TRIANGLE, 2 => MARK_SQUARE, _ => MARK_CROSS })
+    }
+    art.sword = a.art(look_palette(0), SWORD)
+    art.star = a.art(look_palette(0), STAR)
+    art.atlas = move a
+    art
+}
+
+/// A part by its number: head, body, leg, arm or jetpack.
+fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
+    let i = look.to_u64()
+    match part { 0 => a.heads[i], 1 => a.torsos[i], 2 => a.legs[i], 3 => a.arms[i], _ => a.packs[i] }
+}
+
+const HEAD_ROUND: str = "
+.........kk.........
+........kyyk........
+.........kk.........
+......kkkkkkkk......
+....kkllllllmmkk....
+...klllmmmmmmmmdk...
+..kllmmmmmmmmmmmdk..
+..klmmmkkkkkkkkkkkk.
+.kllmmkvvvvvvvvvvvk.
+.klmmmkvvvvwwvvwwvk.
+.kmmmmkvvvvwwvvwwvk.
+.kmmmmkkvvvvvvvvvvk.
+..kmmmmmkkkkkkkkkk..
+..kddmmmmmmmmmmddk..
+...kkddddddddddkk...
+.....kkkkkkkkkk.....
+"
+const HEAD_EARS: str = "
+..kk..........kk....
+..klk........klk....
+..klmk......klmk....
+..klmmkkkkkklmmk....
+..kllmmmmmmmmmmdk...
+..klmmmmmmmmmmmdk...
+..klmmmmmmmmmmmmdk..
+..klmkkkkkkkkkkkkkk.
+..kmmkvvvvvvvvvvvvk.
+..kmmkvvwwvvvvwwvvk.
+..kmmkvvvwwvvwwvvvk.
+..kmmkkvvvvvvvvvvkk.
+..kdmmmkkkkkkkkkkk..
+...kdmmmmmmmmmmdk...
+....kkddddddddkk....
+......kkkkkkkk......
+"
+const HEAD_BOX: str = "
+.....k........k.....
+.....k........k.....
+.kkkkkkkkkkkkkkkkkk.
+.klllllllllmmmmmmdk.
+.klmmmmmmmmmmmmmmdk.
+.klmmmmmmmmmmmmmmdk.
+.klmmkkkkkkkkkkkkkk.
+.klmmkvvvvvvvvvvvvk.
+.kmmmkvvvwwwwwwvvvk.
+.kmmmkvvvwwwwwwvvvk.
+.kmmmkvvvvvvvvvvvvk.
+.kmmmkkkkkkkkkkkkkk.
+.kmmmmmmmmmmmmmmmdk.
+.kdmmmmmmmmmmmmmddk.
+.kddddddddddddddddk.
+.kkkkkkkkkkkkkkkkkk.
+"
+const HEAD_CREST: str = "
+......kkkkkk........
+....kkyyyyyykk......
+...kyyyyyyyyyyk.....
+....kkkyyyyyyk......
+....kkkkkkkkkkkk....
+...klllmmmmmmmmdk...
+..kllmmmmmmmmmmmdk..
+..klmmmmmmmmmmmmmdk.
+..klmmmmkkkkkkkkkkk.
+..kmmmmkwwvwwvwwvvk.
+..kmmmmkkkkkkkkkkkk.
+..kmmmmmmmdkdkdkdk..
+..kdmmmmmmdkdkdkdk..
+...kdmmmmmmmmmmdk...
+....kkddddddddkk....
+......kkkkkkkk......
+"
+const TORSO: str = "
+...kkkkkkkkkkkk...
+..kllllmmmmmmmdk..
+.kllmmmmmmmmmmmdk.
+.klmmmmmmmmmmmmdk.
+.klmmkkkkkkkkmmdk.
+.kmmmkbbbbbbkmmdk.
+.kmmmkbbbbbbkmmdk.
+.kmmmkbbbbbbkmmdk.
+.kmmmkbbbbbbkmmdk.
+.kmmmkbbbbbbkmmdk.
+.kmmmkkkkkkkkmddk.
+..kmmmmmmmmmmmdk..
+..kdddddddddddgk..
+...kgggggggggggk..
+...kkkkkkkkkkkkk..
+"
+const LEG: str = "
+.kkkkk..
+.kgggk..
+.kgGgk..
+.kgggk..
+.kgggk..
+.kkkkk..
+.kmmmk..
+.klmmk..
+.klmmk..
+.klmmdk.
+.klmmdk.
+.klmmdk.
+.kmmmdk.
+kkkkkkkk
+kmmmmmdk
+kddddddk
+kkkkkkkk
+"
+const ARM: str = "
+.kkkkk.
+kllmmdk
+klmmmdk
+kkkkkkk
+.kgggk.
+.kgGgk.
+.kgggk.
+.kkkkk.
+.kmmdk.
+.klmdk.
+.klmdk.
+.kkkkk.
+kggggGk
+kggggGk
+.kkkkk.
+"
+const PACK: str = "
+..kkkkk..
+.kGgggGk.
+kGggggggk
+kGgkkkggk
+kGgkykggk
+kGgkkkggk
+kGggggggk
+kgggggggk
+kgkkkkkgk
+.kGgkGgk.
+.kGgkGgk.
+.kkkkkkk.
+"
+const MARK_RING: str = "
+.wwww.
+ww..ww
+w....w
+ww..ww
+.wwww.
+"
+const MARK_TRIANGLE: str = "
+..ww..
+..ww..
+.wwww.
+.wwww.
+wwwwww
+"
+const MARK_SQUARE: str = "
+wwwwww
+wwwwww
+wwwwww
+wwwwww
+wwwwww
+"
+const MARK_CROSS: str = "
+ww..ww
+.wwww.
+..ww..
+.wwww.
+ww..ww
+"
+const SWORD: str = "
+.....kk.....................................
+....kyyk....................................
+kkkkkyykkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....
+kggggyykwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkk...
+kgGGgyyksssssssssssssssssssssssssssssssssskk
+kggggyykttttttttttttttttttttttttttttttttkk..
+kkkkkyykkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk....
+....kyyk....................................
+.....kk.....................................
+"
+const STAR: str = "
+kkk......kkk
+kwwk....kssk
+kwwwk..ksssk
+.kwwwkksssk.
+..kwwwsssk..
+...kwyysk...
+...ksyytk...
+..kssstttk..
+.kssskktttk.
+ksssk..ktttk
+kssk....kttk
+kkk......kkk
+"

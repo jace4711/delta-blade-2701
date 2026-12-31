@@ -1,0 +1,201 @@
+/// A match on the screen: it asks the rules for one step after another, and draws what they say.
+namespace brawl.game
+
+pub struct Play {
+    pub now: brawl.sim.State
+    was: brawl.sim.State
+    crew: brawl.bots.Crew
+    /// Who is a bot, and how everyone looks.
+    pub bots: [bool; 4]
+    pub looks: [u8; 4]
+    pub fx: Fx
+    /// Buttons that went down since the last step, so that none gets lost.
+    held: [u8; 4] = [0, 0, 0, 0]
+    /// How much of a step has passed. It stays just below one on a screen with 60 pictures a second, so
+    /// that every picture shows the newest step.
+    rest: f32 = 0.99
+    count: i32 = -1
+    count_age: f32 = 99.0
+    time: f32 = 0.0
+}
+
+pub fn Play.new(setup: brawl.sim.Setup, bots: [bool; 4], levels: [u8; 4], looks: [u8; 4]) -> Play {
+    let s = brawl.sim.begin(setup)
+    Play { now: s, was: s, crew: brawl.bots.Crew.new(levels, setup.seed + 17), bots, looks, fx: Fx.new() }
+}
+
+/// Goes on for `dt` seconds. `press` is what the players do now.
+fn Play.run(mut m: Play, dt: f32, press: [u8; 4]) {
+    for i in 0..4u64 { m.held[i] = m.held[i] | press[i] }
+    let steps = dt * 60.0
+    // Screens never have exactly 60 pictures a second. Close enough counts, or a step would be left out now and then.
+    m.rest += if (steps - 1.0).abs() < 0.08 { 1.0 } else { steps.min(4.0) }
+    while m.rest >= 1.0 {
+        m.rest -= 1.0
+        m.tick(m.held)
+        m.held = press
+    }
+    m.time += dt
+}
+
+fn Play.tick(mut m: Play, press: [u8; 4]) {
+    let bots = m.crew.press(m.now, m.bots)
+    let all = press
+    for i in 0..4u64 { if m.bots[i] { all[i] = bots[i] } }
+    m.was = m.now
+    let next = brawl.sim.step(m.now, all)
+    m.now = next.state
+    m.count_age += 1.0
+    for e in next.events {
+        if e.what == .Count {
+            m.count = e.other
+            m.count_age = 0.0
+        }
+        m.fx.hear(e, m.now, m.looks)
+    }
+    if m.now.freeze == 0 && m.now.phase != .Countdown { m.fx.follow(m.now, m.looks) }
+    beam_noise(m.now, m.was, mut m.fx)
+    m.fx.tick(m.now.arena, m.now.clock)
+}
+
+/// A place between two steps, in pixels of the picture. What jumped to another place is not drawn on the way.
+fn between(a: i32, b: i32, part: f32) -> f32 {
+    let far = (b - a).to_f32()
+    (if far.abs() > 6400.0 { b.to_f32() } else { a.to_f32() + far * part }) / 128.0
+}
+
+fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
+    let n = m.now
+    let part = if n.freeze > 0 { 1.0 } else { m.rest.clamp(0.0, 1.0) }
+    let moving = n.phase == .Fight || n.phase == .RoundOver
+    backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part)
+    m.fx.draw(mut p, false, s.flash)
+    stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, if moving { m.was.clock } else { n.clock }, if moving && n.clock != m.was.clock { part } else { 0.0 })
+    beams(mut p, n.arena, n.clock, 0.0, s.flash)
+
+    for i in 0..4u64 {
+        let (w, o) = (n.swords[i], m.was.swords[i])
+        if w.mode == .None || w.mode == .Held || w.mode == .Lost { continue }
+        let (x, y) = (between(o.x, w.x, part), between(o.y, w.y, part))
+        let turn = if w.mode == .Loose { (n.tick.to_f32() + part) * 0.35 } else { std.f32.atan2(w.aim_y.to_f32(), w.aim_x.to_f32()) }
+        // A sword that can be taken shines, and one that flies has the colour of whoever threw it.
+        if w.mode == .Flying { p.glow(x, y, 110.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.8) } else { p.glow(x, y, 100.0 + sin(m.time * 5.0) * 14.0, 0xfff0c0, 0.55) }
+        p.sprite(p.art.sword, x, y, 1.0, turn, false, 0.0, 1.0, 1.0)
+        if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
+    }
+
+    for i in 0..4u64 {
+        let (r, o) = (n.robots[i], m.was.robots[i])
+        if !r.here || !r.alive { continue }
+        m.robot(mut p, i, r, between(o.x, r.x, part), between(o.y, r.y, part), part, tags)
+    }
+    for i in 0..n.stars.len() {
+        let (w, o) = (n.stars[i], m.was.stars[i])
+        if !w.on { continue }
+        let (x, y) = if o.on { (between(o.x, w.x, part), between(o.y, w.y, part)) } else { (w.x.to_f32() / 128.0, w.y.to_f32() / 128.0) }
+        p.glow(x, y, 60.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.8)
+        p.sprite(p.art.star, x, y, 1.5, (n.tick.to_f32() + part) * 0.6, false, 0.0, 1.0, 1.0)
+    }
+    m.fx.draw(mut p, true, s.flash)
+    if s.flash && m.fx.flash > 0.0 { p.rect(0.0, 0.0, WIDE, HIGH, 0xffffff, m.fx.flash * 0.18) }
+}
+
+fn Play.robot(m: Play, mut p: Pen, i: u64, r: brawl.sim.Robot, x: f32, y: f32, part: f32, tags: bool) {
+    let color = look_color(m.looks[i])
+    let (mx, my) = (x + 16.0, y + 24.0)
+    let side = r.facing.to_f32()
+    let t = (r.act_tick.to_f32() + part - 1.0).max(0.0)
+    // A soft light of its own colour keeps it apart from the background.
+    p.glow(mx, my, 120.0, color, 0.22)
+    if r.act == .Slash {
+        let (wind, act) = (brawl.sim.tune.SLASH_WINDUP.to_f32(), brawl.sim.tune.SLASH_ACTIVE.to_f32())
+        if t < wind { p.glow(mx - side * 14.0, my - 34.0, 60.0 + t * 12.0, 0xffffff, 0.9) } else {
+            let after = ((t - wind - act) / 6.0).clamp(0.0, 1.0)
+            if after < 1.0 {
+                p.arc(mx, my - 4.0, 132.0, side, color, 0.85 * (1.0 - after), ((t - wind) / act * 1.6).min(1.0))
+                p.arc(mx, my - 4.0, 124.0, side, 0xffffff, 0.8 * (1.0 - after), ((t - wind) / act * 1.6).min(1.0))
+            }
+        }
+    }
+    if r.act == .Throw && r.act_tick < brawl.sim.tune.THROW_WINDUP {
+        // Shows where the sword will go.
+        let turn = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32())
+        for k in 1..6u64 { p.spot(DISK, mx + cos(turn) * (26.0 + k.to_f32() * 18.0), my + sin(turn) * (26.0 + k.to_f32() * 18.0), 7.0 - k.to_f32(), color, 0.9, 0.0, 0.0) }
+    }
+    if r.act == .Plunge && r.act_tick < brawl.sim.tune.PLUNGE_WINDUP { p.spot(RING, mx, my, 86.0 - t * 9.0, 0xffffff, 0.9, 0.0, 0.88) }
+    let pose = pose_of(r, m.looks[i], x, y, part - 1.0, m.time + i.to_f32())
+    pose.draw(mut p)
+    if r.act == .Plunge && r.act_tick >= brawl.sim.tune.PLUNGE_WINDUP { p.shape(TRIANGLE, mx - 13.0, y + 50.0, 26.0, 26.0, 0xffffff, 0.75, std.f32.PI, 0.0) }
+    if r.guard > 0 && m.now.phase == .Fight { p.spot(RING, mx, my, 76.0 + sin(m.time * 12.0) * 3.0, color, (r.guard.to_f32() / 20.0).min(1.0) * 0.7, 0.0, 0.9) }
+
+    // Above the head: whose robot it is. Below that, only when they matter: fuel and shuriken.
+    let top = y - 18.0
+    if tags { p.badge(m.looks[i], mx, top, 11.0, 0.95) }
+    if r.fuel < brawl.sim.FUEL_FULL {
+        let k = r.fuel.to_f32() / brawl.sim.FUEL_FULL.to_f32()
+        let bx = mx - side * 25.0 - 3.0
+        p.rect(bx - 1.0, y + 5.0, 8.0, 36.0, 0x05060c, 0.8)
+        p.rect(bx + 1.0, y + 7.0 + 32.0 * (1.0 - k), 4.0, 32.0 * k, if k < 0.25 { 0xff5a4a } else { 0xffc94a }, 1.0)
+    }
+    if !r.armed && r.stars > 0 {
+        for k in 0..r.stars { p.sprite(p.art.star, mx + (k.to_f32() - (r.stars - 1).to_f32() / 2.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, 1.0, 1.0) }
+    }
+    if !r.armed && r.stars == 0 { p.mid("!", mx, top - 28.0, 1.0, 0xff9a8a, 0.9) }
+}
+
+fn Play.name(m: Play, i: u64) -> str { if m.bots[i] { "CPU ${i + 1}" } else { "PLAYER ${i + 1}" } }
+
+/// Who has won how many rounds, along the upper edge.
+fn Play.score(m: Play, mut p: Pen) {
+    let many: f32 = 0.0
+    for r in m.now.robots { if r.here { many += 1.0 } }
+    let x = WIDE / 2.0 - many * 112.0
+    for i in 0..4u64 {
+        let r = m.now.robots[i]
+        if !r.here { continue }
+        let a = if r.alive { 0.88 } else { 0.42 }
+        let color = look_color(m.looks[i])
+        p.rect(x + 4.0, 5.0, 216.0, 28.0, 0x0a0e1c, 0.9)
+        p.rect(x + 4.0, 31.0, 216.0, 3.0, color, a)
+        p.badge(m.looks[i], x + 20.0, 18.0, 15.0, a)
+        p.text(m.name(i), x + 35.0, 11.0, 1.0, 0xffffff, a)
+        for k in 0..m.now.goal {
+            let px = x + 210.0 - (m.now.goal - k).to_f32() * 11.0
+            p.rect(px, 14.0, 9.0, 11.0, if k < r.wins { color } else { 0x3a4468 }, a)
+        }
+        x += 224.0
+    }
+}
+
+/// The words in the middle: the countdown, and who won.
+fn Play.words(m: Play, mut p: Pen) {
+    let n = m.now
+    if n.phase == .Countdown || (n.phase == .Fight && m.count == 0 && m.count_age < 40.0) {
+        let k = (m.count_age / 12.0).min(1.0)
+        if n.phase == .Countdown {
+            p.mid("ROUND ${n.round}", WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
+            if m.count > 0 { p.mid("${m.count}", WIDE / 2.0, 252.0 - (1.0 - k) * 20.0, 7.0 + (1.0 - k) * 3.0, 0xffe27a, 0.4 + 0.6 * k) }
+            for i in 0..4u64 {
+                let r = n.robots[i]
+                if r.here { p.mid(m.name(i), r.x.to_f32() / 128.0 + 16.0, r.y.to_f32() / 128.0 - 50.0, 1.0, look_color(m.looks[i]), 1.0) }
+            }
+        } else { p.mid("FIGHT!", WIDE / 2.0, 252.0, 7.0, 0xffe27a, ((40.0 - m.count_age) / 14.0).min(1.0)) }
+    }
+    if n.phase == .RoundOver || n.phase == .MatchOver {
+        p.rect(0.0, 250.0, WIDE, 130.0, 0x080b18, 0.8)
+        if n.winner < 0 {
+            p.mid("NOBODY IS LEFT", WIDE / 2.0, 268.0, 4.0, 0xffffff, 1.0)
+            p.mid("THIS ROUND IS PLAYED AGAIN", WIDE / 2.0, 342.0, 1.5, 0xb8c4e8, 1.0)
+        } else {
+            let i = n.winner.to_u64()
+            let color = look_color(m.looks[i])
+            p.rect(0.0, 247.0, WIDE, 3.0, color, 1.0)
+            p.rect(0.0, 380.0, WIDE, 3.0, color, 1.0)
+            let text = if n.robots[i].wins >= n.goal { "${m.name(i)} WINS THE MATCH" } else { "${m.name(i)} WINS THE ROUND" }
+            p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0)
+            p.mid(text, WIDE / 2.0, 268.0, 3.0, color, 1.0)
+            let won = n.robots[i].wins
+            for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) }
+        }
+    }
+}

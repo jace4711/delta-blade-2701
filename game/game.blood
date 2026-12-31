@@ -1,32 +1,463 @@
-/// A square in an empty arena, to see that everything works together.
+/// The game around the matches: which screen is shown, and what the buttons do there.
 namespace brawl.game
 
-const FILL: u32 = 1
+@derive(Copy, Eq)
+pub enum Screen { Title, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
 
-pub struct Game { x: f32, y: f32 }
+/// Who plays in a slot.
+@derive(Copy, Eq)
+pub enum Who { Nobody, Human, Bot }
 
-pub fn Game.new() -> Game { Game { x: 320.0, y: 300.0 } }
+@derive(Copy)
+pub struct Seat {
+    pub who: Who = .Nobody
+    pub device: u8 = 0
+    pub level: u8 = 1
+    pub look: u8
+}
 
-impl playlet.App for Game {
-    fn frame(mut app: Game, mut stage: playlet.Stage) {
-        if stage.fresh { stage.frame.shader(FILL, playlet.FILL_SHADER) }
-        let (right, down) = stage.input.arrows(playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S)
-        app.x = (app.x + right * 150.0 * stage.dt.to_f32()).clamp(16.0, 608.0)
-        app.y = (app.y + down * 150.0 * stage.dt.to_f32()).clamp(16.0, 320.0)
-        let scale = (stage.width / 640.0).min(stage.height / 360.0)
-        let (left, top) = ((stage.width - 640.0 * scale) / 2.0, (stage.height - 360.0 * scale) / 2.0)
-        stage.frame.target(0, .Some(0x0b0d16ff))
-        stage.frame.begin(FILL, [0, 0, 0, 0], .Mix)
-        stage.frame.quad(playlet.Quad { x: left, y: top, w: 640.0 * scale, h: 360.0 * scale }.tint(0x1d2440, 1.0))
-        stage.frame.quad(playlet.Quad { x: left, y: top + 336.0 * scale, w: 640.0 * scale, h: 24.0 * scale }.tint(0x4a5a8a, 1.0))
-        stage.frame.quad(playlet.Quad { x: left + app.x * scale, y: top + app.y * scale, w: 16.0 * scale, h: 24.0 * scale }.tint(0x4fd8ff, 1.0))
+/// What the buttons mean in menus, for everyone together. These never change, so nobody can lose the way.
+@derive(Copy)
+struct Nav { up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, start: bool }
+
+pub struct Game {
+    pen: Pen
+    pub settings: Settings
+    pub screen: Screen = .Title
+    /// The line that is chosen, for each screen that has lines.
+    pub line: u64 = 0
+    /// Where the options and the help go back to.
+    back_to: Screen = .Title
+    pub seats: [Seat; 4]
+    /// The bot of the second seat is there only until someone sits down, unless the players change something.
+    spare: bool = false
+    /// The seat, and the arena, that the cursor is on. The arena after the last one is a random one.
+    pub seat: u64 = 0
+    pub arena: u8 = 4
+    /// The match, which only means something while `live`.
+    pub play: Play
+    pub live: bool = false
+    /// Bots that fight behind the title.
+    demo: Play
+    luck: playlet.Rng
+    lucky: bool = false
+    /// Seconds since this screen came up, and since the program began.
+    age: f32 = 0.0
+    time: f32 = 0.0
+    /// The controls screen waits for a key for the chosen slot.
+    pub waiting: bool = false
+    pub note: str = ""
+    noises: Vec<u32> = []
+    music: i32 = -1
+}
+
+pub fn Game.new() -> Game {
+    Game {
+        pen: Pen.new()
+        settings: Settings.new()
+        seats: [Seat { look: 0 }, Seat { look: 1 }, Seat { look: 2 }, Seat { look: 3 }]
+        play: demo_play(5, 0)
+        demo: demo_play(5, 0)
+        luck: playlet.Rng.new(5)
     }
 }
 
-test "the square goes to the right" {
-    let game = Game.new()
-    let stage = playlet.Stage.new()
-    stage.hear(.Down(playlet.key.D))
-    for _ in 0..60u64 { stage.run(mut game, 1.0 / 60.0) }
-    assert game.x > 460.0 && game.x < 480.0
+fn demo_play(seed: u64, arena: u8) -> Play {
+    Play.new(brawl.sim.Setup { arena, here: [true; 4], goal: 9, seed }, [true; 4], [2, 1, 2, 1], [0, 1, 2, 3])
+}
+
+fn Game.go(mut g: Game, to: Screen) {
+    g.screen = to
+    g.line = 0
+    g.age = 0.0
+    g.waiting = false
+    g.note = ""
+}
+fn Game.say(mut g: Game, id: u32) { g.noises.push(id) }
+
+fn nav(input: playlet.Input) -> Nav {
+    let n = Nav {
+        up: input.hit(playlet.key.UP) || input.hit(playlet.key.W), down: input.hit(playlet.key.DOWN) || input.hit(playlet.key.S)
+        left: input.hit(playlet.key.LEFT) || input.hit(playlet.key.A), right: input.hit(playlet.key.RIGHT) || input.hit(playlet.key.D)
+        ok: input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER) || input.hit(playlet.key.SPACE), back: input.hit(playlet.key.ESCAPE) || input.hit(playlet.key.BACKSPACE), start: false
+    }
+    for d in 2..DEVICES {
+        n.up = n.up || button(input, d, 12, true) || button(input, d, 22, true)
+        n.down = n.down || button(input, d, 13, true) || button(input, d, 23, true)
+        n.left = n.left || button(input, d, 14, true) || button(input, d, 20, true)
+        n.right = n.right || button(input, d, 15, true) || button(input, d, 21, true)
+        n.ok = n.ok || button(input, d, 0, true)
+        n.back = n.back || button(input, d, 1, true)
+        n.start = n.start || button(input, d, 9, true)
+    }
+    n
+}
+
+/// Moves the chosen line of a list.
+fn Game.choose(mut g: Game, n: Nav, lines: u64) {
+    if n.up { g.line = (g.line + lines - 1) % lines }
+    if n.down { g.line = (g.line + 1) % lines }
+    if n.up || n.down { g.say(MOVE_SOUND) }
+}
+
+fn Game.open(mut g: Game, to: Screen) {
+    g.back_to = g.screen
+    g.go(to)
+}
+
+// ---- Seats ----
+
+fn Game.seat_of(g: Game, device: u8) -> Option<u64> {
+    for i in 0..4u64 { if g.seats[i].who == .Human && g.seats[i].device == device { return .Some(i) } }
+    .None
+}
+fn Game.taken_seats(g: Game) -> u64 {
+    let n: u64 = 0
+    for s in g.seats { if s.who != .Nobody { n += 1 } }
+    n
+}
+/// Sits down on the first empty seat, or takes one from a bot.
+fn Game.sit(mut g: Game, device: u8) -> bool {
+    if g.spare { g.seats[1].who = .Nobody }
+    g.spare = false
+    for want in [Who.Nobody, Who.Bot] {
+        for i in 0..4u64 {
+            if g.seats[i].who == want {
+                g.seats[i].who = .Human
+                g.seats[i].device = device
+                g.seat = i
+                return true
+            }
+        }
+    }
+    false
+}
+
+/// The next colour. Whoever has it gets the old one, so two robots never look the same.
+fn Game.recolor(mut g: Game, i: u64, by: u8) {
+    let (old, new) = (g.seats[i].look, (g.seats[i].look + by) % LOOKS)
+    for k in 0..4u64 { if g.seats[k].look == new { g.seats[k].look = old } }
+    g.seats[i].look = new
+}
+
+/// A match with the people and bots that are seated.
+fn Game.begin(mut g: Game) {
+    let (here, bots, levels, looks) = ([false; 4], [false; 4], [1u8; 4], [0u8; 4])
+    for i in 0..4u64 {
+        let s = g.seats[i]
+        here[i] = s.who != .Nobody
+        bots[i] = s.who == .Bot
+        levels[i] = s.level
+        looks[i] = s.look
+    }
+    let arena = if g.arena < brawl.sim.ARENAS { g.arena } else { g.luck.below(brawl.sim.ARENAS.to_u64()).to_u8() }
+    let seed = g.luck.next().to_u64() + 1
+    g.play = Play.new(brawl.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.live = true
+    g.go(.Fight)
+}
+
+// ---- What the buttons do on each screen ----
+
+fn Game.press(mut g: Game, mut stage: playlet.Stage) {
+    let n = nav(stage.input)
+    match g.screen {
+        .Title => {
+            g.choose(n, 3)
+            if n.ok || n.start {
+                g.say(OK_SOUND)
+                match g.line {
+                    0 => {
+                        g.go(.Join)
+                        if g.taken_seats() == 0 {
+                            // Whoever pressed the button has the first seat, and a bot is ready to play.
+                            let d: u8 = 0
+                            for i in 2..DEVICES { if button(stage.input, i, 0, true) || button(stage.input, i, 9, true) { d = i } }
+                            let _ = g.sit(d)
+                            g.seats[1].who = .Bot
+                            g.spare = true
+                        }
+                    }
+                    1 => g.open(.Help),
+                    _ => g.open(.Options),
+                }
+            }
+        }
+        .Join => g.press_join(stage.input, n),
+        .Arenas => {
+            let many = brawl.sim.ARENAS + 1
+            if n.left { g.arena = (g.arena + many - 1) % many }
+            if n.right { g.arena = (g.arena + 1) % many }
+            // Two rows: three above and two below.
+            if n.up || n.down { g.arena = if g.arena < 3 { std.num.min(g.arena + 3, many - 1) } else { g.arena - 3 } }
+            if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
+            if n.ok || n.start {
+                g.say(OK_SOUND)
+                g.begin()
+            } else if n.back {
+                g.say(NO_SOUND)
+                g.go(.Join)
+            }
+        }
+        .Fight => {
+            if stage.input.keys.just_pressed(playlet.key.ESCAPE) || n.start || stage.input.pad.just_pressed(AWAY) {
+                g.say(NO_SOUND)
+                g.go(.Paused)
+            }
+        }
+        .Paused => {
+            g.choose(n, 5)
+            if n.back || n.start {
+                g.say(OK_SOUND)
+                g.go(.Fight)
+            } else if n.ok {
+                g.say(OK_SOUND)
+                match g.line {
+                    0 => g.go(.Fight),
+                    1 => g.begin(),
+                    2 => g.open(.Help),
+                    3 => g.open(.Options),
+                    _ => {
+                        g.live = false
+                        g.go(.Title)
+                    }
+                }
+            }
+        }
+        .Result => {
+            // Someone may still be hitting the buttons of the fight.
+            if g.age < 1.0 { return }
+            g.choose(n, 4)
+            if n.ok || n.start {
+                g.say(OK_SOUND)
+                match g.line {
+                    0 => g.begin(),
+                    1 => g.go(.Arenas),
+                    2 => g.go(.Join),
+                    _ => {
+                        g.live = false
+                        g.go(.Title)
+                    }
+                }
+            }
+        }
+        .Options => g.press_options(mut stage, n),
+        .Keys => g.press_keys(mut stage, n),
+        .Help => if n.ok || n.back || n.start {
+            g.say(NO_SOUND)
+            g.go(g.back_to)
+        },
+    }
+}
+
+fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
+    let start = input.keys.just_pressed(playlet.key.ENTER) || input.keys.just_pressed(playlet.key.PAD_ENTER) || n.start
+    let back = input.keys.just_pressed(playlet.key.ESCAPE)
+    for d in 0..DEVICES {
+        let set = g.settings.binds[(if d < 2 { d } else { 2 }).to_u64()]
+        let attack = button(input, d, set[SLOT_ATTACK], true)
+        let throw = button(input, d, set[SLOT_THROW], true)
+        let a = d >= 2 && button(input, d, 0, true)
+        match g.seat_of(d) {
+            .Some(i) => {
+                if d >= 2 && button(input, d, 1, true) || d < 2 && throw {
+                    g.seats[i].who = .Nobody
+                    g.say(NO_SOUND)
+                } else if a { start = true }
+            }
+            .None => {
+                if attack || a {
+                    g.say(if g.sit(d) { OK_SOUND } else { NO_SOUND })
+                } else if d >= 2 && button(input, d, 1, true) { back = true }
+            }
+        }
+    }
+    if n.left { g.seat = (g.seat + 3) % 4 }
+    if n.right { g.seat = (g.seat + 1) % 4 }
+    let s = g.seats[g.seat]
+    if n.up || n.down {
+        if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
+            // Nobody, easy, medium, hard, and round again.
+            let many = brawl.bots.LEVELS + 1
+            g.spare = false
+            let at: u8 = if s.who == .Nobody { 0 } else { s.level + 1 }
+            let to = (at + (if n.down { 1 } else { many - 1 })) % many
+            g.seats[g.seat].who = if to == 0 { .Nobody } else { .Bot }
+            if to > 0 { g.seats[g.seat].level = to - 1 }
+        }
+    }
+    if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
+    if back {
+        g.say(NO_SOUND)
+        g.go(.Title)
+    } else if start {
+        if g.taken_seats() >= 2 {
+            g.say(OK_SOUND)
+            g.go(.Arenas)
+        } else {
+            g.say(NO_SOUND)
+            g.note = "A FIGHT NEEDS AT LEAST TWO ROBOTS. PRESS DOWN ON AN EMPTY PLACE FOR A BOT."
+        }
+    }
+}
+
+const OPTIONS: u64 = 8
+
+fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    g.choose(n, OPTIONS)
+    let by: i32 = if n.right { 1 } else if n.left { -1 } else { 0 }
+    let turn = n.ok || by != 0
+    let changed = true
+    match g.line {
+        0 => g.settings.music = std.num.clamp(g.settings.music + by, 0, 10),
+        1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 10),
+        2 => if turn { g.settings.shake = !g.settings.shake },
+        3 => if turn { g.settings.flash = !g.settings.flash },
+        4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 9),
+        _ => changed = false,
+    }
+    if changed && turn {
+        g.say(MOVE_SOUND)
+        stage.save("settings", g.settings.to_text())
+        return
+    }
+    if n.back || (g.line == 7 && n.ok) || n.start {
+        g.say(NO_SOUND)
+        let to = g.back_to
+        g.go(to)
+    } else if g.line == 5 && n.ok {
+        g.say(OK_SOUND)
+        // The way back from the options must not get lost.
+        g.screen = .Keys
+        g.line = 0
+        g.age = 0.0
+    } else if g.line == 6 && n.ok {
+        g.say(OK_SOUND)
+        g.settings = Settings.new()
+        g.note = "EVERYTHING IS BACK TO NORMAL"
+        stage.save("settings", g.settings.to_text())
+    }
+}
+
+/// `line` counts the slots of all three sets, column by column; the last line goes back.
+fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    let last = SLOTS * 3
+    if g.waiting {
+        let (set, slot) = (g.line / SLOTS, g.line % SLOTS)
+        if stage.input.keys.just_pressed(playlet.key.ESCAPE) {
+            g.waiting = false
+            g.say(NO_SOUND)
+            return
+        }
+        let got = NOTHING
+        if set < 2 {
+            for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
+            // The browser wants these for itself.
+            for k in [playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11] {
+                if got == k {
+                    g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
+                    g.say(NO_SOUND)
+                    return
+                }
+            }
+        } else {
+            for d in 2..DEVICES { for b in 0..17u16 { if b != 9 && button(stage.input, d, b, true) { got = b } } }
+        }
+        if got == NOTHING { return }
+        match g.settings.taken(set, slot, got) {
+            .Some(other) => {
+                g.note = "${key_name(set, got)} IS ALREADY ${slot_name(other.1)} ON ${set_name(other.0)}. PRESS ANOTHER ONE."
+                g.say(NO_SOUND)
+            }
+            .None => {
+                g.settings.binds[set][slot] = got
+                g.waiting = false
+                g.note = ""
+                g.say(OK_SOUND)
+                stage.save("settings", g.settings.to_text())
+            }
+        }
+        return
+    }
+    let was = g.line
+    if g.line == last {
+        if n.up { g.line = SLOTS * 2 - 1 }
+        if n.down { g.line = SLOTS }
+    } else {
+        let (set, slot) = (g.line / SLOTS, g.line % SLOTS)
+        if n.left { set = (set + 2) % 3 }
+        if n.right { set = (set + 1) % 3 }
+        g.line = set * SLOTS + slot
+        if n.up { g.line = if slot == 0 { last } else { g.line - 1 } }
+        if n.down { g.line = if slot == SLOTS - 1 { last } else { g.line + 1 } }
+    }
+    if g.line != was { g.say(MOVE_SOUND) }
+    if n.back || n.start || (n.ok && g.line == last) {
+        g.say(NO_SOUND)
+        g.screen = .Options
+        g.line = 5
+        g.age = 0.0
+        g.note = ""
+    } else if n.ok {
+        g.say(OK_SOUND)
+        g.waiting = true
+        g.note = ""
+    }
+}
+fn set_name(set: u64) -> str { match set { 0 => "KEYBOARD LEFT", 1 => "KEYBOARD RIGHT", _ => "GAMEPADS" } }
+
+// ---- Every frame ----
+
+impl playlet.App for Game {
+    fn frame(mut app: Game, mut stage: playlet.Stage) {
+        if stage.fresh {
+            app.pen.load(mut stage.frame)
+            load_sounds(mut stage.frame)
+            app.music = -1
+            app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
+        }
+        if !app.lucky {
+            app.lucky = true
+            app.luck = playlet.Rng.new(stage.chance)
+            app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(4).to_u8())
+        }
+        let dt = stage.dt.to_f32().min(0.1)
+        app.time += dt
+        app.age += dt
+        app.press(mut stage)
+
+        let shake: f32 = 0.0
+        if app.screen == .Fight {
+            let held: [u8; 4] = [0, 0, 0, 0]
+            for i in 0..4u64 { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
+            app.play.run(dt, held)
+            shake = app.play.fx.shake
+            for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) }
+            app.play.fx.noises.clear()
+            if app.play.now.phase == .MatchOver && app.play.now.left <= 0 { app.go(.Result) }
+        }
+        let calm = app.screen != .Fight && !app.live
+        if calm {
+            app.demo.run(dt, [0, 0, 0, 0])
+            app.demo.fx.noises.clear()
+            if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(4).to_u8()) }
+        }
+        for id in app.noises { stage.frame.play(id, 0.5 * app.settings.effects.to_f32() / 10.0, 0.0, 1.0) }
+        app.noises.clear()
+
+        // The fight has music of its own, which is quieter in a pause.
+        let fighting = app.screen == .Fight || app.screen == .Paused
+        let tune = app.settings.music * 4 + (if app.screen == .Fight { 2 } else if fighting { 1 } else { 0 })
+        if tune != app.music {
+            app.music = tune
+            let v = app.settings.music.to_f32() / 10.0 * 0.6
+            stage.frame.loop_sound(MENU_MUSIC, if fighting { 0.0 } else { v })
+            stage.frame.loop_sound(FIGHT_MUSIC, if app.screen == .Fight { v } else if fighting { v * 0.3 } else { 0.0 })
+        }
+
+        app.pen.open(mut stage, 0x0a0e1c)
+        app.draw()
+        if !app.settings.shake { shake = 0.0 }
+        app.pen.close(mut stage, sin(app.time * 91.0) * shake, cos(app.time * 77.0) * shake * 0.7)
+    }
 }
