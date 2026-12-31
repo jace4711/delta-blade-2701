@@ -341,7 +341,7 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   await press(host, "KeyW");
   await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
   await press(host, "KeyS");
-  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Ronin")');
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Kitsune")');
   const submit = 'document.querySelector("#join-room").requestSubmit()';
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
