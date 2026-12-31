@@ -91,6 +91,7 @@ fn Game.go(mut g: Game, to: Screen) {
     g.age = 0.0
     g.waiting = false
     g.note = ""
+    if to == .Join { g.guessed = g.alone() is .Some(i) && g.seats[i].device == 0 }
 }
 fn Game.say(mut g: Game, id: u32) { g.noises.push(id) }
 
@@ -147,22 +148,36 @@ fn Game.sit(mut g: Game, device: u8) -> bool {
     false
 }
 
-/// Gives the seat of a first player who was only guessed to be at the keyboard to the first gamepad that is used.
+/// The seat of the only person who plays on this computer.
+fn Game.alone(g: Game) -> Option<u64> {
+    let people = std.slice.to_vec(g.seats).filter({ s => s.who == .Human }).len()
+    if people == 1 { std.slice.find_index(g.seats) { s => s.who == .Human } } else { .None }
+}
+
+/// Before a fight, the first gamepad that is used gets the seat of someone who was only guessed to be at the
+/// keyboard. In a fight, whoever plays alone can go on with any device.
 fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
-    if !g.guessed || g.online() { return false }
-    let .Some(i) = g.seat_of(0) else {
-        g.guessed = false
+    if g.online() { return false }
+    let .Some(i) = g.alone() else { return false }
+    let own = g.seats[i].device
+    if g.screen == .Fight {
+        if g.settings.press(input, own) != 0 { return false }
+        for d in 0..DEVICES {
+            if g.settings.press(input, d) != 0 {
+                g.seats[i].device = d
+                return true
+            }
+        }
         return false
     }
-    let fight = g.screen == .Fight
-    // Someone does play on the keyboard.
-    if if fight { g.settings.press(input, 0) != 0 } else { button(input, 0, g.settings.binds[0][SLOT_ATTACK], true) } {
+    if !g.guessed || own != 0 { return false }
+    // Attack on the keyboard says that someone does play there.
+    if button(input, 0, g.settings.binds[0][SLOT_ATTACK], true) {
         g.guessed = false
         return false
     }
     for d in 2..DEVICES {
-        if g.seat_of(d).is_some() { continue }
-        if if fight { g.settings.press(input, d) != 0 } else { button(input, d, 0, true) || button(input, d, 9, true) || button(input, d, g.settings.binds[2][SLOT_ATTACK], true) } {
+        if button(input, d, 0, true) || button(input, d, 9, true) || button(input, d, g.settings.binds[2][SLOT_ATTACK], true) {
             g.seats[i].device = d
             g.guessed = false
             return true
@@ -305,7 +320,6 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                             let _ = g.sit(d)
                             g.seats[1].who = .Bot
                             g.spare = true
-                            g.guessed = d == 0
                         }
                         if quick { g.begin() } else { g.go(.Join) }
                     }
@@ -745,6 +759,32 @@ test "the first gamepad takes the seat of a first player who was not at the keyb
         assert g.adopt(input) == !keyboard
         assert g.seats[0].device == (if keyboard { 0 } else { 2 }) && g.seats[1].who == .Bot
     }
+}
+
+test "whoever plays alone can change to a gamepad and back in the middle of a fight" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    g.screen = .Fight
+    let input = playlet.Input.new()
+    // The fight was started with Space, which is still held for a moment.
+    input.keys.press(playlet.key.SPACE)
+    assert !g.adopt(input)
+    input.keys.release(playlet.key.SPACE)
+    input.next_frame()
+    input.pad.press(PAD_FIRST + 20)
+    assert g.adopt(input) && g.seats[0].device == 2
+    input.pad.release(PAD_FIRST + 20)
+    input.next_frame()
+    input.keys.press(playlet.key.D)
+    assert g.adopt(input) && g.seats[0].device == 0
+    // With two people, everyone keeps what they have.
+    g.seats[1].who = .Human
+    g.seats[1].device = 1
+    input.keys.release(playlet.key.D)
+    input.next_frame()
+    input.pad.press(PAD_FIRST)
+    assert !g.adopt(input)
 }
 
 test "fighters stay with their seats through color swaps and rematches" {

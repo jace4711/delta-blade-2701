@@ -99,7 +99,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
-To play on a controller, press A, X or Start on it: it takes player 1 unless someone already used the keyboard to fight or attack.
+To play on a controller, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
