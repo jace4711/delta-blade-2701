@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3e12b5bfe8ce8a1a807124c89c04458a260c8257cf7daf113cc64a4c0eefffe4",
+  "pageVersion": "sha256:3f870ad9248d10b8b88d5a72e589c9385b1e9f714195b16c6b563c0c546f45fd",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
       "statement": "The shared match runs at 60 ticks per second and clients predict up to 12 ticks.",
       "evidence": [
         {
-          "resource": "repo://web/lan.js#L102-L110",
+          "resource": "repo://web/lan.js#L123-L131",
           "version": "repo-lines-v1:sha256:3ed54fffc41e3aa554560820791dde1be6a6226ee7251ec46d235f528564c8f4:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQ0ZGNlYzBjMTRiMWM0NGNmZGFjYjhlODIzZjAzNGQ3YTU3MjVjNmU0ODQxYWUyNzdhZTQ5NmZhNmY0NDhiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDQ1N2RmNTM5ZDcyYTc1YmQ3NTgwMDM4ZjI5ZTk0MmI1ODMwNzkxNTM2ZWUzMzdlMzgwMDUxMTNmN2VjZmYzYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc3ZmYzY2U3YmE2ZmE0NzU0MDVmMWI5NWQ5OTkxMDVlMjYyZmY2NmJjMDAwZDk1YjZmYjc5NGQxMzhlNWM1ZCJ9"
         },
         {
-          "resource": "repo://web/match.js#L63-L82",
+          "resource": "repo://web/match.js#L78-L97",
           "version": "repo-lines-v1:sha256:7407464bf30fa63a625a649ac233a6381dc6e44af0d3d666d0f328c528519910:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjYjJjMTNkNzMzYzdjNjZiNWQ4YjRlYTk1NmUzYjY3NDBmYzJiNTQwN2ZhNjYzM2RiNTQ0NTRhNDhjNmQwMTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNDcwM2FiOTFlMzc0OTE2ODgwNzczNWI4OTQ5ZGU0Y2RkMTRlYzEyMDlhMWYwNmNiNDk2ZjcxOWM4NTA2YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2YTZmMmI2NDE5ODJhZjQ0MWVmMjQ5MGI3OWFiYTdlMDU4MGRjMzM2MzhlYjMyM2NhMGFmNjA3NDM1NzBlYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
@@ -26,11 +26,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:17c0a8dfa8477be007bc9fa1894557b803fe87e03dc4719a0dc3b0787e51a74c"
+          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:ab63af8d5abb992c26b52dcaa90f36b637ea9a4c8504dd849b0b1e868a013418"
+          "version": "repo-file-v1:sha256:a5072b2d2c9389a5fccf94c65c23cb5c3190677f51d303798bd6916832d72e57"
         }
       ]
     },
@@ -47,7 +47,7 @@
           "version": "repo-lines-v1:sha256:23f36ec3ecbc3324706e46331e539c7381702b52888a67cc235027583935492a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI2M2IwMzkwMDFlNjExMzVmYWJlZjRjNGUyODIwYzU4M2M5NDliNTg1YzRmNjk1OWZiZjVlM2U1YTdjZTcwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZkYTgzZDI1ZGRjODA5YWE0MjRiYTcwY2E2ZGFmZWEwNWU3MTc3ZDk3MTIxMDJkY2IwODYyNzBkYTFmNTI1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RlZjM1ZjRjMDkyNjNiMWU4ZDc3NjYzMWM5ZDUxMDJlN2FlMWE4MTk4NTBkNWJlZjNkM2JmOWU1MDBhMWFhYSJ9"
         },
         {
-          "resource": "repo://sim/rules_tests.blood#L799-L802",
+          "resource": "repo://sim/rules_tests.blood#L817-L820",
           "version": "repo-lines-v1:sha256:ecf66cd3091c438f9a5d0e7f602e13d3f49a2dbf8f73dc432885b11e4b138ebf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmY2VlYzk1NjFhNjI2MzY3YmVjNDRkM2IyYjUyNWRmYjdkMzRhNDdiNjUzNTljZjg1N2Q2MzFkZjAwZjdjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWIxYTM0MWIwMzdlMTRjNGFjZDBlMTg2ZWI0ZjY3MzViOWIyNDllMmJhODg5Y2Y4YWI1MDI5MGQ4MmVjY2YxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ4MWM3MjY5NzU3N2M5Nzg0NTNmZmNlMzhmZDlhY2IwZDhiNjlkNDlhZTg0OTZmN2ZiM2QyNjAzNmI2ZjM3YyJ9"
         },
         {
@@ -90,7 +90,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:17c0a8dfa8477be007bc9fa1894557b803fe87e03dc4719a0dc3b0787e51a74c"
+          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
         }
       ]
     },
@@ -119,26 +119,22 @@
       "statement": "Direct multiplayer uses a private offer and answer per guest, Cloudflare STUN and WebRTC data channels with the host browser running the match for up to seven guests.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L64-L84",
-          "version": "repo-lines-v1:sha256:850f5a977ac1d72c13714e99befc0f96b441fedd3db88d7ff2326c944b060409:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwNTYzMDRiMGVlYWJkODhhZDRjYmRkNjBiZGY0NjY1MWFkODU3YWQxZTAxMDRlNDJhYmZmNmIwNDNhZThlYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MGZiN2M3NTVkYWFkZGVhOTJjOWQwNjExMGVjNWEyNDQyZGU2MmJlM2U1OTkyYTU1YWIyMDcwNzg3ZDliYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdlNTNjYTI5ZDIxMjMyOGQyMGVhZjkwYzJhZmU2MTkxZmE5ZjA2NzhlY2QzMzA5ZTYxZWEzODMxY2NlYjZlYjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzA3YWU0YWI1Y2Q0MjFmODIyZTJiZGQ0ZGMyY2RhY2FmMDhhMmFkOTE4NjcwYjljZTc2NGJlNWQyMGE5ZTAifQ"
+          "resource": "repo://web/index.html",
+          "version": "repo-file-v1:sha256:df004ec78d44122395667b84f05565e96bc0afb8fc31cdaa478ff1ed1da1aac5"
         },
         {
-          "resource": "repo://web/match.js#L58-L82",
-          "version": "repo-lines-v1:sha256:e6fb496a25365a6ecb202959e4c41e3b2b78f03ff270a82efc69858e1e39bca0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllNDcwM2FiOTFlMzc0OTE2ODgwNzczNWI4OTQ5ZGU0Y2RkMTRlYzEyMDlhMWYwNmNiNDk2ZjcxOWM4NTA2YWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJlMDAzYmJiYWY0ZjdjN2RjZTZiMDcwN2ZhODBjNzE2ZWYzYmM1NWVmMWNjNDYwYzBkZjgwMDgwYTU3NDM3ZTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://web/match.js",
+          "version": "repo-file-v1:sha256:c1c08340037c1336b1eeaaa302e8e68d9c1b9f68a88d5766605a48a690838843"
         },
         {
-          "resource": "repo://web/peer.js#L16-L79",
-          "version": "repo-lines-v1:sha256:4367b0ea976f6506b2c213f1af38af5bc3788c7062eec39c32c5f98d1821cdc8:eyJzZWxlY3RlZExpbmVDb3VudCI6NjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4Y2I1OTU1YjgzNDNjNGE4MjZjOWNkYTIxYzQ4N2ZjNjhkNGQ0ZTg5NGY0ZDFiZDkxYWZjODYwMGFhMGU3ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUwOGZiOWI1ZDNhYWFlMzdlYTg4NWQ3NzIwM2IxM2VhZGI1M2RiMDkyZTgwYmUwNzFkOTY3YmVlZWY2MTJjOTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdhMGYyODNlNWY1YzA1YmVjMGIzYTM4MjVhYjJiZTczYjFkODJkMGNlYjcxODdlMzllZjJhOTc5NDQ0ZmFjYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1ZWVlOGYzNTI5MDczODJjOGIwMDkwYTZjOTBkYTY1MmJiYTZlZDQwODJlZmNmOGVhODI5N2FkZDY3ZWZhNmQifQ"
-        },
-        {
-          "resource": "repo://web/peer.js#L90-L170",
-          "version": "repo-lines-v1:sha256:afe56d7231f3409d2783629d14a998943c65f16f585e5f328cc7f0ff64326746:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1OGExYWRhY2E0NDllNzA5ODkyZDc0ZGI3MjJiN2JhYTM1ZjM4NTliNWIyOTI5YzkwZDc3NzQ1NDczMTMwNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQyOWI3MjVhMWIzZDViNTYzY2M4YjFkOWViMjM3MDNhMDQ3ZjZkYjBiMzg3YTdiN2E3ZmJkYmNlMWUxOTEyZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4NzUzMjJmYzg1OWI3NWRjNjA4NTg0ZDkxMTQ2ZDUyMTFiZTEzYTgyNjU2NjFjYTY0NTRjYzZmNWNlYzA0YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxMTQyMzg4YjAwODM0MjcyMGYwMTZmYmY1OTQ4MTRkNjc2N2QxZTYyZDA4NmI5ZTlmYTFmOTJlZWE0NjJiZTIifQ"
+          "resource": "repo://web/peer.js",
+          "version": "repo-file-v1:sha256:9abd2f614d35fd789a6902ea07fe2a542506b5c018243f162d3e3c24ff89b2b4"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:37:15.301Z"
+    "at": "2026-12-31T06:40:46.000Z"
   }
 }

@@ -51,10 +51,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
+generated: { by: "codex", at: "2026-12-31T06:40:46.000Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:37:15.301Z
+    at: 2026-12-31T06:40:46.000Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -75,7 +75,9 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
-Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. The first player gets P1 and the **HOST** badge. If they leave the lobby, the longest-connected remaining player moves to P1 and takes over. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. The first player gets P1 and the **HOST** badge. If they leave the lobby, the longest-connected remaining player moves to P1 and takes over.
+
+In either lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Once everyone joins, the host clicks **Confirm fighters** to close the roster. Everyone keeps their picks and can still change them before locking in.
 
 Click your portrait to switch fighters, your color name to cycle colors and **Choosing** to lock in. Click **Ready** to unlock. Once everyone is ready, the host can hover to highlight an arena and click to start. The host also controls shared menus with the mouse.
 

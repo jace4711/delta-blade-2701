@@ -59,10 +59,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
+generated: { by: "codex", at: "2026-12-31T06:40:46.000Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:37:15.301Z
+    at: 2026-12-31T06:40:46.000Z
 ---
 
 # Delta Blade 2701
@@ -138,13 +138,18 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 
 ## Two to eight players online
 
+You can pick a fighter as soon as you enter either lobby, even if you’re alone.
+Press W/S to switch between Ronin and Oni and A/D to change color, or use
+the buttons below the player cards. Friends can still join while you choose.
+Your picks carry over when the host confirms the roster.
+
 ### Direct play with WebRTC
 
 Everyone opens the same game version independently. A static copy works. Keep the game tabs visible.
 
 1. In **Multiplayer**, choose **Host direct** and **Create offer**. Send the code privately to one friend.
 2. They choose **Join direct**, paste the offer, click **Create answer** and send the answer back.
-3. Paste their answer and click **Connect**. Repeat with a fresh offer for each additional friend, up to seven. Choose **Choose fighters** when everyone is connected.
+3. Paste their answer and click **Connect**. Repeat with a fresh offer for each additional friend, up to seven. Click **Confirm fighters** when everyone is connected.
 
 Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. No tunnel or relay is required. If a code fails, reset and exchange fresh codes. If the network blocks direct connections, try a lobby link.
 
@@ -153,7 +158,7 @@ Cloudflare STUN helps discover addresses. Peers can see each other’s IP addres
 Use the [Cloudflare setup](#invite-friends-over-the-internet) below. Keep the private local link on the server computer. It does not reserve P1.
 
 The first player to join takes P1 and gets the gold **HOST** badge. If they leave
-before fighter selection, the player who joined next among those still connected
+before confirming the roster, the player who joined next among those still connected
 moves to P1 and uses the host controls. Everyone else keeps their seat.
 
 Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Guests can use a keyboard or gamepad.
@@ -161,7 +166,7 @@ Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembl
 1. Click **Copy link**. The current host can copy the same public invite after a handoff.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
-3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+3. Once everyone joins, the host clicks **Confirm fighters** to lock the roster.
    On your **You** card, click the portrait to switch fighters, the color name to
    cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
