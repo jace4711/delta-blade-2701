@@ -100,12 +100,15 @@ fn Game.draw_title(mut g: Game) {
 
 /// A robot that stands and moves a little.
 fn Game.model(mut g: Game, look: u8, x: f32, y: f32, scale: f32, shade: f32) {
-    let p = Pose { x: x - 16.0 * scale, y, scale, look, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.5 + sin(g.time * 3.6) * 0.06, a: shade }
+    let p = Pose { x: x - 16.0 * scale, y, scale, look, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.25 + sin(g.time * 3.6) * 0.08, a: shade }
     p.draw(mut g.pen)
 }
 
 fn place_of(i: u64) -> (f32, f32) { (30.0 + (i % 4).to_f32() * 308.0, 100.0 + (i / 4).to_f32() * 214.0) }
-fn level_color(level: u8) -> u32 { match level { 0 => 0x7fe39a, 1 => GOLD, _ => 0xff7a6a } }
+fn level_color(level: u8) -> u32 {
+    let colors: [u32; 3] = [0x7fe39a, GOLD, 0xff7a6a]
+    colors[std.num.min(level, 2).to_u64()]
+}
 
 /// The frame for one robot, with the robot in it if someone is there.
 fn Game.card(mut g: Game, x: f32, y: f32, on: bool, here: bool, look: u8, i: u64) {
@@ -197,7 +200,7 @@ fn Game.draw_result(mut g: Game) {
     g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
     g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
     let hop = sin(g.time * 7.0).abs() * 18.0
-    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], time: g.time, arm: 2.75 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
+    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], time: g.time, arm: -1.9 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
     pose.draw(mut g.pen)
     g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
 
@@ -286,6 +289,9 @@ fn Game.draw_help(mut g: Game) {
     g.pen.mid("ONE HIT DESTROYS A ROBOT. THE LAST ONE STANDING WINS THE ROUND.", WIDE / 2.0, 94.0, 1.0, INK, 1.0)
     let b = g.settings.binds
     let t = (g.time * 60.0) % 60.0
+    let slash_end = delta_blade_2701.sim.tune.SLASH_WINDUP + delta_blade_2701.sim.tune.SLASH_ACTIVE + delta_blade_2701.sim.tune.SLASH_RECOVERY
+    let release = delta_blade_2701.sim.tune.THROW_WINDUP.to_f32() * 2.0
+    let star = delta_blade_2701.sim.tune.STAR_WINDUP.to_f32() * 2.0
     for i in 0..8u64 {
         let (x, y) = (40.0 + (i % 2).to_f32() * 604.0, 122.0 + (i / 2).to_f32() * 136.0)
         g.pen.panel(x, y, 596.0, 128.0, 0x36426c, 0.97)
@@ -304,23 +310,23 @@ fn Game.draw_help(mut g: Game) {
                 p = pose_of(show, 1, 0.0, 0.0, 0.0, g.time)
             }
             2 => {
-                show.act = if t * 0.5 < 19.0 { .Slash } else { .Free }
+                show.act = if r.act_tick < slash_end { .Slash } else { .Free }
                 p = pose_of(show, 2, 0.0, 0.0, 0.0, g.time)
                 if t * 0.5 > 3.0 && t * 0.5 < 12.0 { g.pen.arc(x + 68.0, y + 66.0, 130.0, 1.0, look_color(2), 0.9 - (t * 0.5 - 3.0) / 10.0, ((t * 0.5 - 3.0) / 4.0).min(1.0)) }
             }
             3 => {
-                show.act = if t < 26.0 { .Throw } else { .Free }
+                show.act = if t < release + delta_blade_2701.sim.tune.THROW_RECOVERY.to_f32() * 2.0 { .Throw } else { .Free }
                 show.aim_x = 1
-                show.armed = t < 8.0
+                show.armed = t < release
                 p = pose_of(show, 3, 0.0, 0.0, 0.0, g.time)
-                if t >= 8.0 { g.pen.sprite(g.pen.art.sword, x + 90.0 + (t - 8.0) * 1.4, y + 62.0, 1.0, 0.0, false, 0.0, 1.0 - (t - 8.0) / 52.0, 1.0) }
+                if t >= release { g.pen.sprite(g.pen.art.sword, x + 90.0 + (t - release) * 1.4, y + 62.0, 1.0, 0.0, false, 0.0, 1.0 - (t - release) / (60.0 - release), 1.0) }
             }
             4 => {
-                show.act = if t < 24.0 { .Star } else { .Free }
+                show.act = if t < star + delta_blade_2701.sim.tune.STAR_RECOVERY.to_f32() * 2.0 { .Star } else { .Free }
                 show.aim_x = 1
                 show.armed = false
                 p = pose_of(show, 0, 0.0, 0.0, 0.0, g.time)
-                if t >= 6.0 { g.pen.sprite(g.pen.art.star, x + 90.0 + (t - 6.0) * 1.4, y + 62.0, 1.5, g.time * 20.0, false, 0.0, 1.0 - (t - 6.0) / 54.0, 1.0) }
+                if t >= star { g.pen.sprite(g.pen.art.star, x + 90.0 + (t - star) * 1.4, y + 62.0, 1.5, g.time * 20.0, false, 0.0, 1.0 - (t - star) / (60.0 - star), 1.0) }
             }
             5 => {
                 show.act = .Plunge
@@ -329,7 +335,7 @@ fn Game.draw_help(mut g: Game) {
                 p = pose_of(show, 1, 0.0, 0.0, 0.0, g.time)
             }
             6 => {
-                show.act = if t * 0.5 < 19.0 { .Slash } else { .Free }
+                show.act = if r.act_tick < slash_end { .Slash } else { .Free }
                 p = pose_of(show, 2, 0.0, 0.0, 0.0, g.time)
                 let sx = if t < 12.0 { 176.0 - t * 5.0 } else { 116.0 + (t - 12.0) * 3.0 }
                 g.pen.sprite(g.pen.art.sword, x + sx, y + 60.0 - (if t < 12.0 { 0.0 } else { (t - 12.0) * 2.0 - (t - 12.0) * (t - 12.0) * 0.05 }), 0.8, if t < 12.0 { std.f32.PI } else { t * 0.4 }, false, 0.0, if t < 40.0 { 1.0 } else { 0.0 }, 1.0)
