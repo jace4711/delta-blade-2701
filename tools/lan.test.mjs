@@ -1,105 +1,197 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import test from "node:test";
+import { WebSocket } from "ws";
+import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { serve } from "./serve.mjs";
-import { timeline } from "../web/rollback.js";
+import { match } from "./match.mjs";
 
-test("a room pairs one guest with the host and closes both streams together", { timeout: 5000 }, async (t) => {
-  const server = await serve("web", 0, "127.0.0.1", room("host", "guest", undefined, ["https://game.test/#guest=guest"]));
+async function pair(t) {
+  const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
+  const url = `ws://127.0.0.1:${server.address().port}/match/`;
+  const clients = [];
   t.after(() => {
-    server.closeAllConnections();
+    for (const client of clients) client.terminate();
     server.close();
   });
-  const url = `http://127.0.0.1:${server.address().port}/signal/`;
-  const post = (role, body) => fetch(url + role, { method: "POST", headers: { "Content-Type": "application/json" }, body });
-  assert.equal((await fetch(url + "invalid")).status, 404);
-  const guest = await fetch(url + "guest");
-  assert.equal((await fetch(url + "guest")).status, 409);
-  const host = await fetch(url + "host");
-  const reader = host.body.pipeThrough(new TextDecoderStream()).getReader();
-  let greeting = "";
-  while (!greeting.includes("data: ready")) {
-    const { value, done } = await reader.read();
-    assert.ok(!done);
-    greeting += value;
+  function connect(token, options) {
+    const ws = new WebSocket(url + token, options);
+    clients.push(ws);
+    const queue = [];
+    let next;
+    ws.on("message", data => {
+      const value = JSON.parse(data);
+      if (next) { next(value); next = null; }
+      else queue.push(value);
+    });
+    ws.read = () => queue.length ? Promise.resolve(queue.shift()) : new Promise(resolve => { next = resolve; });
+    return ws;
   }
-  assert.equal(greeting, 'event: invites\ndata: ["https://game.test/#guest=guest"]\n\ndata: ready\n\n');
-  assert.equal((await post("guest", "bad")).status, 400);
-  assert.equal((await post("guest", "x".repeat(65537))).status, 413);
-  const answer = JSON.stringify({ type: "answer", sdp: "test\r\n" });
-  assert.equal((await post("host", answer)).status, 400);
-  assert.equal((await post("guest", answer)).status, 204);
-  assert.equal((await reader.read()).value, "data: " + answer + "\n\n");
-  await guest.body.cancel();
-  assert.ok((await reader.read()).done);
+  const blue = connect("blue");
+  assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0] });
+  const orange = connect("orange");
+  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1] });
+  assert.deepEqual(await orange.read(), { id: 1, players: [0, 1] });
+  return { blue, orange, connect };
+}
+
+test("the server advances both clients without input and separates movement", { timeout: 10000 }, async t => {
+  const { blue, orange } = await pair(t);
+  blue.send("start");
+  const start = await blue.read();
+  assert.ok(start.seed > 0);
+  assert.deepEqual(await orange.read(), start);
+  let seq = 0;
+  function send(mask) { blue.send(JSON.stringify([++seq, (5 << 16) | mask])); }
+  async function frame() {
+    const tick = await blue.read();
+    assert.deepEqual(await orange.read(), tick);
+    return tick[3].split(",").map(Number);
+  }
+  send(1024);
+  const pick = await blue.read();
+  assert.deepEqual(await orange.read(), pick);
+  assert.equal(pick[3], "pick,70,10");
+  send(4096);
+  orange.send("[1,2]");
+  async function until(state) {
+    let tick;
+    do {
+      tick = await blue.read();
+      assert.deepEqual(await orange.read(), tick);
+    } while (tick[3] !== state);
+  }
+  await until("pick,71,20");
+  orange.send("[2,32]");
+  await until("arena,7,71,21");
+  send(2048);
+  await until("arena,0,71,21");
+  send(4096);
+  let before;
+  do { before = await frame(); } while (!(before[0] >= 200));
+  send(2);
+  let moved;
+  do { moved = await frame(); } while (moved[1] === before[1]);
+  assert.ok(moved[1] > before[1]);
+  assert.equal(moved[2], before[2]);
+  send(0);
+  for (let i = 0; i < 15; i++) before = await frame();
+  orange.send("[3,1]");
+  do { moved = await frame(); } while (moved[2] === before[2]);
+  assert.equal(moved[1], before[1]);
+  assert.ok(moved[2] < before[2]);
+  const closed = once(blue, "close");
+  orange.close();
+  await closed;
 });
 
-test("only a paired room receives short-lived ICE credentials", async (t) => {
-  const { iceServers } = await import("./internet.mjs");
-  const request = globalThis.fetch;
-  const servers = [{ urls: ["turn:turn.cloudflare.com:3478"], username: "temp", credential: "short" }];
-  const mock = t.mock.method(globalThis, "fetch", async (url, options) => {
-    assert.equal(url, "https://rtc.live.cloudflare.com/v1/turn/keys/key/credentials/generate-ice-servers");
-    assert.equal(options.headers.Authorization, "Bearer private");
-    assert.equal(JSON.parse(options.body).ttl, 3600);
-    return Response.json({ iceServers: servers, secret: "private" });
-  });
-  const server = await serve("web", 0, "127.0.0.1", room("host", "guest", () => iceServers("key", "private")));
-  t.after(() => { server.closeAllConnections(); server.close(); });
-  const url = `http://127.0.0.1:${server.address().port}/signal/`;
-  assert.equal((await request(url + "host", { headers: { "cf-connecting-ip": "192.0.2.1" } })).status, 403);
-  const host = await request(url + "host");
-  assert.equal(mock.mock.callCount(), 0);
-  const guest = await request(url + "guest");
-  const config = "event: ice\ndata: " + JSON.stringify(servers) + "\n\n";
-  for (const peer of [host, guest]) {
-    const reader = peer.body.pipeThrough(new TextDecoderStream()).getReader();
-    const { value } = await reader.read();
-    assert.ok(value.startsWith(config));
-    assert.ok(!value.includes("private"));
-  }
-  assert.equal(mock.mock.callCount(), 1);
+test("invalid links, duplicates and guest start requests are rejected", { timeout: 3000 }, async t => {
+  const { orange, connect } = await pair(t);
+  for (const token of ["invalid", "blue"]) await once(connect(token), "error");
+  const closed = once(orange, "close");
+  orange.send("start");
+  assert.equal((await closed)[0], 1008);
 });
 
-test("both seats confirm identical inputs after a full prediction window and a burst", () => {
-  function seat(host) {
-    const match = timeline(host), outgoing = [], confirmed = [], buttons = new Set();
-    const read = (base, width) => Array.from({ length: width }, (_, i) => Number(buttons.has(base + i)) << i)
-      .reduce((mask, value) => mask | value, 0);
-    const game = {
-      tell(op, code) { buttons.add(code); },
-      frame() {
-        if (buttons.has(32)) {
-          if (!confirmed.length) {
-            assert.equal(read(224, 5), 21);
-            assert.equal(read(192, 32), 0);
-          }
-          confirmed.push([read(33, 7), read(49, 7)]);
-        }
-        buttons.clear();
-      },
-    };
-    const tick = input => match.tick(game, () => input, data => outgoing.push(JSON.parse(data)));
-    return { match, tick, outgoing, confirmed };
+test("guest input cannot select menus or report a score", { timeout: 3000 }, async t => {
+  const { blue, orange } = await pair(t);
+  blue.send("start");
+  await orange.read();
+  const closed = once(orange, "close");
+  orange.send("[1,4096]");
+  assert.equal((await closed)[0], 1008);
+});
+
+test("one link fills seven independent guest seats and rejects overflow and late joins", { timeout: 10000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  const clients = [blue, orange];
+  async function roster() {
+    const ids = clients.flatMap((ws, id) => ws ? [id] : []);
+    for (const id of ids) {
+      const message = await clients[id].read();
+      assert.equal(message.id, id);
+      assert.deepEqual(message.players.toSorted(), ids);
+    }
   }
-  const blue = seat(true), orange = seat(false);
-  assert(!blue.match.receive([0, 256, 0]));
-  assert(!orange.match.receive([1, 0, 0]));
-  const expected = [];
-  for (let i = 0; i < 12; i++) {
-    blue.tick((5 << 16) | i);
-    orange.tick(64 - i);
-    expected.push([i, 64 - i]);
+  for (let i = 2; i < 8; i++) {
+    clients.push(connect("orange"));
+    await roster();
   }
-  for (const [a, b] of [[blue, orange], [orange, blue]]) {
-    assert(a.match.blocked);
-    for (const packet of b.outgoing) assert(a.match.receive(packet));
-    assert(!a.match.receive(b.outgoing[0]));
-    assert(!a.match.blocked);
+  assert.equal((await once(connect("orange"), "close"))[1].toString(), "Lobby full");
+  clients[3].close();
+  clients[3] = null;
+  await roster();
+  clients[3] = connect("orange");
+  await roster();
+  blue.send("start");
+  const start = await blue.read();
+  for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
+  assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
+  blue.send("[1,4096]");
+  for (const client of clients.slice(1)) client.send("[1,32]");
+  async function frame() {
+    const tick = await blue.read();
+    for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), tick);
+    return tick;
   }
-  for (const peer of [blue, orange]) {
-    peer.tick(0);
-    assert.deepEqual(peer.confirmed, expected);
-    assert.equal(peer.outgoing.length, 13);
+  let tick;
+  do { tick = await frame(); } while (!tick[3].startsWith("arena,"));
+  blue.send("[2,4096]");
+  do { tick = await frame(); } while (!(Number(tick[3].split(",")[0]) >= 180));
+  const inputs = [0, 1, 2, 4, 8, 16, 32, 64];
+  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
+  do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
+  assert.deepEqual(tick[0], inputs);
+});
+
+test("the server shows the last kill again, and two of three players can skip it", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const attack = 32, games = [match(module, 7, [0, 1, 2]), match(module, 7, [0, 1, 2])];
+  let luck = 9, tick = 0;
+  const chance = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
+  // Returns how far the match went in this frame. A replay goes back, and its end goes forward again.
+  function frame(...three) {
+    const states = games.map(step => step([...three, 0, 0, 0, 0, 0], 0));
+    assert.equal(states[0], states[1]);
+    const before = tick;
+    tick = Number(states[0].split(",")[0]);
+    return tick - before;
   }
+  function untilReplay() {
+    let masks = [0, 0, 0];
+    for (let i = 0; i < 20000; i++) {
+      if (i % 10 === 0) masks = masks.map(() => (chance() < 0.4 ? 1 : 0) | (chance() < 0.4 ? 2 : 0) | (chance() < 0.3 ? 16 : 0) | (chance() < 0.5 ? attack : 0));
+      if (frame(...masks) < -50) return;
+    }
+    assert.fail("no replay");
+  }
+  function untilOver(...three) {
+    for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
+    assert.fail("the replay does not end");
+  }
+  for (const step of games) {
+    step([4096, attack, attack, 0, 0, 0, 0, 0], 5);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 0);
+  }
+  untilReplay();
+  frame(0, 0, 0);
+  // One of three is not enough, so it takes its 4.4 seconds.
+  const whole = untilOver(attack, 0, 0);
+  assert.ok(whole > 200 && whole < 270, `${whole} frames`);
+  untilReplay();
+  frame(0, 0, 0);
+  const skipped = untilOver(attack, 0, attack);
+  assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
+});
+
+test("only the local game can request the private host link", async t => {
+  const host = crypto.randomUUID();
+  const server = await room(host, crypto.randomUUID(), ["https://game.test/"], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const request = headers => fetch(origin + "/host", { method: "POST", headers });
+  assert.equal((await request({ origin: "https://game.test" })).status, 403);
+  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
+  assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
 });
