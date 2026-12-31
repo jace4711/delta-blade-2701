@@ -5,7 +5,7 @@
 namespace delta_blade_2701.game
 
 /// How fast it is shown: 1.0 is the speed of the fight.
-const REPLAY_SPEED: f64 = 0.6
+const REPLAY_SPEED: f64 = 0.7
 /// How much is shown before the kill and after it, in ticks of the fight. There are 60 in a second.
 const REPLAY_BEFORE: u64 = 150
 const REPLAY_AFTER: u64 = 60
@@ -185,7 +185,7 @@ test "at least 51 percent of the players have to agree" {
     for i in 0..8u64 { assert votes_needed(i.to_i32() + 1) == need[i] }
 }
 
-test "the replay shows the kill again at 60 percent speed, and then the match goes on as it was" {
+test "the replay shows the kill again at 70 percent speed, and then the match goes on as it was" {
     let m = last_kill(0)
     let live = m.replay.live
     assert m.now.phase == .Fight && m.now.living() >= 2
@@ -198,8 +198,8 @@ test "the replay shows the kill again at 60 percent speed, and then the match go
         if m.replay.on && m.now.phase == .RoundOver { same = m.now.winner == live.winner && m.now.living() == live.living() }
     }
     assert same
-    // 100 pictures for 60 ticks, and one tick more to go back.
-    assert frames >= ticks * 5 / 3 && frames <= ticks * 5 / 3 + 3
+    // 100 pictures for 70 ticks, and one tick more to go back.
+    assert frames >= ticks * 10 / 7 && frames <= ticks * 10 / 7 + 3
     assert m.now.phase == .Countdown && m.now.tick == live.tick + 1
 }
 
