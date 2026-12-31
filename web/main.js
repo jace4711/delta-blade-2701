@@ -8,6 +8,10 @@ const asked = new URLSearchParams(location.search);
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
 const room = roomHash.exec(location.hash);
+// Fragment-only navigation keeps the old document and its socket alive.
+addEventListener("hashchange", () => {
+  if (room || roomHash.test(location.hash)) location.reload();
+});
 for (const dialog of document.querySelectorAll("dialog")) {
   // Keep text editing and keyboard navigation out of Playlet.
   dialog.onkeydown = dialog.onkeyup = event => event.stopPropagation();
@@ -34,16 +38,13 @@ function multiplayer(game) {
       field.reportValidity();
       return;
     }
-    if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
-      history.replaceState(null, "", url);
-      location.reload();
-    } else location.assign(url);
+    location.assign(url);
   };
 }
 try {
   let game = null;
   if (!room) watchPads((...words) => game?.tell(...words));
-  game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
+  game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
   canvas.focus();

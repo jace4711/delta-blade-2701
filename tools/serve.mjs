@@ -14,7 +14,11 @@ export function serve(folder, port, address = "127.0.0.1") {
       if (path !== base && !path.startsWith(base.endsWith(sep) ? base : base + sep)) throw new Error("outside");
       if ((await stat(path)).isDirectory()) path = join(path, "index.html");
       const data = await readFile(path);
-      response.writeHead(200, { "content-type": TYPES[extname(path)] ?? "application/octet-stream", "cache-control": "no-cache" });
+      const extension = extname(path);
+      response.writeHead(200, {
+        "content-type": TYPES[extension] ?? "application/octet-stream",
+        "cache-control": extension === ".html" ? "no-store" : "no-cache",
+      });
       response.end(data);
     } catch {
       response.writeHead(404, { "content-type": "text/plain" });
