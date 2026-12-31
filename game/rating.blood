@@ -18,6 +18,9 @@ const HISTORY: u64 = 60
 pub struct Rating {
     pub wins: i32 = 0
     pub losses: i32 = 0
+    /// Rounds of the matches that counted.
+    pub rounds_won: i32 = 0
+    pub rounds_lost: i32 = 0
     /// The newest is the last. Everybody begins as strong as Medium.
     pub past: Vec<i32> = [1266]
 }
@@ -32,19 +35,26 @@ fn tenths(v: i32) -> i32 {
 fn percent(t: i32) -> str { "${t / 10}.${t.abs() % 10}%" }
 
 fn Rating.to_text(r: Rating) -> str {
-    let out: Vec<str> = ["${r.wins}", "${r.losses}"]
+    let out: Vec<str> = ["r", "${r.rounds_won}", "${r.rounds_lost}", "${r.wins}", "${r.losses}"]
     for v in r.past { out.push("$v") }
     std.text.join(out, ",")
 }
 
+/// Until rounds were counted there was no "r" with their two numbers in front.
 fn Rating.from_text(text: str) -> Rating {
     let n: Vec<i32> = []
-    for part in text.split(",") {
+    if !text.starts_with("r,") {
+        n.push(0)
+        n.push(0)
+    }
+    let parts = text.split(",")
+    let rounds = parts[0] == "r"
+    for part in if rounds { parts[1..parts.len()].to_vec() } else { parts } {
         if part.len() == 0 || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Rating {} }
         n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Rating {} }).to_i32())
     }
-    if n.len() < 3 || n.len() > HISTORY + 2 { return Rating {} }
-    Rating { wins: n[0], losses: n[1], past: n[2..n.len()].to_vec() }
+    if n.len() < 5 || n.len() > HISTORY + 4 { return Rating {} }
+    Rating { rounds_won: n[0], rounds_lost: n[1], wins: n[2], losses: n[3], past: n[4..n.len()].to_vec() }
 }
 
 /// How many of 100 matches somebody wins against an opponent who is `lead` stronger.
@@ -107,6 +117,10 @@ fn Game.rate(mut g: Game) -> bool {
         if won || n.second != 0 || n.winner == i.to_i32() { sum += g.strength(i) }
     }
     if many == 0 { return false }
+    // A deathmatch has only one round.
+    let (rounds, lost) = if n.respawn { (if won { 1i32 } else { 0 }, if won { 0i32 } else { 1 }) } else { (n.robots[me].wins, std.num.max(n.round - n.robots[me].wins, 0)) }
+    g.rating.rounds_won = std.num.min(g.rating.rounds_won + rounds, 65535)
+    g.rating.rounds_lost = std.num.min(g.rating.rounds_lost + lost, 65535)
     let strength = if won || n.second != 0 { sum / many } else { sum }
     let before = g.rating.now()
     g.rating.count(won, strength, if n.second != 0 { 1 } else { many })
@@ -122,13 +136,17 @@ fn Game.strength(g: Game, i: u64) -> i32 {
 
 fn Game.whose(g: Game) -> str { if g.settings.dev { "${g.settings.user()}'S" } else { "YOUR" } }
 
+/// Matches and rounds, won and lost.
+fn Rating.record(r: Rating) -> str { "MATCHES ${r.wins} WON, ${r.losses} LOST   ROUNDS ${r.rounds_won} WON, ${r.rounds_lost} LOST" }
+
 fn Game.draw_rating(mut g: Game) {
     if g.rated == 0 { return }
     let r = g.rating
     let now = tenths(r.now())
     let by = now - tenths(r.past[r.past.len() - 2])
     let change = if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
-    g.pen.mid("${g.whose()} SKILL ${percent(now)} ($change)", 330.0, 622.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
+    g.pen.mid("${g.whose()} SKILL ${percent(now)} ($change)", 330.0, 616.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
+    g.pen.mid(r.record(), 330.0, 640.0, 1.0, INK, 1.0)
     let least = r.past.fold(r.now()) { a, b => std.num.min(a, b) }
     let most = r.past.fold(r.now()) { a, b => std.num.max(a, b) }
     let high = std.num.max(most - least, 40).to_f32()
@@ -155,6 +173,12 @@ test "the rating goes up with a win and down with a loss, and more against someb
     for i in 0..200u64 { even.count(i % 2 == 0, begin, 1) }
     assert even.past.len() == HISTORY
     let back = Rating.from_text(even.to_text())
+    even.rounds_won = 12
+    even.rounds_lost = 7
+    let rounds = Rating.from_text(even.to_text())
+    assert rounds.rounds_won == 12 && rounds.rounds_lost == 7 && rounds.wins == 101
+    let old = Rating.from_text("4,1,1300,1400")
+    assert old.wins == 4 && old.losses == 1 && old.rounds_won == 0 && old.now() == 1400
     assert back.now() == even.now() && back.wins == 101 && back.losses == 100 && back.past.len() == HISTORY
     for text in ["", "1,2", "a,1,1000", "1,2,", "1,2,99999"] { assert Rating.from_text(text).now() == begin }
 }

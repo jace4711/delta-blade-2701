@@ -259,7 +259,7 @@ fn Game.draw_title(mut g: Game) {
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
     g.lines(["PLAY", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS", "CAMPAIGN"], TITLE_LAYOUT)
-    if g.rating.wins + g.rating.losses > 0 { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.wins} WON, ${g.rating.losses} LOST", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
+    if g.rating.wins + g.rating.losses > 0 { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.record()}", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
     g.foot("SPACE / START: VS CPU     ENTER / A / CLICK: SET UP     ARROWS / STICK / MOUSE: CHOOSE")
 }
 

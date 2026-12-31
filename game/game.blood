@@ -789,7 +789,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     } else if g.line == MOVE_LINE && n.ok {
         // The page shows it, and takes one from another browser.
         g.say(OK_SOUND)
-        if !g.guest { stage.saves.push(("skill", "${g.settings.rating_key()},${g.rating.wins},${g.rating.losses},${g.rating.now()}")) }
+        if !g.guest { stage.saves.push(("skill", "${g.settings.rating_key()},${g.rating.wins},${g.rating.losses},${g.rating.now()},${g.rating.rounds_won},${g.rating.rounds_lost}")) }
     } else if g.line == 7 && n.ok {
         g.say(OK_SOUND)
         let (dev, rodman) = (g.settings.dev, g.settings.rodman)
