@@ -39,37 +39,61 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     t.after(() => guestSocket.close());
     await once(guestSocket, "open");
   }
-  await friend.goto(await player.run(field));
-  await waitFor(friend, 'document.querySelector("#players div:first-of-type span").textContent', "Connected");
-  await waitFor(friend, 'document.querySelector(".mine b")?.textContent', "P8");
+  await friend.goto(url);
+  async function tap(code) {
+    await friend.key(code, true);
+    await friend.run("game.frame(1 / 60)");
+    await friend.key(code, false);
+    await friend.run("game.frame(1 / 60)");
+  }
+  await tap("ArrowDown");
+  await tap("Enter");
+  const menu = 'document.querySelector("#multiplayer").open';
+  await waitFor(friend, menu, true);
+  await tap("Escape");
+  await waitFor(friend, menu, false);
+  await friend.run("new Promise(resolve => requestAnimationFrame(() => resolve(true)))");
+  await tap("Enter");
+  await waitFor(friend, menu, true);
+  await friend.send("Input.insertText", { text: "https://example.org/" });
+  const join = 'document.querySelector("#multiplayer .primary").click()';
+  await friend.run(join);
+  assert.equal(await friend.run('document.querySelector("#link").validity.customError'), true);
+  await friend.run('document.querySelector("#link").select()');
+  await friend.send("Input.insertText", { text: await player.run(field) });
+  await friend.run(join);
+  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected")', true);
+  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P8 Violet: You")', true);
   await waitFor(player, 'document.querySelector("#proceed").disabled', false);
   mkdirSync("build/pictures", { recursive: true });
   await player.shot("build/pictures/friend-lobby.png");
   await player.run('document.querySelector("#proceed").click()');
-  async function tap(page, code) {
+  async function press(page, code) {
     await page.key(code, true);
     await page.key(code, false);
   }
   const state = "document.querySelector('canvas').netState";
   const both = expected => Promise.all([player, friend].map(page => waitFor(page, state, expected)));
   await both("pick,00,10,20,30,40,50,60,70");
-  await Promise.all([tap(player, "KeyA"), tap(friend, "ArrowRight")]);
+  await Promise.all([press(player, "KeyA"), press(friend, "ArrowRight")]);
   await both("pick,70,10,20,30,40,50,60,00");
-  await tap(friend, "KeyK");
-  await both("pick,70,10,20,30,40,50,60,01");
+  await press(friend, "ArrowUp");
+  await both("pick,70,10,20,30,40,50,60,80");
+  await press(friend, "KeyK");
+  await both("pick,70,10,20,30,40,50,60,81");
   await player.shot("build/pictures/choose-fighters.png");
-  await tap(player, "Enter");
-  await both("pick,71,10,20,30,40,50,60,01");
+  await press(player, "Enter");
+  await both("pick,71,10,20,30,40,50,60,81");
   for (const socket of guests) socket.send("[1,32]");
-  await both("arena,7,71,11,21,31,41,51,61,01");
-  await tap(player, "Escape");
-  await both("pick,70,10,20,30,40,50,60,00");
+  await both("arena,7,71,11,21,31,41,51,61,81");
+  await press(player, "Escape");
+  await both("pick,70,10,20,30,40,50,60,80");
   for (const socket of guests) socket.send("[2,0]");
-  await Promise.all([tap(player, "Enter"), tap(friend, "KeyK")]);
-  await both("pick,71,10,20,30,40,50,60,01");
+  await Promise.all([press(player, "Enter"), press(friend, "KeyK")]);
+  await both("pick,71,10,20,30,40,50,60,81");
   for (const socket of guests) socket.send("[3,32]");
-  await both("arena,7,71,11,21,31,41,51,61,01");
-  await tap(player, "Enter");
+  await both("arena,7,71,11,21,31,41,51,61,81");
+  await press(player, "Enter");
   for (const page of [player, friend]) {
     await waitFor(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 180', true);
     assert.deepEqual(page.errors, []);

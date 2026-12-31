@@ -8,55 +8,51 @@
   html, body { margin: 0; height: 100%; background: #0b0d16; color: #cfd8ff; font: 16px/1.5 ui-monospace, Consolas, monospace; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
-  #lobby { box-sizing: border-box; width: min(94vw, 520px); padding: clamp(14px, 3vw, 32px); background: #0d0f1cf5; color: #e6ecff; border: 1px solid #66304b; border-block: 3px solid #d0143c; text-align: center; box-shadow: 0 14px 0 #050713a8; }
-  #lobby::backdrop { background: #05071422; }
-  #lobby small { display: block; color: #ffe27a; letter-spacing: .24em; text-transform: uppercase; font-weight: bold; }
-  #lobby h1 { margin: 8px 0 24px; font: 900 clamp(24px,4vw,40px)/1.2 ui-monospace, monospace; text-transform: uppercase; letter-spacing: -.05em; background: linear-gradient(90deg, transparent, #bb123a, transparent); text-shadow: -2px 0 #38b6ff, 2px 0 #ff3b46; }
-  #players:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 13px; }
-  #players .mine { outline: 2px solid #ffe27a; }
-  #players div { flex: 1; background: #181b31; padding: 6px 2px; border-top: 3px solid #ffe27a; }
-  #players b, #players span { display: block; }
-  #players b { text-transform: uppercase; }
-  #players span { color: #91edb3; font-size: 12px; }
-  #players .waiting { border-top: 3px dashed #8088a6; }
-  #players .waiting span, #controls { color: #b9c3e0; }
-  #lobby p { font-size: 14px; }
-  #lobby button, #lobby input, #lobby select { font: inherit; box-sizing: border-box; min-height: 44px; border: 1px solid #616a8e; padding: 8px 12px; }
-  #lobby button { background: #282d4b; color: white; font-weight: bold; cursor: pointer; }
-  #lobby select { width: 100%; margin-bottom: 8px; background: #171b31; color: white; }
-  #invite:not([hidden]) { display: flex; margin-bottom: 16px; }
-  #invite input { flex: 1; min-width: 0; background: #090b15; color: #e6ecff; font-size: 13px; }
-  #lobby #proceed { width: 100%; color: #121321; background: #ffe27a; border-color: #fff0b3; text-transform: uppercase; }
-  #lobby #proceed:disabled { background: #34394f; color: #d4def8; border-color: #454b68; cursor: default; }
-  #lobby button:enabled:hover { filter: brightness(1.15); }
-  #lobby :focus-visible { outline: 3px solid white; outline-offset: 3px; }
-  #controls { margin-bottom: 0; }
-  @media (min-aspect-ratio: 3/2) and (max-width: 900px) {
-    #lobby { width: max(340px, 54vw); }
-  }
-  @media (max-height: 480px) {
-    #lobby { padding: 8px 12px; max-height: 98vh; }
-    #lobby h1 { margin: 2px 0 8px; }
-    #players div { padding: 3px; }
-    #lobby p { font-size: 12px; margin: 6px 0; }
-    #invite:not([hidden]) { margin-bottom: 6px; }
-    #lobby button, #lobby input, #lobby select { padding: 5px 8px; }
+  dialog { position: fixed; inset: calc(50% + min(5vw, 8.89vh)) 0 0; margin: 0 auto; width: min(820px, 94vw); max-height: calc(50% - min(5vw, 8.89vh)); border: 0; padding: 0; background: transparent; color: #e6ecff; text-align: center; font-size: clamp(13px, 1.35vw, 18px); }
+  dialog::backdrop { background: transparent; }
+  dialog p { margin: .5em 0; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #notice, label { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
+  .row:not([hidden]) { display: flex; justify-content: center; gap: 10px; margin: 6px; }
+  button, input, select { font: inherit; box-sizing: border-box; min-height: 44px; border: 2px solid #405078; padding: 6px 12px; color: #e6ecff; background: #10162a; }
+  button { text-transform: uppercase; font-weight: bold; letter-spacing: .06em; cursor: pointer; }
+  input { flex: 1; min-width: 0; background: #090e20; font-size: .9em; }
+  button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
+  button:disabled { opacity: .55; cursor: default; }
+  #notice:focus { outline: none; }
+  #lobby.offline::backdrop { background: #070a16da; }
+  :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
+  #controls, .hint { color: #b9c3e5; font-size: .9em; }
+  @media (max-height: 550px), (max-width: 580px) {
+    dialog { font-size: 13px; }
+    dialog p, #notice, label { margin: 2px 0; }
+    button, input, select { padding: 4px 6px; min-height: 32px; }
+    .row:not([hidden]) { gap: 6px; margin: 4px; }
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
 <p id="word" role="status">Loading ...</p>
-<dialog id="lobby" aria-labelledby="lobby-title" aria-describedby="notice">
-  <small>{{TITLE}}</small>
-  <h1 id="lobby-title">Friend lobby</h1>
-  <div id="players">
-    <template><div><b></b><span></span></div></template>
-  </div>
-  <p id="notice" role="status"></p>
-  <div id="invite" hidden>
+<dialog id="multiplayer" aria-label="Multiplayer">
+  <form>
+    <label for="link">Enter a multiplayer link</label>
+    <div class="row">
+      <input id="link" type="url" placeholder="Paste a guest or host link" required autofocus autocomplete="off" spellcheck="false">
+      <button class="primary">Join lobby</button>
+    </div>
+    <p class="hint">Hosting? Use the private host link from the LAN or internet server.</p>
+    <button type="button" class="back">Back</button>
+  </form>
+</dialog>
+<dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
+  <div id="players" class="sr" aria-live="polite"></div>
+  <p id="notice" role="status" autofocus tabindex="-1"></p>
+  <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
-  <button id="proceed" type="button" disabled>Choose fighters</button>
+  <div class="row">
+    <button type="button" class="back">Leave lobby</button>
+    <button id="proceed" class="primary" type="button" disabled>Choose fighters</button>
+  </div>
   <p id="controls"></p>
 </dialog>
 <script type="module" src="./main.js"></script>
-</html>

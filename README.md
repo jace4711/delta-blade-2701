@@ -36,6 +36,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, each player presses Attack on the arena screen to switch their own fighter.
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
@@ -72,8 +73,9 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
 3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
-   The host uses A/D and Enter. Guests use Left/Right and K. Press the same
-   confirmation key again to unlock. Reserved fighters are skipped.
+   The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
+   Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
+   Press the same confirmation key again to unlock. Reserved colors are skipped.
 4. When everyone is ready, the host chooses an arena and presses Enter to fight
    or Escape to return to fighter selection.
 

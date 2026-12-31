@@ -1,29 +1,45 @@
 ---
 type: "Reference"
 title: "Build, play and test Delta Blade 2701"
+description: "Build the browser game, invite players through the Multiplayer menu and verify changes."
+tags: [game, multiplayer, testing]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:16:17.115Z
+    at: 2026-12-31T05:40:39.305Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-8c4945d690283acdcbf4c382
+    resource: repo://game/screens.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-23775c3de52f3ab95a13cb8b
     resource: repo://README.md
-generated: { by: "codex", at: "2026-12-31T05:16:17.115Z" }
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
+  - id: openwiki-source-6bd55789d9525d96ad868f5f
+    resource: repo://web/main.js
+generated: { by: "codex", at: "2026-12-31T05:40:39.305Z" }
 ---
 
 # Build, play and test Delta Blade 2701
 
 ## Run locally
 
-Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix develop`. Run `npm run build` from the repository root, then `npm start` and open the printed URL. Rebuild after editing source or assets. The build replaces `build/web/`.
+Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix develop`. From the repository root, run `npm ci --ignore-scripts` followed by `npm run build`, then `npm start` and open the printed URL. Rebuild after editing source or assets. The build replaces `build/web/`.
 
 ## Play on a trusted LAN
 
-After building, run `npm run lan`. Keep the host tab visible and share only the guest link for the network you both use. The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-a-friend-over-the-internet).
+After building, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
+
+Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your fighter with **You**. Wait for everyone before choosing **Choose arena**. That locks the roster.
+
+The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-friends-over-the-internet).
+
+## Choose a fighter
+
+On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin and Oni. Online, press Attack on the arena screen to switch your own fighter.
 
 ## Find the right code
 

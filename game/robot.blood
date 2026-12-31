@@ -8,6 +8,7 @@ pub struct Pose {
     pub y: f32 = 0.0
     pub side: f32 = 1.0
     pub look: u8 = 0
+    pub oni: bool = false
     /// Seconds, for whatever goes on by itself.
     pub time: f32 = 0.0
     pub scale: f32 = 1.0
@@ -130,7 +131,7 @@ fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f
 }
 
 pub fn Pose.draw(p: Pose, mut pen: Pen) {
-    let i = std.num.min(p.look, LOOKS - 1).to_u64()
+    let i = sprite_index(p.look, p.oni)
     let hip = 23.0 + p.low * 9.0 - p.bob
     let (c, s) = (cos(p.lean), sin(p.lean))
     if p.jet {
@@ -151,18 +152,19 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     let near_floor = 48.0 - (-p.lift).max(0.0) * 6.0
     let far_bend = far * 0.85 - 0.55 * p.low + 0.7 * p.air
     let near_bend = near * 0.6 + 0.45 * p.low
-    p.part(mut pen, pen.art.boots[i], 20.0 - sin(far) * 7.0 - sin(far_bend) * 12.0, far_floor, far_bend, 0.0, -7.0, 1.0)
-    p.part(mut pen, pen.art.knees[i], 20.0, knee_y, far, 3.0, 4.0, 1.0)
-    p.part(mut pen, pen.art.shins[i], 13.0 - sin(near) * 8.0 - sin(near_bend) * 13.0, near_floor, near_bend, 0.0, -7.0, 1.0)
-    p.part(mut pen, pen.art.legs[i], 13.0, hip + 4.0, near, 0.0, 3.5, 1.0)
+    p.part(mut pen, pen.art.boots[i], 20.0 - sin(far) * 7.0 - sin(far_bend) * 12.0, far_floor, far_bend, 0.0, if p.oni { -9.0 } else { -7.0 }, 1.0)
+    p.part(mut pen, pen.art.knees[i], 20.0, knee_y, far, 3.0, if p.oni { 1.5 } else { 4.0 }, 1.0)
+    p.part(mut pen, pen.art.shins[i], 13.0 - sin(near) * 8.0 - sin(near_bend) * 13.0, near_floor, near_bend, 0.0, if p.oni { -9.0 } else { -7.0 }, 1.0)
+    p.part(mut pen, pen.art.legs[i], 13.0, hip + 4.0, near, 0.0, if p.oni { 1.5 } else { 3.5 }, 1.0)
     let ax = 16.0 + 8.0 * (c + s)
     let ay = hip + 8.0 * (s - c)
-    p.part(mut pen, pen.art.far_arms[i], ax, ay, p.arm, 5.5, 6.5, 1.0)
-    p.part(mut pen, pen.art.torsos[i], 16.0, hip, p.lean, -2.0, -5.0, 1.0)
-    p.part(mut pen, pen.art.sashes[i], 10.0, hip - 1.0, 0.1 * sin(p.time * 6.0) + 0.36 * p.stride + p.low * 0.6, 0.0, 5.0, 1.0)
+    p.part(mut pen, pen.art.far_arms[i], ax, ay, p.arm, 5.5, if p.oni { 5.5 } else { 6.5 }, 1.0)
+    p.part(mut pen, pen.art.torsos[i], 16.0, hip, p.lean, if p.oni { 0.0 } else { -2.0 }, -5.0, 1.0)
+    p.part(mut pen, pen.art.sashes[i], if p.oni { 16.0 } else { 10.0 }, hip - 1.0, 0.1 * sin(p.time * 6.0) + 0.36 * p.stride + p.low * 0.6, 0.0, 5.0, 1.0)
     p.part(mut pen, pen.art.emblems[i], 16.0, hip, p.lean, 0.0, -6.0, 0.9)
-    p.part(mut pen, pen.art.heads[i], 16.0 + 4.0 * c + 10.0 * s, hip + 4.0 * s - 10.0 * c, p.lean * 0.45, 0.0, -6.5, 1.0)
-    p.part(mut pen, pen.art.arms[i], 16.0 - 5.0 * c + 8.0 * s, hip - 5.0 * s - 8.0 * c, p.back, -5.0, 7.0, 1.0)
+    let neck = if p.oni { 12.0f32 } else { 10.0 }
+    p.part(mut pen, pen.art.heads[i], 16.0 + 4.0 * c + neck * s, hip + 4.0 * s - neck * c, p.lean * 0.45, 0.0, if p.oni { -5.0 } else { -6.5 }, 1.0)
+    p.part(mut pen, pen.art.arms[i], 16.0 - 5.0 * c + 8.0 * s, hip - 5.0 * s - 8.0 * c, p.back, -5.0, if p.oni { 5.0 } else { 7.0 }, 1.0)
     if p.armed {
         let (u, v) = (cos(p.arm), sin(p.arm))
         p.part(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5, -0.5, 1.0)

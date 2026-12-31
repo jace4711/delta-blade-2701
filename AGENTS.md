@@ -55,6 +55,15 @@ Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
 Use the same format for PR titles. Describe the behavior change, list checks
 run, link relevant issues, and include a screenshot for visible changes.
 
+## Maintaining OpenWiki
+
+This repository uses the contributor's current agent for wiki updates. The
+schedule mentioned in the generated block below does not apply here.
+When a change affects documented behavior, use the [OpenWiki skill](.agents/skills/openwiki/SKILL.md)
+in update mode after committing the source changes. Review and commit any
+wiki changes on the same branch. If OpenWiki MCP is unavailable, report the
+pending refresh. Do not configure provider keys or run initialization again.
+
 <!-- OPENWIKI:START -->
 
 ## OpenWiki

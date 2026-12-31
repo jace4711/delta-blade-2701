@@ -111,6 +111,12 @@ fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if g.seats[i].who != .Human { continue }
         let pressed = masks[i] & (g.previous[i] ^ masks[i])
+        g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
+        let change = if i == 0 { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
+        if change && !g.seats[i].locked {
+            g.seats[i].oni = !g.seats[i].oni
+            g.say(MOVE_SOUND)
+        }
         let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
         let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
         let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
