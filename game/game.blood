@@ -202,6 +202,7 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
+    if !g.online() && !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
@@ -376,6 +377,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
         }
     }
     if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
+    if g.taken_seats() >= 2 { g.note = "" }
     if back {
         g.say(NO_SOUND)
         g.go(.Title)
@@ -444,7 +446,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if set < 2 {
             for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
             // The browser wants these for itself.
-            if std.slice.find_index([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) is .Some(_) {
+            if std.slice.any([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) {
                 g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
                 g.say(NO_SOUND)
                 return
@@ -642,4 +644,27 @@ test "confirmed attack switches only the online fighter who pressed it" {
     input.pad.press(38)
     g.select_online(input)
     assert g.seats[0].oni && !g.seats[7].oni
+}
+
+test "mouse selects a scaled menu row once and leaves keyboard navigation alone" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    stage.width = 640.0
+    stage.height = 480.0
+    stage.input.mouse_x = 320.0
+    stage.input.mouse_y = 338.0
+    stage.input.mouse_moved = true
+    g.press(mut stage)
+    assert g.line == 3 && g.screen == .Title
+    stage.input.next_frame()
+    stage.input.keys.press(playlet.key.UP)
+    g.press(mut stage)
+    assert g.line == 2
+    stage.input.next_frame()
+    stage.input.mouse.press(0)
+    g.press(mut stage)
+    assert g.screen == .Options
+    stage.input.next_frame()
+    g.press(mut stage)
+    assert g.line == 0
 }
