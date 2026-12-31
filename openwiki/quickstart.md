@@ -43,10 +43,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T05:56:07.030Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
+    at: 2026-12-31T05:56:07.030Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -56,6 +56,8 @@ verified:
 ## Run locally
 
 Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix develop`. From the repository root, run `npm ci --ignore-scripts` followed by `npm run build`, then `npm start` and open the printed URL. Rebuild after editing source or assets. The build replaces `build/web/`.
+
+In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start. Online matches keep their existing host controls.
 
 ## Play on a trusted LAN
 
@@ -79,6 +81,8 @@ Start in `sim/` for the rules, including `sim/tuning.blood` for movement and com
 
 ## Verify changes
 
-Run `npm test` for LAN and Blood tests. For simulation changes, `npm run matches` checks headless bot matches for stalls and replay differences. For browser changes, rebuild before running `npm run test:browser` and inspect the screenshots in `build/pictures/`.
+Agents run focused checks only. For mouse navigation, run `node tools/test.mjs -k "mouse selects"`, rebuild and check the affected controls in a browser.
+
+For a full manual verification, run `npm test` for LAN and Blood tests. For simulation changes, `npm run matches` checks headless bot matches for stalls and replay differences. For browser changes, rebuild before running `npm run test:browser` and inspect the screenshots in `build/pictures/`.
 
 To reproduce the guest-link check from CI, run `node tools/guest-browser.mjs` after building. It checks that a guest can join a host in Chrome using only the link.
