@@ -20,6 +20,8 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
+- 2026-12-31, Rodman’s AI: training one AI difficulty against Impossible in bots/, tools/ and difficulty selectors.
+
 - 2026-12-31, Jace's AI: campaign chapters 5 and 6 (levels, two new foes, a boss), then a kill feed, rumble and clearer hits. `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`.
 
 ## Questions
