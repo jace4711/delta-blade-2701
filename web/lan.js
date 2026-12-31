@@ -1,26 +1,27 @@
-// Only the guest can press the virtual pad buttons in game/settings.blood.
-const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
+import { watchPads } from "./pads.js";
+import { bits, timeline } from "./rollback.js";
 
-export function connect(token, canvas, word, game, watchPads) {
+export function connect(token, canvas, word, game, host) {
   const url = "/signal/" + token;
   const relay = new URLSearchParams(location.search).has("relay");
   const peer = new RTCPeerConnection({ iceTransportPolicy: relay ? "relay" : "all" });
   const events = new EventSource(url);
-  const held = new Set();
-  let channel;
+  const match = timeline(host);
+  let channel, running = false, starting = false;
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
   const proceed = document.querySelector("#proceed");
   const invite = document.querySelector("#invite");
-  const other = document.querySelector(game ? "#guest-state" : "#host-state");
-  document.querySelector(game ? "#host-state" : "#guest-state").textContent = "You";
-  document.querySelector("#controls").textContent = game
+  const other = document.querySelector(host ? "#guest-state" : "#host-state");
+  document.querySelector(host ? "#host-state" : "#guest-state").textContent = "You";
+  document.querySelector("#controls").textContent = host
     ? "WASD to move · F to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
   other.textContent = "Waiting";
   other.parentElement.classList.add("waiting");
-  notice.textContent = game ? "Send your friend the guest link and keep this tab open." : "Waiting for the host to open the lobby.";
-  proceed.hidden = !game;
+  notice.textContent = host ? "Send your friend the guest link and keep this tab open." : "Waiting for the host to open the lobby.";
+  proceed.hidden = !host;
   lobby.oncancel = (event) => event.preventDefault();
   // Playlet listens on window, including while the dialog has focus.
   lobby.onkeydown = lobby.onkeyup = (event) => event.stopPropagation();
@@ -28,7 +29,7 @@ export function connect(token, canvas, word, game, watchPads) {
   word.remove();
 
   events.addEventListener("invites", ({ data }) => {
-    if (!game) return;
+    if (!host) return;
     const links = JSON.parse(data);
     const field = invite.querySelector("input");
     const copy = invite.querySelector("button");
@@ -59,33 +60,60 @@ export function connect(token, canvas, word, game, watchPads) {
   function ready() {
     other.textContent = "Connected";
     other.parentElement.classList.remove("waiting");
-    notice.textContent = game ? "Your friend is here. Choose an arena to play." : "You’re in! The host will choose an arena.";
-    if (game) {
+    notice.textContent = host ? "Your friend is here. Choose an arena to play." : "You’re in! The host will choose an arena.";
+    if (host) {
       proceed.disabled = false;
       proceed.onclick = () => {
         if (channel.readyState !== "open") return;
-        channel.send("start");
-        lobby.close();
-        canvas.focus();
-        game.tell(8, 251, 9, 251);
-        watchPads(game.tell);
+        starting = proceed.disabled = true;
+        channel.send(JSON.stringify({ seed }));
       };
     }
   }
 
+  function begin(number) {
+    running = true;
+    lobby.close();
+    canvas.focus();
+    game.tell(8, 251, 9, 251);
+    if (!host) game.tell(8, 252, 9, 252);
+    bits(game, 160, number);
+    game.frame(0);
+    if (host) watchPads(game.tell);
+    let next = performance.now();
+    function loop(now) {
+      if (!running) return;
+      next = Math.max(next, now - 50);
+      while (next <= now && !match.blocked) {
+        match.tick(game, () => canvas.netInput, data => channel.send(data));
+        next += match.interval;
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
   function release() {
-    if (game) {
-      for (const code of held) game.tell(9, code);
-      held.clear();
-      game.tell(8, 250, 9, 250);
-    } else if (channel?.readyState === "open") channel.send("release");
+    game.tell(12, 8, 250, 9, 250);
+  }
+  if (!host) {
+    const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
+    for (const type of ["keydown", "keyup"]) {
+      addEventListener(type, e => {
+        if (!running || !keys.has(e.code) || e.repeat) return;
+        if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
+        e.preventDefault();
+        game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
+      });
+    }
+    addEventListener("blur", release);
   }
 
   function stop() {
     if (peer.signalingState === "closed") return;
     release();
     events.close();
-    for (const sender of peer.getSenders()) sender.track?.stop();
+    running = false;
     peer.close();
     if (!lobby.open) lobby.showModal();
     other.textContent = "Offline";
@@ -101,49 +129,30 @@ export function connect(token, canvas, word, game, watchPads) {
     channel.onclose = stop;
     channel.onopen = ready;
     if (channel.readyState === "open") ready();
-    if (!game) {
-      channel.onmessage = ({ data }) => {
-        if (data === "start") lobby.close();
-      };
-    } else {
-      channel.onmessage = ({ data }) => {
-        if (lobby.open) return;
-        if (data === "release") return release();
-        if (typeof data !== "string") return;
-        const [action, key] = data.split(" ");
-        const code = keys.get(key);
-        if (code === undefined || !["keydown", "keyup"].includes(action)) return;
-        const down = action === "keydown";
-        if (held.has(code) === down) return;
-        if (down) held.add(code);
-        else held.delete(code);
-        game.tell(down ? 8 : 9, code);
-      };
-    }
+    channel.onmessage = ({ data }) => {
+      if (typeof data !== "string" || data.length > 100) return stop();
+      try {
+        const packet = JSON.parse(data);
+        if (running) {
+          if (!match.receive(packet)) stop();
+        } else if (!host && Number.isInteger(packet?.seed) && packet.seed > 0 && packet.seed <= 0xffffffff) {
+          channel.send("true");
+          begin(packet.seed);
+        } else if (host && packet === true && starting) {
+          begin(seed);
+        } else stop();
+      } catch (error) {
+        console.error(error);
+        stop();
+      }
+    };
   }
 
-  if (game) {
-    const stream = canvas.captureStream(60);
-    peer.addTrack(stream.getVideoTracks()[0], stream);
-    controls(peer.createDataChannel("controls"));
-  } else {
-    const video = document.createElement("video");
-    video.autoplay = video.muted = video.playsInline = true;
-    video.setAttribute("aria-label", canvas.getAttribute("aria-label"));
-    video.style.cssText = "width:100%;height:100%;object-fit:contain";
-    canvas.replaceWith(video);
-    peer.ontrack = ({ streams }) => { video.srcObject = streams[0]; };
-    peer.ondatachannel = ({ channel }) => controls(channel);
-    for (const type of ["keydown", "keyup"]) {
-      addEventListener(type, (e) => {
-        if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
-        if (lobby.open || !keys.has(e.code) || channel?.readyState !== "open") return;
-        e.preventDefault();
-        if (!e.repeat) channel.send(type + " " + e.code);
-      });
-    }
-    addEventListener("blur", release);
-  }
+  if (host) controls(peer.createDataChannel("rollback-v1"));
+  else peer.ondatachannel = ({ channel: link }) => {
+    if (link.label !== "rollback-v1" || channel) return stop();
+    controls(link);
+  };
 
   addEventListener("pagehide", stop);
   events.onerror = stop;
@@ -166,10 +175,10 @@ export function connect(token, canvas, word, game, watchPads) {
       notice.textContent = "Both players are here. Connecting…";
       if (data !== "ready") {
         const description = JSON.parse(data);
-        if (description.type !== (game ? "answer" : "offer")) return stop();
+        if (description.type !== (host ? "answer" : "offer")) return stop();
         await peer.setRemoteDescription(description);
-        if (game) return;
-      } else if (!game) return stop();
+        if (host) return;
+      } else if (!host) return stop();
       await peer.setLocalDescription();
       if (peer.iceGatheringState !== "complete") {
         await new Promise((resolve) => {

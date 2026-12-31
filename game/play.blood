@@ -13,6 +13,8 @@ pub struct Play {
     pub fx: Fx
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
+    settle: [i32; 8] = [0; 8]
+    turn: [i32; 8] = [0; 8]
     rest: f64 = 0.0
     count: i32 = -1
     count_age: f32 = 99.0
@@ -78,6 +80,18 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
     m.was = m.now
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let (r, prev) = (m.now.robots[i], m.was.robots[i])
+        if r.alive && prev.alive && m.now.phase == .Fight {
+            if r.grounded && !prev.grounded { m.settle[i] = 6 }
+            if r.facing != prev.facing { m.turn[i] = 5 }
+            if m.settle[i] > 0 { m.settle[i] -= 1 }
+            if m.turn[i] > 0 { m.turn[i] -= 1 }
+        } else {
+            m.settle[i] = 0
+            m.turn[i] = 0
+        }
+    }
     m.count_age += 1.0
     if m.now.phase == .Countdown && m.was.phase != .Countdown { m.fx.sweep() }
     for e in next.events {
@@ -85,6 +99,7 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
             m.count = e.other
             m.count_age = 0.0
         }
+        if e.what == .Pickup { m.settle[e.who.to_u64()] = 8 }
         m.fx.hear(e, m.now, m.looks)
     }
     if m.now.freeze == 0 && m.now.phase != .Countdown { m.fx.follow(m.now, m.looks) }
@@ -165,6 +180,21 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     }
     if r.act == .Plunge && r.act_tick < delta_blade_2701.sim.tune.PLUNGE_WINDUP { p.spot(RING, mx, my, 86.0 - t * 9.0, 0xffffff, 0.9, 0.0, 0.88) }
     let pose = pose_of(r, m.looks[i], x, y, part - 1.0, m.time + i.to_f32())
+    if r.act == .Free {
+        if m.settle[i] > 0 && r.grounded {
+            let bend = m.settle[i].to_f32() / 8.0
+            pose.low = pose.low.max(bend)
+            pose.lean += 0.3 * bend
+            pose.arm += 0.48 * bend
+            pose.sword = -0.92 + 0.97 * bend
+        }
+        if m.turn[i] > 0 {
+            let twist = m.turn[i].to_f32() / 4.0
+            pose.lean += 0.13 * twist
+            pose.arm += 0.5 * twist
+            pose.sword = -0.92 + 0.7 * twist
+        }
+    }
     // Drawn a little larger than the box that counts, from the feet up.
     pose.scale = LARGE
     pose.x -= 16.0 * (LARGE - 1.0)
@@ -195,8 +225,7 @@ fn Play.name(m: Play, i: u64) -> str {
 
 /// Who has won how many rounds, along the upper edge.
 fn Play.score(m: Play, mut p: Pen) {
-    let many: f32 = 0.0
-    for r in m.now.robots { if r.here { many += 1.0 } }
+    let many = std.slice.to_vec(m.now.robots).filter({ r => r.here }).len().to_f32()
     let slim = many > 5.0
     let step = if slim { 156.0 } else { 224.0 }
     let w = step - 8.0

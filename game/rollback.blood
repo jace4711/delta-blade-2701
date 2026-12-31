@@ -1,0 +1,79 @@
+namespace delta_blade_2701.game
+
+// web/rollback.js packs one confirmed pair and up to twelve unconfirmed local inputs.
+fn packet(input: playlet.Input, base: u16, width: u16) -> u64 {
+    let value: u64 = 0
+    for i in 0..width {
+        if input.pad.just_pressed(base + i) { value |= 1u64 << i.to_u64() }
+    }
+    value
+}
+
+fn network_nav(input: playlet.Input) -> Nav {
+    Nav {
+        up: input.pad.just_pressed(41), down: input.pad.just_pressed(42)
+        left: input.pad.just_pressed(43), right: input.pad.just_pressed(44)
+        ok: input.pad.just_pressed(45), back: input.pad.just_pressed(46), start: input.pad.just_pressed(47)
+    }
+}
+
+// Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
+fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
+    let other = packet(input, 57, 7).to_u8()
+    for i in 0..12u16 {
+        let base = 256 + i * 8
+        let pending = input.pad.just_pressed(base + 7)
+        if !pending && input.pad.just_pressed(253) { break }
+        let own = if pending { packet(input, base, 7).to_u8() } else { current }
+        let pair: [u8; 8] = [0; 8]
+        pair[0] = if g.guest { other } else { own }
+        pair[1] = if g.guest { own } else { other }
+        g.play.now = delta_blade_2701.sim.step(g.play.now, pair).state
+        if !pending { break }
+    }
+}
+
+fn Game.sample(g: Game, input: playlet.Input) -> u64 {
+    let mask = g.settings.press(input, if g.guest { REMOTE } else { 0 }).to_u64()
+    if input.pad.just_pressed(AWAY) { mask = 128 }
+    if g.guest { return mask }
+    mask |= g.settings.goal.to_u64() << 16
+    if g.screen == .Keys { return mask }
+    let n = nav(input)
+    if n.up { mask |= 256 }
+    if n.down { mask |= 512 }
+    if n.left { mask |= 1024 }
+    if n.right { mask |= 2048 }
+    if n.ok { mask |= 4096 }
+    if n.back { mask |= 8192 }
+    if n.start { mask |= 16384 }
+    mask
+}
+
+test "late movement replaces prediction and both seats converge on the same state" {
+    let g = Game.new()
+    g.network_match()
+    g.begin()
+    for i in 0..240u64 { g.play.tick([0; 8]) }
+    let base = g.play.now
+    let input = playlet.Input.new()
+    input.pad.press(263)
+    input.pad.press(257)
+    g.predict(input, 2)
+    let predicted = g.play.now
+    g.play.now = base
+    g.play.tick([2, 1, 0, 0, 0, 0, 0, 0])
+    let confirmed = g.play.now
+    input = playlet.Input.new()
+    input.pad.press(57)
+    g.predict(input, 2)
+    let corrected = g.play.now
+    assert corrected != predicted
+    g.play.now = confirmed
+    g.guest = true
+    input = playlet.Input.new()
+    input.pad.press(58)
+    g.predict(input, 1)
+    assert g.play.now == corrected
+    assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
+}

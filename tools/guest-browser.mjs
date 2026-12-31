@@ -5,7 +5,7 @@ import { open } from "./drive.mjs";
 import { room } from "./lan.mjs";
 import { serve } from "./serve.mjs";
 
-test("the guest link works without the game runtime", async (t) => {
+test("a fresh browser joins the host using only the guest link", async (t) => {
   const host = crypto.randomUUID(), guest = crypto.randomUUID(), invites = [];
   const server = await serve("build/web", 0, "127.0.0.1", room(host, guest, undefined, invites));
   t.after(() => {
@@ -21,10 +21,13 @@ test("the guest link works without the game runtime", async (t) => {
   await player.goto(url + "#host=" + host);
   const field = 'document.querySelector("#invite input").value';
   await t.waitFor(async () => assert.equal(await player.run(field), invites[0]), { timeout: 5000 });
-  await friend.send("Network.enable");
-  await friend.send("Network.setBlockedURLs", { urls: ["*playlet.js", "*pads.js", "*game.wasm"] });
   await friend.goto(await player.run(field));
   await t.waitFor(async () => assert.equal(await friend.run('document.querySelector("#host-state").textContent'), "Connected"), { timeout: 10000 });
   await player.run('document.querySelector("#proceed").click()');
-  await t.waitFor(async () => assert.ok(await friend.run('document.querySelector("video").videoWidth')), { timeout: 5000 });
+  for (const page of [player, friend]) {
+    await t.waitFor(async () => {
+      assert.ok(await page.run('!!window.game && !document.querySelector("#lobby").open'));
+    }, { timeout: 10000 });
+    assert.deepEqual(page.errors, []);
+  }
 });
