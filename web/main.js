@@ -21,6 +21,28 @@ for (const dialog of document.querySelectorAll("dialog")) {
 function multiplayer(game) {
   const menu = document.querySelector("#multiplayer");
   const field = menu.querySelector("input");
+  if (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+    const host = menu.querySelector("#host");
+    const hint = menu.querySelector(".hint");
+    host.hidden = false;
+    hint.textContent = "Host only on a trusted network. Ctrl+C stops sharing.";
+    host.onclick = async () => {
+      host.disabled = true;
+      try {
+        const response = await fetch("/host", { method: "POST", redirect: "error" });
+        const url = response.ok && URL.parse(await response.text());
+        if (!url || url.protocol !== "http:" || url.hostname !== "127.0.0.1" ||
+            url.username || url.password || roomHash.exec(url.hash)?.[1] !== "host") {
+          throw new Error("Hosting unavailable");
+        }
+        if (menu.open) location.assign(url);
+      } catch {
+        hint.textContent = "Couldn’t host. Check your network and run npm start.";
+      } finally {
+        host.disabled = false;
+      }
+    };
+  }
   canvas.addEventListener("multiplayer", () => menu.showModal());
   menu.onclose = () => {
     game.tell(12, 8, 248, 9, 248);

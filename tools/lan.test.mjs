@@ -184,3 +184,14 @@ test("the server shows the last kill again, and two of three players can skip it
   const skipped = untilOver(attack, 0, attack);
   assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
 });
+
+test("only the local game can request the private host link", async t => {
+  const host = crypto.randomUUID();
+  const server = await room(host, crypto.randomUUID(), ["https://game.test/"], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const request = headers => fetch(origin + "/host", { method: "POST", headers });
+  assert.equal((await request({ origin: "https://game.test" })).status, 403);
+  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
+  assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
+});
