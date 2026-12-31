@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:af177c2af8b005c79774dc661f117956a1a280b3ef6979b6a15eb04c14b2ea0c",
+  "pageVersion": "sha256:f4d48017b994eb16f915527f2ae8e89f58485faa076a939a6a81f571e7134841",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -401,10 +401,34 @@
           "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
         }
       ]
+    },
+    {
+      "id": "claim_8700856d30c6476aaf015a7a83ff0172",
+      "statement": "Easy, Medium and Hard use nine signed bytes each for slash timing, spacing and defense alongside shared hazard avoidance and different reaction delays.",
+      "evidence": [
+        {
+          "resource": "repo://bots/bots.blood",
+          "version": "repo-file-v1:sha256:cbb79a5448f8388ef45679d9ae5cd95e27b5d098e1a9025e589d68e651c7fff1"
+        }
+      ]
+    },
+    {
+      "id": "claim_a51946db599546f3ba969fa7cc6bd886",
+      "statement": "The local trainer fixes slash weights, trains movement and defense in seat-swapped duels and verifies winners against embedded models on separate seeds.",
+      "evidence": [
+        {
+          "resource": "repo://headless/headless.blood",
+          "version": "repo-file-v1:sha256:b6ed6a74d44cd40d9f7d6618abf2b75a7bc844ff713f533840f65dd5146f5d00"
+        },
+        {
+          "resource": "repo://tools/train.mjs",
+          "version": "repo-file-v1:sha256:3d1693d00ed0633ed0dae634027c450c094763b6a11dc6c224431cd29ecd2b60"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:29:18.190Z"
+    "at": "2026-12-31T08:30:57.560Z"
   }
 }

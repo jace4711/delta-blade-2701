@@ -9,6 +9,8 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-9594c7c34ccbf1b197f2711d
+    resource: repo://bots/bots.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-0025c26293a652a03c445a94
@@ -23,6 +25,8 @@ sources:
     resource: repo://game/screens.blood
   - id: openwiki-source-41de62fb6b1b80dfbb4aae62
     resource: repo://game/settings.blood
+  - id: openwiki-source-ac47629f1087a6d02f6576be
+    resource: repo://headless/headless.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
@@ -49,6 +53,8 @@ sources:
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
+  - id: openwiki-source-feee9bf33b125a7ac86ddb0c
+    resource: repo://tools/train.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -61,10 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
+generated: { by: "codex", at: "2026-12-31T08:30:57.560Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:29:18.190Z
+    at: 2026-12-31T08:30:57.560Z
 ---
 
 # Delta Blade 2701
@@ -108,6 +114,10 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
+
+Easy, Medium and Hard each use nine signed bytes of weights to decide when to slash, how far to back off after attacking and how to respond to threats. Hard reacts sooner than Easy. All three keep the same rules for avoiding pits and beams.
+
+Run `node tools/train.mjs` locally to train movement and defense against other CPUs while keeping the slash weights fixed. The trainer swaps starting positions and checks the winners against the embedded models on separate seeds.
 
 Refresh the same tab to return to the current screen with your selection intact.
 Local fights resume with the same positions and score. During a replay, refresh skips
