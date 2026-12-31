@@ -7,9 +7,9 @@ namespace delta_blade_2701.game
 /// How fast it is shown: 1.0 is the speed of the fight.
 const REPLAY_SPEED: f64 = 0.7
 /// How much is shown before the kill and after it, in ticks of the fight. There are 60 in a second.
-/// Together they take 2.5 seconds at this speed.
-const REPLAY_BEFORE: u64 = 75
-const REPLAY_AFTER: u64 = 30
+/// Together they take 3.3 seconds at this speed.
+const REPLAY_BEFORE: u64 = 99
+const REPLAY_AFTER: u64 = 40
 /// It is skipped when at least this many of 100 players hold any button, for this many seconds.
 const SKIP_PERCENT: i32 = 51
 const SKIP_SECONDS: f64 = 0.4

@@ -264,7 +264,7 @@ export function connect(token, canvas, word, game, direct) {
     const now = performance.now();
     const silent = now - seenAt > 2000;
     // Longer than a replay, in which the match stands still too.
-    if (silent || now - movedAt > 4000) {
+    if (silent || now - movedAt > 4800) {
       stuck = true;
       leave.hidden = false;
       say(silent ? "The host does not answer. Waiting… Press Escape or hold Start to leave." : "The host paused the game. Press Escape or hold Start to leave.");
