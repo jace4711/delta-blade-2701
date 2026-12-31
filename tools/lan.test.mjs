@@ -443,3 +443,32 @@ test("LAN closes a flooding guest without closing the lobby", { timeout: 5000 },
   const replacement = connect("orange");
   assert.equal((await replacement.read()).id, 1);
 });
+
+test("online campaign follows host unlocks and confirmed guest movement", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const open = (40 << 16) | 4096;
+  const start = 4096;
+  const play = () => {
+    const step = match(module, 1, [0, 1], [48, 41]);
+    assert.equal(step([open, 0], 3), "levels,0,1");
+    assert.equal(step([(25 << 16) | start, 0], 3), "levels,1,1");
+    assert.match(step([(24 << 16) | start, 0], 3), /^\d+,/);
+    return step;
+  };
+  const moving = play();
+  const idle = play();
+  let a, b;
+  for (let i = 0; i < 40; i++) {
+    a = moving([0, 2], 3).split(",");
+    b = idle([0, 0], 3).split(",");
+  }
+  assert.equal(a[1], b[1]);
+  assert.ok(Number(a[2]) > Number(b[2]));
+  assert.equal(moving([0, 128], 3).split(",")[0], a[0]);
+  assert.equal(moving([(20 << 16) | start, 0], 3), "levels,0,1");
+  assert.match(moving([8192, 0], 3), /^arena,/);
+  assert.match(idle([0, null], 3), /^arena,/);
+  for (const players of [[0], [0, 1, 2]]) {
+    assert.match(match(module, 1, players)([open, 0], 3), /^arena,/);
+  }
+});
