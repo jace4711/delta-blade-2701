@@ -198,7 +198,6 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     r.before = input
     r.queued = 0
     let dir: i32 = (if held(input, RIGHT) { 1 } else { 0 }) - (if held(input, LEFT) { 1 } else { 0 })
-    let lean: i32 = (if held(input, DOWN) { 1 } else { 0 }) - (if held(input, UP) { 1 } else { 0 })
     let (mx, my) = r.middle()
 
     if live && r.guard > 0 { r.guard -= 1 }
@@ -251,14 +250,15 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
             r.guard = 0
             r.act_tick = 0
             r.act = .Throw
-            r.aim(dir, lean)
+            r.aim_x = r.facing
+            r.aim_y = 0
         }
     } else if (r.act == .Throw && r.act_tick < tune.THROW_WINDUP) || (r.act == .Star && r.act_tick < tune.STAR_WINDUP) {
         // Fingers are never quite on time: the direction can still come a moment later.
-        if dir != 0 || lean != 0 {
-            if dir != 0 { r.facing = dir }
-            // Shuriken only go to the left or to the right.
-            if r.act == .Throw { r.aim(dir, lean) } else { r.aim_x = r.facing }
+        // Swords and shuriken only go to the left or to the right.
+        if dir != 0 {
+            r.facing = dir
+            r.aim_x = dir
         }
     }
     r.want_attack = std.num.max(r.want_attack - 1, 0)
@@ -317,14 +317,6 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     }
 }
 
-/// Where a throw goes. On the ground nobody throws at their own feet, and with no direction it goes
-/// where the robot looks.
-fn Robot.aim(mut r: Robot, dir: i32, lean: i32) {
-    r.aim_x = dir
-    r.aim_y = if r.grounded && lean > 0 { 0 } else { lean }
-    if r.aim_x == 0 && r.aim_y == 0 { r.aim_x = r.facing }
-}
-
 /// Moves by the speed, first sideways and then up or down, and stops at what is solid.
 fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
     if r.vx != 0 {
@@ -365,10 +357,8 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
     let r = s.robots[i]
     if !r.alive { return }
     let (x, y) = r.middle()
-    // A slanted throw is as fast as a straight one: 181 / 256 is one over the root of two.
-    let slant = if r.aim_x != 0 && r.aim_y != 0 { 181 } else { 256 }
     if r.act == .Throw && r.act_tick == tune.THROW_WINDUP && r.armed {
-        let v = speed(tune.SWORD_SPEED) * slant / 256
+        let v = speed(tune.SWORD_SPEED)
         for k in 0..PLAYERS {
             if s.swords[k].mode != .Held || s.swords[k].owner != i.to_i32() { continue }
             s.swords[k] = Sword { mode: .Flying, owner: i.to_i32(), x, y, vx: r.aim_x * v, vy: r.aim_y * v, aim_x: r.aim_x, aim_y: r.aim_y, wait: tune.PICKUP_WAIT }

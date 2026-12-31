@@ -455,7 +455,7 @@ fn Game.draw_keys(mut g: Game) {
     g.pen.rect(540.0, 524.0, 200.0, 42.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
     g.pen.mid("DONE", WIDE / 2.0, 529.0, 2.0, if on { 0xffffff } else { DIM }, 1.0)
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 580.0, 1.0, 0xffb0a0, 1.0) }
-    g.pen.mid("THE LEFT STICK OF A GAMEPAD ALWAYS MOVES AND AIMS. START AND ESCAPE PAUSE THE FIGHT.", WIDE / 2.0, 608.0, 1.0, DIM, 1.0)
+    g.pen.mid("THE LEFT STICK OF A GAMEPAD ALWAYS MOVES. START AND ESCAPE PAUSE THE FIGHT.", WIDE / 2.0, 608.0, 1.0, DIM, 1.0)
     g.pen.mid("THREE OR MORE PLAYERS: PLEASE USE GAMEPADS. MANY KEYBOARDS MISS KEYS WHEN A LOT ARE HELD AT ONCE.", WIDE / 2.0, 632.0, 1.0, GOLD, 1.0)
     g.foot(if g.waiting { "ESCAPE: KEEP THE OLD ONE" } else { "ARROWS TO CHOOSE     ENTER, SPACE OR A TO CHANGE     ESCAPE: BACK" })
 }
@@ -533,7 +533,7 @@ fn Game.draw_help(mut g: Game) {
             0 => ("RUN AND JUMP", "${key_name(0, b[0][0])} ${key_name(0, b[0][1])} / ARROWS / STICK, JUMP: ${key_name(0, b[0][SLOT_JUMP])}", "Tap for a short hop, hold for a high jump.", "")
             1 => ("JETPACK", "HOLD JUMP IN THE AIR: ${g.settings.keys(SLOT_JUMP)}", "The yellow bar is your fuel.", "It fills up on the ground.")
             2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Two hits destroy a robot. Slashes", "that meet push both back.")
-            3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "Aim with the direction keys. Then you", "are unarmed until you touch a sword.")
+            3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "It flies left or right. Then you", "are unarmed until you touch a sword.")
             4 => ("SHURIKEN", "ATTACK OR THROW, NO SWORD", "Three in a row, left or right.", "Six hits destroy a robot.")
             5 => ("PLUNGE", "DOWN IN THE AIR", "Needs a sword. Hits whoever is below.", "If you miss, you are stuck for a moment.")
             6 => ("DEFLECT", "SLASH AT THE RIGHT MOMENT", "Knocks flying swords away", "and breaks shuriken.")

@@ -216,24 +216,20 @@ test "a slash takes as long as the tuning says" {
 
 // ---- Throwing the sword ----
 
-test "a thrown sword flies where it is aimed" {
-    let ways: [(u8, i32, i32); 5] = [(RIGHT, 1, 0), (LEFT, -1, 0), (UP, 0, -1), (UP | RIGHT, 1, -1), (0, 1, 0)]
-    for way in ways {
-        let s = fight(2)
-        put(mut s, 1, 600, FLOOR, 1)
-        put(mut s, 0, 230, 300, 1)
-        let events = play(mut s, first(THROW | way.0), tune.THROW_WINDUP + 1)
-        assert count(events, .Throw) == 1 && !s.robots[0].armed && s.swords[0].mode == .Flying
-        let w = s.swords[0]
-        assert w.aim_x == way.1 && w.aim_y == way.2
-        assert (w.vx > 0) == (way.1 > 0) && (w.vx < 0) == (way.1 < 0) && (w.vy < 0) == (way.2 < 0)
+test "a sword is only thrown to the left or to the right" {
+    let ways: [(u8, i32); 7] = [(RIGHT, 1), (LEFT, -1), (0, 1), (UP, 1), (UP | RIGHT, 1), (UP | LEFT, -1), (DOWN | LEFT, -1)]
+    for grounded in [true, false] {
+        for way in ways {
+            let s = fight(2)
+            put(mut s, 1, 600, FLOOR, 1)
+            put(mut s, 0, 230, if grounded { FLOOR } else { 250 }, 1)
+            s.robots[0].grounded = grounded
+            let events = play(mut s, first(THROW | way.0), tune.THROW_WINDUP + 1)
+            let w = s.swords[0]
+            assert count(events, .Throw) == 1 && !s.robots[0].armed && w.mode == .Flying
+            assert w.vx == way.1 * speed(tune.SWORD_SPEED) && w.vy == 0 && w.aim_x == way.1 && w.aim_y == 0
+        }
     }
-    // In the air it can also be thrown down.
-    let s = fight(2)
-    put(mut s, 0, 230, 250, 1)
-    s.robots[0].grounded = false
-    let _ = play(mut s, first(THROW | DOWN), tune.THROW_WINDUP + 1)
-    assert s.swords[0].aim_x == 0 && s.swords[0].aim_y == 1
 }
 
 test "a thrown sword is as fast as the tuning says, and destroys on contact" {
@@ -247,7 +243,7 @@ test "a thrown sword is as fast as the tuning says, and destroys on contact" {
     assert !s.robots[1].alive && s.robots[0].kills == 1 && count(events, .Death) == 1
 }
 
-test "a thrown sword sticks into walls and floors, and its thrower has none until touching one" {
+test "a thrown sword sticks into walls, and its thrower has none until touching one" {
     let s = fight(2)
     put(mut s, 1, 600, 176, 1)
     let events = play(mut s, first(THROW), 80)
@@ -257,13 +253,6 @@ test "a thrown sword sticks into walls and floors, and its thrower has none unti
     // It runs there and has its sword back.
     let more = play(mut s, first(RIGHT), 170)
     assert count(more, .Pickup) == 1 && s.robots[0].armed && s.swords[0].mode == .Held
-
-    let down = fight(2)
-    put(mut down, 0, 230, 250, 1)
-    down.robots[0].grounded = false
-    let _ = play(mut down, first(THROW | DOWN | RIGHT), 5)
-    let _ = play(mut down, NOTHING, 35)
-    assert down.swords[0].mode == .Stuck && down.swords[0].y / UNIT >= 320 && down.swords[0].y / UNIT <= 332
 }
 
 test "any unarmed robot can take any loose sword, and an armed one cannot" {
@@ -571,7 +560,10 @@ test "a plunge and a slash that hit each other in the same tick destroy both" {
 test "a sword that leaves the arena comes back to a safe spot after three seconds" {
     let s = fight(2)
     // Straight up through the open top, from where no platform is above.
-    let _ = play(mut s, first(THROW | UP), tune.THROW_WINDUP + 1)
+    let _ = play(mut s, first(THROW), tune.THROW_WINDUP + 1)
+    s.swords[0].x = s.robots[0].middle().0
+    s.swords[0].vx = 0
+    s.swords[0].vy = -speed(tune.SWORD_SPEED)
     let ticks: i32 = 0
     while s.swords[0].mode == .Flying {
         let _ = play(mut s, NOTHING, 1)

@@ -110,7 +110,7 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
-| Move and aim    | W A S D       | Arrow keys     | Left stick or D-pad |
+| Move            | W A S D       | Arrow keys     | Left stick or D-pad |
 | Jump, jetpack   | W or Space    | Up             | A                  |
 | Attack          | F             | K              | X                  |
 | Throw the sword | G             | L              | B                  |
@@ -124,7 +124,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
-- **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
+- **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 - **The last kill** of each round is shown again at 70 % speed. Hold attack or throw to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).

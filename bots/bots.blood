@@ -357,20 +357,10 @@ fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: de
         if dx.abs() < 42 && dy.abs() < 24 { return if chance(mut b.luck, k.strike) { side | ATTACK } else { 0 } }
         // From above.
         if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
-        if in_line(dx, dy) != 0 && dx.abs() + dy.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return in_line(dx, dy) | THROW }
+        if dy.abs() < 14 && dx.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return side | THROW }
         return 0
     }
     if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return side | ATTACK }
     let _ = them
-    0
-}
-
-/// The buttons that aim there, if it is about in one of the eight directions.
-fn in_line(dx: i32, dy: i32) -> u8 {
-    let side = if dx > 0 { RIGHT } else { LEFT }
-    let rise = if dy > 0 { DOWN } else { UP }
-    if dy.abs() < 14 { return side }
-    if dx.abs() < 9 { return rise }
-    if (dx.abs() - dy.abs()).abs() < 16 { return side | rise }
     0
 }
