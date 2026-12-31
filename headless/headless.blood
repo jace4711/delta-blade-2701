@@ -9,6 +9,7 @@
 /// | 5  | like 1 for two robots, with two ways to look ahead after the setup, 32 bytes each               |
 /// | 6  | plays the level `data[0]` of the campaign, for one or two (`data[1]`), with `data[2]` percent mistakes |
 /// | 7  | plays rounds for two minutes and writes how much the first bot stays in one place, see [[restless]]; `data[10]` above 0 means that the others are people who do nothing |
+/// | 8  | like 1, and the ghosts are as strong as the two bytes after the setup say, the low one first     |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -27,6 +28,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         2 => replay(setup, levels),
         3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
         5 if n == 2 && data.len() == 75 && out.len() >= 116 => watch(setup, levels, data[11..75], mut out),
+        8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
         _ => 99,
     }
 }
@@ -98,6 +100,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
     crew.candidates(candidates)
+    if candidates.len() == 2 { crew.ghost = candidates[0].to_i32() + candidates[1].to_i32() * 256 }
     if candidates.len() == 64 {
         crew.ahead(0, candidates[0..32])
         crew.ahead(1, candidates[32..64])

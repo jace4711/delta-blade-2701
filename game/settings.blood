@@ -29,7 +29,7 @@ pub struct Settings {
     pub shake: bool = true
     pub flash: bool = true
     pub stats: bool = false
-    /// Developer options: the ghosts among the bots.
+    /// Developer options: whose skill this is, and every level of the campaign.
     pub dev: bool = false
     /// Whose skill this browser counts: Jace's or Rodman's. Each has their own.
     pub rodman: bool = false

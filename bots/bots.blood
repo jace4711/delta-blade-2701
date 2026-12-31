@@ -46,17 +46,20 @@ const EXPERT: Skill = Skill { late: 10, think: 2, parry: 92, strike: 94, toss: 1
 const IMPOSSIBLE: Skill = Skill { late: 8, think: 1, parry: 100, strike: 100, toss: 0, rest: 0, wary: 95, bait: 55 }
 
 pub const LEVELS: u8 = 5
-/// With the ghosts of people, which only developers can choose. They begin as strong as Impossible, and aim for 60% of the rounds.
+/// As strong as whoever plays against it, see `ghost.blood`.
+pub const GHOST: u8 = 5
+/// The older Impossible, which does not look ahead. Nobody can choose it, but a ghost plays like it for a while.
+pub const SHARP: u8 = 6
 pub const ALL_LEVELS: u8 = 7
 /// For somebody's first match. It came last, so that the numbers of the others stay what they were.
 pub const BABY: u8 = 7
-/// All levels from weak to strong, as the menu shows them. The ghosts are the last two.
-pub const IN_ORDER: [u8; 8] = [BABY, 0, 1, 2, 3, 4, 5, 6]
+/// All levels from weak to strong, as the menu shows them, and then the ghost.
+pub const IN_ORDER: [u8; 7] = [BABY, 0, 1, 2, 3, 4, GHOST]
 const TOP: u8 = LEVELS - 1
-/// Impossible, and the ghosts that began as copies of it.
+/// Impossible, the older one, and the ghost.
 fn sharp(level: u8) -> bool { level >= TOP && level != BABY }
 fn level_index(level: u8) -> u64 { if level <= BABY { level.to_u64() } else { 2 } }
-pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST JACE", "GHOST RODMAN", "BABY"][level_index(level)].clone() }
+pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST", "GHOST", "BABY"][level_index(level)].clone() }
 fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD, EXPERT, IMPOSSIBLE, IMPOSSIBLE, IMPOSSIBLE, BABY_SKILL][level_index(level)] }
 
 /// What it does about somebody who is too close to block: get away, go for them, jump at them, or throw first.
@@ -81,7 +84,12 @@ const BORED: i32 = 900
 @derive(Copy)
 struct Brain {
     weights: [i8; 9] = [0; 9]
+    /// How it plays now. That of a ghost changes all the time.
     level: u8 = 1
+    /// The level that somebody chose for it.
+    pub chosen: u8 = 1
+    /// Ticks until a ghost chooses again how it plays.
+    turn: i32 = 0
     luck: u64 = 1
     /// Where it is going, as buttons.
     go: u8 = 0
@@ -125,6 +133,8 @@ const MEMORY: u64 = 32
 pub struct Crew {
     /// They neither learn nor hold back during the match, so that a result says how good somebody is.
     pub steady: bool = false
+    /// How strong the ghosts are, on the scale of [[RATINGS]].
+    pub ghost: i32 = 1500
     brains: [Brain; 8]
     habits: [[Habits; 8]; 8] = [[Habits {}; 8]; 8]
     past: Vec<delta_blade_2701.sim.State>
@@ -137,6 +147,7 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = level_index(levels[i]).to_u8()
+        c.brains[i].chosen = c.brains[i].level
         c.brains[i].weights = MODELS[level_index(levels[i])]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
@@ -151,7 +162,7 @@ const MODELS: [[i8; 9]; 8] = [
     [30, 14, 2, 2, 0, -4, 3, 0, 0],
     [38, 20, 4, 3, 12, 4, 8, 8, 2],
     [51, 25, 16, 7, -6, 0, 9, 8, -4],
-    // The ghosts wait for recorded matches to learn from.
+    // The ghost before it chose how to play, and the older Impossible.
     [51, 25, 16, 7, -6, 0, 9, 8, -4],
     [51, 25, 16, 7, -6, 0, 9, 8, -4],
     // Baby moves like Easy.
@@ -196,6 +207,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
     let out: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
+        if c.brains[i].chosen == GHOST { c.brains[i].haunt(c.ghost) }
         let late = std.num.min(skill(c.brains[i].level).late, c.seen - 1)
         let old = c.past[(c.seen - 1 - late) % MEMORY]
         // Opponent adjustments only apply to this decision.
@@ -283,7 +295,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let them = old.robots[target]
     if !steady && !bot[target] && late == k.late.to_i32() {
         habits[target].adapt(old, who, target, mut b.weights, mut k)
-        k.balance(old.robots[who].wins, them.wins, b.level, mut b.weights)
+        k.balance(old.robots[who].wins, them.wins, b.chosen, mut b.weights)
     }
     // It guesses that they went on a little.
     let fx = them.middle().0 / UNIT + them.vx * std.num.min(late, 10) / UNIT / 2
@@ -597,8 +609,8 @@ test "every level needs a human time to see a throw" {
     assert skill(1).late == 16 && skill(TOP).late == 8
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
-    // A ghost is as fast as Impossible, and does not play everything out, which takes long in a test.
-    let c = Crew.new([TOP + 1; 8], 17)
+    // The older Impossible is as fast as the new one, and does not play everything out, which takes long in a test.
+    let c = Crew.new([SHARP; 8], 17)
     let bots = [true, false, false, false, false, false, false, false]
     let late = skill(TOP).late
     for _ in 0..late + 2 { let _ = c.press(s, bots) }

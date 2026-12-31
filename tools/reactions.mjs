@@ -2,7 +2,7 @@
 // It plays the parts again, and for each throw it finds the next slash or jump of the closest opponent.
 import { read, rules } from "./recordings.mjs";
 
-const NAMES = ["Easy", "Medium", "Hard", "Expert", "Impossible", "Ghost Jace", "Ghost Rodman", "Baby"];
+const NAMES = ["Easy", "Medium", "Hard", "Expert", "Impossible", "Ghost", "Old ghost", "Baby"];
 const ACTS = ["Free", "Slash", "Throw", "Star", "Plunge", "Landed", "Recoil"];
 
 /// The parts of a state that matter here. The order is that of `State.pass` in sim/bytes.blood.

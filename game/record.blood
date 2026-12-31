@@ -42,7 +42,7 @@ fn Play.record(mut m: Play, before: delta_blade_2701.sim.State, all: [u8; 8]) {
         m.log.from = .Some(before)
         m.log.people = people
         m.log.bots = bots
-        for i in 0..delta_blade_2701.sim.PLAYERS { m.log.levels[i] = m.crew.brains[i].level }
+        for i in 0..delta_blade_2701.sim.PLAYERS { m.log.levels[i] = m.crew.brains[i].chosen }
     }
     m.log.moves.push(all)
     if m.log.moves.len() >= PART || m.now.phase == .MatchOver { m.finish_part(m.now) }

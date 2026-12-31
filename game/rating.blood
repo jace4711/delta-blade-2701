@@ -1,5 +1,5 @@
-/// How well the person at this browser plays. It goes up with a won match and down with a lost one, and only this
-/// browser knows it.
+/// How well the person at this browser plays. It goes up with a match won against ghosts, who are as strong as the
+/// person, and down with a lost one. Only this browser knows it.
 ///
 /// Inside it works like the Elo numbers of chess: whoever beats somebody stronger gets more. On the screen it is a
 /// percentage: Baby is at 1%, Easy at 10% and Impossible at 100%. Whoever beats Impossible most of the time is above that.
@@ -10,9 +10,7 @@ const STAKES: i32 = 32
 /// The first matches count more, to find out quickly where somebody belongs.
 const FIRST_STAKES: i32 = 96
 const FIRST_MATCHES: i32 = 10
-/// By level: Easy, Medium, Hard, Expert, Impossible, Ghost Jace, Ghost Rodman, Baby. Output of `node tools/rate.mjs`
-/// plus 1000. Run it again after every change to the bots.
-const BOT_RATINGS: [i32; 8] = [1000, 1242, 1324, 1351, 2065, 1605, 1605, 713]
+const BOT_RATINGS: [i32; 8] = delta_blade_2701.bots.RATINGS
 const HISTORY: u64 = 60
 
 pub struct Rating {
@@ -110,8 +108,9 @@ fn Game.rate(mut g: Game) -> bool {
     for i in 0..delta_blade_2701.sim.PLAYERS { if n.robots[i].here && !g.play.bots[i] { people += 1 } }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if i == me || !n.robots[i].here || n.allied(i.to_i32(), me.to_i32()) { continue }
-        // With several people in the match the bots adjust to them, so those results say little.
-        if g.play.bots[i] && people > 1 { return false }
+        // Only ghosts count among the bots: nobody gets better by beating Baby. With several people in the match the bots
+        // adjust to them, so those results say little.
+        if g.play.bots[i] && (people > 1 || g.play.crew.brains[i].chosen != delta_blade_2701.bots.GHOST) { return false }
         // Without teams a loss is about the winner alone.
         many += 1
         if won || n.second != 0 || n.winner == i.to_i32() { sum += g.strength(i) }
@@ -131,7 +130,7 @@ fn Game.rate(mut g: Game) -> bool {
 fn Game.strength(g: Game, i: u64) -> i32 {
     // Nobody tells the ratings of other people yet, so they count as equally strong.
     if !g.play.bots[i] { return g.rating.now() }
-    BOT_RATINGS[g.play.crew.brains[i].level.to_u64()]
+    if g.play.crew.brains[i].chosen == delta_blade_2701.bots.GHOST { g.play.crew.ghost } else { BOT_RATINGS[g.play.crew.brains[i].chosen.to_u64()] }
 }
 
 fn Game.whose(g: Game) -> str { if g.settings.dev { "${g.settings.user()}'S" } else { "YOUR" } }
@@ -140,7 +139,10 @@ fn Game.whose(g: Game) -> str { if g.settings.dev { "${g.settings.user()}'S" } e
 fn Rating.record(r: Rating) -> str { "MATCHES ${r.wins} WON, ${r.losses} LOST   ROUNDS ${r.rounds_won} WON, ${r.rounds_lost} LOST" }
 
 fn Game.draw_rating(mut g: Game) {
-    if g.rated == 0 { return }
+    if g.rated == 0 {
+        if g.quest == 0 && g.rated_seat() is .Some(_) { g.pen.mid("PLAY AGAINST A GHOST TO CHANGE ${g.whose()} SKILL", 330.0, 640.0, 1.0, DIM, 1.0) }
+        return
+    }
     let r = g.rating
     let now = tenths(r.now())
     let by = now - tenths(r.past[r.past.len() - 2])
@@ -200,7 +202,7 @@ test "Baby is one percent, Easy ten and Impossible a hundred" {
     assert Rating {}.now() == BOT_RATINGS[1]
     assert tenths(500) == 10 && tenths(BOT_RATINGS[4] + 100) > 1000
     assert percent(1234) == "123.4%"
-    for i in 1..delta_blade_2701.bots.IN_ORDER.len() - 2 {
+    for i in 1..delta_blade_2701.bots.IN_ORDER.len() - 1 {
         assert BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i - 1].to_u64()] < BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i].to_u64()]
     }
 }
@@ -216,6 +218,10 @@ test "only the one person at this browser is rated, and a teammate's win counts"
     g.play.bots[1] = false
     assert !g.rate() && g.rating.losses == 1
     g.play.bots[1] = true
+    // Other bots do not count.
+    g.play.crew.brains[1].chosen = 4
+    assert !g.rate() && g.rating.losses == 1
+    g.play.crew.brains[1].chosen = delta_blade_2701.bots.GHOST
     g.steer = true
     assert !g.rate()
 }

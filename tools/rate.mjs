@@ -1,11 +1,12 @@
-// Measures how strong each bot is, for the numbers in `game/rating.blood`: `node tools/rate.mjs [matches for each pair]`.
+// Measures how strong each bot is, for `RATINGS` in `bots/ghost.blood`: `node tools/rate.mjs [matches for each pair]`.
 // Every level plays matches to five points against every other one, and the ratings that explain the results best win.
+// The ghost is not among them, since its strength follows from theirs: `node tools/ghost.mjs` checks that.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { root, wasm } from "./common.mjs";
 
-const NAMES = { 7: "Baby", 0: "Easy", 1: "Medium", 2: "Hard", 3: "Expert", 4: "Impossible", 5: "Ghost Jace", 6: "Ghost Rodman" };
+const NAMES = { 7: "Baby", 0: "Easy", 1: "Medium", 2: "Hard", 3: "Expert", 4: "Impossible", 6: "Old Impossible" };
 const levels = Object.keys(NAMES).map(Number), file = join(root, "build", "headless.wasm");
 if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(file), {});

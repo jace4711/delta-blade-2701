@@ -298,7 +298,8 @@ fn Game.draw_title(mut g: Game) {
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
     g.lines(["PLAY", "CAMPAIGN", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS"], TITLE_LAYOUT)
-    if g.rating.wins + g.rating.losses > 0 { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.record()}", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
+    let fresh = Rating {}
+    if g.rating.wins + g.rating.losses > 0 || g.rating.now() != fresh.now() { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.record()}", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     SPACE: QUICK FIGHT AGAINST A BOT", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(9)}: QUICK FIGHT AGAINST A BOT"))
 }
 
@@ -397,7 +398,10 @@ fn Game.draw_join(mut g: Game) {
             }
             .Bot => {
                 g.pen.mid("BOT", x + 206.0, y + 88.0, 1.5, 0xffffff, 1.0)
-                g.pen.mid(delta_blade_2701.bots.level_name(s.level), x + 206.0, y + 122.0, 1.0, level_color(s.level), 1.0)
+                let name = delta_blade_2701.bots.level_name(s.level)
+                // A ghost is as strong as the person here.
+                if s.level == delta_blade_2701.bots.GHOST { name = "$name ${percent(tenths(delta_blade_2701.bots.ghost_strength(g.rating.now())))}" }
+                g.pen.mid(name, x + 206.0, y + 122.0, 1.0, level_color(s.level), 1.0)
                 g.pen.mid("< LEVEL >", x + 206.0, y + 162.0, 1.5, if on { GOLD } else { DIM }, 1.0)
             }
         }

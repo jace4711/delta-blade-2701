@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { root, wasm } from "./common.mjs";
 
-const NAMES = { 7: "Baby", 0: "Easy", 1: "Medium", 2: "Hard", 3: "Expert", 4: "Impossible", 5: "Ghost Jace" };
+const NAMES = { 7: "Baby", 0: "Easy", 1: "Medium", 2: "Hard", 3: "Expert", 4: "Impossible", 6: "Old Impossible" };
 const file = join("build", "still.wasm"), cores = 8;
 if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(join(root, file)), {});

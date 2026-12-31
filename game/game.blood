@@ -473,6 +473,7 @@ fn Game.begin(mut g: Game) {
     while rotate == 0 && (arena >= delta_blade_2701.sim.ARENAS || (g.arena == delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many))) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, seed }, bots, levels, looks)
+    g.play.crew.ghost = delta_blade_2701.bots.ghost_strength(g.rating.now())
     g.play.replays = true
     g.play.builds = builds
     g.live = true
@@ -810,7 +811,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
             let order = delta_blade_2701.bots.IN_ORDER
-            let many = (if g.settings.dev { order.len() } else { order.len() - 2 }) + 1
+            let many = order.len() + 1
             g.spare = false
             let at: u64 = 0
             if s.who != .Nobody { for i in 0..order.len() { if order[i] == s.level { at = i + 1 } } }
@@ -950,7 +951,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if g.resets == 10 && !g.guest {
             g.resets = 0
             g.settings.dev = !dev
-            g.note = if dev { "DEVELOPER OPTIONS ARE OFF" } else { "DEVELOPER OPTIONS ARE ON: GHOST BOTS, AND SELECT USER BELOW" }
+            g.note = if dev { "DEVELOPER OPTIONS ARE OFF" } else { "DEVELOPER OPTIONS ARE ON: SELECT USER BELOW" }
         }
         if !g.guest { stage.save("settings", g.settings.to_text()) }
     }
@@ -1464,18 +1465,21 @@ test "hitboxes toggle once per F2 press" {
     assert !p.hitboxes
 }
 
-test "empty seats cycle through Impossible and Expert and back" {
+test "empty seats cycle through Ghost, Impossible and Expert and back" {
     let g = Game.new()
     g.seat = 7
     let input = playlet.Input.new()
     input.keys.press(playlet.key.UP)
     let up = nav(input)
     g.press_join(input, up)
-    assert g.seats[7].who == .Bot && delta_blade_2701.bots.level_name(g.seats[7].level) == "IMPOSSIBLE"
+    assert g.seats[7].who == .Bot && g.seats[7].level == delta_blade_2701.bots.GHOST
+    g.press_join(input, up)
+    assert delta_blade_2701.bots.level_name(g.seats[7].level) == "IMPOSSIBLE"
     g.press_join(input, up)
     assert delta_blade_2701.bots.level_name(g.seats[7].level) == "EXPERT"
     input.keys.release(playlet.key.UP)
     input.keys.press(playlet.key.DOWN)
+    g.press_join(input, nav(input))
     g.press_join(input, nav(input))
     g.press_join(input, nav(input))
     assert g.seats[7].who == .Nobody
@@ -1560,7 +1564,7 @@ test "generated maps are different from match to match" {
     assert std.slice.all(kinds, { k => k }) && std.slice.all(looks, { k => k })
 }
 
-test "ten resets in a row with F4 held show the ghosts, and only then" {
+test "ten resets in a row with F4 held show the developer options, and only then" {
     let g = Game.new()
     let stage = playlet.Stage.new()
     g.screen = .Options
