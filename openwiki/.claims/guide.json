@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f4d48017b994eb16f915527f2ae8e89f58485faa076a939a6a81f571e7134841",
+  "pageVersion": "sha256:9502ecb2e8323f9862150c7f78908c61c0c0940b0b6a6d2fb00f0557067558f6",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -234,7 +234,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -256,7 +256,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -316,13 +316,13 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
     {
       "id": "claim_639304c81fe047be9d030ff14fa74cab",
-      "statement": "Quick Play automatically hosts or joins a public room. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation.",
+      "statement": "Quick Play automatically hosts or joins a public room. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Quick Play probes public hosts for up to two seconds and tries the lowest round-trip time first. Probed hosts may see your IP address.",
       "evidence": [
         {
           "resource": "repo://game/game.blood",
@@ -338,7 +338,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -376,7 +376,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -398,7 +398,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -429,6 +429,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:30:57.560Z"
+    "at": "2026-12-31T08:32:12.412Z"
   }
 }

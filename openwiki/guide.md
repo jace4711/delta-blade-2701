@@ -67,10 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:30:57.560Z" }
+generated: { by: "codex", at: "2026-12-31T08:32:12.412Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:30:57.560Z
+    at: 2026-12-31T08:32:12.412Z
 ---
 
 # Delta Blade 2701
@@ -174,7 +174,7 @@ With at least two players, the lobby closes automatically when everyone locks in
 
 Use the same game version and keep the game tabs visible. A static copy works.
 
-Choose **Multiplayer → Quick Play** to join a public room or host one automatically. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Quick Play checks public hosts for up to two seconds and tries the fastest reply first. Hosts you check may see your IP address even if you join another room. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.

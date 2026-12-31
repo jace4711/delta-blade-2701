@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:035427ceb357646278d3d78b99099b14755f3dea09e6aee744fa015c003a1b1c",
+  "pageVersion": "sha256:d26908e01d22c2647eebd1cfbeec419017a82f001067c1349837ea3f946545b1",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -190,7 +190,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -212,7 +212,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -226,7 +226,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -240,7 +240,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -274,7 +274,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     },
@@ -296,13 +296,13 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:1461e7b948cc8118aa8d1f612d2f8ef669ff7ee5400e0b637cc8defa5d5268fc"
+          "version": "repo-file-v1:sha256:3b757c5ea468bb443c56906e1fbbb72b1602fc23c8891c61ee4f931416106f8f"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:29:18.190Z"
+    "at": "2026-12-31T08:32:12.412Z"
   }
 }
