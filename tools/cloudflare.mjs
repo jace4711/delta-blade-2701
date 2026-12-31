@@ -1,9 +1,10 @@
+import { bin } from "cloudflared";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
 export function quickTunnel(server, origin, onClose) {
   return new Promise((resolve, reject) => {
-    const child = spawn("cloudflared", ["tunnel", "--no-autoupdate", "--url", origin], {
+    const child = spawn(bin, ["tunnel", "--no-autoupdate", "--url", origin], {
       stdio: ["ignore", "ignore", "pipe"],
       env: { HOME: process.env.HOME, PATH: process.env.PATH },
     });

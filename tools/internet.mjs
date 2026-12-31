@@ -1,3 +1,4 @@
+import { bin } from "cloudflared";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,7 @@ export async function hostGame(host, guest) {
   const invite = `https://${GAME_HOSTNAME}/#guest=${guest}`;
   const server = await room(host, guest, [invite], "127.0.0.1", port);
   const origin = `http://127.0.0.1:${server.address().port}`;
-  const tunnel = spawn("cloudflared", ["tunnel", "run", "--url", origin, GAME_TUNNEL], {
+  const tunnel = spawn(bin, ["tunnel", "run", "--url", origin, GAME_TUNNEL], {
     stdio: "inherit", env: { HOME: process.env.HOME, PATH: process.env.PATH },
   });
   tunnel.on("error", error => {

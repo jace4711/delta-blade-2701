@@ -16,6 +16,7 @@
     "matches": "node tools/matches.mjs"
   },
   "dependencies": {
+    "cloudflared": "0.9.0",
     "ws": "8.23.4"
   }
 }

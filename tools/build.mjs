@@ -2,8 +2,10 @@
 import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { bin, install } from "cloudflared";
 import { blood, root, title, tools, wasm } from "./common.mjs";
 
+if (!process.env.CLOUDFLARED_BIN) await install(bin, {});
 if (process.platform === "win32") await import("./setup.mjs");
 const out = join(root, "build", "web");
 rmSync(out, { recursive: true, force: true });
