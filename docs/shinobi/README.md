@@ -1,8 +1,10 @@
-# Blue Shinobi
+# Straw-hat Ronin
 
 [Character concept](concept.png) · [Transparent pose sheet](poses.png)
 
-![Blue Shinobi motion studies](moves.gif)
+![Straw-hat Ronin motion studies](moves.gif)
+
+The first airborne frame shows the approved character scaled directly from the transparent concept. The other poses reuse the hat, armor, limbs and sash from that image.
 
 Read the preview left to right, then top to bottom. Each move occupies one row of the sheet, with eight 80 × 72 px cells in playback order. Keep the cell origins aligned when stepping through a move. The sheet is 8 × 80 = 640 px wide and 16 × 72 = 1,152 px tall.
 
