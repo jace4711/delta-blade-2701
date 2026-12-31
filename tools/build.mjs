@@ -17,13 +17,13 @@ blood(["pkg", "fetch"]);
 const game = join(out, "game.wasm");
 wasm("delta_blade_2701.web", game);
 
-// Stamp the fixed-width title label without changing WASM data offsets.
+// Stamp the fixed-width version label without changing WASM data offsets.
 const git = spawnSync("git", ["--git-dir=.git", "rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8" });
 if (git.status === 0 && /^[a-f0-9]{8}/.test(git.stdout)) {
   const bytes = readFileSync(game);
   const marker = "DEVBUILD";
   const offset = bytes.indexOf(marker);
-  if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD title label");
+  if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD version label");
   bytes.write(git.stdout.toUpperCase(), offset, marker.length, "ascii");
   writeFileSync(game, bytes);
 } else {
