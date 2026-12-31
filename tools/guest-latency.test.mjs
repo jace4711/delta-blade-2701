@@ -86,6 +86,9 @@ test("guest input continues through jitter and retransmission stalls", () => {
     assert.equal(confirmed.length, waits.length);
     const p95 = values => values.toSorted((a, b) => a - b)[Math.ceil(values.length * 0.95) - 1];
     console.log({ jitter, loss, hz, sendP95: p95(waits), sendMax: Math.max(...waits), confirmationP95: p95(confirmed), packets: seat.seq });
+    // One initial input, every transition, and one idle ping during the final second.
+    assert.equal(seat.seq, waits.length + 2);
+    if (loss) assert(p95(confirmed) < 375);
     socket.onclose();
     const beforeClose = samples;
     now += 50;

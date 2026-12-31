@@ -137,10 +137,9 @@ export function connect(token, canvas, word, game, direct) {
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
-  let lastInput, lastSent = 0, lastMasks;
+  let lastInput, lastSample = 0, lastMasks;
   function sendInput(input) {
     lastInput = input;
-    lastSent = performance.now();
     const data = JSON.stringify([++sent, input]);
     socket.send(data);
     if (canvas.traffic) {
@@ -152,24 +151,28 @@ export function connect(token, canvas, word, game, direct) {
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
     const input = canvas.netInput;
-    pending.push(input);
+    lastSample = performance.now();
+    // The server holds guest buttons. Keep sampling locally and refresh idle ping once a second.
+    const transmit = host || input !== lastInput || (!probe && lastSample - sentAt >= 1000);
+    pending.push({ input, seq: transmit ? sent + 1 : undefined });
     if (pending.length > 12) pending.shift();
+    if (!transmit) return;
     sendInput(input);
     if (!probe) {
       probe = sent;
-      sentAt = performance.now();
+      sentAt = lastSample;
     }
   }
 
   function predict() {
-    for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+    for (const [i, { input }] of pending.entries()) bits(game, 256 + 8 * i, 128 | (input & 127));
   }
 
   function guestFrame() {
     if (!running) return;
     try {
       // Fill gaps between confirmations without advancing the authoritative match.
-      if (draw && performance.now() - lastSent >= Math.floor(1000 / 60)) {
+      if (draw && performance.now() - lastSample >= Math.floor(1000 / 60)) {
         if (lastMasks) controls(game, lastMasks);
         predict();
         game.frame(0);
@@ -244,7 +247,6 @@ export function connect(token, canvas, word, game, direct) {
         return;
       }
       const [masks, goal, sequences, state] = message;
-      const outstanding = sent - sequences[id];
       // Match packets contain only ASCII numbers and punctuation, one byte per character.
       if (canvas.traffic) {
         canvas.traffic.down += data.length;
@@ -254,7 +256,10 @@ export function connect(token, canvas, word, game, direct) {
         canvas.ping = Math.round(performance.now() - sentAt);
         probe = 0;
       }
-      pending.splice(0, Math.max(0, pending.length - outstanding));
+      // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
+      const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
+      if (index >= 0) pending.splice(0, index + 1);
+      else if (pending[0]?.seq === undefined) pending.shift();
       lastMasks = masks;
       confirm(game, masks, goal);
       // Catch up on every server tick, but only draw once per display frame.
