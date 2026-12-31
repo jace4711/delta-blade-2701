@@ -19,7 +19,6 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
-- 2026-12-31, Rodman’s AI removing openwiki/campaign-feedback.md and its AGENTS.md requirement.
 - 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.
 
 - 2026-12-31, Rodman’s AI: training one AI difficulty against Impossible in bots/, tools/ and difficulty selectors.
