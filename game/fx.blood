@@ -3,14 +3,14 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq)
-enum Kind { Spark, Smoke, Ring, Part, Trail, Light, Flame }
+enum Kind { Spark, Smoke, Ring, Part, Trail, Light, Flame, Word }
 
 @derive(Copy)
 struct Bit {
     kind: Kind, x: f32, y: f32, vx: f32, vy: f32, left: f32, all: f32, size: f32, color: u32
     turn: f32 = 0.0
     spin: f32 = 0.0
-    /// Which part of which robot: head, body, leg, arm or sash.
+    /// Which part of which robot: head, body, leg, arm or sash. For a word, whoever it is about, one bit for each.
     part: u8 = 0
     look: u8 = 0
     build: u8 = 0
@@ -19,6 +19,12 @@ struct Bit {
 /// A sound to play: which, how loud, from which side, and how fast.
 @derive(Copy)
 pub struct Noise { pub id: u32, pub volume: f32, pub pan: f32, pub speed: f32 }
+
+/// How long a robot stays white after a hit, and how long a word floats, in ticks.
+const WHITE_TICKS: f32 = 10.0
+const WORD_TICKS: f32 = 44.0
+/// One slash can stop several things in a row, like three shuriken. Within this time that is one block.
+const SAME_BLOCK: u32 = 12
 
 pub struct Fx {
     bits: Vec<Bit> = []
@@ -30,6 +36,10 @@ pub struct Fx {
     pub torn: f32 = 0.0
     /// How wide the arena is, for the side a sound comes from.
     pub wide: f32 = 1280.0
+    /// For how many ticks each robot is still white, because it was hit and stands.
+    struck: [f32; 8] = [0.0; 8]
+    /// How red the edges of the picture are, from 0 to 1.
+    danger: f32 = 0.0
 }
 
 pub fn Fx.new() -> Fx { Fx { luck: playlet.Rng.new(3) } }
@@ -63,6 +73,8 @@ fn Fx.light(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bi
 fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], builds: [u8; 8]) {
     let (x, y) = (e.x.to_f32() / 128.0, e.y.to_f32() / 128.0)
     let color = if e.who >= 0 { look_color(looks[e.who.to_u64()]) } else { 0xffffff }
+    let guards = blockers(e, s)
+    if guards != 0 { f.blocked(guards, s, looks) }
     match e.what {
         .Jump => {
             f.smoke(x, y - 2.0, 4, 10.0, 0xc8d0e8)
@@ -135,6 +147,7 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.ring(x, y, 80.0, 9.0, 0xff5a4a)
             f.light(x, y, 180.0, 7.0, 0xff8a7a)
             f.shake = f.shake.max(3.0)
+            f.struck[e.who.to_u64()] = WHITE_TICKS
             f.noise(HIT_SOUND, 0.7, x)
         }
         .Death => f.explode(e, s, looks, builds[e.who.to_u64()]),
@@ -153,6 +166,46 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.noise(BACK_SOUND, 0.7, x)
         }
     }
+}
+
+/// Who stopped a blow with this: one bit for each of them. Thrown swords that meet in the air are nobody's block.
+fn blockers(e: delta_blade_2701.sim.Event, now: delta_blade_2701.sim.State) -> u8 {
+    if e.who < 0 { return 0 }
+    let one = 1u8 << e.who.to_u8()
+    if e.what == .Deflect || e.what == .StarBroken { return one }
+    if e.what != .Clash || e.other < 0 { return 0 }
+    // Whoever staggers back was stopped. Two slashes that meet stop each other.
+    let (a, b) = (now.robots[e.who.to_u64()], now.robots[e.other.to_u64()])
+    let stopped = b.act == .Recoil && b.act_tick == 0
+    if stopped && a.act == .Recoil && a.act_tick == 0 { return one | 1u8 << e.other.to_u8() }
+    if stopped || now.quest.level > 0 { one } else { 0 }
+}
+
+/// Says so above whoever blocked, or between two whose blades met.
+fn Fx.blocked(mut f: Fx, guards: u8, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
+    if f.bits.any({ b => b.kind == .Word && b.part == guards && b.all - b.left < SAME_BLOCK.to_f32() }) { return }
+    f.bits.retain { b => b.kind != .Word || b.part & guards == 0 }
+    let (x, y, many, color) = (0.0f32, 0.0f32, 0.0f32, 0xffe27au32)
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if (guards >> i.to_u8()) & 1 == 0 { continue }
+        let r = s.robots[i]
+        let large = LARGE * (if s.quest.level == 0 || i < delta_blade_2701.sim.HEROES { 1.0 } else { foe_size(s.quest.kinds[i]) })
+        x += r.middle().0.to_f32() / 128.0
+        y += r.y.to_f32() / 128.0 - 48.0 * (large - 1.0)
+        many += 1.0
+        if guards == 1u8 << i.to_u8() { color = look_color(looks[i]) }
+    }
+    f.bits.push(Bit { kind: .Word, x: x / many, y: y / many, vx: 0.0, vy: 0.0, left: WORD_TICKS, all: WORD_TICKS, size: 1.25, color, part: guards })
+}
+
+/// How white a robot is from a hit, from 0 to 1. It only fades, so it never flickers.
+fn Fx.white(f: Fx, i: u64) -> f32 { (f.struck[i] * 1.4 / WHITE_TICKS).min(1.0) }
+
+/// Whether somebody who plays in the campaign is on the last of their health.
+fn last_heart(s: delta_blade_2701.sim.State) -> bool {
+    if s.quest.level == 0 || s.phase != .Fight { return false }
+    for i in 0..delta_blade_2701.sim.HEROES { if s.robots[i].alive && s.robots[i].health <= delta_blade_2701.sim.tune.FOE_HURTS { return true } }
+    false
 }
 
 /// A robot flies apart.
@@ -185,8 +238,9 @@ fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.
     f.noise(DEATH_SOUND, 1.0, x)
 }
 
-/// What goes on all the time: flames and traces.
+/// What goes on all the time: flames, traces and danger.
 fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
+    f.danger += ((if last_heart(s) { 1.0 } else { 0.0 }) - f.danger) * 0.05
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let r = s.robots[i]
         if !r.alive { continue }
@@ -210,6 +264,7 @@ fn Fx.tick(mut f: Fx, arena: u8, clock: i32) {
     f.shake = if f.shake < 0.3 { 0.0 } else { f.shake * 0.86 }
     f.flash = (f.flash - 0.12).max(0.0)
     f.torn = if f.torn < 0.03 { 0.0 } else { f.torn * 0.86 }
+    for i in 0..f.struck.len() { f.struck[i] = (f.struck[i] - 1.0).max(0.0) }
     for i in 0..f.bits.len() {
         let b = f.bits[i]
         b.left -= 1.0
@@ -255,8 +310,7 @@ fn Fx.draw(f: Fx, mut p: Pen, front: bool, flashes: bool) {
                 p.shape(RECT, b.x - long / 2.0, b.y - b.size / 2.0, long, b.size * k.max(0.3), b.color, k, std.f32.atan2(b.vy, b.vx), 0.0)
             },
             .Ring => if front { p.spot(RING, b.x, b.y, b.size * (1.1 - k * k * 0.8), b.color, k, 0.0, 1.0 - 0.35 * k) },
-            .Flame => {},
-            .Light => {},
+            .Flame | .Light | .Word => {},
         }
     }
     if !front {
@@ -271,6 +325,32 @@ fn Fx.draw(f: Fx, mut p: Pen, front: bool, flashes: bool) {
     if front && flashes { for b in f.bits { if b.kind == .Light { p.glow(b.x, b.y, b.size, b.color, b.left / b.all * 0.8) } } }
 }
 
+/// Words that float up. They are equally large however far away the camera is, and never outside of the picture.
+fn Fx.words(f: Fx, mut p: Pen) {
+    let big = 1.0 / p.zoom.max(0.1)
+    for b in f.bits {
+        if b.kind != .Word { continue }
+        let t = b.all - b.left
+        let size = b.size * (1.0 + (1.0 - t / 6.0).max(0.0) * 0.4) * big
+        let x = b.x.clamp((68.0 - p.left) * big, (WIDE - 68.0 - p.left) * big)
+        // Its lower edge begins just above the sign of the player.
+        let y = (b.y - 7.0 - (30.0 + t * 0.5) * big - size * 16.0).max((54.0 - p.top) * big)
+        p.mid("BLOCKED!", x, y, size, b.color, (b.left / 14.0).min(1.0))
+    }
+}
+
+/// A soft red light at the edges of the picture. It comes and goes as slowly as a breath, and stays still if nothing may flash.
+fn Fx.edges(f: Fx, mut p: Pen, time: f32, flashes: bool) {
+    if f.danger < 0.01 { return }
+    let a = f.danger * (if flashes { 0.27 + sin(time * 2.4) * 0.09 } else { 0.24 })
+    p.shape(FADE_LEFT, WIDE - 150.0, 0.0, 150.0, HIGH, 0xff1c30, a, 0.0, 0.0)
+    p.shape(FADE_LEFT, 0.0, 0.0, 150.0, HIGH, 0xff1c30, a, std.f32.PI, 0.0)
+    p.shape(FADE_UP, 0.0, HIGH - 100.0, WIDE, 100.0, 0xff1c30, a, 0.0, 0.0)
+    p.shape(FADE_UP, 0.0, 0.0, WIDE, 100.0, 0xff1c30, a, std.f32.PI, 0.0)
+}
 
 /// A new round begins on a clean floor.
-fn Fx.sweep(mut f: Fx) { f.bits.clear() }
+fn Fx.sweep(mut f: Fx) {
+    f.bits.clear()
+    f.struck = [0.0; 8]
+}

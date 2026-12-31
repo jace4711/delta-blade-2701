@@ -13,6 +13,8 @@ pub struct Pose {
     pub time: f32 = 0.0
     pub scale: f32 = 1.0
     pub a: f32 = 1.0
+    /// How white it is for a moment after a hit, from 0 to 1.
+    pub white: f32 = 0.0
     pub arm: f32 = -0.25
     pub back: f32 = 0.0
     pub sword: f32 = 1.37
@@ -188,7 +190,7 @@ fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f
 fn Pose.piece(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32, large: f32) {
     let (c, n) = (cos(turn), sin(turn))
     let (lx, ly) = (jx + ox * c - oy * n - 16.0, jy + ox * n + oy * c)
-    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale * large, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
+    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale * large, turn * p.side, p.side < 0.0, p.white, p.a, shade)
 }
 
 fn Pose.hang(p: Pose, mut pen: Pen, rig: Rig, hip: f32, front: bool) {

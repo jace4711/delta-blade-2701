@@ -329,7 +329,7 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
             continue
         }
         if n.quest.watch[i] { m.beam(mut p, i, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 24.0) }
-        m.robot(mut p, i, r, between(o.x, r.x, part), between(o.y, r.y, part), part, tags)
+        m.robot(mut p, i, r, between(o.x, r.x, part), between(o.y, r.y, part), part, tags, s.flash)
     }
     if level > 0 {
         m.covers(mut p, WIDE / 2.0 / m.zoom.max(0.1), time)
@@ -353,6 +353,7 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         p.sprite(p.art.star, x, y, 1.5, (n.tick.to_f32() + part) * 0.6, false, 0.0, 1.0, 1.0)
     }
     m.fx.draw(mut p, true, s.flash)
+    if tags { m.fx.words(mut p) }
     if debug {
         for r in n.robots {
             if !r.here || !r.alive { continue }
@@ -372,9 +373,10 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     p.flat()
     if level > 0 { falling(mut p, level, m.eye_x, time) }
     if s.flash && m.fx.flash > 0.0 { p.rect(0.0, 0.0, WIDE, HIGH, 0xffffff, m.fx.flash * 0.18) }
+    if level > 0 { m.fx.edges(mut p, m.time, s.flash) }
 }
 
-fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32, y: f32, part: f32, tags: bool) {
+fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32, y: f32, part: f32, tags: bool, flashes: bool) {
     let color = look_color(m.looks[i])
     let kind = m.now.quest.kinds[i]
     let hero = m.now.quest.level == 0 || i < delta_blade_2701.sim.HEROES
@@ -384,6 +386,9 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let t = (r.act_tick.to_f32() + part - 1.0).max(0.0)
     // A soft light of its own colour keeps it apart from the background.
     p.glow(mx, my, 120.0, color, 0.22)
+    // Whoever was hit and still stands is white for a moment.
+    let white = m.fx.white(i) * (if flashes { 0.9 } else { 0.35 })
+    if white > 0.0 { p.glow(mx, my, 130.0, 0xffffff, white * 0.6) }
     if r.act == .Slash {
         let (wind, act) = (delta_blade_2701.sim.tune.SLASH_WINDUP.to_f32(), delta_blade_2701.sim.tune.SLASH_ACTIVE.to_f32())
         if t < wind { p.glow(mx - side * 14.0, my - 34.0, 60.0 + t * 12.0, 0xffffff, 0.9) } else {
@@ -414,6 +419,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     if r.act == .Plunge && r.act_tick < delta_blade_2701.sim.tune.PLUNGE_WINDUP { p.spot(RING, mx, my, 86.0 - t * 9.0, 0xffffff, 0.9, 0.0, 0.88) }
     let pose = pose_of(r, m.looks[i], x, y, part - 1.0, m.time + i.to_f32())
     pose.build = m.builds[i]
+    pose.white = white
     if r.act == .Free {
         if m.settle[i] > 0 && r.grounded {
             let bend = m.settle[i].to_f32() / 8.0
