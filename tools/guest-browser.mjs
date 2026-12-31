@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import test from "node:test";
+import { WebSocket } from "ws";
 import { once } from "node:events";
 import { open } from "./drive.mjs";
 import { room } from "./lan.mjs";
@@ -40,7 +41,7 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     assert.ok(paths.includes(`/${folder}/${file}`), file);
   }
   for (let i = 1; i < 7; i++) {
-    const guestSocket = new WebSocket(url.replace("http:", "ws:") + "match/" + guest);
+    const guestSocket = new WebSocket(url.replace("http:", "ws:") + "match/" + guest, { origin: new URL(url).origin });
     guests.push(guestSocket);
     t.after(() => guestSocket.close());
     await once(guestSocket, "open");
@@ -146,7 +147,7 @@ test("host kicks highlighted fighters by K or click during confirmation", { time
   const count = 'document.querySelectorAll("#kicks button").length';
   await t.waitFor(async () => assert.ok(await host.run('!document.querySelector("#picks").hidden')));
   for (let i = 1; i <= 2; i++) {
-    const guest = new WebSocket(url.replace("http:", "ws:") + "match/guest");
+    const guest = new WebSocket(url.replace("http:", "ws:") + "match/guest", { origin: new URL(url).origin });
     t.after(() => guest.close());
     await once(guest, "open");
     guest.send("lock");
@@ -161,7 +162,7 @@ test("host kicks highlighted fighters by K or click during confirmation", { time
   assert.equal(await host.run('document.querySelector("#kicks button").textContent'), "Kick P2");
   await host.run('document.querySelector("#kicks span").click()');
   await t.waitFor(async () => assert.equal(await host.run(count), 0));
-  const replacement = new WebSocket(url.replace("http:", "ws:") + "match/guest");
+  const replacement = new WebSocket(url.replace("http:", "ws:") + "match/guest", { origin: new URL(url).origin });
   t.after(() => replacement.close());
   await once(replacement, "open");
   replacement.send("lock");

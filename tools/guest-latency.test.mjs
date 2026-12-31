@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { acceptInput } from "../web/match.js";
+import { acceptInput, budget } from "../web/match.js";
 
 const noop = () => {};
 const element = {
@@ -12,7 +12,7 @@ globalThis.document = { querySelector: () => ({ ...element }), hasFocus: () => f
 globalThis.location = { href: "http://localhost/" };
 globalThis.addEventListener = noop;
 globalThis.Option = class {};
-const { connect } = await import("../web/lan.js");
+const { connect, inputHistory } = await import("../web/lan.js");
 
 // Reliable ordered delivery. A lost packet stalls subsequent packets until retransmission.
 function link(jitter, loss, seed) {
@@ -148,4 +148,30 @@ test("Quick Play ranks host round trips and relaxes the limit before falling bac
   scan()();
   t.mock.timers.tick(2000);
   assert.equal(results.length, 3);
+});
+
+test("confirmed guest inputs must match merged taps, holds and ordered acknowledgments", () => {
+  const inputs = inputHistory();
+  inputs.add(129);
+  inputs.add(2);
+  assert.equal(inputs.verify(3, 131), false);
+  assert.ok(inputs.verify(2, 131));
+  assert.ok(inputs.verify(2, 2));
+  assert.equal(inputs.verify(2, 131), false);
+  assert.equal(inputs.verify(1, 1), false);
+  inputs.add(1);
+  assert.equal(inputs.verify(3, 4), false);
+  for (let i = 0; i < 600; i++) inputs.add(0);
+  assert.throws(() => inputs.add(0), /acknowledging/);
+});
+
+test("message budgets allow bursts and recover without accumulating unlimited credit", () => {
+  const allow = budget(2, 3);
+  const now = performance.now();
+  assert.ok(allow(now) && allow(now) && allow(now));
+  assert.equal(allow(now + 499), false);
+  assert.ok(allow(now + 500));
+  assert.equal(allow(now + 500), false);
+  assert.ok(allow(now + 10000) && allow(now + 10000) && allow(now + 10000));
+  assert.equal(allow(now + 10000), false);
 });

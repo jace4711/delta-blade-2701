@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "../web/match.js";
+import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, run, seats } from "../web/match.js";
 import { serve } from "./serve.mjs";
 
 export async function room(host, guest, invites, address, port) {
@@ -19,13 +19,14 @@ export async function room(host, guest, invites, address, port) {
     });
   }
 
+  const allowJoin = budget(16, 32);
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
     const id = seats.find(i => !peers.has(i));
     const local = req.socket.remoteAddress === "127.0.0.1" && req.headers["cf-connecting-ip"] === undefined &&
       req.headers.host === "127.0.0.1:" + req.socket.localPort;
     const origin = "http://" + req.headers.host;
-    if (!role || (role === "host" && (!local || peers.values().some(peer => peer.privateLink))) || (req.headers.origin && req.headers.origin !== origin)) {
+    if (!role || (role === "host" && (!local || peers.values().some(peer => peer.privateLink))) || req.headers.origin !== origin || !allowJoin()) {
       socket.destroy();
       return;
     }
@@ -55,9 +56,12 @@ export async function room(host, guest, invites, address, port) {
         clock?.();
         clock = step = null;
       });
+      const inputs = budget(180, 600), actions = budget(15, 30);
       ws.on("message", (data, binary) => {
+        if (ws.readyState !== ws.OPEN) return;
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
         const command = data.toString();
+        if (!(step ? inputs : actions)()) return ws.close(1008, "Message rate exceeded");
         if (seat.id === 0 && /^cpus [0-7] [0-4]$/.test(command)) {
           if (step) return;
           const [, count, level] = command.split(" ").map(Number);

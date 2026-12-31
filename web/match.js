@@ -37,6 +37,22 @@ export function match(module, seed, players, picks, guests, quick, cpu, cpus, ne
   };
 }
 
+// Allow retransmission bursts without letting a single peer monopolize the event loop.
+export function budget(rate, burst = rate) {
+  let tokens = burst, last = performance.now();
+  return (now = performance.now()) => {
+    tokens = Math.min(burst, tokens + (now - last) * rate / 1000);
+    last = now;
+    if (tokens < 1) return false;
+    tokens--;
+    return true;
+  };
+}
+
+export function validTarget(target) {
+  return Number.isInteger(target) && target >= 0 && (target <= 48 || (target >= 55 && target <= 63));
+}
+
 export function acceptInput(seat, data, host = 0) {
   let packet;
   try { packet = JSON.parse(data); } catch { return false; }
@@ -46,7 +62,7 @@ export function acceptInput(seat, data, host = 0) {
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
   // Targets 1 to 7 are the robots above the arenas, 55 and 60 to 63 the buttons next to them. 49 to 54 do not exist.
-  if (seat.id === host ? goal > 10 || target > 63 || (target > 48 && target < 55) : input > 255) return false;
+  if (seat.id === host ? goal > 10 || !validTarget(target) : input > 255) return false;
   if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.

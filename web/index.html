@@ -14,6 +14,8 @@
   #traffic span + span::before { content: "↑"; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
   dialog { position: fixed; inset: calc(50% + min(5vw, 8.89vh)) 0 0; margin: 0 auto; width: min(820px, 94vw); max-height: calc(50% - min(5vw, 8.89vh)); border: 0; padding: 0; background: transparent; color: #e6ecff; text-align: center; font-size: clamp(13px, 1.35vw, 18px); }
+  #consent { inset: 0; margin: auto; height: fit-content; width: min(32em, 80vw); padding: 1.4em; background: #11192b; border: 1px solid #465776; border-radius: .7em; }
+  #consent::backdrop { background: #080a14bb; }
   dialog::backdrop { background: transparent; }
   dialog p { margin: .5em 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -112,9 +114,16 @@
     <button data-direct="host">Host game</button>
     <button data-direct="join">Join with code</button>
   </div>
-  <p class="hint">Share one six-digit code with up to seven friends. Anyone with the code joins automatically.</p>
+  <p class="hint">Share a private link or approve friends who enter your six-digit code. Direct games may reveal your IP address.</p>
   <button type="button" class="back">Back</button>
   <p class="hint pad-only">A: choose · B: back</p>
+</dialog>
+<dialog id="consent" aria-labelledby="risk">
+  <p id="risk">Direct connections can reveal your IP address to other players, including Quick Play hosts you never join.</p>
+  <form method="dialog" class="row">
+    <button class="back" value="cancel" autofocus>Cancel</button>
+    <button value="connect" class="primary">Connect</button>
+  </form>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
@@ -136,9 +145,15 @@
       <button type="button" data-by="-1">− Bot</button>
       <button type="button" data-by="1">+ Bot</button>
     </div>
+    <div class="row" hidden id="approval">
+      <span role="status">Someone entered the code. Expecting a friend?</span>
+      <button type="button" value="accept">Admit</button>
+      <button type="button" value="deny">Decline</button>
+    </div>
     <div class="row" hidden id="outgoing">
       <label for="room-code">Room code</label>
       <input id="room-code" readonly><button type="button">Copy code</button>
+      <button type="button" id="access">Close room</button>
     </div>
     <form id="join-room" class="row" hidden>
       <input id="incoming" aria-label="Six-digit room code" placeholder="Six-digit code" inputmode="numeric"
