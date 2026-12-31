@@ -22,6 +22,9 @@ fn theme(arena: u8) -> Theme {
         3 => Theme { top: 0x0a081c, low: 0x3a1560, haze: 0xa03aff, haze_too: 0x2affd0, far: 0x22143e, near: 0x0f0a1e, edge: 0x7dffe0 },
         4 => Theme { top: 0x0a0b1a, low: 0x6a1a3c, haze: 0xff3a7a, haze_too: 0x3a7aff, far: 0x2e1734, near: 0x130d1e, edge: 0xff9ab8 },
         5 => Theme { top: 0x06101a, low: 0x0f5560, haze: 0x2ae0d0, haze_too: 0xff4a9a, far: 0x103440, near: 0x081a22, edge: 0x9ffff0 },
+        // The forge and the giant of the campaign, for what moves there.
+        12 => Theme { top: 0x10070e, low: 0x521710, haze: 0xff5a1a, haze_too: 0xffa04a, far: 0x2e1118, near: 0x0f060b, edge: 0xffa04a },
+        13 => Theme { top: 0x090b1f, low: 0x1e1a52, haze: 0x8a5aff, haze_too: 0x3ae0d0, far: 0x121838, near: 0x0b0f2a, edge: 0x6af4e4 },
         _ => Theme { top: 0x100818, low: 0x6a1420, haze: 0xff3a2a, haze_too: 0xb03aff, far: 0x341424, near: 0x160a14, edge: 0xffb48a },
     }
 }
@@ -212,6 +215,20 @@ fn moving_parts(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
     }
 }
 
+/// A jet of flame out of the ground of the forge, instead of a beam.
+fn jet(mut p: Pen, x: f32, y: f32, w: f32, tall: f32, t: f32, open: f32) {
+    let mid = x + w / 2.0
+    p.rect(mid - w * open * 0.5, y, w * open, tall, 0xff5a14, 0.95)
+    // Tongues that shoot up along both sides.
+    for k in 0..(tall / 44.0).to_u64() {
+        let up = (t * 15.0 + k.to_f32() * 44.0) % tall
+        p.shape(TRIANGLE, mid + (if k % 2 == 0 { -0.5 } else { 0.5 }) * w * open - 8.0, y + tall - up - 58.0, 16.0, 62.0, if k % 3 == 0 { 0xffb030 } else { 0xff5a14 }, open, 0.0, 0.0)
+    }
+    p.rect(mid - w * open * 0.34, y, w * open * 0.68, tall, 0xffb838, 1.0)
+    p.rect(mid - w * open * 0.16, y, w * open * 0.32, tall, 0xfffbe4, 1.0)
+    for k in 0..(tall / 120.0).to_u64() + 1 { p.glow(mid, y + k.to_f32() * 124.0 + 20.0, 280.0, 0xff7a2a, 0.45 * open) }
+}
+
 /// The beams: a frame that is always there, a warning, and the beam itself.
 fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
@@ -219,6 +236,13 @@ fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
         let (x, y, w, tall) = (h.area.x.to_f32() * 2.0, h.area.y.to_f32() * 2.0, h.area.w.to_f32() * 2.0, h.area.h.to_f32() * 2.0)
         let (now, since) = h.at(clock)
         let t = since.to_f32() + part
+        let burns = arena == delta_blade_2701.sim.FIRST_LEVEL + 5
+        if burns {
+            // The mouth that the fire comes from.
+            p.rect(x - 10.0, y + tall, w + 20.0, 12.0, 0x1a0c10, 1.0)
+            for k in 0..(w / 12.0).to_u64() { p.rect(x + 3.0 + k.to_f32() * 12.0, y + tall + 3.0, 7.0, 6.0, if now == .Quiet { 0x9a3a1a } else { 0xffb040 }, 1.0) }
+            if now == .Warning { for k in 0..3u64 { p.shape(TRIANGLE, x + w * (0.12 + k.to_f32() * 0.25), y + tall - 14.0 - t * 0.7 - sin(t * 0.7 + k.to_f32() * 2.0) * 5.0, w * 0.26, 14.0 + t * 0.7 + sin(t * 0.7 + k.to_f32() * 2.0) * 5.0, 0xffa030, 0.95, 0.0, 0.0) } }
+        }
         p.rect(x - 8.0, 0.0, w + 16.0, 16.0, 0x181430, 1.0)
         p.rect(x, 12.0, w, 6.0, if now == .Quiet { 0x5a5488 } else { 0xff4a5a }, 1.0)
         p.rect(x - 4.0, y + tall - 4.0, w + 8.0, 6.0, if now == .Quiet { 0x5a5488 } else { 0xff4a5a }, 1.0)
@@ -236,6 +260,10 @@ fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
         }
         if now == .Deadly {
             let open = (t / 4.0).min(1.0) * ((h.deadly.to_f32() - t) / 6.0).clamp(0.0, 1.0)
+            if burns {
+                jet(mut p, x, y, w, tall, t, open)
+                continue
+            }
             let hum = if flashes { sin(t * 1.9) * 3.0 } else { 0.0 }
             p.rect(x + w * (1.0 - open) / 2.0, y, w * open, tall, 0xff4060, 0.75)
             p.rect(x + w / 2.0 - w * open * 0.3 - hum, y, w * open * 0.6 + hum * 2.0, tall, 0xffb0a0, 0.9)

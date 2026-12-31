@@ -76,17 +76,185 @@ fn colossus(mut p: Pen, x: f32, ground: f32, size: f32, color: u32, eyes: u32, t
         p.spot(GEAR, x + side * size * 0.32, ground - size * 0.62, size * 0.30, color, 1.0, time * 0.002 * side, 12.0)
         // The horns of the helmet.
         p.bar(x + side * size * 0.08, ground - size * 0.96, x + side * size * 0.27, ground - size * 1.16, size * 0.035, color, 1.0)
-        let shine = 0.5 + sin(time * 0.02) * 0.35
-        p.rect(x + side * size * 0.06 - size * 0.03, ground - size * 0.87, size * 0.06, size * 0.018, eyes, shine)
-        p.glow(x + side * size * 0.06, ground - size * 0.86, size * 0.25, eyes, shine * 0.5)
     }
     p.spot(DISK, x, ground - size * 0.86, size * 0.26, color, 1.0, 0.0, 0.0)
     p.shape(TRIANGLE, x - size * 0.24, ground - size * 1.02, size * 0.48, size * 0.12, color, 1.0, 0.0, 0.0)
+    let shine = 0.5 + sin(time * 0.02) * 0.35
+    for side in [-1.0f32, 1.0] { p.rect(x + side * size * 0.06 - size * 0.03, ground - size * 0.87, size * 0.06, size * 0.018, eyes, shine) }
+    for side in [-1.0f32, 1.0] { p.glow(x + side * size * 0.06, ground - size * 0.86, size * 0.25, eyes, shine * 0.5) }
+}
+
+/// A smithy on a volcano, at night. Whatever is far away stays dark, and only what is molten shines.
+fn forge(mut p: Pen, eye: f32, time: f32) {
+    let mx = 590.0 - eye * 0.03
+    p.glow(mx, 190.0, 1150.0, 0xff4a14, 0.55)
+    // Smoke over the crater.
+    for k in 0..8u64 {
+        let up = (time * 0.0011 + k.to_f32() / 8.0) % 1.0
+        p.spot(DISK, mx + up * 330.0 + sin(time * 0.01 + k.to_f32() * 2.0) * 14.0, 200.0 - up * 230.0, 90.0 + up * 250.0, if k % 2 == 0 { 0x4a1a1a } else { 0x34121a }, 0.8 * (1.0 - up), 0.0, 0.0)
+    }
+    p.shape(DISK, mx - 96.0, 186.0, 192.0, 96.0, 0xff9a3a, 1.0, 0.0, 0.0)
+    // Two slopes, and the crater between them.
+    p.shape(TRIANGLE, mx - 88.0 - 660.0, 172.0, 1320.0, 570.0, 0x2e1118, 1.0, 0.0, 0.0)
+    p.shape(TRIANGLE, mx + 94.0 - 640.0, 190.0, 1280.0, 552.0, 0x240d15, 1.0, 0.0, 0.0)
+    // Rivers of fire that wind down.
+    for way in 0..3u64 {
+        let w = way.to_f32()
+        for k in 0..9u64 {
+            let (a, b) = (k.to_f32() * 1.15, k.to_f32() * 1.15 + 1.15)
+            let (x0, x1) = (mx + 6.0 + (w - 1.0) * a * 17.0 + sin(a * 0.9 + w * 2.0) * 11.0, mx + 6.0 + (w - 1.0) * b * 17.0 + sin(b * 0.9 + w * 2.0) * 11.0)
+            let hot = 0.65 + sin(time * 0.05 - a * 0.8 + w) * 0.25
+            p.bar(x0, 256.0 + a * 46.0, x1, 258.0 + b * 46.0, 7.0 - (w - 1.0).abs() * 2.0, 0xd8501a, hot)
+        }
+    }
+    for i in 0..7u64 { p.shape(TRIANGLE, row(i, 7, 270.0, eye, 0.06) - 165.0, 500.0 + odd(i, 2) * 70.0, 430.0, 260.0, 0x200b13, 1.0, 0.0, 0.0) }
+    colossus(mut p, row(0, 1, 2700.0, eye, 0.09) + 1480.0, 690.0, 400.0, 0x190a12, 0xffa04a, time)
+    // The halls of the smiths: a furnace in each, and chimneys that never rest. They are lighter than the bodies of the foes
+    // that stand before them.
+    for i in 0..6u64 {
+        let x = row(i, 6, 340.0, eye, 0.17)
+        for n in 0..2u64 {
+            let cx = x + 22.0 + n.to_f32() * 164.0
+            let high = 240.0 + wild(i, n, 5) * 150.0
+            p.rect(cx, 700.0 - high, 40.0, high, 0x190a11, 1.0)
+            p.rect(cx - 7.0, 700.0 - high, 54.0, 13.0, 0x240f18, 1.0)
+            p.rect(cx + 4.0, 696.0 - high, 32.0, 4.0, 0xff8a34, 0.55 + sin(time * 0.05 + (i + n).to_f32() * 2.0) * 0.3)
+            for k in 0..2u64 {
+                let up = (time * 0.35 + k.to_f32() * 66.0 + wild(i, n, 6) * 100.0) % 132.0
+                p.spot(DISK, cx + 20.0 + up * 0.35, 690.0 - high - up, 20.0 + up * 0.42, 0x4a1c20, 0.5 * (1.0 - up / 132.0), 0.0, 0.0)
+            }
+        }
+        p.shape(TRIANGLE, x - 26.0, 476.0, 300.0, 74.0, 0x35161c, 1.0, 0.0, 0.0)
+        p.rect(x - 36.0, 544.0, 320.0, 10.0, 0x1c0a10, 1.0)
+        p.rect(x, 550.0, 248.0, 170.0, 0x43191c, 1.0)
+        p.spot(DISK, x + 124.0, 606.0, 66.0, 0x8a3414, 1.0, 0.0, 0.0)
+        p.rect(x + 91.0, 606.0, 66.0, 114.0, 0x8a3414, 1.0)
+        for k in 0..3u64 { p.rect(x + 102.0 + k.to_f32() * 18.0, 572.0, 5.0, 150.0, 0x2a1014, 1.0) }
+    }
+    for i in 0..6u64 { p.glow(row(i, 6, 340.0, eye, 0.17) + 124.0, 626.0, 300.0, 0xff5a1a, 0.4 + sin(time * 0.07 + i.to_f32() * 1.7) * 0.12) }
+    // Ladles on chains, and the molten iron that they pour out.
+    for i in 0..4u64 {
+        let x = row(i, 4, 540.0, eye, 0.28) + 160.0 + sin(time * 0.01 + i.to_f32() * 2.0) * 4.0
+        let y = 128.0 + odd(i, 3) * 80.0
+        for side in [-1.0f32, 1.0] { p.bar(x + side * 34.0, -10.0, x + side * 46.0, y, 5.0, 0x0f060b, 1.0) }
+        p.rect(x + 58.0, y + 6.0, 14.0, 730.0 - y, 0x4c1a0e, 1.0)
+        p.rect(x + 61.0, y + 6.0, 8.0, 730.0 - y, 0x883212, 1.0)
+        for k in 0..3u64 { p.rect(x + 61.0 + (k % 2).to_f32() * 4.0, y + 8.0 + (time * 2.4 + k.to_f32() * 170.0 + odd(i, 6) * 90.0) % (700.0 - y), 4.0, 50.0, 0xc06a34, 0.6) }
+        p.spot(DISK, x, y + 44.0, 104.0, 0x0f060b, 1.0, 0.0, 0.0)
+        p.rect(x - 52.0, y, 104.0, 46.0, 0x0f060b, 1.0)
+        p.shape(TRIANGLE, x + 36.0, y - 2.0, 40.0, 20.0, 0x0f060b, 1.0, std.f32.PI, 0.0)
+        p.rect(x - 60.0, y - 4.0, 130.0, 9.0, 0x24121a, 1.0)
+        p.rect(x - 50.0, y - 7.0, 118.0, 4.0, 0xb84a1a, 1.0)
+        p.glow(x + 6.0, y - 8.0, 170.0, 0xff5a1a, 0.35)
+        p.glow(x + 65.0, 700.0, 380.0, 0xff5a1a, 0.4)
+    }
+    // Chains with hooks.
+    for i in 0..6u64 {
+        let x = row(i, 6, 290.0, eye, 0.42) + odd(i, 4) * 90.0
+        let sway = sin(time * 0.012 + i.to_f32()) * 7.0
+        let many = 4 + (odd(i, 5) * 4.0).to_u64()
+        for k in 0..many { p.shape(if k % 2 == 0 { RING } else { RECT }, x + sway * k.to_f32() / 8.0 - (if k % 2 == 0 { 7.0 } else { 2.5 }), k.to_f32() * 22.0 - 16.0, if k % 2 == 0 { 14.0 } else { 5.0 }, 26.0, 0x0b0408, 1.0, 0.0, 0.62) }
+        p.spot(RING, x + sway, many.to_f32() * 22.0, 30.0, 0x0b0408, 1.0, 0.0, 0.62)
+    }
+    p.shape(FADE_UP, 0.0, 400.0, WIDE, 320.0, 0xd8400e, 0.42, 0.0, 0.0)
+}
+
+/// How far a heart of iron is in its beat, from 0 to 1: two strokes, and a rest.
+fn beat(time: f32) -> f32 {
+    let t = (time / 74.0) % 1.0
+    let one = (1.0 - (t - 0.1).abs() / 0.1).max(0.0)
+    let two = (1.0 - (t - 0.32).abs() / 0.12).max(0.0)
+    one * one + two * two * 0.6
+}
+
+/// Inside of the giant that sits behind all the other levels. Its heart comes closer on the way, until it fills the hall
+/// at the end.
+fn giant(mut p: Pen, eye: f32, time: f32) {
+    // The wall far behind.
+    for i in 0..9u64 {
+        let x = row(i, 9, 190.0, eye, 0.05)
+        p.rect(x, 0.0, 4.0, HIGH, 0x060818, 1.0)
+        for k in 0..3u64 { if odd(i, k + 3) < 0.45 { p.rect(x + 30.0 + odd(i, k) * 90.0, 90.0 + k.to_f32() * 170.0 + odd(i, k + 7) * 80.0, 34.0, 5.0, if (i + k) % 3 == 0 { 0x9a6aff } else { 0x2ac8c0 }, 0.35 + sin(time * 0.03 + (i * 3 + k).to_f32()) * 0.2) } }
+    }
+    for k in 0..4u64 { p.rect(0.0, 110.0 + k.to_f32() * 170.0, WIDE, 4.0, 0x060818, 1.0) }
+    for i in 0..6u64 {
+        let size = 210.0 + odd(i, 2) * 190.0
+        let (x, y) = (row(i, 6, 360.0, eye, 0.12) + 120.0, 170.0 + odd(i, 5) * 400.0)
+        let way: f32 = if i % 2 == 0 { 1.0 } else { -1.0 }
+        p.spot(GEAR, x, y, size, 0x121838, 1.0, time * 0.5 / size * way, (size / 18.0).floor())
+        p.spot(RING, x, y, size * 0.3, 0x283264, 1.0, 0.0, 0.7)
+    }
+    // The heart. What is far to the left comes again from the right, for the menu.
+    let hx = 1420.0 - (eye * 0.1) % 3000.0
+    if hx < -800.0 { hx += 3000.0 }
+    let near = ((eye - 900.0) / 6700.0).clamp(0.0, 1.0)
+    let pulse = beat(time)
+    let size = (230.0 + near * 170.0) * (1.0 + pulse * 0.07)
+    let hy = 300.0
+    p.glow(hx, hy, size * 3.4, 0x7a3aff, 0.42 + pulse * 0.3)
+    p.spot(GEAR, hx, hy, size * 1.7, 0x171e46, 1.0, time * 0.002, 26.0)
+    p.spot(RING, hx, hy, size * 1.42, 0x2e3a7a, 1.0, 0.0, 0.94)
+    for side in [-1.0f32, 1.0] {
+        // Vessels, with the light that each stroke sends out.
+        let ways: [(f32, f32, f32, f32); 3] = [(0.24, -0.30, 0.62, -1.0), (0.40, 0.0, 1.5, -0.42), (0.26, 0.30, 0.95, 1.3)]
+        for k in 0..3u64 {
+            let (a, b, c, d) = ways[k]
+            p.bar(hx + side * a * size, hy + b * size, hx + side * c * size, hy + d * size, size * 0.11, 0x232c62, 1.0)
+            p.bar(hx + side * a * size, hy + b * size, hx + side * c * size, hy + d * size, size * 0.03, 0x2ac8c0, 0.35 + pulse * 0.6)
+        }
+    }
+    heart(mut p, hx, hy, size * 1.06, 0x1a1040, 1.0)
+    heart(mut p, hx, hy, size * 0.94, 0x5228b8, 1.0)
+    heart(mut p, hx, hy - size * 0.02, size * 0.68, 0x7040e0, 1.0)
+    // Iron bands keep it together.
+    for side in [-1.0f32, 1.0] {
+        p.bar(hx, hy + size * 0.06, hx + side * size * 0.40, hy - size * 0.30, size * 0.045, 0x1a1040, 1.0)
+        p.bar(hx, hy + size * 0.06, hx + side * size * 0.30, hy + size * 0.20, size * 0.045, 0x1a1040, 1.0)
+        for k in 0..3u64 { p.spot(DISK, hx + side * size * (0.17 + k.to_f32() * 0.09), hy - size * (0.09 + k.to_f32() * 0.082), size * 0.022, 0x8c9ce0, 1.0, 0.0, 0.0) }
+    }
+    p.rect(hx - size * 0.022, hy, size * 0.045, size * 0.46, 0x1a1040, 1.0)
+    p.glow(hx, hy + size * 0.02, size * 1.15, 0x5affe8, 0.5 + pulse * 0.5)
+    p.spot(GEAR, hx, hy + size * 0.02, size * 0.40, 0x1a1040, 1.0, time * -0.004, 12.0)
+    p.spot(DISK, hx, hy + size * 0.02, size * (0.19 + pulse * 0.05), 0xc8fff4, 1.0, 0.0, 0.0)
+    // The ribs, and the spine that holds them.
+    for i in 0..5u64 {
+        let x = row(i, 5, 420.0, eye, 0.18) - 100.0
+        p.shape(RING, x, 96.0, 520.0, 1300.0, 0x10163a, 1.0, 0.0, 0.88)
+        p.shape(RING, x + 6.0, 102.0, 508.0, 1288.0, 0x3a4a94, 0.8, 0.0, 0.955)
+    }
+    p.rect(0.0, 70.0, WIDE, 24.0, 0x0c1130, 1.0)
+    for i in 0..12u64 {
+        let x = row(i, 12, 140.0, eye, 0.18)
+        p.rect(x, 56.0, 74.0, 52.0, 0x10163a, 1.0)
+        p.rect(x + 6.0, 60.0, 62.0, 4.0, 0x34407e, 0.8)
+        p.spot(DISK, x + 107.0, 82.0, 30.0, 0x232c62, 1.0, 0.0, 0.0)
+    }
+    // Pistons that go up and down.
+    for i in 0..6u64 {
+        let x = row(i, 6, 310.0, eye, 0.3) + 60.0
+        let up = sin(time * 0.035 + i.to_f32() * 1.9) * 58.0
+        p.rect(x + 17.0, 420.0 + up, 24.0, 300.0, 0x283264, 1.0)
+        p.rect(x + 20.0, 420.0 + up, 5.0, 300.0, 0x4a58a0, 0.8)
+        p.rect(x - 2.0, 404.0 + up, 62.0, 22.0, 0x0b0f2a, 1.0)
+        p.rect(x - 8.0, 590.0, 74.0, 140.0, 0x0b0f2a, 1.0)
+        p.rect(x - 8.0, 602.0, 74.0, 5.0, 0x2ac8c0, 0.4 + up / 150.0)
+    }
+    // Cables, with sparks of light that run along them.
+    for i in 0..5u64 {
+        let x = row(i, 5, 400.0, eye, 0.4)
+        let run = (time * 0.012 + odd(i, 2)) % 1.0
+        for k in 0..8u64 {
+            let part = k.to_f32() / 8.0
+            p.bar(x + part * 402.0, 120.0 + part * (1.0 - part) * 340.0, x + (part + 0.125) * 402.0, 120.0 + (part + 0.125) * (0.875 - part) * 340.0, 7.0, 0x080b20, 1.0)
+        }
+        p.glow(x + run * 402.0, 120.0 + run * (1.0 - run) * 340.0, 60.0, 0x5affe8, 0.8)
+    }
+    p.shape(FADE_UP, 0.0, 440.0, WIDE, 280.0, 0x1a8a9a, 0.24, 0.0, 0.0)
 }
 
 /// Everything behind the fight. `eye` is where the camera is, and `time` is in ticks.
 fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
-    let (top, low): (u32, u32) = match level { 1 => (0x2c2250, 0xe88aa0), 2 => (0x0a0b24, 0x5a2050), 4 => (0x182048, 0xf0905a), _ => (0x050b1e, 0x2a5a82) }
+    let (top, low): (u32, u32) = match level { 1 => (0x2c2250, 0xe88aa0), 2 => (0x0a0b24, 0x5a2050), 4 => (0x182048, 0xf0905a), 5 => (0x10070e, 0x521710), 6 => (0x090b1f, 0x1e1a52), _ => (0x050b1e, 0x2a5a82) }
     p.rect(0.0, 0.0, WIDE, HIGH, top, 1.0)
     p.shape(FADE_UP, 0.0, 0.0, WIDE, HIGH, low, 1.0, 0.0, 0.0)
     match level {
@@ -172,6 +340,8 @@ fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
             for i in 0..10u64 { p.spot(DISK, row(i, 10, 210.0, eye, 0.3), 750.0 + odd(i, 8) * 30.0, 260.0 + odd(i, 9) * 110.0, 0xe8a088, 1.0, 0.0, 0.0) }
             p.shape(FADE_UP, 0.0, 460.0, WIDE, 260.0, 0xffd0a0, 0.45, 0.0, 0.0)
         }
+        5 => forge(mut p, eye, time),
+        6 => giant(mut p, eye, time),
         _ => {
             let sx = 880.0 - eye * 0.015
             p.glow(sx, 240.0, 1100.0, 0x9ad0ff, 0.5)
@@ -199,13 +369,13 @@ fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
     p.rect(0.0, 0.0, WIDE, HIGH, top, 0.22)
 }
 
-/// What falls in front of everything: petals, sparks or snow.
+/// What is in the air in front of everything: petals, sparks, snow, embers that rise, or dust.
 fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
-    let many: u64 = match level { 1 => 58, 2 => 26, 4 => 34, _ => 70 }
+    let many: u64 = match level { 1 => 58, 2 => 26, 4 => 34, 5 => 52, 6 => 48, _ => 70 }
     for i in 0..many {
         let near = 0.5 + odd(i, 1)
-        let speed = match level { 1 => 0.9f32, 2 => -0.5, 4 => 0.35, _ => 1.3 }
-        let fall = (odd(i, 2) * 800.0 + time * speed * (0.6 + near * 0.6)) % 800.0
+        let speed = match level { 1 => 0.9f32, 2 => -0.5, 4 => 0.35, 5 => if i % 4 == 0 { 0.5 } else { -1.1 }, 6 => if i % 4 == 0 { 6.5 } else { 0.25 }, _ => 1.3 }
+        let fall = ((if level > 4 { wild(i, 2, 7) } else { odd(i, 2) }) * 800.0 + time * speed * (0.6 + near * 0.6)) % 800.0
         let y = (if fall < 0.0 { fall + 800.0 } else { fall }) - 40.0
         let drift = (odd(i, 3) * 1360.0 - time * (0.7 + near * 0.5) + sin(time * 0.02 + i.to_f32()) * 26.0 - eye * near) % 1360.0
         let x = (if drift < 0.0 { drift + 1360.0 } else { drift }) - 40.0
@@ -213,6 +383,9 @@ fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
             1 => p.shape(DIAMOND, x, y, 7.0 + near * 5.0, 4.0 + near * 3.0 + sin(time * 0.06 + i.to_f32()) * 2.5, if i % 3 == 0 { 0xffe0ec } else { 0xffa8c8 }, 0.55 + near * 0.25, time * 0.02 + i.to_f32(), 0.0),
             4 => p.rect(x, y, 40.0 + near * 60.0, 2.0, 0xfff0d8, 0.10 + near * 0.12),
             2 => p.glow(x, y, 16.0 + near * 14.0, if i % 2 == 0 { 0xffa040 } else { 0xff5a48 }, 0.7),
+            // Ash comes down between the embers.
+            5 => if i % 4 == 0 { p.shape(DIAMOND, x, y, 4.0 + near * 4.0, 3.0 + near * 2.0, 0xa89a98, 0.45, time * 0.02 + i.to_f32(), 0.0) } else { p.spot(DIAMOND, x, y, 3.0 + near * 3.5, if i % 3 == 0 { 0xffd08a } else { 0xff8434 }, (0.9 - y / 1100.0) * (0.6 + sin(time * 0.1 + i.to_f32() * 2.0) * 0.3), 0.0, 0.0) },
+            6 => if i % 4 == 0 { p.rect(x, y, 2.0, 10.0 + near * 12.0, 0xffe0a0, 0.55 * (1.0 - y / 760.0).max(0.0)) } else { p.spot(DISK, x, y, 2.0 + near * 2.0, 0xa8c8ff, 0.16 + near * 0.12, 0.0, 0.0) },
             _ => p.spot(DISK, x, y, 2.5 + near * 3.0, 0xffffff, 0.35 + near * 0.3, 0.0, 0.0),
         }
     }
@@ -220,12 +393,45 @@ fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
 
 /// The ground and the platforms of a level, as far as they are in the picture.
 fn ground(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
+    if level == 6 { deep(mut p, eye, half, time) }
     for i in 0..delta_blade_2701.sim.solid_count(arena) {
         let r = delta_blade_2701.sim.solid(arena, i)
         let (x, y, w, h) = (r.x.to_f32() * 2.0, r.y.to_f32() * 2.0, r.w.to_f32() * 2.0, r.h.to_f32() * 2.0)
         if x > eye + half || x + w < eye - half { continue }
         if h <= 26.0 { plank(mut p, level, x, y, w, h, i) } else { soil(mut p, level, x, y, w, h, i, time) }
     }
+}
+
+/// The molten lake under the forge. It is in front of whoever falls into it.
+fn lava(mut p: Pen, arena: u8, eye: f32, half: f32, time: f32) {
+    for i in 1..delta_blade_2701.sim.solid_count(arena) {
+        let (a, b) = (delta_blade_2701.sim.solid(arena, i - 1), delta_blade_2701.sim.solid(arena, i))
+        // The ground is first in the list, from left to right.
+        if b.h <= 13 { break }
+        let (x, w) = ((a.x + a.w).to_f32() * 2.0, (b.x - a.x - a.w).to_f32() * 2.0)
+        if x > eye + half || x + w < eye - half { continue }
+        p.glow(x + w / 2.0, 690.0, w * 0.6 + 200.0, 0xff6a1a, 0.6)
+        p.rect(x, 684.0, w, 80.0, 0xd8470e, 1.0)
+        let step = w / ((w / 26.0).floor() + 1.0)
+        for k in 0..(w / step + 0.5).to_u64() { p.rect(x + k.to_f32() * step, 678.0 + sin(time * 0.035 + k.to_f32() * 0.8) * 3.0, step + 0.5, 9.0, 0xffb648, 1.0) }
+        for k in 0..(w / 70.0).to_u64() {
+            // A bubble grows slowly, and bursts.
+            let t = (time * 0.009 + odd(k + i, 3)) % 1.0
+            let bx = x + 35.0 + k.to_f32() * 70.0 + (odd(k, 5) - 0.5) * 30.0
+            if t < 0.8 { p.spot(DISK, bx, 688.0 - t * 6.0, 6.0 + t * 20.0, 0xff8a2a, 1.0, 0.0, 0.0) } else { p.spot(RING, bx, 682.0, 24.0 + (t - 0.8) * 110.0, 0xffd890, (1.0 - t) * 4.0, 0.0, 0.86) }
+            p.rect(x + (k.to_f32() * 70.0 + time * 0.16) % (w - 30.0).max(1.0), 700.0 + odd(k, 6) * 10.0, 30.0, 5.0, 0x8a2a10, 0.9)
+        }
+    }
+}
+
+/// Far below, in the legs of the giant, wheels grind whatever falls down there.
+fn deep(mut p: Pen, eye: f32, half: f32, time: f32) {
+    let first = ((eye - half) / 130.0).floor()
+    for k in 0..((half * 2.0) / 130.0).to_u64() + 2 {
+        let n = first + k.to_f32()
+        p.spot(GEAR, n * 130.0, 1196.0, 142.0, 0x2a3570, 1.0, time * (if n % 2.0 == 0.0 { 0.03 } else { -0.03 }), 11.0)
+    }
+    p.shape(FADE_UP, eye - half, 960.0, half * 2.0, 240.0, 0x2ae0d0, 0.34, 0.0, 0.0)
 }
 
 fn time_of(k: u64, i: u64) -> f32 { (k * 3 + i).to_f32() }
@@ -260,6 +466,23 @@ fn plank(mut p: Pen, level: u8, x: f32, y: f32, w: f32, h: f32, i: u64) {
                 let fx = x + 14.0 + k.to_f32() * 60.0
                 p.rect(fx, y + h, 26.0, 26.0 + sin(time_of(k, i)) * 4.0, if k % 2 == 0 { 0xb82a40 } else { 0x2c4a8a }, 1.0)
             }
+        }
+        5 => {
+            // A grate of iron. The fire below shines through it.
+            p.rect(x, y, w, h, 0x5e4c54, 1.0)
+            for k in 0..(w / 18.0).to_u64() { p.rect(x + k.to_f32() * 18.0 + 5.0, y + 9.0, 8.0, h - 14.0, 0x1a0c10, 1.0) }
+            for side in [0.0f32, w - 12.0] { p.rect(x + side, y + 5.0, 12.0, h - 5.0, 0x43343c, 1.0) }
+            p.rect(x, y + h - 3.0, w, 3.0, 0xc8501e, 0.9)
+            p.rect(x - 2.0, y, w + 4.0, 5.0, 0xffe8d8, 1.0)
+        }
+        6 => {
+            // A walkway of steel with a lamp below.
+            p.rect(x, y, w, h, 0x4a5896, 1.0)
+            for k in 1..(w / 44.0).to_u64() { p.rect(x + k.to_f32() * 44.0, y + 5.0, 3.0, h - 5.0, 0x232c5a, 1.0) }
+            for k in 0..(w / 44.0).to_u64() { p.spot(DISK, x + 22.0 + k.to_f32() * 44.0, y + 13.0, 6.0, 0x8fa0e4, 1.0, 0.0, 0.0) }
+            p.rect(x + 6.0, y + h, w - 12.0, 5.0, 0x10152e, 1.0)
+            p.rect(x + w * 0.3, y + h, w * 0.4, 4.0, 0x4af0dc, 0.9)
+            p.rect(x - 2.0, y, w + 4.0, 5.0, 0xe6faff, 1.0)
         }
         _ => {
             // Stone under snow.
@@ -326,6 +549,60 @@ fn soil(mut p: Pen, level: u8, x: f32, y: f32, w: f32, h: f32, i: u64, time: f32
             for k in 0..(w / 22.0).to_u64() { p.spot(DISK, x + 11.0 + k.to_f32() * 22.0, y + 22.0, 16.0, 0x3a6090, 1.0, 0.0, 0.0) }
             p.rect(x - 4.0, y, w + 8.0, 5.0, 0xffd878, 1.0)
         }
+        5 => {
+            // Columns of basalt with fire in the cracks, under a crust of ash.
+            p.rect(x, y, w, h + 40.0, 0x1e1217, 1.0)
+            for k in 0..(w / 46.0).to_u64() + 1 {
+                let bx = x + k.to_f32() * 46.0
+                p.rect(bx, y + 14.0, (x + w - bx).min(43.0), h + 26.0, if wild(k, i, 3) < 0.35 { 0x34222a } else if wild(k, i, 3) < 0.7 { 0x281a22 } else { 0x2e1e26 }, 1.0)
+            }
+            p.shape(FADE_UP, x, y + 26.0, w, h + 14.0, 0xc8400e, 0.34, 0.0, 0.0)
+            for k in 0..(w / 170.0).to_u64() { p.glow(x + 60.0 + k.to_f32() * 170.0 + odd(k + i, 5) * 60.0, y + 56.0, 110.0, 0xff5a1a, 0.28 + sin(time * 0.04 + k.to_f32() * 1.7) * 0.1) }
+            for k in 0..(w / 170.0).to_u64() {
+                let cx = x + 60.0 + k.to_f32() * 170.0 + odd(k + i, 5) * 60.0
+                let (way, long): (f32, f32) = (if odd(k * 3 + i, 7) < 0.5 { -1.0 } else { 1.0 }, 0.6 + odd(k + i, 8) * 0.7)
+                let hot = 0.7 + sin(time * 0.04 + k.to_f32() * 1.7) * 0.25
+                let turns: [(f32, f32); 5] = [(0.0, 24.0), (13.0, 42.0), (3.0, 60.0), (15.0, 88.0), (8.0, 116.0)]
+                for n in 0..(if long < 0.9 { 3u64 } else { 4 }) { p.bar(cx + way * turns[n].0 * long, y + 24.0 + (turns[n].1 - 24.0) * long, cx + way * turns[n + 1].0 * long, y + 25.0 + (turns[n + 1].1 - 24.0) * long, 5.0 - n.to_f32(), 0xff8a34, hot) }
+            }
+            p.rect(x - 2.0, y, w + 4.0, 13.0, 0x7e686c, 1.0)
+            for k in 0..(w / 40.0).to_u64() { p.shape(TRIANGLE, x + k.to_f32() * 40.0 + 4.0 + wild(k, i, 6) * 6.0, y + 12.0, 27.0, 5.0 + wild(k, i, 2) * 12.0, 0x7e686c, 1.0, std.f32.PI, 0.0) }
+            p.rect(x - 2.0, y, w + 4.0, 5.0, 0xffe8d8, 1.0)
+        }
+        6 => {
+            // Plates with rivets. Engines hold what hangs in the air, and struts a long slab.
+            if h < 90.0 {
+                for k in 0..2u64 {
+                    let ex = x + w * (0.25 + k.to_f32() * 0.5)
+                    p.glow(ex, y + h + 34.0, 130.0, 0x3ae0d0, 0.5)
+                    p.shape(TRIANGLE, ex - 13.0, y + h + 14.0, 26.0, 40.0 + sin(time * 0.6 + (i + k).to_f32() * 2.0) * 6.0, 0x6affec, 0.75, std.f32.PI, 0.0)
+                    p.rect(ex - 21.0, y + h - 2.0, 42.0, 18.0, 0x1c2450, 1.0)
+                }
+            } else if y + h < 1190.0 {
+                for k in 0..(w / 300.0).to_u64() + 1 {
+                    let sx = x + 60.0 + k.to_f32() * 300.0
+                    if sx + 50.0 > x + w { continue }
+                    p.rect(sx, y + h, 44.0, 1240.0 - y - h, 0x0d1230, 1.0)
+                    p.bar(sx + 22.0, y + h + 90.0, sx + 130.0, y + h, 14.0, 0x0d1230, 1.0)
+                    p.bar(sx + 22.0, y + h + 90.0, sx - 86.0, y + h, 14.0, 0x0d1230, 1.0)
+                }
+            }
+            let tall = if y + h < 1190.0 { h } else { h + 40.0 }
+            p.rect(x, y, w, tall, 0x35407a, 1.0)
+            let shade = (tall - 16.0).min(210.0)
+            p.shape(FADE_UP, x, y + 16.0, w, shade, 0x0b0f28, 0.92, 0.0, 0.0)
+            if tall > 226.0 { p.rect(x, y + 226.0, w, tall - 226.0, 0x0b0f28, 0.92) }
+            for k in 0..(w / 92.0).to_u64() + 1 {
+                let bx = x + k.to_f32() * 92.0
+                if k > 0 { p.rect(bx - 1.5, y + 14.0, 3.0, tall - 14.0, 0x12183a, 1.0) }
+                if bx + 86.0 > x + w { continue }
+                for side in [10.0f32, 80.0] { p.spot(DISK, bx + side, y + 25.0, 7.0, 0x8fa0e4, 0.9, 0.0, 0.0) }
+                if odd(k + i, 4) < 0.4 { p.rect(bx + 28.0, y + 38.0, 36.0, 5.0, 0x4af0dc, 0.75) }
+            }
+            for n in 1..(tall / 62.0).to_u64() + 1 { p.rect(x, y + n.to_f32() * 62.0, w, 3.0, 0x12183a, 1.0) }
+            p.rect(x - 2.0, y, w + 4.0, 13.0, 0x7484c8, 1.0)
+            p.rect(x - 2.0, y, w + 4.0, 5.0, 0xe6faff, 1.0)
+        }
         _ => {
             p.rect(x, y, w, h + 40.0, 0x2c3a50, 1.0)
             for r in 0..4u64 {
@@ -363,6 +640,10 @@ fn hide_style(level: u8) -> u8 { if level == 4 { 2 } else { level } }
 /// moves it when somebody is about to come out.
 fn cover(mut p: Pen, level: u8, what: u8, x0: f32, y: f32, k: u64, time: f32, jolt: f32) {
     let x = x0 + jolt
+    if level > 4 {
+        works(mut p, level == 5, what, x0, y, k, time, jolt)
+        return
+    }
     match what {
         delta_blade_2701.sim.THICKET => match level {
             2 => {
@@ -466,9 +747,99 @@ fn cover(mut p: Pen, level: u8, what: u8, x0: f32, y: f32, k: u64, time: f32, jo
     }
 }
 
+/// The same in the forge, where it is `hot`, and in the giant. Nothing shines where eyes could look out.
+fn works(mut p: Pen, hot: bool, what: u8, x0: f32, y: f32, k: u64, time: f32, jolt: f32) {
+    let x = x0 + jolt
+    let (dark, mid, light, lamp): (u32, u32, u32, u32) = if hot { (0x2c1a20, 0x54393e, 0x9a7670, 0xff9a3a) } else { (0x1b2248, 0x45528e, 0x8c9ce0, 0x4af0dc) }
+    match what {
+        delta_blade_2701.sim.THICKET => {
+            // Crates, and a pipe that bends into the ground.
+            for n in 0..2u64 {
+                let cx = x - 50.0 + n.to_f32() * 46.0
+                let tall = if (k + n) % 2 == 0 { 50.0f32 } else { 39.0 }
+                p.rect(cx, y - tall, 44.0, tall, mid, 1.0)
+                p.rect(cx, y - tall, 44.0, 4.0, light, 1.0)
+                for side in [0.0f32, 40.0] { p.rect(cx + side, y - tall + 4.0, 4.0, tall - 4.0, dark, 1.0) }
+                p.rect(cx, y - 7.0, 44.0, 7.0, dark, 1.0)
+                for s in 0..3u64 { p.rect(cx + 10.0, y - tall + 12.0 + s.to_f32() * 7.0, 24.0, 3.0, dark, 1.0) }
+            }
+            p.rect(x + 42.0, y - 30.0, 12.0, 30.0, light, 1.0)
+            p.rect(x + 36.0, y - 36.0, 18.0, 12.0, light, 1.0)
+            p.rect(x + 40.0, y - 16.0, 16.0, 5.0, dark, 1.0)
+            p.rect(x + 45.0, y - 8.0, 6.0, 4.0, lamp, 0.9)
+        }
+        delta_blade_2701.sim.HEAP => {
+            // Coal that still glows, or scrap. It is flat below, so that the edge of the ground stays in sight.
+            for n in 0..5u64 {
+                let half = 54.0 - n.to_f32() * (2.0 + n.to_f32() * 2.2)
+                p.rect(x - half, y - 4.0 - n.to_f32() * 4.0, half * 2.0, 4.5, dark, 1.0)
+            }
+            for n in 0..12u64 {
+                let part = wild(k, n, 2) * 2.0 - 1.0
+                let low: f32 = if !hot && n % 3 == 0 { 10.0 } else { 6.0 }
+                let (px, py) = (x + part * 48.0, y - low - wild(k, n, 3) * (18.0 - low) * (1.0 - part * part * 0.8))
+                if hot { p.shape(RECT, px - 6.0, py - 5.0, 12.0, 9.0, if n % 3 == 0 { light } else { mid }, 1.0, wild(k, n, 4) * 3.0, 0.0) } else if n % 3 == 0 { p.spot(GEAR, px, py, 17.0 + wild(k, n, 5) * 7.0, light, 1.0, wild(k, n, 4) * 3.0, 8.0) } else { p.shape(RECT, px - 9.0, py - 2.5, 18.0, 5.0, mid, 1.0, wild(k, n, 4) * 2.0 - 1.0, 0.0) }
+            }
+            if hot { for side in [-1.0f32, 1.0] { p.glow(x + side * 36.0, y - 6.0, 34.0, 0xff7a2a, 0.7 + sin(time * 0.06 + side) * 0.2) } }
+        }
+        delta_blade_2701.sim.POST => {
+            if hot {
+                // An oven of clay.
+                p.rect(x - 13.0, y - 108.0, 26.0, 50.0, dark, 1.0)
+                p.rect(x - 18.0, y - 112.0, 36.0, 8.0, light, 1.0)
+                p.spot(DISK, x, y - 54.0, 48.0, mid, 1.0, 0.0, 0.0)
+                p.rect(x - 24.0, y - 55.0, 48.0, 55.0, mid, 1.0)
+                for n in 0..3u64 { p.rect(x - 24.0, y - 60.0 + n.to_f32() * 11.0, 48.0, 3.0, dark, 1.0) }
+                p.glow(x, y - 16.0, 100.0, 0xff6a1a, 0.5 + sin(time * 0.08 + k.to_f32()) * 0.12)
+                p.spot(DISK, x, y - 17.0, 26.0, lamp, 1.0, 0.0, 0.0)
+                p.rect(x - 13.0, y - 17.0, 26.0, 13.0, lamp, 1.0)
+                for n in 0..2u64 { p.rect(x - 6.0 + n.to_f32() * 9.0, y - 30.0, 3.0, 27.0, dark, 1.0) }
+                p.rect(x - 28.0, y - 5.0, 56.0, 5.0, light, 1.0)
+            } else {
+                // A pipe with a wheel to turn.
+                p.rect(x - 22.0, y - 94.0, 44.0, 94.0, mid, 1.0)
+                p.rect(x - 16.0, y - 94.0, 6.0, 94.0, light, 0.8)
+                p.rect(x + 12.0, y - 94.0, 10.0, 94.0, dark, 0.7)
+                for n in 0..3u64 { p.rect(x - 27.0, y - 100.0 + n.to_f32() * 46.0, 54.0, 9.0, if n == 0 { light } else { dark }, 1.0) }
+                p.spot(RING, x, y - 28.0, 28.0, 0xe0607a, 1.0, 0.0, 0.7)
+                for n in 0..2u64 { p.shape(RECT, x - 12.0, y - 29.5, 24.0, 3.0, 0xe0607a, 1.0, time * 0.004 + n.to_f32() * std.f32.HALF_PI, 0.0) }
+            }
+            for n in 0..4u64 {
+                let up = (time * 0.6 + n.to_f32() * 26.0 + k.to_f32() * 11.0) % 104.0
+                p.spot(DISK, x + sin(up * 0.05 + k.to_f32()) * 9.0, y - 112.0 - up, 14.0 + up * 0.3, if hot { 0x6a4a4c } else { 0xc8e0ff }, 0.3 * (1.0 - up / 104.0), 0.0, 0.0)
+            }
+        }
+        delta_blade_2701.sim.CANOPY => {
+            // A plate of armour that hangs on chains.
+            let up = y - 26.0
+            for side in [-1.0f32, 1.0] {
+                p.bar(x0 + side * 34.0, -20.0, x + side * 34.0, up - 38.0, 3.0, 0x0b0408, 1.0)
+                for n in 0..(up / 40.0).to_u64() { p.shape(RING, x0 + side * 34.0 - 5.0, up - 62.0 - n.to_f32() * 40.0, 10.0, 20.0, light, 0.7, 0.0, 0.6) }
+            }
+            p.rect(x - 50.0, up - 40.0, 100.0, 66.0, dark, 1.0)
+            p.rect(x - 46.0, up - 34.0, 92.0, 54.0, mid, 1.0)
+            for n in 0..2u64 { p.rect(x - 46.0, up - 18.0 + n.to_f32() * 18.0, 92.0, 4.0, dark, 1.0) }
+            for side in [-1.0f32, 1.0] { for n in 0..2u64 { p.spot(DISK, x + side * 38.0, up - 27.0 + n.to_f32() * 38.0, 7.0, light, 1.0, 0.0, 0.0) } }
+            p.rect(x - 54.0, up - 44.0, 108.0, 8.0, light, 1.0)
+        }
+        _ => {
+            // Reeds full of ash, or the ends of cables.
+            for n in 0..22u64 {
+                let bx = x - 52.0 + n.to_f32() * 5.0
+                // Those with a light are long, so that it is no eye.
+                let tall = if n % 5 == 2 { 48.0 + wild(k, n, 2) * 10.0 } else { 34.0 + wild(k, n, 2) * 24.0 }
+                let bend = sin(time * 0.03 + bx * 0.05) * 5.0 + (wild(k, n, 3) - 0.5) * 14.0
+                p.bar(bx, y + 3.0, bx + bend, y - tall, 5.0, if n % 3 == 0 { light } else { mid }, 1.0)
+                if n % 5 == 2 { p.spot(DISK, bx + bend, y - tall, 6.0, lamp, 0.9, 0.0, 0.0) }
+            }
+        }
+    }
+}
+
 /// The hiding places, in front of whoever is in them.
 fn Play.covers(m: Play, mut p: Pen, half: f32, time: f32) {
     let q = m.now.quest
+    if q.level == 5 { lava(mut p, m.now.arena, m.eye_x, half, time) }
     for k in 0..delta_blade_2701.sim.nest_count(m.now.arena) {
         let n = delta_blade_2701.sim.nest(m.now.arena, k)
         let x = n.x.to_f32() * 2.0
@@ -503,7 +874,7 @@ fn clutter(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
     }
 }
 
-/// Gates, scrolls and hearts, and the branches that somebody may hide in.
+/// Gates, scrolls and hearts, and what surrounds the shogun. That is behind everybody, so that nobody disappears in it.
 fn Play.things(m: Play, mut p: Pen, time: f32) {
     let n = m.now
     for g in 1..delta_blade_2701.sim.GATES {
@@ -540,6 +911,12 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
             p.rect(x - 3.0, y - 13.0, 6.0, 26.0, 0xc8384a, 1.0)
         }
     }
+    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+        let (r, o) = (n.robots[i], m.was.robots[i])
+        if !r.here || !r.alive || n.quest.kinds[i] != delta_blade_2701.sim.SHOGUN { continue }
+        let part = (time - n.tick.to_f32()).clamp(0.0, 1.0)
+        aura(mut p, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 48.0, r.facing.to_f32(), m.time, n.furious(i))
+    }
     for h in n.quest.hearts {
         if !h.on || (h.left < 120 && h.left % 12 < 5) { continue }
         let (x, y) = (h.x.to_f32() / 128.0, h.y.to_f32() / 128.0)
@@ -563,15 +940,16 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
 
 // ---- Foes ----
 
-/// The colours of a kind of foe, and which of the two bodies it has.
+/// The colours of a kind of foe, and which of the bodies it has.
 fn foe_look(kind: u8) -> (u8, u8) {
     match kind {
         delta_blade_2701.sim.MONK => (2, 1), delta_blade_2701.sim.ARCHER => (4, 0), delta_blade_2701.sim.AMBUSHER => (7, 0), delta_blade_2701.sim.THROWER => (3, 0),
         delta_blade_2701.sim.ONI => (5, 1), delta_blade_2701.sim.LANCER => (1, 1), delta_blade_2701.sim.DUELIST => (6, 0),
-        delta_blade_2701.sim.TENGU => (7, 1), delta_blade_2701.sim.WISP => (5, 0), delta_blade_2701.sim.KITE => (3, 0), _ => (5, 0),
+        delta_blade_2701.sim.TENGU => (7, 1), delta_blade_2701.sim.WISP => (5, 0), delta_blade_2701.sim.KITE => (3, 0),
+        delta_blade_2701.sim.SMITH => (6, 1), delta_blade_2701.sim.SHOGUN => (4, 4), _ => (5, 0),
     }
 }
-fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
+fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
 
 /// Where the front hand of a robot is.
 fn Pose.hand(p: Pose) -> (f32, f32) {
@@ -580,6 +958,78 @@ fn Pose.hand(p: Pose) -> (f32, f32) {
     let (u, v) = (cos(p.arm), sin(p.arm))
     let (x, y) = (16.0 + 8.0 * (c + s) + 10.0 * (u - v), hip + 8.0 * (s - c) + 10.0 * (u + v))
     (p.x + (16.0 + p.side * (x - 16.0)) * p.scale, p.y + y * p.scale)
+}
+
+/// How a smith holds its hammer: low before it, slowly up over its head before it strikes, and then on the ground. `cue` is how
+/// long that still takes.
+fn heft(mut pose: Pose, r: delta_blade_2701.sim.Robot, cue: i32) {
+    if r.act == .Free && cue > 0 {
+        let k = ((30.0 - cue.to_f32()) / 22.0).clamp(0.0, 1.0)
+        let up = k * k * (3.0 - 2.0 * k)
+        // At the top it trembles for a moment.
+        pose.arm = -0.3 - up * 2.0
+        pose.sword = 0.36 - up * 2.46 + (if k == 1.0 { sin(cue.to_f32() * 2.2) * 0.06 } else { 0.0 })
+        pose.lean = 0.22 - up * 0.5
+    } else if r.act == .Free { pose.sword = 0.36 + pose.stride * 0.1 } else if r.act == .Landed { pose.sword = 0.36 - pose.low * 0.19 }
+}
+
+/// The forge that a smith carries on its back, with a chimney.
+fn pack(mut p: Pen, pose: Pose) {
+    let side = pose.side
+    // It leans and bends with the body.
+    let bx = pose.x + 16.0 * pose.scale + side * (sin(pose.lean) * 20.0 - 25.0)
+    let feet = pose.y + (48.0 + pose.low * 9.0 - pose.bob) * pose.scale
+    for k in 0..3u64 {
+        let up = (pose.time * 40.0 + k.to_f32() * 17.0) % 51.0
+        p.spot(DISK, bx - side * (6.0 + up * 0.5), feet - 112.0 - up, 11.0 + up * 0.35, 0x8a7678, 0.5 * (1.0 - up / 51.0), 0.0, 0.0)
+    }
+    p.rect(bx - side * 6.0 - 6.0, feet - 112.0, 12.0, 34.0, 0x2a2a38, 1.0)
+    p.rect(bx - side * 6.0 - 9.0, feet - 114.0, 18.0, 6.0, 0x8c90ac, 1.0)
+    p.rect(bx - 21.0, feet - 88.0, 42.0, 48.0, 0x2a2a38, 1.0)
+    p.rect(bx - 18.0, feet - 85.0, 36.0, 42.0, 0x565a76, 1.0)
+    p.rect(bx - 21.0, feet - 90.0, 42.0, 5.0, 0x8c90ac, 1.0)
+    p.glow(bx - side * 5.0, feet - 62.0, 84.0, 0xff7a2a, 0.75)
+    p.rect(bx - side * 5.0 - 11.0, feet - 74.0, 22.0, 24.0, 0xffa040, 1.0)
+    for k in 0..3u64 { p.rect(bx - side * 5.0 - 8.0 + k.to_f32() * 7.0, feet - 75.0, 3.0, 26.0, 0x2a2a38, 1.0) }
+}
+
+/// What surrounds the shogun: a wheel of iron and light behind its back, and flames as soon as it is angry.
+fn aura(mut p: Pen, x: f32, feet: f32, side: f32, time: f32, angry: bool) {
+    let c: u32 = if angry { 0xff3a26 } else { 0x9a6aff }
+    let fast = if angry { 2.6 } else { 0.7 }
+    let (wx, wy) = (x - side * 8.0, feet - 78.0)
+    p.glow(x, feet - 60.0, 300.0 + sin(time * 4.0 * fast) * 26.0, c, if angry { 0.75 } else { 0.5 })
+    p.spot(GEAR, wx, wy, 142.0, 0x140c22, 1.0, time * fast, 16.0)
+    p.spot(RING, wx, wy, 112.0, c, 0.95, 0.0, 0.88)
+    for k in 0..8u64 {
+        let turn = time * fast + k.to_f32() * std.f32.PI / 4.0
+        p.spot(DIAMOND, wx + cos(turn) * 62.0, wy + sin(turn) * 62.0, 15.0, if k % 2 == 0 { 0xffe27a } else { c }, 1.0, turn, 0.0)
+    }
+    if !angry { return }
+    for k in 0..9u64 {
+        let up = (time * 1.5 + k.to_f32() * 0.37) % 1.0
+        let tall = 34.0 + (k % 3).to_f32() * 12.0
+        p.shape(TRIANGLE, x - 58.0 + k.to_f32() * 13.0, feet - tall - up * 64.0, 15.0, tall, if k % 2 == 0 { 0xff5a1a } else { 0xffb040 }, (1.0 - up) * 0.85, sin(time * 5.0 + k.to_f32()) * 0.15, 0.0)
+    }
+}
+
+/// Fire that runs along the ground. It is low and wide, so that everybody jumps over it.
+fn blaze(mut p: Pen, x: f32, ground: f32, way: f32, time: f32) {
+    p.glow(x, ground - 14.0, 170.0, 0xff5a1a, 0.9)
+    for k in 1..6u64 {
+        // What it leaves behind.
+        let n = k.to_f32()
+        let tall = 27.0 - n * 4.0 + sin(time * 0.9 + n * 2.0) * 4.0
+        p.shape(TRIANGLE, x - way * (8.0 + n * 12.0) - 7.0, ground - tall, 14.0, tall, if k % 2 == 0 { 0xff8a2a } else { 0xe04a14 }, 1.0 - n * 0.16, 0.0, 0.0)
+    }
+    p.shape(DISK, x - 23.0, ground - 11.0, 46.0, 14.0, 0xff6a1a, 1.0, 0.0, 0.0)
+    for k in 0..3u64 {
+        let n = k.to_f32()
+        let tall = 42.0 - (n - 1.0).abs() * 13.0 + sin(time * 1.1 + n * 2.1) * 5.0
+        p.shape(TRIANGLE, x - 21.0 + n * 13.0, ground - tall, 17.0, tall, 0xff7a1e, 1.0, way * 0.16, 0.0)
+        p.shape(TRIANGLE, x - 17.0 + n * 12.0, ground - tall * 0.66, 11.0, tall * 0.66, 0xffd060, 1.0, way * 0.16, 0.0)
+    }
+    for k in 0..2u64 { p.shape(TRIANGLE, x - 11.0 + k.to_f32() * 10.0, ground - 17.0 - (k % 2).to_f32() * 4.0, 12.0, 17.0 + (k % 2).to_f32() * 4.0, 0xfffbe8, 1.0, way * 0.16, 0.0) }
 }
 
 /// The weapon that a kind has instead of a sword.
@@ -600,6 +1050,18 @@ fn arms(mut p: Pen, kind: u8, pose: Pose, r: delta_blade_2701.sim.Robot, open: b
             p.bar(x - c * 8.0, y - s * 8.0, x + c * 24.0, y + s * 24.0, 8.0, 0x4a2a20, 1.0)
             p.bar(x + c * 20.0, y + s * 20.0, x + c * 74.0, y + s * 74.0, 22.0, 0x2c2c3a, 1.0)
             for k in 0..4u64 { p.spot(DIAMOND, x + c * (28.0 + k.to_f32() * 13.0), y + s * (28.0 + k.to_f32() * 13.0), 12.0, 0xffc060, 1.0, 0.0, 0.0) }
+        }
+        delta_blade_2701.sim.SMITH => {
+            // The iron glows more and more while it goes up.
+            let up = if r.act == .Free { ((0.36 - pose.sword) / 2.46).clamp(0.0, 1.0) } else if r.act == .Landed { pose.low } else { 0.0 }
+            // The way that it came down.
+            if r.act == .Landed && r.act_tick < 8 { p.arc(pose.x + 16.0 * pose.scale, pose.y + 26.0 * pose.scale, 214.0, side, 0xffa040, 0.85 - r.act_tick.to_f32() * 0.1, 0.7) }
+            let (hx, hy) = (x + c * 46.0, y + s * 46.0)
+            p.bar(x - c * 16.0, y - s * 16.0, x + c * 44.0, y + s * 44.0, 8.0, 0x8a5a3a, 1.0)
+            if up > 0.05 { p.glow(hx, hy, 90.0 + up * 80.0, 0xff7a2a, up) }
+            p.bar(hx + s * 27.0, hy - c * 27.0, hx - s * 27.0, hy + c * 27.0, 30.0, 0x23232f, 1.0)
+            p.bar(hx + s * 24.0, hy - c * 24.0, hx - s * 24.0, hy + c * 24.0, 22.0, if up > 0.8 { 0xffe0a0 } else if up > 0.35 { 0xff9a3a } else { 0x787c98 }, 1.0)
+            p.bar(hx + s * 8.0, hy - c * 8.0, hx - s * 8.0, hy + c * 8.0, 26.0, 0x3a3a4c, 1.0)
         }
         delta_blade_2701.sim.MONK => {
             p.bar(x, y, x + c * 46.0, y + s * 46.0, 7.0, 0xd8dcec, 1.0)
@@ -626,10 +1088,13 @@ fn arms(mut p: Pen, kind: u8, pose: Pose, r: delta_blade_2701.sim.Robot, open: b
 }
 
 /// What everyone can see before a blow: the foe leans back, and light runs along its weapon. It is white at the end. In
-/// the first level a thin ring helps as well.
-fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y: f32, part: f32) {
+/// the first level a thin ring helps as well, and around the shogun a ring closes until it meets the wheel.
+fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y0: f32, part: f32) {
     let q = m.now.quest
     let cue = q.cue[i]
+    let kind = q.kinds[i]
+    // These two are taller.
+    let y = if kind < delta_blade_2701.sim.SMITH { y0 } else { y0 - 48.0 * LARGE * (foe_size(kind) - 1.0) }
     if q.stun[i] > 0 {
         for k in 0..2u64 {
             let turn = m.time * 7.0 + k.to_f32() * std.f32.PI
@@ -641,13 +1106,14 @@ fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y: f32, part: f32) {
     let left = ((cue.to_f32() - part) / 24.0).clamp(0.0, 1.0)
     let hot: u32 = if cue <= 9 { 0xffffff } else { 0xff7a5a }
     let side = m.now.robots[i].facing.to_f32()
-    // Above and behind the head, where the weapon is now.
-    let (gx, gy) = (x - side * (10.0 + left * 16.0), y - 44.0 + left * 12.0)
+    // Above and behind the head, where the weapon is now. A hammer is higher up.
+    let (gx, gy) = (x - side * (10.0 + left * 16.0), y - (if kind == delta_blade_2701.sim.SMITH { 88.0 } else { 44.0 }) + left * 12.0)
     let size = 26.0 + (1.0 - left) * 44.0
     p.glow(gx, gy, size * 2.2, 0xff5a4a, 0.5 + (1.0 - left) * 0.4)
     p.rect(gx - size / 2.0, gy - 1.5, size, 3.0, hot, 0.95)
     p.rect(gx - 1.5, gy - size / 2.0, 3.0, size, hot, 0.95)
     if q.level == 1 { p.spot(RING, x, y, 78.0 + left * 90.0, hot, 0.4, 0.0, 0.95) }
+    if kind == delta_blade_2701.sim.SHOGUN { p.spot(RING, x - side * 8.0, y0 - 54.0, 142.0 + left * 150.0, hot, 0.95 - left * 0.45, 0.0, 0.95) }
 }
 
 /// Somebody who hides. A little of them always sticks out from behind what `covers` draws: a blade, the edge of a hat, or
@@ -661,7 +1127,7 @@ fn Play.lurk(m: Play, mut p: Pen, i: u64, x0: f32, y0: f32, time: f32) {
     let x = x0 + (if shaking { sin(time * 1.7) * 3.0 } else { 0.0 })
     let feet = y0 + 24.0
     let side: f32 = if odd(k, 21) < 0.5 { -1.0 } else { 1.0 }
-    let city = hide_style(q.level) == 2
+    let plate = q.level != 1 && q.level != 3
     let look = sprite_index(foe_look(q.kinds[i]).0, 0)
     // It breathes.
     let up = sin(time * 0.045 + k.to_f32()) * 1.2
@@ -669,8 +1135,8 @@ fn Play.lurk(m: Play, mut p: Pen, i: u64, x0: f32, y0: f32, time: f32) {
     match what {
         delta_blade_2701.sim.CANOPY => {
             // Feet, or a blade that hangs down.
-            let low = feet - 26.0 + (if city { 27.0 } else { 14.0 })
-            if which == 0 { hidden_blade(mut p, x + side * 14.0, low - 8.0, x + side * 17.0, low + 13.0 + up) } else { p.sprite(p.art.boots[look], x + side * 15.0, low + 4.0 + up, 1.2, 0.25 * side, side < 0.0, 0.0, 1.0, 0.8) }
+            let low = feet - 26.0 + (if plate { 27.0 } else { 14.0 })
+            if which == 0 { hidden_blade(mut p, x + side * 14.0, low - 8.0, x + side * 17.0, low + 13.0 + up) } else { p.sprite(p.art.boots[look], x + side * 15.0, low + 4.0 + up, 1.2, 0.25 * side, side < 0.0, if q.level > 4 { 0.35 } else { 0.0 }, 1.0, 0.8) }
         }
         delta_blade_2701.sim.POST => {
             let edge = if q.level == 3 { 19.0f32 } else { 23.0 }
@@ -685,7 +1151,7 @@ fn Play.lurk(m: Play, mut p: Pen, i: u64, x0: f32, y0: f32, time: f32) {
     if shaking {
         for n in 0..5u64 {
             let fall = (time * 2.0 + n.to_f32() * 23.0) % 60.0
-            p.shape(DIAMOND, x - 34.0 + n.to_f32() * 17.0, y0 - 6.0 + fall * 0.6, 8.0, 5.0, match q.level { 1 => 0xffb4d0, 2 => 0xd8a878, _ => 0xf0f8ff }, 1.0 - fall / 60.0, fall * 0.1, 0.0)
+            p.shape(DIAMOND, x - 34.0 + n.to_f32() * 17.0, y0 - 6.0 + fall * 0.6, 8.0, 5.0, match q.level { 1 => 0xffb4d0, 2 => 0xd8a878, 5 => 0xffa85a, 6 => 0x7af0e0, _ => 0xf0f8ff }, 1.0 - fall / 60.0, fall * 0.1, 0.0)
         }
     }
 }

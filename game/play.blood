@@ -356,6 +356,10 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         if !w.on { continue }
         let (x, y) = if o.on { (between(o.x, w.x, part), between(o.y, w.y, part)) } else { (w.x.to_f32() / 128.0, w.y.to_f32() / 128.0) }
         let back = w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.RETURN_SPEED)
+        if level > 0 && w.owner >= delta_blade_2701.sim.HEROES.to_i32() && w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.WAVE_SPEED) {
+            blaze(mut p, x, y + delta_blade_2701.sim.tune.WAVE_HIGH.to_f32() * 2.0, if w.vx < 0 { -1.0 } else { 1.0 }, time)
+            continue
+        }
         if level > 0 && (back || w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.ARROW_SPEED)) {
             arrow(mut p, x, y, if w.vx < 0 { -1.0 } else { 1.0 }, back)
             continue
@@ -461,8 +465,12 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
             pose.sword = -2.5
             pose.lean = -0.18
         }
-        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK
+        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH
         if own { pose.armed = false }
+        if kind == delta_blade_2701.sim.SMITH {
+            heft(mut pose, r, m.now.quest.cue[i])
+            pack(mut p, pose)
+        }
     }
     if !hero && delta_blade_2701.sim.flies(kind) { wings(mut p, kind, mx, my, side, m.time, r.act == .Plunge, m.now.quest.stun[i] > 0) }
     if kind == delta_blade_2701.sim.WISP && !hero { ghost(mut p, mx, my, m.time + i.to_f32(), m.now.quest.cue[i] > 0) } else { pose.draw(mut p) }
@@ -492,8 +500,9 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         for k in 0..3u64 { p.sprite(p.art.star, mx + (k.to_f32() - 1.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, if ready { 1.0 } else { 0.25 }, 1.0) }
     }
     // What it can still take, under the feet, once it was hurt.
-    let all = if hero { m.now.full_health() } else { delta_blade_2701.sim.tune.FOE_HEALTH[std.num.max(kind, 1).to_u64() - 1] }
-    if r.health < all && r.health > 0 {
+    let all = if hero { m.now.full_health() } else { m.now.foe_health(std.num.max(kind, 1)) }
+    // The shogun has a bar of its own, at the edge of the picture.
+    if r.health < all && r.health > 0 && (hero || kind != delta_blade_2701.sim.SHOGUN) {
         let left = mx - all.to_f32() * 4.0
         p.rect(left - 2.0, y + 51.0, all.to_f32() * 8.0 + 3.0, 9.0, 0x05060c, 0.9)
         for k in 0..all { p.rect(left + k.to_f32() * 8.0, y + 53.0, 7.0, 5.0, if k >= r.health { 0x3a2030 } else if r.health * 2 <= all { 0xff4a3a } else { 0x5affa0 }, 1.0) }
