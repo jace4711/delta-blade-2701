@@ -514,7 +514,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             // Straight on to the next fight, in the arena of the last one.
             if stage.input.pad.just_pressed(245) {
                 g.arena = std.num.min(packet(stage.input, 224, 4), 11).to_u8()
-                if g.guest { g.settings.goal = std.num.clamp(packet(stage.input, 256, 4).to_i32(), 1, 9) }
+                if g.guest { g.settings.goal = std.num.clamp(packet(stage.input, 256, 4).to_i32(), 1, 10) }
                 g.begin()
             }
             return
@@ -743,7 +743,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 100),
         2 => if turn { g.settings.shake = !g.settings.shake },
         3 => if turn { g.settings.flash = !g.settings.flash },
-        4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 9),
+        4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 10),
         6 => if turn { g.settings.stats = !g.settings.stats },
         _ => changed = false,
     }
@@ -908,7 +908,7 @@ impl playlet.App for Game {
         if sample { stage.saves.push(("net-input", "$mask")) }
         let advance = !app.online() || stage.input.pad.just_pressed(32)
         if advance {
-            if app.guest && stage.input.pad.just_pressed(228) { app.settings.goal = std.num.clamp(packet(stage.input, 224, 4).to_i32(), 1, 9) }
+            if app.guest && stage.input.pad.just_pressed(228) { app.settings.goal = std.num.clamp(packet(stage.input, 224, 4).to_i32(), 1, 10) }
             app.age += dt
             app.press(mut stage)
             if app.online() && stage.input.pad.just_pressed(246) { app.arriving = true }

@@ -397,7 +397,7 @@ fn Play.name(m: Play, i: u64) -> str {
     if m.bots[i] { "CPU ${i + 1}" } else { "PLAYER ${i + 1}" }
 }
 
-/// Who has won how many rounds, along the upper edge.
+/// Who has how many points, along the upper edge. Gold means that only a won round is missing.
 fn Play.score(m: Play, mut p: Pen) {
     let many = std.slice.to_vec(m.now.robots).count({ r => r.here }).to_f32()
     let slim = many > 5.0
@@ -413,12 +413,12 @@ fn Play.score(m: Play, mut p: Pen) {
         p.rect(x + 4.0, 31.0, w, 3.0, if m.now.second != 0 { team_color(m.now.second, i) } else { color }, a)
         p.badge(m.looks[i], x + 20.0, 18.0, 15.0, a)
         p.text(m.name(i), x + 34.0, 11.0, 1.0, 0xffffff, a)
-        if m.now.respawn { p.text(if m.now.second != 0 { "${r.kills}" } else { "${r.kills}/${m.now.target()}" }, x + w - 42.0, 11.0, 1.0, color, a) } else if slim { p.text("${r.wins}/${m.now.goal}", x + w - 26.0, 11.0, 1.0, color, a) } else {
-            for k in 0..m.now.goal { p.rect(x + 210.0 - (m.now.goal - k).to_f32() * 11.0, 14.0, 9.0, 11.0, if k < r.wins { color } else { 0x2d3145 }, a) }
-        }
+        let full = !m.now.respawn && m.now.score(i.to_i32()) >= m.now.target()
+        let points = if m.now.second != 0 { "${r.kills}" } else { "${m.now.score(i.to_i32())}/${m.now.target()}" }
+        p.text(points, x + w - 42.0, 11.0, 1.0, if full { 0xffe27a } else { color }, a)
         x += step
     }
-    if !m.now.respawn || m.now.second == 0 { return }
+    if m.now.second == 0 { return }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !m.now.robots[i].here || std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { k => k < i && m.now.robots[k].here && m.now.allied(k.to_i32(), i.to_i32()) }) { continue }
         let right = (m.now.second >> i.to_u8()) & 1 != 0
@@ -451,10 +451,10 @@ fn Play.words(m: Play, mut p: Pen) {
             let color = if n.second != 0 { team_color(n.second, i) } else { look_color(m.looks[i]) }
             p.rect(0.0, 247.0, WIDE, 3.0, color, 1.0)
             p.rect(0.0, 380.0, WIDE, 3.0, color, 1.0)
-            let text = if n.robots[i].wins >= n.goal { "${m.side_name(i)} WINS THE MATCH" } else { "${m.side_name(i)} WINS THE ROUND" }
+            let text = if n.score(n.winner) >= n.target() { "${m.side_name(i)} WINS THE MATCH" } else { "${m.side_name(i)} WINS THE ROUND" }
             if n.second == 0 { p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0) }
             p.mid(text, WIDE / 2.0, 268.0, 3.0, color, 1.0)
-            let won = n.robots[i].wins
+            let won = n.score(n.winner)
             if n.respawn { p.mid("${n.score(n.winner)} KILLS", WIDE / 2.0, 336.0, 2.0, 0xffffff, 1.0) } else { for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) } }
         }
     }

@@ -29,7 +29,7 @@ pub struct Settings {
     pub shake: bool = true
     pub flash: bool = true
     pub stats: bool = false
-    /// Rounds that win a match.
+    /// Points that a match needs, one for each kill.
     pub goal: i32 = 5
     /// For the left and the right half of the keyboard, and for all gamepads.
     pub binds: [[u16; 8]; 3]
@@ -69,7 +69,7 @@ fn Settings.from_text(text: str) -> Settings {
     }
     s.shake = n[3] == 1
     s.flash = n[4] == 1
-    s.goal = std.num.clamp(n[5], 1, 9)
+    s.goal = std.num.clamp(n[5], 1, 10)
     for i in 0..3u64 { for k in 0..SLOTS { s.binds[i][k] = n[6 + i * SLOTS + k].to_u16() } }
     s
 }

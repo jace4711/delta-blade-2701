@@ -701,7 +701,36 @@ test "a round begins with a countdown, in which nobody moves" {
     assert count(events, .Count) == 4 && s.phase == .Fight && s.robots[2].x == was && s.robots[2].guard == tune.SPAWN_GUARD
 }
 
-test "the last robot wins the round, and enough rounds win the match" {
+test "every kill is a point, and a match needs enough points and a won round" {
+    let s = fight(3)
+    s.goal = 2
+    s.robots[0].kills = 1
+    // Robot 0 destroys two and is gone too: its points stop at the goal, and nobody wins.
+    s.robots[0].kills += 2
+    for i in 0..3u64 { s.robots[i].alive = false }
+    s.left = 0
+    let _ = play(mut s, NOTHING, 1)
+    assert s.phase == .RoundOver && s.winner == -1 && s.score(0) == 2
+    let _ = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .Countdown && s.score(0) == 2
+    // Somebody else wins the next round without enough points, so the match goes on.
+    s.phase = .Fight
+    s.robots[0].alive = false
+    s.robots[2].alive = false
+    let _ = play(mut s, NOTHING, 1)
+    assert s.phase == .RoundOver && s.winner == 1 && s.robots[1].wins == 1 && s.score(1) == 0
+    let _ = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .Countdown
+    // Then robot 0 wins a round, and with it the match.
+    s.phase = .Fight
+    s.robots[1].alive = false
+    s.robots[2].alive = false
+    let _ = play(mut s, NOTHING, 1)
+    let events = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .MatchOver && s.winner == 0 && count(events, .MatchOver) == 1
+}
+
+test "the last robot wins the round, and with enough points the match" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false], goal: 2, seed: 3 })
     let rounds: i32 = 0
     let over: i32 = 0
@@ -709,6 +738,7 @@ test "the last robot wins the round, and enough rounds win the match" {
         if s.phase == .Fight {
             s.robots[1].guard = 0
             s.robots[1].y = (arena_h(0) + 30) * UNIT
+            s.robots[0].kills = s.round
         }
         let events = play(mut s, NOTHING, 1)
         rounds += count(events, .RoundOver)

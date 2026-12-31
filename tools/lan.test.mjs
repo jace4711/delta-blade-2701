@@ -5,6 +5,7 @@ import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
 import { match, run } from "../web/match.js";
+import { NEWS } from "../web/rollback.js";
 
 async function pair(t, first = "blue") {
   const server = await room("blue", "orange", ["http://game.test/#guest=orange"], "127.0.0.1", 0);
@@ -293,7 +294,7 @@ test("a newcomer ends a Quick Play match against CPUs with the round", async () 
   // It begins without a choice of the arena.
   assert.match(step(idle, 3), /^\d+,/);
   for (let i = 0; i < 200; i++) assert.match(step(idle, 0), /^\d+,/);
-  step(idle, 10);
+  step(idle, NEWS);
   let ended;
   for (let i = 0; i < 4000 && !ended; i++) {
     const state = step(idle, 0);

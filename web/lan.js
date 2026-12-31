@@ -293,13 +293,13 @@ export function connect(token, canvas, word, game, direct) {
       }
       const next = message.next;
       return players && uint(message.seed) && message.seed && !message.invites &&
-        (next === undefined || (uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 9));
+        (next === undefined || (uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
     }
     if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
     const [masks, goal, sequences, state, owner = 0] = message;
     return owner === (socket.leader ?? 0) && Array.isArray(masks) && masks.length === 8 &&
       masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && n < (i === owner ? 2 ** 26 : 256)) &&
-      uint(goal) && goal <= NEWS && Array.isArray(sequences) && sequences.length === 8 &&
+      uint(goal) && (goal <= 10 || goal === NEWS) && Array.isArray(sequences) && sequences.length === 8 &&
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
   }
 

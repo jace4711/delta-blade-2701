@@ -101,13 +101,11 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     if s.phase == .RoundOver {
         s.left -= 1
         if s.left <= 0 {
-            for i in 0..PLAYERS {
-                if s.robots[i].here && s.robots[i].wins >= s.goal {
-                    s.phase = .MatchOver
-                    s.winner = i.to_i32()
-                    out.push(Event { what: .MatchOver, who: i.to_i32() })
-                    return
-                }
+            // Enough points are not enough: only who also wins a round wins the match.
+            if s.winner >= 0 && s.score(s.winner) >= s.target() {
+                s.phase = .MatchOver
+                out.push(Event { what: .MatchOver, who: s.winner })
+                return
             }
             // After a draw the same round is played again.
             if s.winner >= 0 { s.round += 1 }
@@ -142,13 +140,14 @@ pub fn State.allied(s: State, a: i32, b: i32) -> bool {
     s.second != 0 && a >= 0 && b >= 0 && (s.second >> a.to_u8()) & 1 == (s.second >> b.to_u8()) & 1
 }
 
-/// The kills of a robot and its team, and how many win a deathmatch.
+/// The points of a robot and its team: one for each kill, and outside of a deathmatch never more than [[State.target]].
 pub fn State.score(s: State, who: i32) -> i32 {
     let sum: i32 = 0
     for i in 0..PLAYERS { if s.robots[i].here && (i.to_i32() == who || s.allied(i.to_i32(), who)) { sum += s.robots[i].kills } }
-    sum
+    if s.respawn { sum } else { std.num.min(sum, s.target()) }
 }
-pub fn State.target(s: State) -> i32 { s.goal * tune.KILLS_PER_ROUND }
+/// The points that a match needs. A deathmatch ends with them, and any other match with the next round that their owner wins.
+pub fn State.target(s: State) -> i32 { if s.respawn { s.goal * tune.KILLS_PER_ROUND } else { s.goal } }
 
 /// Brings back those who have waited long enough, at the place that is farthest from all living opponents.
 fn State.revive(mut s: State, inputs: [u8; 8]) {

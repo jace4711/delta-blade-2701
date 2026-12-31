@@ -115,5 +115,5 @@ pub const KILL_FREEZE: i32 = 7
 
 /// Ticks until a robot comes back in a deathmatch.
 pub const RESPAWN: i32 = 90
-/// A deathmatch needs so many kills for each round that would win another match.
+/// A deathmatch needs so many kills for each point that another match needs.
 pub const KILLS_PER_ROUND: i32 = 4

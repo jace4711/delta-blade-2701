@@ -87,13 +87,15 @@ verified:
 
 Choose **Campaign** at the lower left for The Bell Thief, or **Play** for arena combat.
 The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
-two slashes or six shuriken destroy a robot. The last survivor wins the round and five rounds win the match.
+two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round.
+To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
+The settings change the five to anything from 1 to 10.
 
 Above the arenas you choose how to play. Click the button, or press T or the left shoulder button of a gamepad:
 
 - **Last one standing:** everyone alone.
-- **Teams:** the last team wins the round. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
-- **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each round that would win another match wins, so 20 kills with the normal setting of 5.
+- **Teams:** the last team wins the round, and the points of a team count together. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
+- **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
 Below the arenas you can choose a new one for every round. **Generated maps** puts together small arenas from parts: four floors, four low levels, three middle levels and five features make 239 of them. They are best for two to four.
