@@ -156,6 +156,30 @@ fn Game.alone(g: Game) -> Option<u64> {
     if people == 1 { std.slice.find_index(g.seats) { s => s.who == .Human } } else { .None }
 }
 
+/// The device that somebody goes on with in a menu: a gamepad, or the keyboard as device 0. The mouse belongs to nobody.
+fn starter(input: playlet.Input) -> Option<u8> {
+    for d in 2..DEVICES { if button(input, d, 0, true) || button(input, d, 9, true) { return .Some(d) } }
+    if input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER) || input.hit(playlet.key.SPACE) { .Some(0) } else { .None }
+}
+
+/// Whoever starts from the title is player 1. Someone else who had this device or this seat stays in the match.
+fn Game.lead(mut g: Game, input: playlet.Input) {
+    let .Some(i) = std.slice.find_index(g.seats, { s => s.who == .Human }) else { return }
+    let alone = g.alone().is_some()
+    // A click says nothing about how someone wants to play, but whoever is alone may choose again.
+    let d: u8 = 0
+    if starter(input) is .Some(s) { d = s } else if !alone { return }
+    let old = g.seats[i].device
+    if old == d { return }
+    if g.seat_of(d) is .Some(k) {
+        g.seats[k].device = old
+        g.seats[i].device = d
+    } else {
+        g.seats[i].device = d
+        if !alone { let _ = g.sit(old) }
+    }
+}
+
 /// Before a fight, the first gamepad that is used gets the seat of someone who was only guessed to be at the
 /// keyboard. In a fight, whoever plays alone can go on with any device.
 fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
@@ -177,6 +201,15 @@ fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
             }
         }
         return false
+    }
+    // Where nobody can join any more, or with Start, it is clear who goes on. A on the join screen can also be a second player.
+    let go = std.slice.any([2u8, 3, 4, 5], { d => button(input, d, 9, true) }) || input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER)
+    if go || g.screen == .Arenas {
+        if starter(input) is .Some(d) && d != own && (d >= 2 || own != 1) {
+            g.seats[i].device = d
+            g.guessed = false
+            return true
+        }
     }
     if !g.guessed || own != 0 { return false }
     // Attack on the keyboard says that someone does play there.
@@ -304,7 +337,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     if (g.screen == .Join || g.screen == .Arenas || g.screen == .Fight) && g.adopt(stage.input) && g.screen == .Join {
         g.say(OK_SOUND)
         // A only takes the seat, and Start goes on as well.
-        if !n.start { return }
+        if !n.start && !stage.input.hit(playlet.key.ENTER) && !stage.input.hit(playlet.key.PAD_ENTER) { return }
     }
     match g.screen {
         .Multiplayer => if stage.input.pad.just_pressed(248) {
@@ -328,7 +361,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                             let _ = g.sit(d)
                             g.seats[1].who = .Bot
                             g.spare = true
-                        }
+                        } else { g.lead(stage.input) }
                         if quick { g.begin() } else { g.go(.Join) }
                     }
                     1 => {
@@ -773,6 +806,29 @@ test "the first gamepad takes the seat of a first player who was not at the keyb
         assert g.adopt(input) == !keyboard
         assert g.seats[0].device == (if keyboard { 0 } else { 2 }) && g.seats[1].who == .Bot
     }
+}
+
+test "whatever starts from the title is player 1" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    let input = playlet.Input.new()
+    input.pad.press(PAD_FIRST + 9)
+    g.lead(input)
+    assert g.seats[0].device == 2 && g.seats[1].who == .Bot
+    input.pad.release(PAD_FIRST + 9)
+    input.next_frame()
+    input.keys.press(playlet.key.ENTER)
+    g.lead(input)
+    assert g.seats[0].device == 0
+    // Two people change places, and nobody is lost.
+    g.seats[1].who = .Human
+    g.seats[1].device = 2
+    input.keys.release(playlet.key.ENTER)
+    input.next_frame()
+    input.pad.press(PAD_FIRST)
+    g.lead(input)
+    assert g.seats[0].device == 2 && g.seats[1].device == 0
 }
 
 test "whoever plays alone can change to a gamepad and back in the middle of a fight" {
