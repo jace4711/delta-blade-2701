@@ -298,6 +298,17 @@ test "shuriken fly only from unarmed robots, three in a row at the same height" 
     assert s.stars[0].x - s.stars[1].x == gap && s.stars[1].x - s.stars[2].x == gap
 }
 
+test "without a sword, the throw button throws shuriken like the attack button" {
+    for buttons in [ATTACK, THROW, ATTACK | THROW] {
+        let s = fight(2)
+        disarm(mut s, 0)
+        put(mut s, 1, 600, 176, 1)
+        // Pressing both at once is still only one throw.
+        let events = play(mut s, first(buttons), 60)
+        assert count(events, .Star) == 3 && count(events, .Throw) == 0 && count(events, .Slash) == 0
+    }
+}
+
 test "shuriken can be thrown again after 0.7 seconds, and not before" {
     let s = fight(2)
     disarm(mut s, 0)
@@ -350,6 +361,21 @@ test "a slash and three shuriken add up, and a new round heals" {
 }
 
 // ---- Plunge ----
+
+test "down alone dives and only a sword hits the player below" {
+    for armed in [false, true] {
+        let s = fight(2)
+        put(mut s, 0, 400, 200, 1)
+        s.robots[0].grounded = false
+        s.robots[0].armed = armed
+        let _ = play(mut s, first(DOWN), 1)
+        let _ = play(mut s, NOTHING, tune.PLUNGE_WINDUP)
+        assert s.robots[0].vy == speed(tune.PLUNGE_SPEED)
+        let _ = play(mut s, NOTHING, 34)
+        assert s.robots[1].alive == !armed
+        if !armed { assert s.robots[1].health == tune.HEALTH }
+    }
+}
 
 test "a plunge drops fast after a short warning, and a miss takes longer to recover from" {
     let s = fight(2)

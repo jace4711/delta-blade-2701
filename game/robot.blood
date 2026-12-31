@@ -44,6 +44,11 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
             p.arm = -0.7
             p.back = 0.55
         }
+    } else if r.before & delta_blade_2701.sim.DOWN != 0 && r.act == .Free {
+        p.low = 1.0
+        p.lean = 0.32
+        p.sword = -0.18
+        p.arm = -0.9
     } else if r.vx.to_f32().abs() > 0.3 * delta_blade_2701.sim.UNIT.to_f32() {
         let step = x / 11.0
         p.stride = sin(step)
@@ -53,11 +58,6 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
         p.back = -p.stride * 0.8
         p.arm = -0.5 + p.stride * 0.72
         p.sword = -0.5 + p.stride * 0.4
-    } else if r.before & delta_blade_2701.sim.DOWN != 0 && r.act == .Free {
-        p.low = 1.0
-        p.lean = 0.32
-        p.sword = -0.18
-        p.arm = -0.9
     } else {
         p.bob = wave
         p.arm = if p.armed { -0.25 + 0.08 * wave } else { -0.5 + 0.18 * wave }
@@ -175,6 +175,7 @@ test "Ronin guards low, crouches and releases the blade" {
     let r = delta_blade_2701.sim.Robot { grounded: true, armed: true }
     let idle = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
     assert(idle.armed && idle.sword > 1.0)
+    r.vx = delta_blade_2701.sim.UNIT
     r.before = delta_blade_2701.sim.DOWN
     assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == 1.0)
     r.act = .Throw

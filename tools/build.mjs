@@ -28,8 +28,7 @@ writeFileSync(join(assets, "playlet.js"), player.replace(save,
   'if (both[0] === "multiplayer") { canvas.dispatchEvent(new Event("multiplayer")); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
 const safe = title().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{TITLE}}", safe).replace("{{VERSION}}", version));
-for (const file of ["main.js", "pads.js", "lan.js", "rollback.js"]) cpSync(join(root, "web", file), join(assets, file));
-cpSync(join(root, "web", "icon.svg"), join(out, "icon.svg"));
+writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));
+for (const file of ["icon.svg", "main.js", "pads.js", "lan.js", "rollback.js"]) cpSync(join(root, "web", file), join(assets, file));
 cpSync(join(out, "game.wasm"), join(assets, "game.wasm"));
 console.log(`Built: build/web (${Math.round(statSync(join(out, "game.wasm")).size / 1000)} KB of game code)`);

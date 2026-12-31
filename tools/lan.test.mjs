@@ -67,6 +67,11 @@ test("the server advances both clients without input and separates movement", { 
   await until("arena,7,71,21");
   send(2048);
   await until("arena,0,71,21");
+  // Hover a specific arena without starting it.
+  send((8 + 3) << 20);
+  await until("arena,3,71,21");
+  send(8 << 20);
+  await until("arena,0,71,21");
   send(4096);
   let before;
   do { before = await frame(); } while (!(before[0] >= 200));
@@ -176,9 +181,9 @@ test("the server shows the last kill again, and two of three players can skip it
   }
   untilReplay();
   frame(0, 0, 0);
-  // One of three is not enough, so it takes its 4.4 seconds.
+  // One of three is not enough, so it takes its 5.8 seconds.
   const whole = untilOver(attack, 0, 0);
-  assert.ok(whole > 200 && whole < 270, `${whole} frames`);
+  assert.ok(whole > 330 && whole < 360, `${whole} frames`);
   untilReplay();
   frame(0, 0, 0);
   const skipped = untilOver(attack, 0, attack);

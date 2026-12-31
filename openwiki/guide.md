@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
+    at: 2026-12-31T06:04:08.724Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -14,6 +14,8 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-7ac14828c6a22600323dc232
+    resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
@@ -22,6 +24,12 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
+  - id: openwiki-source-13987881d311d7955917c862
+    resource: repo://sim/rules_tests.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-cdb4ad49dad95967ca27867e
+    resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
   - id: openwiki-source-dbf1ad606a31ec06b3648a11
@@ -48,12 +56,12 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T06:04:08.724Z" }
 ---
 
 # Delta Blade 2701
 
-A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. Two slashes or six shuriken destroy a robot, the last one standing wins
+A sword fight for two to eight robots. Two slashes or six shuriken destroy a robot, the last one standing wins
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 
@@ -107,11 +115,11 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. With a sword, you destroy anyone you hit below you. An unarmed dive deals no damage. A miss leaves you stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
+- **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
-- **The last kill** of each round is shown again at 80 % speed. Hold attack to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
+- **The last kill** of each round is shown again at 60 % speed. Hold attack to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
@@ -129,11 +137,15 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
 3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+   On your **You** card, click the portrait to switch fighters, the color name to
+   cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
    Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
-4. When everyone is ready, the host chooses an arena and presses Enter to fight
-   or Escape to return to fighter selection.
+4. When everyone is ready, the host can hover over an arena to highlight it
+   for everyone and click to fight. Enter starts the highlighted arena.
+   Click **Go back** or press Escape to return to fighter selection.
+   Each player can also click their fighter name above the arenas to switch fighters.
 
 The host plays with WASD and F/G by default. Each guest uses the
 arrows and K/L on their own device. The lobby marks your seat with **You**.
@@ -141,7 +153,7 @@ Large arenas suit groups of five or more, but the host can choose any. Spawn pos
 
 The server runs the match at 60 ticks per second. Browsers render locally
 and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
-The host chooses the arena and controls menus. Switching tabs pauses play.
+The host controls the shared menus with the mouse, keyboard or gamepad. Switching tabs pauses play.
 Leaving the lobby frees your seat. Disconnecting during a match ends it for
 everyone. Click **Rejoin lobby** to start over.
 

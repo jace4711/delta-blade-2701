@@ -43,10 +43,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:56:07.030Z" }
+generated: { by: "codex", at: "2026-12-31T06:01:45.558Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:56:07.030Z
+    at: 2026-12-31T06:01:45.558Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -57,7 +57,7 @@ verified:
 
 Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix develop`. From the repository root, run `npm ci --ignore-scripts` followed by `npm run build`, then `npm start` and open the printed URL. Rebuild after editing source or assets. The build replaces `build/web/`.
 
-In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start. Online matches keep their existing host controls.
+In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start.
 
 ## Play on a trusted LAN
 
@@ -66,6 +66,8 @@ From `npm start`, choose **Multiplayer → Create LAN link**. This starts one LA
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
 Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+
+Click your portrait to switch fighters, your color name to cycle colors and **Choosing** to lock in. Click **Ready** to unlock. Once everyone is ready, the host can hover to highlight an arena and click to start. The host also controls shared menus with the mouse.
 
 The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
