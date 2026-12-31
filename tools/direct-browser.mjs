@@ -30,6 +30,11 @@ test("direct guests join by six-digit code after host approval and receive confi
   await wait(guest, '!document.querySelector("#join-room").hidden');
   const code = await host.run('document.querySelector("#room-code").value');
   assert.match(code, /^[0-9]{6}$/);
+  await host.run('document.querySelector("#room-code").select()');
+  await press(host, "KeyW");
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
+  await press(host, "KeyS");
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Ronin")');
   const submit = 'document.querySelector("#join-room").requestSubmit()';
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);

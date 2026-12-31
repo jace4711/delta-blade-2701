@@ -37,7 +37,8 @@ export function connect(token, canvas, word, game, direct) {
     ["KeyA", "previous"], ["ArrowLeft", "previous"], ["KeyD", "next"], ["ArrowRight", "next"],
   ]);
   lobby.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input, select")) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input:not([readonly]), select")) return;
+    if (event.target.readOnly && event.code.startsWith("Arrow")) return;
     const command = keys.get(event.code);
     if (!command) return;
     event.preventDefault();

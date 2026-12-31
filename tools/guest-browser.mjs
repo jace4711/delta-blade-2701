@@ -125,17 +125,17 @@ test("a solo host can pick a fighter before inviting anyone", async t => {
   const invites = [];
   const server = await room(crypto.randomUUID(), guest, invites, "127.0.0.1", 0);
   t.after(() => server.close());
-  const page = await open("chrome", { width: 1024, height: 600 });
+  const page = await open("chrome", { width: 640, height: 360 });
   t.after(() => page.close());
   invites.push(`http://127.0.0.1:${server.address().port}/#guest=${guest}`);
   await page.goto(invites[0]);
   const roster = 'document.querySelector("#players").textContent';
-  await t.waitFor(async () => assert.match(await page.run(roster), /Blue: You \(Host\), Ronin/));
+  await t.waitFor(async () => assert.match(await page.run(roster), /Blue: You \(Host\), Ronin/), { timeout: 6000 });
   for (const code of ["KeyW", "KeyA"]) {
     await page.key(code, true);
     await page.key(code, false);
   }
-  await t.waitFor(async () => assert.match(await page.run(roster), /Violet: You \(Host\), Oni/));
+  await t.waitFor(async () => assert.match(await page.run(roster), /Violet: You \(Host\), Oni/), { timeout: 6000 });
   assert.equal(await page.run('document.querySelector("#proceed").disabled'), true);
   mkdirSync("build/pictures", { recursive: true });
   await page.shot("build/pictures/solo-lobby.png");
