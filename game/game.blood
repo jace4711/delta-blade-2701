@@ -1,5 +1,5 @@
 /// A square in an empty arena, to see that everything works together.
-namespace brawl.game
+namespace delta_blade_2701.game
 
 const FILL: u32 = 1
 

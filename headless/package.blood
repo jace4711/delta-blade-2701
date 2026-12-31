@@ -1,8 +1,8 @@
 /// Matches without a screen, for Node.js: replays, saves and a thousand games between bots.
 Package {
-    name: "brawl.headless"
+    name: "delta_blade_2701.headless"
     version: "0.1.0"
-    deps: [Dep { name: "brawl.sim" }, Dep { name: "brawl.bots" }]
+    deps: [Dep { name: "delta_blade_2701.sim" }, Dep { name: "delta_blade_2701.bots" }]
     caps: []
-    ffi: Ffi { symbols: ["brawl"] }
+    ffi: Ffi { symbols: ["delta_blade_2701"] }
 }

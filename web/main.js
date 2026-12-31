@@ -9,7 +9,7 @@ if (asked.has("keep")) canvas.dataset.keep = "yes";
 try {
   let game = null;
   watchPads((...words) => game?.tell(...words));
-  game = await start(canvas, "./game.wasm", { prefix: "robot-brawl.", chance: Number(asked.get("chance") ?? 0) });
+  game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: Number(asked.get("chance") ?? 0) });
   window.game = game;
   word.remove();
   canvas.focus();

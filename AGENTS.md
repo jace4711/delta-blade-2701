@@ -18,7 +18,7 @@ On Apple Silicon Macs, run `nix develop` for Node.js 24, Blood, and the
 WebAssembly tools. Elsewhere, use Node.js 24 or newer. On Linux, put the `blood`
 executable on your PATH. Run commands from the repository root.
 
-- `npm run build` fetches Blood packages, compiles `brawl.web` to WebAssembly,
+- `npm run build` fetches Blood packages, compiles `delta_blade_2701.web` to WebAssembly,
   and copies the browser assets into `build/web/`.
 - `npm start` serves the built game. Open the address printed by the server.
 - `npm test` runs Blood tests using the VM engine.
@@ -29,7 +29,7 @@ Rebuild after changing source files or assets. The build replaces
 ## Coding Style
 
 Indent Blood with four spaces. Match namespaces to package names, such as
-`brawl.game`. Use PascalCase for types and uppercase names for constants.
+`delta_blade_2701.game`. Use PascalCase for types and uppercase names for constants.
 In JavaScript, use two spaces, ES modules, double quotes, semicolons, and
 camelCase functions such as `watchPads`. No formatter or lint script is configured.
 

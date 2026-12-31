@@ -9,7 +9,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 blood(["pkg", "fetch"]);
-wasm("brawl.web", join("build", "web", "game.wasm"));
+wasm("delta_blade_2701.web", join("build", "web", "game.wasm"));
 
 // The other half of Playlet's browser host is a script in its package.
 const asked = blood(["--json", "pkg", "info", "playlet.web"], { stdio: ["ignore", "pipe", "inherit"], encoding: "utf8" });

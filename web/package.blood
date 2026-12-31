@@ -1,9 +1,9 @@
 /// The game as a WebAssembly module for a browser.
 Package {
-    name: "brawl.web"
+    name: "delta_blade_2701.web"
     version: "0.1.0"
     deps: [
-        Dep { name: "brawl.game" },
+        Dep { name: "delta_blade_2701.game" },
         Dep { name: "playlet", source: .Git { url: "https://github.com/bbarker/playlet.git", rev: "41c93287ca3caa513bfbf2d5ab5bb036b5b470df", path: "engine" } },
         Dep { name: "playlet.web", source: .Git { url: "https://github.com/bbarker/playlet.git", rev: "41c93287ca3caa513bfbf2d5ab5bb036b5b470df", path: "web" } },
     ]
