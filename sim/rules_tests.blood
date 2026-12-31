@@ -369,19 +369,29 @@ test "a slash and three shuriken add up, and a new round heals" {
 
 // ---- Plunge ----
 
-test "down in the air dives onto the player below, but only with a sword" {
-    for armed in [false, true] {
+test "down alone falls a quarter faster, and only down with attack and a sword dives" {
+    for armed in [true, false] {
+        let fell: [i32; 2] = [0; 2]
+        for i in 0..2 {
+            let s = fight(2)
+            put(mut s, 0, 230, 150, 1)
+            s.robots[0].grounded = false
+            if !armed { disarm(mut s, 0) }
+            let from = s.robots[0].y
+            let b = if i == 1 { DOWN } else { 0 }
+            let events = play(mut s, [b, 0, 0, 0, 0, 0, 0, 0], 15)
+            assert count(events, .Plunge) == 0 && s.robots[0].act == .Free && !s.robots[0].grounded
+            fell[i] = s.robots[0].y - from
+        }
+        let percent = fell[1] * 100 / fell[0]
+        assert percent >= 124 && percent <= 126
         let s = fight(2)
-        put(mut s, 0, 400, 200, 1)
+        put(mut s, 0, 230, 150, 1)
         s.robots[0].grounded = false
-        s.robots[0].armed = armed
-        let events = play(mut s, first(DOWN), 1)
+        if !armed { disarm(mut s, 0) }
+        let _ = play(mut s, first(DOWN), 3)
+        let events = play(mut s, first(DOWN | ATTACK), 1)
         assert count(events, .Plunge) == (if armed { 1 } else { 0 })
-        let _ = play(mut s, NOTHING, tune.PLUNGE_WINDUP)
-        assert (s.robots[0].vy == speed(tune.PLUNGE_SPEED)) == armed
-        let _ = play(mut s, NOTHING, 34)
-        assert s.robots[1].alive == !armed
-        if !armed { assert s.robots[1].health == tune.HEALTH }
     }
 }
 

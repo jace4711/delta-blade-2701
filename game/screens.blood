@@ -535,7 +535,7 @@ fn Game.draw_help(mut g: Game) {
             2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Two hits destroy a robot. Slashes", "that meet push both back.")
             3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "It flies left or right. Then you", "are unarmed until you touch a sword.")
             4 => ("SHURIKEN", "ATTACK OR THROW, NO SWORD", "Three in a row, left or right.", "Six hits destroy a robot.")
-            5 => ("PLUNGE", "DOWN IN THE AIR", "Needs a sword. Hits whoever is below.", "If you miss, you are stuck for a moment.")
+            5 => ("PLUNGE", "HOLD DOWN IN THE AIR, ATTACK", "Needs a sword. Hits whoever is below.", "If you miss, you are stuck for a moment.")
             6 => ("DEFLECT", "SLASH AT THE RIGHT MOMENT", "Knocks flying swords away", "and breaks shuriken.")
             _ => ("TAKE ANY SWORD", "TOUCH IT WHILE UNARMED", "Swords stick in walls and floors.", "A lost one comes back after 3 seconds.")
         }

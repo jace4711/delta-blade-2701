@@ -24,6 +24,8 @@ pub const AIR_STOP: i32 = 700
 pub const JUMP_HEIGHT: i32 = 64
 pub const GRAVITY: i32 = 880
 pub const FALL_MAX: i32 = 340
+/// Holding down makes a fall this much faster, in percent of the usual.
+pub const FALL_DOWN: i32 = 125
 /// How much of the upward speed is left when the button is let go early, in percent.
 pub const SHORT_HOP_KEEP: i32 = 40
 /// A jump still works this long after leaving a ledge ...

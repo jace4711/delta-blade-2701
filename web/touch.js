@@ -13,7 +13,7 @@ function steer(x, y) {
   const far = Math.max(1, Math.hypot(x, y));
   x /= far; y /= far;
   knob.style.transform = `translate(${x * 60}%, ${y * 60}%)`;
-  // Down in the air is a dive, so it has to be meant: only when it is more down than sideways.
+  // Down makes attack a dive in the air, so it has to be meant: only when it is more down than sideways.
   pad.axes[0] = x;
   pad.axes[1] = Math.abs(y) > Math.abs(x) * 1.3 ? y : 0;
 }
