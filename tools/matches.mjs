@@ -19,7 +19,7 @@ function call(op, seed, bytes) {
 
 const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor"];
 const LEVELS = ["easy", "medium", "hard"];
-const WRONG = { 1: "never ended", 2: "a robot was in a wall", 3: "a robot was outside", 4: "a sword went missing", 5: "nothing happened for five minutes" };
+const WRONG = { 1: "never ended", 2: "a robot was in a wall", 3: "a robot was outside", 4: "a sword went missing", 5: "nothing happened for five minutes", 6: "a robot was stuck for half a minute" };
 let bad = 0;
 
 let replays = 0;

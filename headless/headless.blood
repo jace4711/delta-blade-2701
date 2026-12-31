@@ -21,7 +21,8 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
 const LIMIT: u32 = 216000
 
 /// Plays a match. Returns 0 if all was well, 1 if it did not end, 2 if a robot was in a wall, 3 if a
-/// robot was outside, 4 if a sword went missing, and 5 if nobody was hit for five minutes.
+/// robot was outside, 4 if a sword went missing, 5 if nobody was hit for five minutes, and
+/// 6 if a robot stayed at one place for half a minute.
 fn watch(setup: brawl.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u64 {
     let s = brawl.sim.begin(setup)
     let crew = brawl.bots.Crew.new(levels, setup.seed)
@@ -31,6 +32,8 @@ fn watch(setup: brawl.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u64 {
     let quiet: u32 = 0
     let longest: u32 = 0
     let draws: u32 = 0
+    let still: [u32; 4] = [0; 4]
+    let spot: [(i32, i32); 4] = [(0, 0); 4]
     while s.phase != .MatchOver {
         let next = brawl.sim.step(s, crew.press(s, setup.here))
         s = next.state
@@ -46,6 +49,15 @@ fn watch(setup: brawl.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u64 {
         }
         if s.tick > LIMIT { return 1 }
         if quiet > 18000 { return 5 }
+        for i in 0..4u64 {
+            let r = s.robots[i]
+            let far = (r.x - spot[i].0).abs() + (r.y - spot[i].1).abs()
+            if !r.alive || s.phase != .Fight || far > 16 * 256 {
+                still[i] = 0
+                spot[i] = (r.x, r.y)
+            } else { still[i] += 1 }
+            if still[i] > 1800 { return 6 }
+        }
         let swords: i32 = 0
         for r in s.robots {
             if !r.here || !r.alive { continue }
