@@ -43,8 +43,6 @@ sources:
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
-  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
-    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
@@ -55,10 +53,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:23:13.153Z" }
+generated: { by: "codex", at: "2026-12-31T07:30:46.748Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:23:13.153Z
+    at: 2026-12-31T07:30:46.748Z
 ---
 
 # Delta Blade 2701
@@ -151,7 +149,7 @@ Everyone opens the same game version independently. A static copy works. Keep th
 
 1. Choose **Multiplayer → Host game**. Share the six-digit room code privately with up to seven friends.
 2. Guests choose **Join with code**, enter all six digits and click **Join**.
-3. Compare the guest ID on the request with the one your friend sees. Click **Allow** for each expected guest and **Decline** for anyone else. Click **Confirm fighters** when everyone is connected.
+3. Guests join automatically. In either a direct or LAN lobby, the host can click **Kick P2** to remove player 2, or use the corresponding button for another guest. Removed players can rejoin. Click **Confirm fighters** when everyone is connected.
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.
 
