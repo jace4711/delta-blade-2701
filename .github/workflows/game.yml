@@ -12,7 +12,7 @@ permissions:
 # Queue before building so a slower build cannot publish over a newer one.
 concurrency:
   group: ${{ github.ref == 'refs/heads/main' && 'github-pages' || github.run_id }}
-  queue: max
+  cancel-in-progress: false
 
 jobs:
   game:
