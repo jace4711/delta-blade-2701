@@ -4,10 +4,11 @@ import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from 
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
 
-export function directRoom(role, enableCopy) {
+export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const host = role === "host";
   const panel = document.querySelector("#direct");
   const outgoing = panel.querySelector("#outgoing");
+  const invite = document.querySelector("#invite");
   const code = outgoing.querySelector("input");
   const copy = outgoing.querySelector("button");
   const input = panel.querySelector("#incoming");
@@ -35,7 +36,7 @@ export function directRoom(role, enableCopy) {
       }
       if (data !== "start") return receive(local, data);
       if (step || peers.size < 2) return roster();
-      panel.hidden = true;
+      panel.hidden = invite.hidden = true;
       try {
         const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
         const { players, picks } = lineup(peers);
@@ -171,9 +172,16 @@ export function directRoom(role, enableCopy) {
     client.on("open", () => {
       if (host) {
         code.value = room;
+        const url = new URL(location.href);
+        url.search = "";
+        url.hash = "direct-join=" + room;
+        showInvites([url.href]);
         outgoing.hidden = false;
         progress.textContent = "Share privately. Anyone with the code joins automatically.";
         roster();
+      } else if (inviteCode) {
+        input.value = inviteCode;
+        form.requestSubmit();
       } else {
         form.hidden = false;
         progress.textContent = "Enter the host’s six-digit code.";
@@ -189,7 +197,7 @@ export function directRoom(role, enableCopy) {
     client.on("disconnected", () => {
       if (closed || step || local.channel || peer !== client) return;
       if (host && peers.size > 1) {
-        outgoing.hidden = true;
+        outgoing.hidden = invite.hidden = true;
         progress.textContent = "Signaling offline. You can start with connected guests.";
       } else fail("Lost contact with PeerJS Cloud. Rejoin to try again.");
     });

@@ -1,14 +1,14 @@
 /// The game around the matches: which screen is shown, and what the buttons do there.
 namespace delta_blade_2701.game
 
-@derive(Copy, Eq)
+@derive(Copy, Eq, std.Json)
 pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
 
 /// Who plays in a slot.
-@derive(Copy, Eq)
+@derive(Copy, Eq, std.Json)
 pub enum Who { Nobody, Human, Bot }
 
-@derive(Copy)
+@derive(Copy, std.Json)
 pub struct Seat {
     pub who: Who = .Nobody
     pub device: u8 = 0
@@ -78,6 +78,73 @@ pub fn Game.new() -> Game {
     }
 }
 
+@derive(std.Json)
+struct Page {
+    screen: Screen
+    line: u64
+    paused: bool
+    seats: Vec<Seat>
+    seat: u64
+    arena: u8
+    spare: bool
+    guessed: bool
+    state: Vec<u8>
+}
+
+fn Game.page(g: Game) -> str {
+    let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Help)
+    let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
+    std.json.encode(Page {
+        screen: g.screen, line: g.line, paused, seats: std.slice.to_vec(g.seats), seat: g.seat, arena: g.arena, spare: g.spare, guessed: g.guessed
+        state: if !live { [] } else if g.play.replay.on { g.play.replay.live.to_bytes() } else { g.play.now.to_bytes() }
+    })
+}
+
+fn Game.restore_page(mut g: Game, text: str) {
+    let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
+    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 10 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
+    let lines = match p.screen {
+        .Title | .Result => 4u64, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
+    }
+    if p.line >= lines { return }
+    let live = p.paused || p.screen == .Fight || p.screen == .Paused || p.screen == .Result
+    if (live || p.screen == .Arenas) && p.seats.filter({ s => s.who != .Nobody }).len() < 2 { return }
+    let saved: Option<delta_blade_2701.sim.State> = if live {
+        .Some(delta_blade_2701.sim.from_bytes(p.state) catch { delta_blade_2701.sim.BadBytes => return })
+    } else { .None }
+    let _ = std.slice.copy_from(mut g.seats, p.seats)
+    if saved is .Some(state) {
+        g.arena = state.arena
+        g.begin()
+        g.play.now = state
+        g.play.was = state
+        g.play.replay = Replay.new(state)
+    }
+    g.seat = p.seat
+    g.arena = p.arena
+    g.spare = p.spare
+    g.guessed = p.guessed
+    g.screen = p.screen
+    g.line = p.line
+    g.back_to = if p.paused { .Paused } else { .Title }
+}
+
+test "refresh restores a paused match through controls" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    g.begin()
+    g.go(.Paused)
+    g.open(.Keys)
+    g.line = 3
+    let next = Game.new()
+    next.restore_page("bad")
+    assert next.screen == .Title
+    next.restore_page(g.page())
+    assert next.screen == .Keys && next.line == 3 && next.back_to == .Paused
+    assert next.live && next.play.now.checksum() == g.play.now.checksum()
+}
+
 fn demo_play(seed: u64, arena: u8) -> Play {
     // A big arena is full, and a small one has four of them.
     let all = arena >= delta_blade_2701.sim.SMALL_ARENAS
@@ -97,21 +164,21 @@ fn Game.go(mut g: Game, to: Screen) {
 }
 fn Game.say(mut g: Game, id: u32) { g.noises.push(id) }
 
+const PADS: [u8; 4] = [2, 3, 4, 5]
+
 fn nav(input: playlet.Input) -> Nav {
     let n = Nav {
         up: input.hit(playlet.key.UP) || input.hit(playlet.key.W), down: input.hit(playlet.key.DOWN) || input.hit(playlet.key.S)
         left: input.hit(playlet.key.LEFT) || input.hit(playlet.key.A), right: input.hit(playlet.key.RIGHT) || input.hit(playlet.key.D)
         ok: input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER) || input.hit(playlet.key.SPACE), back: input.hit(playlet.key.ESCAPE) || input.hit(playlet.key.BACKSPACE), start: false
     }
-    for d in 2..DEVICES {
-        n.up = n.up || button(input, d, 12, true) || button(input, d, 22, true)
-        n.down = n.down || button(input, d, 13, true) || button(input, d, 23, true)
-        n.left = n.left || button(input, d, 14, true) || button(input, d, 20, true)
-        n.right = n.right || button(input, d, 15, true) || button(input, d, 21, true)
-        n.ok = n.ok || button(input, d, 0, true)
-        n.back = n.back || button(input, d, 1, true)
-        n.start = n.start || button(input, d, 9, true)
-    }
+    n.up = n.up || std.slice.any(PADS, { d => button(input, d, 12, true) || button(input, d, 22, true) })
+    n.down = n.down || std.slice.any(PADS, { d => button(input, d, 13, true) || button(input, d, 23, true) })
+    n.left = n.left || std.slice.any(PADS, { d => button(input, d, 14, true) || button(input, d, 20, true) })
+    n.right = n.right || std.slice.any(PADS, { d => button(input, d, 15, true) || button(input, d, 21, true) })
+    n.ok = n.ok || std.slice.any(PADS, { d => button(input, d, 0, true) })
+    n.back = n.back || std.slice.any(PADS, { d => button(input, d, 1, true) })
+    n.start = std.slice.any(PADS, { d => button(input, d, 9, true) })
     n
 }
 
@@ -158,7 +225,7 @@ fn Game.alone(g: Game) -> Option<u64> {
 
 /// The device that somebody goes on with in a menu: a gamepad, or the keyboard as device 0. The mouse belongs to nobody.
 fn starter(input: playlet.Input) -> Option<u8> {
-    for d in 2..DEVICES { if button(input, d, 0, true) || button(input, d, 9, true) { return .Some(d) } }
+    if std.slice.find_index(PADS, { d => button(input, d, 0, true) || button(input, d, 9, true) }) is .Some(i) { return .Some(PADS[i]) }
     if input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER) || input.hit(playlet.key.SPACE) { .Some(0) } else { .None }
 }
 
@@ -193,17 +260,14 @@ fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
             return true
         }
         if g.settings.press(input, own) != 0 { return false }
-        for d in 0..DEVICES {
-            if g.steer && d == 1 { continue }
-            if g.settings.press(input, d) != 0 {
-                g.seats[i].device = d
-                return true
-            }
+        if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => !(g.steer && d == 1) && g.settings.press(input, d) != 0 }) is .Some(d) {
+            g.seats[i].device = d.to_u8()
+            return true
         }
         return false
     }
     // Where nobody can join any more, or with Start, it is clear who goes on. A on the join screen can also be a second player.
-    let go = std.slice.any([2u8, 3, 4, 5], { d => button(input, d, 9, true) }) || input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER)
+    let go = std.slice.any(PADS, { d => button(input, d, 9, true) }) || input.hit(playlet.key.ENTER) || input.hit(playlet.key.PAD_ENTER)
     if go || g.screen == .Arenas {
         if starter(input) is .Some(d) && d != own && (d >= 2 || own != 1) {
             g.seats[i].device = d
@@ -217,12 +281,10 @@ fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
         g.guessed = false
         return false
     }
-    for d in 2..DEVICES {
-        if button(input, d, 0, true) || button(input, d, 9, true) || button(input, d, g.settings.binds[2][SLOT_ATTACK], true) {
-            g.seats[i].device = d
-            g.guessed = false
-            return true
-        }
+    if std.slice.find_index(PADS, { d => button(input, d, 0, true) || button(input, d, 9, true) || button(input, d, g.settings.binds[2][SLOT_ATTACK], true) }) is .Some(k) {
+        g.seats[i].device = PADS[k]
+        g.guessed = false
+        return true
     }
     false
 }
@@ -357,7 +419,8 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                         if quick || std.slice.all(g.seats, { s => s.who == .Nobody }) {
                             // Whoever pressed the button has the first seat, and a bot is ready to play.
                             let d: u8 = 0
-                            for i in 2..DEVICES { if button(stage.input, i, 0, true) || button(stage.input, i, 9, true) { d = i } }
+                            let reversed = [5u8, 4, 3, 2]
+                            if std.slice.find_index(reversed, { i => button(stage.input, i, 0, true) || button(stage.input, i, 9, true) }) is .Some(k) { d = reversed[k] }
                             let _ = g.sit(d)
                             g.seats[1].who = .Bot
                             g.spare = true
@@ -453,7 +516,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
 fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     let start = input.keys.just_pressed(playlet.key.ENTER) || input.keys.just_pressed(playlet.key.PAD_ENTER) || n.start
     let back = input.keys.just_pressed(playlet.key.ESCAPE)
-    let change = input.keys.just_pressed(playlet.key.SPACE) || std.slice.any([2u8, 3, 4, 5], { d => button(input, d, 3, true) })
+    let change = input.keys.just_pressed(playlet.key.SPACE) || std.slice.any(PADS, { d => button(input, d, 3, true) })
     for d in 0..DEVICES {
         let set = g.settings.binds[std.num.min(d, 2).to_u64()]
         let attack = button(input, d, set[SLOT_ATTACK], true)
@@ -523,7 +586,7 @@ fn Game.volume_steps(mut g: Game, stage: playlet.Stage, by: i32) -> i32 {
     if g.nudge == 0 { return 0 }
     let way = g.nudge
     let held = stage.input.mouse.is_down(0) || (if way < 0 { stage.input.key(playlet.key.LEFT) || stage.input.key(playlet.key.A) } else { stage.input.key(playlet.key.RIGHT) || stage.input.key(playlet.key.D) })
-    for d in 2..DEVICES { held = held || button(stage.input, d, if way < 0 { 14 } else { 15 }, false) || button(stage.input, d, if way < 0 { 20 } else { 21 }, false) }
+    held = held || std.slice.any(PADS, { d => button(stage.input, d, if way < 0 { 14 } else { 15 }, false) || button(stage.input, d, if way < 0 { 20 } else { 21 }, false) })
     if !held || g.line != g.nudge_line {
         g.nudge = 0
         return 0
@@ -588,7 +651,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         }
         let got = NOTHING
         if set < 2 {
-            for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
+            got = std.slice.to_vec(playlet.key.CODES).fold(got) { prev, c => if stage.input.keys.just_pressed(c.1) { c.1 } else { prev } }
             // The browser wants these for itself.
             if std.slice.any([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) {
                 g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
@@ -596,7 +659,10 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
                 return
             }
         } else {
-            for d in 2..DEVICES { for b in 0..17u16 { if b != 9 && button(stage.input, d, b, true) { got = b } } }
+            let buttons = [16u16, 15, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+            got = std.slice.to_vec(PADS).fold(got) { prev, d =>
+                if std.slice.find_index(buttons, { b => button(stage.input, d, b, true) }) is .Some(i) { buttons[i] } else { prev }
+            }
         }
         if got == NOTHING { return }
         match g.settings.taken(set, slot, got) {
@@ -670,10 +736,21 @@ impl playlet.App for Game {
             app.music = -1
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
         }
+        if !app.lucky && !server {
+            let page = stage.saved.get("page") ?? ""
+            if !page.is_empty() {
+                app.restore_page(page)
+                if app.screen == .Multiplayer { stage.saves.push(("multiplayer", "open")) }
+            }
+        }
         if !app.lucky {
             app.lucky = true
             app.luck = playlet.Rng.new(stage.chance)
             app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8())
+        }
+        if stage.input.pad.just_pressed(247) && !app.online() {
+            stage.saves.push(("page", app.page()))
+            return
         }
         let elapsed = stage.dt.min(0.1)
         let dt = elapsed.to_f32()

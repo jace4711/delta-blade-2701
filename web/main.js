@@ -9,7 +9,8 @@ const asked = new URLSearchParams(location.search);
 // Tests look at the picture after it was drawn.
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
-const direct = /^#direct-(host|join)$/.exec(location.hash)?.[1];
+const inviteCode = /^#direct-join=([0-9]{6})$/.exec(location.hash)?.[1];
+const direct = inviteCode ? "join" : /^#direct-(host|join)$/.exec(location.hash)?.[1];
 const room = direct || (location.protocol === "http:" && roomHash.exec(location.hash));
 const stats = document.querySelector("#stats");
 const rate = document.querySelector("#rate");
@@ -89,14 +90,32 @@ try {
   watchTouch(canvas, (...words) => game?.tell(...words));
   watchFull(canvas);
   if (!room) watchPads((...words) => game?.tell(...words));
+  const pageKey = "delta-blade-2701.page." + location.pathname;
+  if (!room && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    try {
+      canvas.page = sessionStorage.getItem(pageKey);
+      sessionStorage.removeItem(pageKey);
+    } catch (error) {
+      console.warn("Could not read the previous screen", error);
+    }
+  }
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
   canvas.focus();
   if (room) {
-    connect(direct ? null : room[2], canvas, word, game, direct);
+    connect(direct ? inviteCode : room[2], canvas, word, game, direct);
   } else {
     multiplayer(game);
+    addEventListener("pagehide", () => {
+      game.tell(8, 247, 9, 247);
+      game.frame(0);
+      try {
+        if (canvas.page) sessionStorage.setItem(pageKey, canvas.page);
+      } catch (error) {
+        console.warn("Could not save the current screen", error);
+      }
+    });
     word.remove();
   }
 } catch (error) {
