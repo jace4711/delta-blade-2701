@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:02:58.089Z
+    at: 2026-12-31T06:04:08.724Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -14,6 +14,8 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-7ac14828c6a22600323dc232
+    resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
@@ -22,6 +24,12 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
+  - id: openwiki-source-13987881d311d7955917c862
+    resource: repo://sim/rules_tests.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-cdb4ad49dad95967ca27867e
+    resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
   - id: openwiki-source-dbf1ad606a31ec06b3648a11
@@ -48,7 +56,7 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:02:58.089Z" }
+generated: { by: "codex", at: "2026-12-31T06:04:08.724Z" }
 ---
 
 # Delta Blade 2701
@@ -107,9 +115,9 @@ only the three big ones can be chosen, and the camera follows the fight.
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. With a sword, you destroy anyone you hit below you. An unarmed dive deals no damage. A miss leaves you stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
+- **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 - **The last kill** of each round is shown again at 60 % speed. Hold attack to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 

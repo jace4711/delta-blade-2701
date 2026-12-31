@@ -23,11 +23,11 @@
       "completedRunId": "8c7f06b4-0d93-4c57-8f02-7075a8f829b5"
     },
     "/openwiki/guide.md": {
-      "pageVersion": "sha256:7db21ed0b2d616069e5a0748319300bcaed6aaecd2293d0153b811f4b052c65f",
+      "pageVersion": "sha256:8cae0ac96f3ae4f5968e55957d2754e1b48e711db0bd0310140424416c1a58ce",
       "completedBy": "codex",
-      "completedRunId": "4f96925d-7346-4870-9f9d-5228ac406bc3",
-      "gitHead": "0738696edd10a0939bfb9ebec1a5eca0950bfd3b",
-      "sourceFingerprint": "sha256:a5eac36d792f9a702f9ffdc364625fdfdfa4ced00ed9ec8aa229b0a50d85a815"
+      "completedRunId": "7f33ef28-c1bb-407e-8771-ac75c210b12f",
+      "gitHead": "db25711358b95aab935ed69c1c67a485c3d0d2e4",
+      "sourceFingerprint": "sha256:b58af7a390bfe41a1e59d8c70ab82df9d38bd5e3ffbe0adff22ba51bd7fbbac3"
     },
     "/openwiki/quickstart.md": {
       "gitHead": "bcdab7632115741a148095e80a2fd2e5682b34bb",

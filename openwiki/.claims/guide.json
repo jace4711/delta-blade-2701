@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7db21ed0b2d616069e5a0748319300bcaed6aaecd2293d0153b811f4b052c65f",
+  "pageVersion": "sha256:8cae0ac96f3ae4f5968e55957d2754e1b48e711db0bd0310140424416c1a58ce",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -233,10 +233,32 @@
           "version": "repo-lines-v1:sha256:c4b83d0cb47953d049cf87eb925a0c066ed3a41b224b6e8044c345ad8ae0c73f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2MzNhNzI4ZTFhZmM0NGMyMDI1ZTE4YjE4OWI1YzljOTcwN2MxM2UwM2QxNDhmNTgxMzdmMTE5YTU2MTEzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0OTUxNzkzOWI4MDNiYmJjYzljZDAzOWZmMmYwMDY3MTMyNjkyNDJmYjZjM2YwYjUwMjdkY2NjMmQ2NjIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjNmZlNTEwYTE0ZWZkNTY2NzQ0NzczOGNkMjhlMmZmZWUwOWFkOTE5Y2UzODBhZWIyN2FkMzE1ODJhNmUyYiJ9"
         }
       ]
+    },
+    {
+      "id": "claim_2595bab6bd2b4c1ebadb8326d2cf320c",
+      "statement": "Down crouches on the ground and starts an airborne plunge that can only kill with a sword. Either attack button fires shuriken when unarmed.",
+      "evidence": [
+        {
+          "resource": "repo://game/robot.blood#L47-L52",
+          "version": "repo-lines-v1:sha256:51a50df9d07a8b22d4785bbbe756d475fb3ea5994f5ddb50a4ca92d7dcb3c3ab:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY5MTVlOTdhODc5OTYyNjE1ZmI3ZDdiOTU0YmIzOTA1NWFlNzA1MmZiNDY5MWY2ZjkyMzFjZjAxY2U1NGQzYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNThiN2UwNjY5OWQzZGNhMmYyYjYzYjczYTk0ZDE4ZWExNTYxNzVjOTIxYmE0OTY4ODNmZjE4YjhiYWU5OTA0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2UzNGNlMTI5YjE0MDg3MjYzMDNiN2M2MjE4ZDcyOGI0ODU5NWI4M2U3YjJhNjUxNDM0YTFjOWRiZTUzN2Y2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYzNjRhYzM0ZTM5ZjgwMTUwZDg4ZWRmMjAwZmJlOWI3ZjRhY2UxMWFhYmU1OTc3ODU0MmIzMGJjZmNmMTJmZCJ9"
+        },
+        {
+          "resource": "repo://sim/rules_tests.blood#L365-L378",
+          "version": "repo-lines-v1:sha256:35b1f7a39911aabccbd4982a3aa5277b4d3193bdc4ef6256ffd11ef03b3dcf96:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhZDJhNWMxMGE4N2E0ZDYwMjM0NTJkYTJiYjgxYTkxZTEwN2RhNTQ1NTAwYmIwMTM4NGI2ZDU4NmIyODM1MWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0MjUwZjM4OWM0NGE2NjEwOGMxYWRhYzgyZjBjOWNkMTU0MTYxMmUyMTI2ZDYzNjExNjUwMjllYmJmZTM3YTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwODMwMTNlN2RiYjQxZTI0NmRlNDgxNjk0ZWEzMDBjODI4ZTdiZGViYzZmZTQxNzk5MzhlM2MwY2ZiZmMxMWIifQ"
+        },
+        {
+          "resource": "repo://sim/state.blood#L125-L125",
+          "version": "repo-lines-v1:sha256:e5bd96d90ea31f73a6fa559bfde4fa87e3add9e61f69f794e9c99ce2bf6a26b7:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViZDk2ZDkwZWEzMWY3M2E2ZmE1NTliZmRlNGZhODdlM2FkZDllNjFmNjlmNzk0ZTljOTljZTJiZjZhMjZiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTViZDk2ZDkwZWEzMWY3M2E2ZmE1NTliZmRlNGZhODdlM2FkZDllNjFmNjlmNzk0ZTljOTljZTJiZjZhMjZiNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTAwMDQ2YzllNzVkOWE3YWVhYWIwN2IxMjhjODhhYWVjMWQ3YTVmNjdlNmVmYTliYzgyMjQ2OTJhMGE5Yzg0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmZmNDgwNzQ4Yzc4YWMxN2FmMjY0YzMyMTU5MmQ1ZGU5Yzc5NDQ1OWRmMTdmOTM2ZjNkY2M1MWE2MjM0MGM5ZSJ9"
+        },
+        {
+          "resource": "repo://sim/step.blood#L214-L234",
+          "version": "repo-lines-v1:sha256:1740d1903d508f88f70025af0d96563b5a60f94b58a00a03ecfa835fb5a4bbca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwMTcxN2M4Y2YzYTcyN2ExY2FhNGY2NGM1YmIyOTBiYmY0ODc4NmIwNDRiMzdmZTM4NmQwN2NjZDJiMDc3NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNGZkOThmZDhiODhjMzI5NTAyZjE0Y2M4MzVmNTRjNTA2ZDhlZTM0YWU3MjZjODQwYzI0NmVjY2QxYWM5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFlZTMyMmRmNmVhMzljNTdkOTMwODMyMTExNWI5ZGRiZDg5MDVlYTY2ZGYwZmEyY2FjMzQxYmFlNTg4ZWUxYzUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ3MjdiNjgwNGMwNmE2NTg4MjI3OTRlNTBhNzYxYzdlM2IyYjIyYTNkMDMxZTRiMzg0NWM5Nzg2MzU2YWY4YzUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:02:58.089Z"
+    "at": "2026-12-31T06:04:08.724Z"
   }
 }
