@@ -1,0 +1,6 @@
+/// Dokuro, the skeleton.
+namespace delta_blade_2701.game
+
+fn dokuro_parts() -> [str; 11] { ronin_parts() }
+fn dokuro_rig() -> Rig { Rig {} }
+fn dokuro_behind(p: Pose, mut pen: Pen, hip: f32) {}
