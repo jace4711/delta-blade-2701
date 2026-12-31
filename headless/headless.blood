@@ -1,4 +1,4 @@
-/// Matches without a screen. Node.js calls `brawl` with a number for what to do; see `tools/matches.mjs`.
+/// Matches without a screen. Node.js calls `delta_blade_2701` with a number for what to do; see `tools/matches.mjs`.
 ///
 /// | op | what it does                                                                                    |
 /// |----|-------------------------------------------------------------------------------------------------|
