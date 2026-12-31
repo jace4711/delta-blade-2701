@@ -94,7 +94,8 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
             let aim = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32() * p.side)
             p.arm = arm + aim
             p.sword = sword + aim
-            p.lean = lean
+            // The whole body goes into throwing a sword.
+            p.lean = if r.act == .Throw { lean * 1.7 } else { lean }
             p.back = 0.54 * sin(k * std.f32.PI / 8.0)
         }
         .Plunge => {

@@ -472,7 +472,7 @@ fn Game.draw_help(mut g: Game) {
                 show.aim_x = 1
                 show.armed = t < release
                 p = pose_of(show, 3, 0.0, 0.0, 0.0, g.time)
-                if t >= release { g.pen.sprite(g.pen.art.sword, x + 90.0 + (t - release) * 1.4, y + 62.0, 1.0, 0.0, false, 0.0, 1.0 - (t - release) / (60.0 - release), 1.0) }
+                if t >= release { g.pen.sprite(g.pen.art.sword, x + 90.0 + (t - release) * 1.4, y + 62.0, 1.0, (t - release) * 0.21, false, 0.0, 1.0 - (t - release) / (60.0 - release), 1.0) }
             }
             4 => {
                 show.act = if t < star + delta_blade_2701.sim.tune.STAR_RECOVERY.to_f32() * 2.0 { .Star } else { .Free }
