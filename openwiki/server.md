@@ -35,18 +35,20 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:06:18.174Z" }
+generated: { by: "codex", at: "2026-12-31T08:16:32.629Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:11:03.842Z
+    at: 2026-12-31T08:16:32.629Z
 ---
 
 # The rules on a server, or on every player's computer
 
 The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
-It runs [the game](../web/match.js) at 60 ticks per second and sends all eight input masks
+It runs [the game](../web/match.js) at 60 ticks per second and sends eight input slots
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
+
+A missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
 
 **Quick Play** tries up to eight public PeerJS IDs per build. The first browser to claim an ID hosts. If the ID is taken, the browser connects as a guest and moves to the next ID if joining fails. Public rooms hide private invite controls.
 

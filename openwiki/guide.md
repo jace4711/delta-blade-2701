@@ -45,6 +45,8 @@ sources:
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
@@ -59,10 +61,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:11:03.842Z" }
+generated: { by: "codex", at: "2026-12-31T08:16:32.629Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:11:03.842Z
+    at: 2026-12-31T08:16:32.629Z
 ---
 
 # Delta Blade 2701
@@ -186,7 +188,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. In a LAN match, leaving disconnects everyone.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. Once the match starts, a CPU takes over any guest who leaves, keeping their fighter, color and score. The other players can keep playing. If the host leaves, the match ends.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.
