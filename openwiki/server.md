@@ -37,10 +37,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:34:41.507Z" }
+generated: { by: "codex", at: "2026-12-31T08:50:00.976Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:39:02.629Z
+    at: 2026-12-31T08:50:00.976Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -60,7 +60,7 @@ Guests send their build ID with the connection request. The host checks it befor
 
 During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. A CPU fills the vacancy at the next start if nobody joins. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
 
-[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests can send inputs over a separate unordered channel with retransmissions disabled. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
+[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests send each input sample on that same channel. The host checks the sequence number and button mask. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
