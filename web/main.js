@@ -70,6 +70,7 @@ function multiplayer(game) {
     button.onclick = () => { location.hash = "direct-" + button.dataset.direct; };
   }
   canvas.addEventListener("multiplayer", () => menu.showModal());
+  canvas.addEventListener("campaign", () => document.querySelector("#campaign").click());
   menu.onclose = () => {
     game.tell(12, 8, 248, 9, 248);
     game.frame(0);

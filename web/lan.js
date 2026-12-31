@@ -267,7 +267,7 @@ export function connect(token, canvas, word, game, direct) {
     if (silent || now - movedAt > 4000) {
       stuck = true;
       leave.hidden = false;
-      say(silent ? "The host does not answer. Waiting… You can leave with Escape." : "The host paused the game. You can leave with Escape.");
+      say(silent ? "The host does not answer. Waiting… Press Escape or hold Start to leave." : "The host paused the game. Press Escape or hold Start to leave.");
     } else if (stuck) {
       stuck = false;
       leave.hidden = true;
@@ -277,16 +277,8 @@ export function connect(token, canvas, word, game, direct) {
   // The tests run without a page, and should not wait for this.
   watch.unref?.();
 
-  const padCommands = new Map([
-    [0, "lock"], [2, "lock"], [9, "lock"],
-    [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
-    [20, "previous"], [21, "next"], [22, "fighter"], [23, "fighter"],
-  ]);
-  watchPads((type, code) => {
-    if (running) return game.tell(type, code);
-    const command = padCommands.get((code - 64) % 32);
-    if (type === 8 && command) choose(command);
-  });
+  // In the lobby a gamepad moves through the buttons of the page.
+  watchPads((type, code) => { if (running) game.tell(type, code); });
   function validHostMessage(message) {
     const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
     if (!running) {

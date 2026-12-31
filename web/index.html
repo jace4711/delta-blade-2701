@@ -55,6 +55,8 @@
   #bots { flex-wrap: wrap; }
   #bots button[hidden] { display: none; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
+  body.pad :is(button, input, select, a):focus { outline: 3px solid #ffe27a; outline-offset: 2px; }
+  body:not(.pad) .pad-only, #join-room[hidden] + .pad-only { display: none; }
   .hint { color: #b9c3e5; font-size: .9em; }
   #touch { --s: clamp(54px, min(17vh, 15vw), 104px); --b: calc(var(--s) * 1.75); position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   #touch[hidden], #touch:not(.fight) .fighting { display: none; }
@@ -96,7 +98,7 @@
   <button type="button" tabindex="-1" id="menu" aria-label="Pause or go back">☰</button>
 </div>
 <p id="news" role="status" hidden></p>
-<button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc</button>
+<button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc<span class="pad-only"> · hold Start</span></button>
 <button type="button" tabindex="-1" id="full" aria-label="Full screen" title="Full screen" hidden>⛶</button>
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
@@ -111,6 +113,7 @@
   </div>
   <p class="hint">Share one six-digit code with up to seven friends. Anyone with the code joins automatically.</p>
   <button type="button" class="back">Back</button>
+  <p class="hint pad-only">A: choose · B: back</p>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
@@ -141,6 +144,7 @@
         pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
       <button class="primary">Join</button>
     </form>
+    <p class="hint pad-only">Press A on the code. Up and down change a digit, A goes on.</p>
     <p role="status" id="progress"></p>
   </section>
   <div id="kicks" hidden></div>
@@ -151,5 +155,6 @@
     <button type="button" class="back">Leave lobby</button>
     <button id="rejoin" class="primary" type="button" hidden>Rejoin lobby</button>
   </div>
+  <p class="hint pad-only">A: choose · B: leave · LB / RB: color · Y: fighter · Start: lock in</p>
 </dialog>
 <script type="module" src="./{{VERSION}}/main.js"></script>

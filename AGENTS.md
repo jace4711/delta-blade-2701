@@ -2,6 +2,8 @@
 
 Always use the [Blood skill](.agents/skills/blood/SKILL.md) when working with Blood code.
 
+Before working on the campaign, read [Jace’s feedback](openwiki/campaign-feedback.md).
+
 ## Project Structure
 
 Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.

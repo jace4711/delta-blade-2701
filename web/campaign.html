@@ -21,6 +21,7 @@
   #exit { position:fixed; right:1vw; top:1vh; font-size:13px }
   details { max-width:440px; margin:12px 0 }
   summary { font-size:13px }
+  body.pad :focus { outline:3px solid #ffe27a; outline-offset:2px }
 </style>
 <canvas width="640" height="360" aria-label="The Bell Thief, side-scrolling ninja campaign"></canvas>
 <main>
@@ -29,14 +30,14 @@
   <p>Light the mirrors. Cross the valley. Ring the warning bell before the dam breaks.</p>
   <div>
     <select aria-label="Starting mission"></select>
-    <button id="solo">Play solo</button>
+    <button id="solo" class="primary">Play solo</button>
     <button id="host">Host co-op</button>
     <form><input required aria-label="Room code" placeholder="6-digit code" pattern="[0-9]{6}" maxlength="6" inputmode="numeric"> <button>Join as Aya</button></form>
     <small>Share privately. Anyone with the code can join. Direct connections can reveal your IP address. Uses PeerJS Cloud and Cloudflare STUN.</small>
     <div id="status" role="status"></div>
     <button id="cancel" hidden>Cancel</button>
   </div>
-  <p>A / D　Move　 •　 W　Double jump　 •　 S　Sneak<br>J　Katana　 •　 K　Shadow dash　 •　 Esc　Pause solo</p>
+  <p>A / D　Move　 •　 W　Double jump　 •　 S　Sneak<br>J　Katana　 •　 K　Shadow dash　 •　 Esc　Pause solo<br>Gamepad: stick　 •　 A　Jump　 •　 X　Katana　 •　 B　Dash　 •　 Start　Pause, hold to leave</p>
   <details><summary>FIVE CHAPTERS　 /　 STORY OUTLINE</summary></details>
   <a href="../../">← Arena</a>
 </main>

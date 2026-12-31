@@ -58,6 +58,8 @@ pub struct Game {
     /// The seats of the second team, one bit for each, and who sat where when the teams were made.
     pub second: u8 = 0
     crowd: u64 = 0
+    /// The fighter that a gamepad switches to the other team, or 0 for none.
+    mark: u64 = 0
     pub live: bool = false
     /// Bots that fight behind the title.
     demo: Play
@@ -116,7 +118,7 @@ fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
     if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
     let lines = match p.screen {
-        .Title | .Result => 4u64, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
+        .Title => 5u64, .Result => 4, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
     }
     if p.line >= lines { return }
     let live = p.paused || p.screen == .Fight || p.screen == .Paused || p.screen == .Result
@@ -534,7 +536,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             g.line = 1
         },
         .Title => {
-            g.choose(n, 4)
+            g.choose(n, 5)
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 match g.line {
@@ -559,7 +561,8 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                         stage.saves.push(("multiplayer", "open"))
                     }
                     2 => g.open(.Help),
-                    _ => g.open(.Options),
+                    3 => g.open(.Options),
+                    _ => stage.saves.push(("campaign", "open")),
                 }
             }
         }
@@ -772,7 +775,9 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     let last = SLOTS * 3
     if g.waiting {
         let (set, slot) = (g.line / SLOTS, g.line % SLOTS)
-        if stage.input.keys.just_pressed(playlet.key.ESCAPE) {
+        // A gamepad cannot press a key of the keyboard, so B gives up there, and Start everywhere.
+        let stop = std.slice.any(PADS, { d => button(stage.input, d, 9, true) || set < 2 && button(stage.input, d, 1, true) })
+        if stop || stage.input.keys.just_pressed(playlet.key.ESCAPE) {
             g.waiting = false
             g.say(NO_SOUND)
             return
@@ -787,7 +792,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
                 return
             }
         } else {
-            let buttons = [16u16, 15, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+            let buttons = [16u16, 15, 14, 13, 12, 11, 10, 7, 6, 5, 4, 3, 2, 1, 0]
             got = std.slice.to_vec(PADS).fold(got) { prev, d =>
                 if std.slice.find_index(buttons, { b => button(stage.input, d, b, true) }) is .Some(i) { buttons[i] } else { prev }
             }
