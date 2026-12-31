@@ -9,7 +9,8 @@ const asked = new URLSearchParams(location.search);
 // Tests look at the picture after it was drawn.
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
-const direct = /^#direct-(host|join)$/.exec(location.hash)?.[1];
+const inviteCode = /^#direct-join=([0-9]{6})$/.exec(location.hash)?.[1];
+const direct = inviteCode ? "join" : /^#direct-(host|join)$/.exec(location.hash)?.[1];
 const room = direct || (location.protocol === "http:" && roomHash.exec(location.hash));
 const stats = document.querySelector("#stats");
 const rate = document.querySelector("#rate");
@@ -102,7 +103,7 @@ try {
   window.game = game;
   canvas.focus();
   if (room) {
-    connect(direct ? null : room[2], canvas, word, game, direct);
+    connect(direct ? inviteCode : room[2], canvas, word, game, direct);
   } else {
     multiplayer(game);
     addEventListener("pagehide", () => {

@@ -33,6 +33,17 @@ async function lobby(t) {
   return { host, guest, code, player, wait };
 }
 
+test("a direct invite link joins without typing a code", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  const link = await host.run('document.querySelector("#invite input").value');
+  assert.equal(new URL(link).hash, "#direct-join=" + code);
+  await host.shot("build/invite.png");
+  await guest.goto("about:blank");
+  await guest.goto(link);
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await wait(host, '!document.querySelector("#proceed").disabled');
+});
+
 test("direct rooms reject a different build before seating the guest", async t => {
   const { host, guest, code, wait } = await lobby(t);
   await guest.run(`

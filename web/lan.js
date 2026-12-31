@@ -149,7 +149,7 @@ export function connect(token, canvas, word, game, direct) {
     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     return new WebSocket(url);
   }
-  const socket = direct ? directRoom(direct, enableCopy) : openSocket();
+  const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
   function validHostMessage(message) {
     const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
     if (!running) {
