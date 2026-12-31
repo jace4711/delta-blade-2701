@@ -120,10 +120,11 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 // ---- The campaign ----
 
-/// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist.
-pub const FOE_HEALTH: [i32; 8] = [3, 3, 1, 2, 2, 12, 6, 6]
+/// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist,
+/// tengu, lantern ghost, kite archer.
+pub const FOE_HEALTH: [i32; 11] = [3, 3, 1, 2, 2, 12, 6, 6, 3, 2, 2]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 8] = [20, 24, 34, 16, 26, 21, 24, 19]
+pub const FOE_CUE: [i32; 11] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34]
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -136,10 +137,23 @@ pub const FALL_HURT: i32 = 2
 pub const HEART_HEALS: i32 = 2
 /// One of so many beaten foes leaves a heart, and only for somebody at half health or less.
 pub const HEART_CHANCE: u32 = 6
+/// A thrown sword flies for so many ticks and then falls: 400 units, three quarters of what one sees.
+pub const SWORD_FLIGHT: i32 = 57
+/// Of 100 beaten foes with a sword, how many leave it: while the player's own is in hand, and when it is a whole picture away or gone.
+pub const LEAVE_LEAST: i32 = 30
+pub const LEAVE_MOST: i32 = 60
+pub const LEAVE_FAR: i32 = 533
+/// The jetpack of the campaign burns for this much of the usual time, in percent.
+pub const QUEST_FUEL: i32 = 50
+/// How fast a tengu comes down, and the fire of a lantern ghost.
+pub const SWOOP_SPEED: i32 = 270
+pub const FIRE_SPEED: i32 = 150
 /// Ticks in which nothing hurts a player again after a blow.
 pub const HURT_GUARD: i32 = 45
 /// A hiding place shakes for so long before somebody comes out of it.
-pub const DROP_CUE: i32 = 20
+pub const DROP_CUE: i32 = 12
+/// And its first blow comes sooner than usual, in percent of the usual sign.
+pub const HIDER_CUE: i32 = 75
 /// Of 100 hiding places, how many are taken, and how many foes hide at the same time at most.
 pub const NEST_CHANCE: u32 = 55
 pub const NEST_MOST: u64 = 3

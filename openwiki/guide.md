@@ -81,11 +81,11 @@ two slashes or six shuriken destroy a robot. The last survivor wins the round. E
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
 The settings change the five to anything from 1 to 10.
 
-Above the arenas you choose how to play. Click the button, or press T or the left shoulder button of a gamepad:
+Above the arenas you choose how to play. The buttons there switch **Teams**, **Respawn**, the **points or kills** it takes, and **Drop sword**. On a keyboard they are T, R, G and H, on a gamepad LB, LT, RT and X. Teams with respawn is team deathmatch.
 
 - **Last one standing:** everyone alone.
 - **Teams:** the last team wins the round, and the points of a team count together. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
-- **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
+- **Deathmatch:** robots come back after 1.5 seconds with a new sword. There are no rounds. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
 Below the arenas you can choose a new one for every round. **Generated maps** puts together small arenas from parts: four floors, four low levels, three middle levels and five features make 239 of them. They are best for two to four.
@@ -123,17 +123,19 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 
 ## Campaign
 
-Three levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops** and **Moonlit Shrine**.
+Four levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine** and **Sky Castle**.
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, and shuriken and putting the sword down in level 3.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. That jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
+
+**A thrown sword falls** after about three quarters of the picture, and stays where it lands. Beaten foes with a sword leave it for you in 30 of 100 cases while yours is in your hand, and up to 60 the farther away yours is. If you get to a checkpoint without a sword, you get a new one and your old one is gone.
 
 **Strike just before a foe's blow lands to stop it.** It leans back and light runs along its weapon before every blow; level 1 also shows a thin ring. The wait is never quite the same, and from level 2 on some foes only pretend. A foe whose blow was stopped stands open for a moment, and every cut counts twice. An arrow that you strike flies back.
 
-**Foes hide** in thickets, heaps, behind trees and chimneys, and above you. Only a few pixels stick out: a blade, a hat, an elbow or eyes. Which places are taken changes with every try. Some come out when you are near, others once you are past. Strike a hiding place first, and whoever is in it falls.
+**Foes hide** in thickets, heaps, behind trees and chimneys, and above you. A little always sticks out, if you look closely: a blade, a hat, a foot or eyes. Which places are taken changes with every try. Some come out when you are near, others once you are past, and their first blow comes sooner than usual. Strike a hiding place first, and whoever is in it falls.
 
-**Guards** carry a lantern in the middle of every level. They have not seen you yet. Hold down in tall grass or in a thicket to hide. One blow beats a guard that has not noticed you. If one sees you, it calls the others. Gates open when nobody is after you, so you can sneak past.
+**Guards** carry a lantern in the middle of every level. They have not seen you yet. Hold down in tall grass or in a thicket to hide. One blow beats a guard that has not noticed you. If one sees you, it calls the others. You can also sneak past.
 
 | Foe | What it does |
 |-----|--------------|
@@ -145,8 +147,11 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 | Oni captain | Takes four slashes and hits hard |
 | Lancer | Lunges from far away |
 | Duelist | Parries slashes until its own blow is stopped |
+| Tengu | Flies above you and swoops down. A slash in time stops it |
+| Lantern ghost | Floats above you and drops fire |
+| Kite archer | Shoots from the air |
 
-You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and they open once every foe before them is beaten.
+You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
 For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. A partner who falls comes back at the next gate. Co-op is on one computer for now, not online.
 

@@ -372,6 +372,17 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
         g.say(MOVE_SOUND)
         return true
     }
+    if item == MENU_TEAMS || item == MENU_RESPAWN {
+        g.mode = g.mode ^ (if item == MENU_TEAMS { 1u8 } else { 2 })
+        g.say(MOVE_SOUND)
+        return true
+    }
+    if item == MENU_GOAL {
+        // A guest hears the number from the host.
+        if !g.guest { g.settings.goal = g.settings.goal % 10 + 1 }
+        g.say(MOVE_SOUND)
+        return true
+    }
     if item == MENU_DROP {
         g.drop = !g.drop
         g.say(MOVE_SOUND)
@@ -596,7 +607,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                         g.heroes[0] = starter(stage.input) ?? 0u8
                         g.pair = false
                         g.go(.Levels)
-                        g.line = std.num.min(g.deeds.open - 1, 2)
+                        g.line = std.num.min(g.deeds.open - 1, 3)
                     }
                 }
             }
@@ -1311,6 +1322,12 @@ test "people are a team against the bots until somebody changes sides" {
     assert g.set_up(MENU_MODE) && g.set_up(MENU_MODE) && g.mode == 3
     g.begin()
     assert g.play.now.respawn && g.play.now.second == 248 && !g.play.cpu_battle()
+    // Teams and coming back can be switched one by one, and the goal goes round.
+    g.go(.Arenas)
+    assert g.set_up(MENU_TEAMS) && g.mode == 2 && g.set_up(MENU_RESPAWN) && g.mode == 0
+    assert g.set_up(MENU_RESPAWN) && g.set_up(MENU_TEAMS) && g.mode == 3
+    g.settings.goal = 9
+    assert g.set_up(MENU_GOAL) && g.settings.goal == 10 && g.set_up(MENU_GOAL) && g.settings.goal == 1
     // Without bots every other one is in the second team, and nobody can leave a team empty.
     for i in 2..8u64 { g.seats[i].who = .Nobody }
     g.go(.Arenas)

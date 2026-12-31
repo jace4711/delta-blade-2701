@@ -55,6 +55,8 @@ const SEATS_LAYOUT: Rows = Rows { top: 100.0, step: 214.0, height: 200.0 }
 /// The choices for a new arena every round, below the arenas.
 const ROTATE_LAYOUT: Rows = Rows { top: 640.0, step: 60.0, height: 34.0 }
 const CHOICE_LAYOUT: Rows = Rows { top: 326.0, step: 233.0, height: 221.0 }
+/// Teams, coming back, the goal and the sword drop, above the arenas.
+const SWITCH_LAYOUT: Rows = Rows { top: 30.0, step: 129.0, height: 123.0 }
 const TEAM_LAYOUT: Rows = Rows { top: 552.0, step: 42.0, height: 36.0 }
 const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
 
@@ -80,6 +82,16 @@ fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
     }
     if input.keys.just_pressed(playlet.key.H) || std.slice.any(PADS, { d => button(input, d, 2, true) }) {
         n.target = MENU_DROP
+        n.ok = true
+        return
+    }
+    if input.keys.just_pressed(playlet.key.R) || std.slice.any(PADS, { d => button(input, d, 6, true) }) {
+        n.target = MENU_RESPAWN
+        n.ok = true
+        return
+    }
+    if input.keys.just_pressed(playlet.key.G) || std.slice.any(PADS, { d => button(input, d, 7, true) }) {
+        n.target = MENU_GOAL
         n.ok = true
         return
     }
@@ -111,7 +123,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
-        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 4),
+        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 5),
         .Paused if x >= 440.0 && x < 840.0 => PAUSE_LAYOUT.hit(y, g.pause_lines()),
         .Result if g.age >= 1.0 && x >= 620.0 && x < 1210.0 => RESULT_LAYOUT.hit(y, if g.online() { 2 } else { 4 }),
         .Options if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, g.options()),
@@ -163,7 +175,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
             if y >= 80.0 && y < 118.0 {
                 if !click { return }
                 let who = TEAM_LAYOUT.hit(x, 8)
-                if x >= 30.0 && x < 228.0 { n.target = MENU_DROP } else if x >= 236.0 && x < 536.0 { n.target = MENU_MODE } else if who is .Some(i) { n.target = i } else { return }
+                if SWITCH_LAYOUT.hit(x, 4) is .Some(k) { n.target = [MENU_TEAMS, MENU_RESPAWN, MENU_GOAL, MENU_DROP][k] } else if who is .Some(i) { n.target = i } else { return }
                 n.ok = n.target != 0
                 return
             }
@@ -391,20 +403,25 @@ fn Game.draw_arenas(mut g: Game) {
         let fighter = if g.seats[g.player].oni { "ONI" } else { "RONIN" }
         g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
-    } else { g.foot("ARROWS TO CHOOSE     T / LB: MODE     ENTER / A OR SPACE TO FIGHT     ESCAPE: BACK") }
+    } else { g.foot("ARROWS TO CHOOSE     ENTER / A OR SPACE TO FIGHT     ESCAPE: BACK") }
 }
-
-fn mode_name(mode: u8) -> str { match mode { 0 => "LAST ONE STANDING", 1 => "TEAMS", 2 => "DEATHMATCH", _ => "TEAM DEATHMATCH" } }
 
 /// How the match is played, and who is in which team.
 fn Game.team_row(mut g: Game) {
-    g.pen.rect(236.0, 82.0, 300.0, 34.0, 0x7a1430, 1.0)
-    g.pen.mid(mode_name(g.mode), 386.0, 87.0, 1.5, 0xffffff, 1.0)
-    g.pen.rect(30.0, 82.0, 198.0, 34.0, if g.drop { 0x1f6a48 } else { 0x2a3252 }, 1.0)
-    g.pen.mid(if g.drop { "SWORD DROP (Y): ON" } else { "SWORD DROP (Y): OFF" }, 129.0, 92.0, 1.0, 0xffffff, 1.0)
-    if g.mode % 2 == 0 {
-        let what = if g.mode == 0 { "CLICK TO PLAY IN TEAMS" } else { "ROBOTS COME BACK. FIRST TO ${g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND} KILLS WINS" }
-        g.pen.text(what, 552.0, 92.0, 1.0, DIM, 1.0)
+    let (teams, back) = (g.mode % 2 == 1, g.mode >= 2)
+    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    let names: [str; 4] = [if teams { "TEAMS: ON" } else { "TEAMS: OFF" }, if back { "RESPAWN: ON" } else { "RESPAWN: OFF" }, if back { "TO ${kills} KILLS" } else { "TO ${g.settings.goal} POINTS" }, if g.drop { "DROP SWORD: ON" } else { "DROP SWORD: OFF" }]
+    let keys: [str; 4] = ["T / LB", "R / LT", "G / RT", "H / X"]
+    for k in 0..4u64 {
+        let x = SWITCH_LAYOUT.at(k)
+        let on = match k { 0 => teams, 1 => back, 2 => true, _ => g.drop }
+        g.pen.rect(x, 80.0, 123.0, 38.0, if on { GOLD } else { 0x5a648c }, 1.0)
+        g.pen.rect(x + 2.0, 82.0, 119.0, 34.0, if !on { 0x2a3252 } else if k == 2 { 0x7a1430 } else { 0x1f6a48 }, 1.0)
+        g.pen.mid(names[k], x + 61.0, 86.0, 1.0, 0xffffff, 1.0)
+        g.pen.mid(keys[k], x + 61.0, 102.0, 1.0, DIM, 1.0)
+    }
+    if !teams {
+        g.pen.text(if back { "ROBOTS COME BACK, WITHOUT ROUNDS. FIRST TO ${kills} KILLS WINS" } else { "ONE LIFE PER ROUND. A POINT FOR EACH KILL" }, 552.0, 92.0, 1.0, DIM, 1.0)
         return
     }
     for i in 0..delta_blade_2701.sim.PLAYERS {

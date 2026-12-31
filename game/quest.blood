@@ -2,7 +2,7 @@
 /// The rules are in `sim/quest.blood`, and the look of the world is in `land.blood`.
 namespace delta_blade_2701.game
 
-const LEVEL_LAYOUT: Rows = Rows { top: 236.0, step: 84.0, height: 72.0 }
+const LEVEL_LAYOUT: Rows = Rows { top: 232.0, step: 74.0, height: 66.0 }
 
 /// How far somebody got, and how well.
 @derive(Copy)
@@ -10,29 +10,32 @@ struct Deeds {
     /// The levels that can be played: up to this one.
     open: u64 = 1
     /// The best time of each in ticks, or 0, and the fewest deaths.
-    best: [i32; 3] = [0; 3]
-    falls: [i32; 3] = [0; 3]
+    best: [i32; 4] = [0; 4]
+    falls: [i32; 4] = [0; 4]
 }
 
-fn Deeds.to_text(d: Deeds) -> str { "${d.open},${d.best[0] / 60},${d.best[1] / 60},${d.best[2] / 60},${d.falls[0]},${d.falls[1]},${d.falls[2]}" }
+fn Deeds.to_text(d: Deeds) -> str { "${d.open},${d.best[0] / 60},${d.best[1] / 60},${d.best[2] / 60},${d.best[3] / 60},${d.falls[0]},${d.falls[1]},${d.falls[2]},${d.falls[3]}" }
 fn Deeds.from_text(text: str) -> Deeds {
     let n: Vec<i32> = []
     for part in text.split(",") {
         if part.len() == 0 || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Deeds {} }
         n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Deeds {} }).to_i32())
     }
-    if n.len() != 7 { return Deeds {} }
-    let d = Deeds { open: std.num.clamp(n[0], 1, 3).to_u64() }
-    for i in 0..3u64 {
+    // Three levels and their deaths are from before the fourth level.
+    if n.len() != 7 && n.len() != 9 { return Deeds {} }
+    let many = (n.len() - 1) / 2
+    let d = Deeds { open: std.num.clamp(n[0], 1, 4).to_u64() }
+    for i in 0..many {
         d.best[i] = n[1 + i] * 60
-        d.falls[i] = n[4 + i]
+        d.falls[i] = n[1 + many + i]
     }
+    if d.best[2] > 0 { d.open = 4 }
     d
 }
 /// Counts a level that was finished. Returns whether it was the best so far.
 fn Deeds.finish(mut d: Deeds, level: u64, ticks: i32, deaths: i32) -> bool {
     let i = level - 1
-    d.open = std.num.min(std.num.max(d.open, level + 1), 3)
+    d.open = std.num.min(std.num.max(d.open, level + 1), 4)
     let time = std.num.max(ticks, 60)
     let better = d.best[i] == 0 || time < d.best[i]
     d.falls[i] = if d.best[i] == 0 { deaths } else { std.num.min(d.falls[i], deaths) }
@@ -51,7 +54,7 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
 }
 
 fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
-    g.choose(n, 4)
+    g.choose(n, 5)
     if g.joiner(input) is .Some(d) {
         if d != g.heroes[0] {
             g.pair = !(g.pair && g.heroes[1] == d)
@@ -60,7 +63,7 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
         }
         return
     }
-    if n.back || (g.line == 3 && n.ok) {
+    if n.back || (g.line == 4 && n.ok) {
         g.say(NO_SOUND)
         g.go(.Title)
         g.line = 4
@@ -111,7 +114,7 @@ fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
 fn Game.end_level(mut g: Game) {
     let q = g.play.now.quest
     g.record = g.deeds.finish(q.level.to_u64(), g.play.now.clock, q.deaths)
-    let next = std.num.min(q.level.to_u64(), 2)
+    let next = std.num.min(q.level.to_u64(), 3)
     let done = "${delta_blade_2701.sim.level_name(q.level)} DONE IN ${clock_text(g.play.now.clock)}${if g.record { ", YOUR BEST TIME" } else { "" }}"
     g.live = false
     g.quest = 0
@@ -121,28 +124,28 @@ fn Game.end_level(mut g: Game) {
 }
 
 fn Game.draw_levels(mut g: Game) {
-    let level = std.num.min(g.line, 2).to_u8() + 1
+    let level = std.num.min(g.line, 3).to_u8() + 1
     g.pen.flat()
     land(mut g.pen, level, 700.0 + g.time * 30.0, g.time * 60.0)
     g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.45)
     g.heading("CAMPAIGN")
     g.pen.mid("GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW.", WIDE / 2.0, 92.0, 1.5, INK, 1.0)
-    for i in 0..3u64 {
+    for i in 0..4u64 {
         let y = LEVEL_LAYOUT.at(i)
         let on = i == g.line
         let open = i < g.deeds.open || g.settings.dev
-        g.pen.panel(300.0, y, 680.0, 72.0, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
-        if on { g.pen.streak(302.0, y + 3.0, 676.0, 66.0) }
+        g.pen.panel(300.0, y, 680.0, 66.0, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+        if on { g.pen.streak(302.0, y + 3.0, 676.0, 60.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
-        g.pen.bold("${i + 1}  $name", 324.0, y + 14.0, 2.0, if open { INK } else { DIM }, 1.0)
-        let what = match i { 0 => "THE SWORD, AND THE DIVE", 1 => "THROW THE SWORD", _ => "SHURIKEN, AND PUTTING THE SWORD DOWN" }
-        g.pen.text(what, 372.0, y + 48.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.bold("${i + 1}  $name", 324.0, y + 10.0, 2.0, if open { INK } else { DIM }, 1.0)
+        let what = match i { 0 => "THE SWORD, AND THE DIVE", 1 => "THROW THE SWORD", 2 => "SHURIKEN, AND PUTTING THE SWORD DOWN", _ => "THE JETPACK, AND FOES THAT FLY" }
+        g.pen.text(what, 372.0, y + 44.0, 1.0, if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 48.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + 44.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
-    let y = LEVEL_LAYOUT.at(3)
-    if g.line == 3 { g.pen.streak(480.0, y, 320.0, 42.0) }
-    g.pen.mid("BACK", WIDE / 2.0, y + 8.0, 2.0, if g.line == 3 { INK } else { DIM }, 1.0)
+    let y = LEVEL_LAYOUT.at(4)
+    if g.line == 4 { g.pen.streak(480.0, y, 320.0, 42.0) }
+    g.pen.mid("BACK", WIDE / 2.0, y + 8.0, 2.0, if g.line == 4 { INK } else { DIM }, 1.0)
     // Who plays.
     for i in 0..2u64 {
         let x = WIDE / 2.0 - 330.0 + i.to_f32() * 340.0
@@ -166,6 +169,7 @@ fn scroll_words(tools: i32, s: Settings) -> (str, str) {
     match tools {
         1 => ("NEW: DIVE", "HOLD DOWN AND ATTACK IN THE AIR: ${s.keys(3)}"),
         2 => ("NEW: THROW YOUR SWORD", "THROW: ${s.keys(SLOT_THROW)}.  WALK OVER IT TO TAKE IT BACK"),
+        16 => ("NEW: JETPACK", "HOLD JUMP IN THE AIR: ${s.keys(SLOT_JUMP)}.  LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
         _ => ("NEW: SHURIKEN, AND PUT THE SWORD DOWN", "H / ; / PAD Y: PUT IT DOWN OR TAKE IT.  WITHOUT IT, ATTACK THROWS SHURIKEN"),
     }
 }
@@ -180,6 +184,9 @@ fn foe_words(kind: u8) -> (str, str) {
         delta_blade_2701.sim.ONI => ("ONI CAPTAIN", "STOP ITS CLUB, AND EVERY CUT COUNTS TWICE"),
         delta_blade_2701.sim.LANCER => ("LANCER", "IT RUNS YOU THROUGH FROM FAR AWAY. MEET THE SPEAR"),
         delta_blade_2701.sim.DUELIST => ("DUELIST", "IT PARRIES. WAIT FOR ITS BLOW, AND STOP IT"),
+        delta_blade_2701.sim.TENGU => ("TENGU", "IT SWOOPS AT YOU. STRIKE AS IT COMES DOWN"),
+        delta_blade_2701.sim.WISP => ("LANTERN GHOST", "IT DROPS FIRE. DO NOT STAND BELOW IT"),
+        delta_blade_2701.sim.KITE => ("KITE ARCHER", "STRIKE THE ARROW BACK, OR FLY UP TO IT"),
         _ => ("RONIN", "ONE CUT IS ENOUGH"),
     }
 }
@@ -234,7 +241,7 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.mid("RUN ${s.keys(0)}   ${s.keys(1)}", WIDE / 2.0, 100.0, 1.0, INK, 0.9)
         p.mid("JUMP ${s.keys(SLOT_JUMP)}     SWORD ${s.keys(SLOT_ATTACK)}", WIDE / 2.0, 122.0, 1.0, INK, 0.9)
         p.mid("STRIKE JUST BEFORE A FOE DOES, AND ITS BLOW IS STOPPED", WIDE / 2.0, 146.0, 1.5, GOLD, 1.0)
-    } else if n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid("THE GATE OPENS WHEN NOBODY IS AFTER YOU", WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
+    } else if n.last_gate() && n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid("THE LAST GATE OPENS WHEN NOBODY IS AFTER YOU", WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
 }
 
 /// Looks, words and smoke for whoever just came, and what was found.
@@ -271,7 +278,11 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
     }
     for e in events {
         if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
-        if e.what == .Found && e.other > 0 {
+        if e.what == .SwordLost && m.met & 0x100000 == 0 {
+            m.met |= 0x100000
+            m.say_new("SWORD LOST", "TAKE ONE FROM A FOE THAT YOU BEAT, OR GET TO THE NEXT CHECKPOINT", 0xffb0c0)
+        }
+        if e.what == .Found && e.other > 0 && e.other != delta_blade_2701.sim.FUEL.to_i32() {
             let (name, how) = scroll_words(e.other, s)
             m.say_new(name, how, 0xffe27a)
         }
@@ -316,9 +327,11 @@ test "deeds come back as they were saved, and only finished levels open the next
     let d = Deeds {}
     assert d.finish(1, 6000, 3) && d.open == 2 && d.best[0] == 6000
     assert !d.finish(1, 7000, 1) && d.best[0] == 6000 && d.falls[0] == 1
-    assert d.finish(2, 9000, 0) && d.open == 3
+    assert d.finish(2, 9000, 0) && d.open == 3 && d.finish(4, 600, 0)
     let back = Deeds.from_text(d.to_text())
-    assert back.open == 3 && back.best[1] == 9000 && back.falls[0] == 1
+    assert back.open == 4 && back.best[1] == 9000 && back.falls[0] == 1 && back.best[3] == 600
+    let old = Deeds.from_text("3,90,120,130,1,2,5")
+    assert old.open == 4 && old.best[2] == 7800 && old.falls[2] == 5 && Deeds.from_text("3,90,120,0,1,2,0").open == 3
     assert Deeds.from_text("9,x").open == 1 && Deeds.from_text("").open == 1
 }
 

@@ -75,9 +75,39 @@ fn State.enter(mut s: State, i: u64, health: i32) {
     }
     s.quest.safe_x[i] = s.robots[i].x
     s.quest.safe_y[i] = s.robots[i].y
-    let sword = i
-    for k in 0..HEROES { if s.swords[k].mode != .Held { sword = k } }
-    s.swords[sword] = Sword { mode: .Held, owner: i.to_i32() }
+    s.give(i)
+}
+
+/// A new sword for a player who has none. Whatever they left somewhere is gone, so there are never more and more of them.
+fn State.give(mut s: State, i: u64) {
+    for k in 0..PLAYERS { if s.swords[k].owner == i.to_i32() { s.swords[k] = Sword {} } }
+    let k = s.spare(s.robots[i].x)
+    s.swords[k] = Sword { mode: .Held, owner: i.to_i32() }
+    s.robots[i].armed = true
+}
+
+/// A place for one more sword: a free one, or that of the sword that lies farthest from `x`.
+fn State.spare(s: State, x: i32) -> u64 {
+    let best: u64 = 0
+    let most: i32 = -1
+    for k in 0..PLAYERS {
+        let w = s.swords[k]
+        if w.mode == .None || w.mode == .Lost { return k }
+        if w.mode != .Held && (w.x - x).abs() > most {
+            most = (w.x - x).abs()
+            best = k
+        }
+    }
+    best
+}
+
+/// How far the closest sword that player `i` could take is, in units. At most [[tune.LEAVE_FAR]].
+fn State.sword_far(s: State, i: u64) -> i32 {
+    if s.robots[i].armed { return 0 }
+    let far = tune.LEAVE_FAR
+    let (x, y) = s.robots[i].middle()
+    for w in s.swords { if w.mode != .None && w.mode != .Held && w.mode != .Lost { far = std.num.min(far, ((w.x - x).abs() + (w.y - y).abs()) / UNIT) } }
+    far
 }
 
 /// Everyone goes on from the last gate, and so do the foes behind it.
@@ -114,7 +144,10 @@ pub fn State.lead(s: State) -> i32 {
     x
 }
 
-/// Whether the next gate is still shut: someone who belongs before it is after the players, or on the way. Whoever has
+/// Whether the way ends at the next gate. All others are open to whoever gets there.
+pub fn State.last_gate(s: State) -> bool { s.quest.check.to_u64() + 1 == GATES - 1 }
+
+/// Whether the last gate would still be shut: someone who belongs before it is after the players, or on the way. Whoever has
 /// not seen them does not matter, so a way past the guards is as good as a fight.
 pub fn State.shut(s: State) -> bool {
     for i in HEROES..PLAYERS { if s.robots[i].alive && !s.unaware(i) { return true } }
@@ -157,6 +190,11 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         if !s.robots[i].alive { continue }
         let foe = i >= HEROES
         if foe && s.quest.cue[i] < 0 && (if s.quest.kinds[i] == AMBUSHER && !s.robots[i].grounded { s.hang(i, mut out) } else { s.lie(i) }) { continue }
+        if foe && flies(s.quest.kinds[i]) {
+            s.wing(i, mut out)
+            continue
+        }
+        let was_x = s.robots[i].middle().0
         let press = if foe && s.quest.watch[i] { s.keep_watch(i, mut out) } else if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
         if !s.can(JET_SCROLL) || foe { s.robots[i].fuel = 0 }
         s.robots[i].carry(s.arena, s.clock)
@@ -166,10 +204,23 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             if s.quest.kinds[i] == LANCER && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.LUNGE_SPEED) }
             } else if s.robots[i].grounded && s.quest.stun[i] == 0 { s.robots[i].vx = std.num.clamp(s.robots[i].vx, -most, most) }
-        } else { s.hold(i, mut out) }
+        } else {
+            s.robots[i].fuel = std.num.min(s.robots[i].fuel, FUEL_FULL * tune.QUEST_FUEL / 100)
+            s.hold(i, mut out)
+            s.rearm(i, was_x, mut out)
+        }
     }
     for i in 0..PLAYERS { s.release(i, mut out) }
-    for i in 0..HEROES { s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out) }
+    for i in 0..PLAYERS {
+        let flew = s.swords[i].mode == .Flying
+        s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out)
+        // Nothing brings a sword back that fell out of the world.
+        if s.swords[i].mode == .Lost { s.swords[i] = Sword {} }
+        if flew && s.swords[i].mode == .Flying && s.swords[i].wait == 0 {
+            s.swords[i].mode = .Loose
+            s.swords[i].vx = s.swords[i].vx / 3
+        }
+    }
     for i in 0..STARS { s.stars[i].fly(s.arena, s.clock, mut out) }
     s.parry(mut out)
     s.clash(mut out)
@@ -177,7 +228,6 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.block(mut out)
     s.hits(mut out)
     s.pick_up(mut out)
-    s.bring_swords(mut out)
     s.find(mut out)
     s.gates(mut out)
 }
@@ -197,13 +247,13 @@ fn State.summon(mut s: State) {
         let f = foe(s.arena, next)
         if lead < f.at { continue }
         s.quest.next += 1
-        // The players got past this guard before it came.
-        if f.guard > 0 && f.x < lead + 60 { continue }
+        // The players got past this one before it came.
+        if f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
         if f.kind == RONIN && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
-        let armed = f.kind != ARCHER && f.kind != THROWER
+        let armed = f.kind != ARCHER && f.kind != THROWER && f.kind != WISP && f.kind != KITE
         // Now and then somebody comes from behind.
         let back = false
-        if f.guard == 0 && armed && f.kind != ONI && next > 1 && roll(mut s.rng, 5) == 0 {
+        if f.guard == 0 && armed && f.kind != ONI && !flies(f.kind) && next > 1 && roll(mut s.rng, 5) == 0 {
             let there = Rect { x: lead - 310, y: f.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
             if there.x > 0 && !touching(s.arena, s.clock, there).hit && touching(s.arena, s.clock, Rect { y: there.y + UNIT, ..there }).hit {
                 back = true
@@ -214,7 +264,6 @@ fn State.summon(mut s: State) {
             here: true, alive: true, x: (f.x - tune.ROBOT_W / 2) * UNIT, y: (f.y - tune.ROBOT_H) * UNIT, facing: if back { 1 } else { -1 }, grounded: true,
             armed, health: tune.FOE_HEALTH[f.kind.to_u64() - 1],
         }
-        s.swords[i] = if armed { Sword { mode: .Held, owner: i.to_i32() } } else { Sword {} }
         s.quest.kinds[i] = f.kind
         s.quest.cue[i] = 0
         s.quest.calm[i] = 20
@@ -227,13 +276,14 @@ fn State.summon(mut s: State) {
     }
 }
 
-/// Somebody who has to come goes before those who hide or were passed by.
+/// Somebody who has to come goes before those who hide or were passed by, and before whoever is left behind.
 fn State.make_room(mut s: State, lead: i32) {
     let next = s.quest.next.to_u64()
     if next >= foe_count(s.arena) || lead < foe(s.arena, next).at { return }
     for i in HEROES..PLAYERS { if !s.robots[i].alive { return } }
     for i in HEROES..PLAYERS {
-        if s.quest.cue[i] == -1 || (s.quest.watch[i] && s.robots[i].middle().0 / UNIT < lead - 120) {
+        let x = s.robots[i].middle().0 / UNIT
+        if s.quest.cue[i] == -1 || (s.quest.watch[i] && x < lead - 120) || x < lead - 340 {
             s.robots[i].alive = false
             return
         }
@@ -266,7 +316,6 @@ fn State.fill_nests(mut s: State) {
             here: true, alive: true, x: (n.x - tune.ROBOT_W / 2) * UNIT, y: (n.y - tune.ROBOT_H) * UNIT, facing: -1, grounded: !above,
             armed: true, health: tune.FOE_HEALTH[kind.to_u64() - 1],
         }
-        s.swords[slot] = Sword { mode: .Held, owner: slot.to_i32() }
         s.quest.kinds[slot] = kind
         s.quest.cue[slot] = -1
         // What it waits for.
@@ -288,11 +337,25 @@ fn State.learned(s: State, i: u64, press: u8) -> u8 {
     out
 }
 
-/// Keeps a player before a shut gate and close to the other one, and saves them from a pit once.
+/// Whoever gets to a checkpoint without a sword finds a new one there. A sword that they put down close by is still theirs.
+fn State.rearm(mut s: State, i: u64, was: i32, mut out: Vec<Event>) {
+    let r = s.robots[i]
+    if !r.alive || r.armed { return }
+    let (x, y) = r.middle()
+    for g in 1..GATES - 1 {
+        let at = gate(s.arena, g).0 * UNIT
+        if (was < at) == (x < at) { continue }
+        for w in s.swords { if w.owner == i.to_i32() && w.wait < 0 && (w.x - x).abs() < 200 * UNIT { return } }
+        s.give(i)
+        out.push(Event { what: .SwordBack, who: i.to_i32(), x, y })
+    }
+}
+
+/// Keeps a player before the last gate while it is shut and close to the other one, and saves them from a pit once.
 fn State.hold(mut s: State, i: u64, mut out: Vec<Event>) {
     let r = s.robots[i]
     let end = gate(s.arena, s.quest.check.to_u64() + 1).0
-    let most = if s.shut() { (end - tune.ROBOT_W) * UNIT } else { r.x }
+    let most = if s.last_gate() && s.shut() { (end - tune.ROBOT_W) * UNIT } else { r.x }
     let least = -1000 * UNIT
     let other = s.robots[1 - i]
     if other.alive {
@@ -396,8 +459,97 @@ fn State.lie(mut s: State, i: u64) -> bool {
         s.robots[i].vy = -jump_speed() * 4 / 5
         s.robots[i].vx = to * speed(120)
         s.robots[i].grounded = false
-    } else { s.quest.cue[i] = tune.FOE_CUE[s.quest.kinds[i].to_u64() - 1] }
+    } else { s.quest.cue[i] = tune.FOE_CUE[s.quest.kinds[i].to_u64() - 1] * tune.HIDER_CUE / 100 }
     false
+}
+
+// ---- In the air ----
+
+/// Foes that never touch the ground: they keep above or beside a player, and the usual rules for legs are not for them.
+fn State.wing(mut s: State, i: u64, mut out: Vec<Event>) {
+    let r = s.robots[i]
+    let kind = s.quest.kinds[i]
+    s.quest.calm[i] = std.num.max(s.quest.calm[i] - 1, 0)
+    if r.act != .Free { r.act_tick += 1 }
+    if r.act == .Recoil && r.act_tick >= tune.CLASH_TICKS || r.act == .Throw && r.act_tick > tune.THROW_WINDUP + tune.THROW_RECOVERY { r.act = .Free }
+    // After a block it tumbles down.
+    if s.quest.stun[i] > 0 {
+        s.quest.stun[i] -= 1
+        r.vx = toward(r.vx, 0, gain(tune.AIR_STOP))
+        r.vy = std.num.min(r.vy + gain(tune.GRAVITY) / 2, speed(tune.FALL_MAX))
+        r.go(s.arena, s.clock)
+        s.robots[i] = r
+        return
+    }
+    if r.act == .Plunge {
+        r.go(s.arena, s.clock)
+        if r.act_tick > tune.PLUNGE_WINDUP + 36 || r.vy == 0 {
+            r.act = .Free
+            s.quest.calm[i] = 70 + roll(mut s.rng, 60).to_i32()
+        }
+        s.robots[i] = r
+        return
+    }
+    let (x, y) = r.middle()
+    let p = s.closest(i)
+    // Without anybody to fight it stays where it is.
+    let (px, py) = if p == 8 { (x, y) } else { s.robots[p].middle() }
+    let (dx, dy) = ((px - x) / UNIT, (py - y) / UNIT)
+    let far = dx.abs()
+    let to = if dx < 0 { -1 } else { 1 }
+    if s.quest.cue[i] > 0 {
+        s.quest.cue[i] -= 1
+        r.vx = toward(r.vx, 0, gain(500))
+        r.vy = toward(r.vy, 0, gain(500))
+        if s.quest.cue[i] == 0 && kind == TENGU {
+            // Straight at where the player is now, with the claws first.
+            let (ax, ay) = (dx, dy - 10)
+            let long = std.num.max(root(ax * ax + ay * ay), 1)
+            r.act = .Plunge
+            r.act_tick = tune.PLUNGE_WINDUP
+            r.spent = false
+            r.facing = to
+            r.vx = speed(tune.SWOOP_SPEED) * ax / long
+            r.vy = std.num.max(speed(tune.SWOOP_SPEED) * ay / long, speed(30))
+            out.push(Event { what: .Plunge, who: i.to_i32(), x, y })
+        } else if s.quest.cue[i] == 0 {
+            let vx = if kind == KITE { r.facing * speed(tune.ARROW_SPEED) } else { speed(std.num.clamp(dx, -40, 40)) }
+            for k in 0..STARS {
+                if s.stars[k].on { continue }
+                s.stars[k] = Star { on: true, owner: i.to_i32(), x, y: y - 2 * UNIT, vx, vy: if kind == KITE { 0 } else { speed(tune.FIRE_SPEED) } }
+                break
+            }
+            if kind == KITE {
+                r.act = .Throw
+                r.act_tick = tune.THROW_WINDUP
+                r.aim_x = r.facing
+            }
+            out.push(Event { what: .Star, who: i.to_i32(), x, y })
+        }
+    } else {
+        r.facing = to
+        // Where it wants to be, seen from the player, and how fast it gets there.
+        let (tx, ty, most): (i32, i32, i32) = match kind { TENGU => (-to * 95, -78, 135), WISP => (0, -88, 80), _ => (-to * 165, -4, 105) }
+        let ready = match kind { TENGU => far > 45 && far < 170 && dy > 30 && dy < 150, WISP => far < 30 && dy > 40, _ => dy.abs() < 14 && far > 60 && far < 260 }
+        if ready && p != 8 && s.quest.calm[i] == 0 {
+            s.quest.cue[i] = tune.FOE_CUE[kind.to_u64() - 1] + roll(mut s.rng, 13).to_i32()
+            s.quest.calm[i] = match kind { TENGU => 90, WISP => 100, _ => 120 }
+        }
+        // It goes up and down a little all the time.
+        let beat = (s.clock + i.to_i32() * 23) % 80
+        let sway = (if beat < 40 { beat } else { 80 - beat }) / 3 - 7
+        let (want_x, want_y) = (std.num.clamp((dx + tx) * 2, -most, most), std.num.clamp((dy + ty + sway) * 2, -most, most))
+        r.vx = toward(r.vx, speed(want_x), gain(420))
+        r.vy = toward(r.vy, speed(want_y), gain(420))
+        if p == 8 { r.vx = 0 }
+        r.go(s.arena, s.clock)
+        // Up and over whatever is in the way.
+        if r.vx == 0 && want_x.abs() > 30 { r.vy = -speed(100) }
+        s.robots[i] = r
+        return
+    }
+    r.go(s.arena, s.clock)
+    s.robots[i] = r
 }
 
 /// How much a guard notices of a player in this tick.
@@ -617,29 +769,12 @@ fn State.bounce(mut s: State, k: u64) {
     s.swords[k].wait = tune.PICKUP_WAIT
 }
 
-/// A sword that is lost, or left far behind, comes back to somebody who has none.
-fn State.bring_swords(mut s: State, mut out: Vec<Event>) {
-    for k in 0..HEROES {
-        let w = s.swords[k]
-        if w.mode != .Lost && w.mode != .Stuck { continue }
-        for i in 0..HEROES {
-            let r = s.robots[i]
-            if !r.alive || r.armed { continue }
-            let (x, y) = r.middle()
-            let gone = if w.mode == .Lost { w.wait <= tune.SWORD_RETURN - 70 } else { (w.x - x).abs() > 380 * UNIT }
-            if !gone { continue }
-            s.swords[k] = Sword { mode: .Held, owner: i.to_i32() }
-            s.robots[i].armed = true
-            out.push(Event { what: .SwordBack, who: i.to_i32(), x, y })
-            break
-        }
-        // Nobody needs it now, so it waits instead of coming back by itself.
-        if s.swords[k].mode == .Lost && s.swords[k].wait < 5 { s.swords[k].wait = 5 }
-    }
-}
-
 /// Hearts and scrolls.
 fn State.find(mut s: State, mut out: Vec<Event>) {
+    // Fuel is there again as soon as everyone has ground under their feet.
+    let landed = true
+    for i in 0..HEROES { if s.robots[i].alive && !s.robots[i].grounded { landed = false } }
+    if landed { for k in 0..item_count(s.arena) { if item(s.arena, k).kind == FUEL { s.quest.taken &= ~(1u32 << k.to_u32()) } } }
     for i in 0..HEROES {
         let r = s.robots[i]
         if !r.alive { continue }
@@ -648,9 +783,9 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
             let bit = 1u32 << k.to_u32()
             let it = item(s.arena, k)
             let hurt = s.robots[i].health < tune.HEALTH
-            if s.quest.taken & bit != 0 || (it.kind == HEART && !hurt) || !around(it.x * UNIT, it.y * UNIT, 14 * UNIT).meets(body) { continue }
+            if s.quest.taken & bit != 0 || (it.kind == HEART && !hurt) || (it.kind == FUEL && r.grounded) || !around(it.x * UNIT, it.y * UNIT, 14 * UNIT).meets(body) { continue }
             s.quest.taken |= bit
-            if it.kind == HEART { s.robots[i].health = std.num.min(s.robots[i].health + tune.HEART_HEALS, tune.HEALTH) } else { s.quest.tools = s.quest.tools | it.kind }
+            if it.kind == HEART { s.robots[i].health = std.num.min(s.robots[i].health + tune.HEART_HEALS, tune.HEALTH) } else if it.kind == FUEL { s.robots[i].fuel = FUEL_FULL * tune.QUEST_FUEL / 100 } else { s.quest.tools = s.quest.tools | it.kind }
             out.push(Event { what: .Found, who: i.to_i32(), other: it.kind.to_i32(), x: it.x * UNIT, y: it.y * UNIT })
         }
         for k in 0..s.quest.hearts.len() {
@@ -671,8 +806,19 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
     }
 }
 
-/// After a foe is beaten: now and then a heart stays, if somebody needs one.
-fn State.leave(mut s: State, x: i32, y: i32) {
+/// After a foe is beaten: often its sword stays, the more so the farther away the player's own is. Now and then a heart
+/// stays too, if somebody needs one.
+fn State.leave(mut s: State, v: u64, x: i32, y: i32) {
+    let kind = s.quest.kinds[v]
+    if (kind == RONIN || kind == MONK || kind == AMBUSHER || kind == DUELIST) && y < arena_h(s.arena) * UNIT {
+        let far: i32 = 0
+        for i in 0..HEROES { if s.robots[i].alive { far = std.num.max(far, s.sword_far(i)) } }
+        let chance = tune.LEAVE_LEAST + (tune.LEAVE_MOST - tune.LEAVE_LEAST) * far / tune.LEAVE_FAR
+        if roll(mut s.rng, 100).to_i32() < chance {
+            let k = s.spare(x)
+            s.swords[k] = Sword { mode: .Loose, x, y, vx: s.robots[v].vx / 2, vy: -speed(tune.DEFLECT_LIFT) / 2, wait: tune.PICKUP_WAIT }
+        }
+    }
     let need = false
     for i in 0..HEROES { if s.robots[i].alive && s.robots[i].health <= tune.HEALTH / 2 { need = true } }
     if !need || roll(mut s.rng, tune.HEART_CHANCE) != 0 { return }
@@ -692,7 +838,7 @@ fn State.gates(mut s: State, mut out: Vec<Event>) {
         return
     }
     let next = s.quest.check.to_u64() + 1
-    if next >= GATES || s.lead() < gate(s.arena, next).0 || s.shut() { return }
+    if next >= GATES || s.lead() < gate(s.arena, next).0 || (next == GATES - 1 && s.shut()) { return }
     if next == GATES - 1 {
         s.phase = .MatchOver
         s.left = tune.LEVEL_OVER
