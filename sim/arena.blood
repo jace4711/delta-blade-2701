@@ -1,0 +1,54 @@
+/// Where the moving parts of an arena are, and what stops a robot or a sword.
+namespace delta_blade_2701.sim
+
+/// Where a platform is at a time.
+pub fn Mover.at(m: Mover, clock: i32) -> Rect {
+    let trip = m.ticks + m.rest
+    let t = clock % (trip * 2)
+    let far = t >= trip
+    let k = std.num.min(if far { t - trip } else { t }, m.ticks)
+    let done = if far { m.ticks - k } else { k }
+    Rect {
+        x: m.x0 * UNIT + (m.x1 - m.x0) * UNIT * done / m.ticks,
+        y: m.y0 * UNIT + (m.y1 - m.y0) * UNIT * done / m.ticks,
+        w: m.w * UNIT, h: m.h * UNIT,
+    }
+}
+
+@derive(Copy, Eq)
+pub enum Danger { Quiet, Warning, Deadly }
+
+/// What a hazard does at a time, and how long it has done that.
+pub fn Hazard.at(h: Hazard, clock: i32) -> (Danger, i32) {
+    if clock < h.late { return (.Quiet, clock) }
+    let t = (clock - h.late) % (h.warn + h.deadly + h.quiet)
+    if t < h.warn { return (.Warning, t) }
+    if t < h.warn + h.deadly { return (.Deadly, t - h.warn) }
+    (.Quiet, t - h.warn - h.deadly)
+}
+
+/// What a moving box ran into.
+@derive(Copy, Eq)
+pub struct Bump { pub hit: bool = false, pub ride: i32 = -1, pub edge: i32 = 0 }
+
+/// Everything solid that a box is in: the farthest place it has to go back to. `way` is 0 for left and
+/// right and 1 for up and down, and `sign` where it was going.
+pub fn blocked(arena: u8, clock: i32, box: Rect, way: i32, sign: i32) -> Bump {
+    let found = Bump {}
+    for i in 0..solid_count(arena) { found.look(box, solid(arena, i).fine(), way, sign, -1) }
+    for i in 0..mover_count(arena) { found.look(box, mover(i).at(clock), way, sign, i.to_i32()) }
+    found
+}
+
+fn Bump.look(mut b: Bump, box: Rect, wall: Rect, way: i32, sign: i32, ride: i32) {
+    if !box.meets(wall) { return }
+    let edge = if way == 0 { if sign > 0 { wall.x - box.w } else { wall.x + wall.w } } else if sign > 0 { wall.y - box.h } else { wall.y + wall.h }
+    if !b.hit || (sign > 0 && edge < b.edge) || (sign < 0 && edge > b.edge) {
+        b.hit = true
+        b.edge = edge
+        b.ride = ride
+    }
+}
+
+/// Whether a box is in something solid, and in which platform.
+pub fn touching(arena: u8, clock: i32, box: Rect) -> Bump { blocked(arena, clock, box, 0, 1) }

@@ -1,4 +1,112 @@
+/// Matches without a screen. Node.js calls `brawl` with a number for what to do; see `tools/matches.mjs`.
+///
+/// | op | what it does                                                                                    |
+/// |----|-------------------------------------------------------------------------------------------------|
+/// | 1  | plays a whole match between bots, checks it at every tick, and writes a [[Report]] into `out`   |
+/// | 2  | records a match, plays it twice more from its inputs, and saves and restores it in the middle   |
+///
+/// `handle` is the seed. `data` has the arena, the number of robots, four levels, and the goal.
 namespace delta_blade_2701.headless
 
 @export("delta_blade_2701")
-pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 { op.to_u64() + handle + data.len() + out.len() }
+pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
+    if data.len() < 7 { return 99 }
+    let n = data[1].to_u64()
+    let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3], goal: data[6].to_i32(), seed: handle }
+    let levels: [u8; 4] = [data[2], data[3], data[4], data[5]]
+    match op { 1 => watch(setup, levels, mut out), 2 => replay(setup, levels), _ => 99 }
+}
+
+/// An hour. No match may take that long.
+const LIMIT: u32 = 216000
+
+/// Plays a match. Returns 0 if all was well, 1 if it did not end, 2 if a robot was in a wall, 3 if a
+/// robot was outside, 4 if a sword went missing, and 5 if nobody was hit for five minutes.
+fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u64 {
+    let s = delta_blade_2701.sim.begin(setup)
+    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
+    let players: i32 = 0
+    for h in setup.here { if h { players += 1 } }
+    let counts: [u32; 24] = [0; 24]
+    let quiet: u32 = 0
+    let longest: u32 = 0
+    let draws: u32 = 0
+    while s.phase != .MatchOver {
+        let next = delta_blade_2701.sim.step(s, crew.press(s, setup.here))
+        s = next.state
+        quiet += 1
+        for e in next.events {
+            counts[number(e.what)] += 1
+            if e.what == .Death {
+                longest = std.num.max(longest, quiet)
+                quiet = 0
+                if e.other < 0 { counts[20] += 1 }
+            }
+            if e.what == .RoundOver && e.who < 0 { draws += 1 }
+        }
+        if s.tick > LIMIT { return 1 }
+        if quiet > 18000 { return 5 }
+        let swords: i32 = 0
+        for r in s.robots {
+            if !r.here || !r.alive { continue }
+            // One part less on each side: touching a wall is not being in it.
+            if delta_blade_2701.sim.touching(s.arena, s.clock, r.body().wider(-1)).hit { return 2 }
+            if r.x < 0 || r.x > 624 * 256 || r.y < 0 { return 3 }
+        }
+        for w in s.swords { if w.mode != .None { swords += 1 } }
+        if swords != players { return 4 }
+    }
+    let at: u64 = 0
+    for v in [s.tick, s.round.to_u32(), s.winner.to_u32(), draws, longest] {
+        std.bytes.store_u32_le_slice(mut out, at, v)
+        at += 4
+    }
+    for v in counts {
+        std.bytes.store_u32_le_slice(mut out, at, v)
+        at += 4
+    }
+    0
+}
+
+/// A place in the report for each kind of event.
+fn number(w: delta_blade_2701.sim.What) -> u64 {
+    match w {
+        .Jump => 0, .Land => 1, .JetOn => 2, .JetEmpty => 3, .Slash => 4, .Throw => 5, .Star => 6, .Plunge => 7, .PlungeMiss => 8,
+        .Deflect => 9, .StarBroken => 10, .Clash => 11, .SwordStuck => 12, .StarGone => 13, .Pickup => 14, .SwordLost => 15, .SwordBack => 16,
+        .Death => 17, .Count => 18, .RoundOver => 19, .MatchOver => 21,
+    }
+}
+
+/// Returns 0 if the match goes the same way every time, 1 if a replay differs at some tick, 2 if a match
+/// that was saved and restored differs, and 3 if the bytes cannot be read.
+fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 4]) -> u64 {
+    let s = delta_blade_2701.sim.begin(setup)
+    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
+    let inputs: Vec<[u8; 4]> = []
+    while s.phase != .MatchOver && s.tick < LIMIT {
+        let pressed = crew.press(s, setup.here)
+        inputs.push(pressed)
+        s = delta_blade_2701.sim.step(s, pressed).state
+    }
+    let end = s.checksum()
+    let marks: Vec<u64> = []
+    for again in [false, true] {
+        let r = delta_blade_2701.sim.begin(setup)
+        for t in 0..inputs.len() {
+            r = delta_blade_2701.sim.step(r, inputs[t]).state
+            if !again { marks.push(r.checksum()) } else if marks[t] != r.checksum() { return 1 }
+        }
+        if r.checksum() != end { return 1 }
+    }
+    let r = delta_blade_2701.sim.begin(setup)
+    for t in 0..inputs.len() {
+        if t == inputs.len() / 2 {
+            let bytes = r.to_bytes()
+            r = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [false; 4] })
+            r = delta_blade_2701.sim.from_bytes(bytes) catch { _ => return 3 }
+        }
+        r = delta_blade_2701.sim.step(r, inputs[t]).state
+        if marks[t] != r.checksum() { return 2 }
+    }
+    0
+}

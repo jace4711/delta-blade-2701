@@ -1,0 +1,597 @@
+/// One step of a match: the state and what each player presses go in, and the next state and what
+/// happened come out. There is no other way to change a match.
+///
+/// Robots always take their turns from slot 0 to slot 3, and hits are first all found and then all
+/// done, so it is no advantage to be first.
+namespace delta_blade_2701.sim
+
+pub struct Stepped { pub state: State, pub events: Vec<Event> }
+
+pub fn step(from: State, inputs: [u8; 4]) -> Stepped {
+    let state = from
+    let events: Vec<Event> = []
+    state.advance(inputs, mut events)
+    Stepped { state, events: move events }
+}
+
+// ---- Rounds ---------------------------------------------------------------------------------------
+
+pub fn begin(setup: Setup) -> State {
+    let s = State { arena: setup.arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 4], swords: [Sword {}; 4], stars: [Star {}; 24] }
+    // Seeds that are close to each other should not begin alike.
+    for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
+    for i in 0..PLAYERS { s.robots[i].here = setup.here[i] }
+    s.new_round()
+    s
+}
+
+/// Puts everyone at a place that is theirs for this round. The places change from round to round.
+fn State.new_round(mut s: State) {
+    s.phase = .Countdown
+    s.left = tune.COUNTDOWN
+    s.clock = 0
+    s.freeze = 0
+    s.winner = -1
+    let order: [u64; 4] = [0, 1, 2, 3]
+    for i in 1..PLAYERS {
+        let k = roll(mut s.rng, i.to_u32() + 1).to_u64()
+        let was = order[i]
+        order[i] = order[k]
+        order[k] = was
+    }
+    for i in 0..PLAYERS {
+        let old = s.robots[i]
+        if !old.here { continue }
+        let at = spawn(s.arena, order[i])
+        s.robots[i] = Robot {
+            here: true, alive: true, x: (at.x - tune.ROBOT_W / 2) * UNIT, y: (at.y - tune.ROBOT_H) * UNIT, facing: at.facing, grounded: true,
+            fuel: FUEL_FULL, armed: true, stars: tune.STAR_AMMO, guard: tune.SPAWN_GUARD, before: old.before, wins: old.wins, kills: old.kills,
+        }
+        s.swords[i] = Sword { mode: .Held, owner: i.to_i32() }
+    }
+    for i in 0..STARS { s.stars[i] = Star {} }
+}
+
+fn State.advance(mut s: State, inputs: [u8; 4], mut out: Vec<Event>) {
+    s.tick += 1
+    if s.freeze > 0 {
+        s.freeze -= 1
+        // What is pressed now counts when things move again.
+        for i in 0..PLAYERS {
+            s.robots[i].queued = s.robots[i].queued | (inputs[i] & ~s.robots[i].before)
+            s.robots[i].before = inputs[i]
+        }
+        return
+    }
+    if s.phase == .Countdown || s.phase == .MatchOver {
+        for i in 0..PLAYERS { s.robots[i].before = inputs[i] }
+        if s.phase == .MatchOver { return }
+        let beat = tune.COUNTDOWN / 3
+        if s.left % beat == 0 { out.push(Event { what: .Count, other: s.left / beat }) }
+        s.left -= 1
+        if s.left <= 0 {
+            s.phase = .Fight
+            out.push(Event { what: .Count, other: 0 })
+        }
+        return
+    }
+    if s.phase == .RoundOver {
+        s.left -= 1
+        if s.left <= 0 {
+            for i in 0..PLAYERS {
+                if s.robots[i].here && s.robots[i].wins >= s.goal {
+                    s.phase = .MatchOver
+                    s.winner = i.to_i32()
+                    out.push(Event { what: .MatchOver, who: i.to_i32() })
+                    return
+                }
+            }
+            // After a draw the same round is played again.
+            if s.winner >= 0 { s.round += 1 }
+            s.new_round()
+            return
+        }
+    }
+
+    s.clock += 1
+    let live = s.phase == .Fight
+    for i in 0..PLAYERS {
+        if !s.robots[i].alive { continue }
+        s.robots[i].carry(s.arena, s.clock)
+        s.robots[i].drive(if live { inputs[i] } else { inputs[i] & (LEFT | RIGHT | UP | DOWN | JUMP) }, s.arena, s.clock, i.to_i32(), live, mut out)
+    }
+    for i in 0..PLAYERS { s.release(i, mut out) }
+    for i in 0..PLAYERS { s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out) }
+    for i in 0..STARS { s.stars[i].fly(s.arena, s.clock, mut out) }
+    s.clash(mut out)
+    s.deflect(mut out)
+    if live { s.hits(mut out) }
+    s.pick_up(mut out)
+    if live { s.judge(mut out) }
+}
+
+/// Ends the round if at most one robot is left.
+fn State.judge(mut s: State, mut out: Vec<Event>) {
+    let all: i32 = 0
+    for r in s.robots { if r.here { all += 1 } }
+    let living = s.living()
+    if living > 1 || (living == 1 && all == 1) { return }
+    s.phase = .RoundOver
+    s.left = tune.ROUND_OVER
+    s.winner = -1
+    for i in 0..PLAYERS {
+        if s.robots[i].here && s.robots[i].alive {
+            s.winner = i.to_i32()
+            s.robots[i].wins += 1
+        }
+    }
+    out.push(Event { what: .RoundOver, who: s.winner })
+}
+
+// ---- Moving ---------------------------------------------------------------------------------------
+
+fn held(input: u8, button: u8) -> bool { input & button != 0 }
+
+/// `from`, changed by at most `by` so that it comes closer to `to`.
+fn toward(from: i32, to: i32, by: i32) -> i32 { if from < to { std.num.min(from + by, to) } else { std.num.max(from - by, to) } }
+fn sign(x: i32) -> i32 { if x > 0 { 1 } else if x < 0 { -1 } else { 0 } }
+
+fn root(n: i32) -> i32 {
+    let x = n
+    let y = (x + 1) / 2
+    while y < x {
+        x = y
+        y = (x + n / x) / 2
+    }
+    x
+}
+
+/// The speed that takes a jump exactly as high as it should go.
+pub fn jump_speed() -> i32 {
+    let g = gain(tune.GRAVITY)
+    root(2 * g * tune.JUMP_HEIGHT * UNIT + g * g / 4) + g / 2
+}
+
+/// Goes along with the platform under its feet, and out of the way of those that come at it.
+fn Robot.carry(mut r: Robot, arena: u8, clock: i32) {
+    if mover_count(arena) == 0 { return }
+    if r.ride >= 0 {
+        let m = mover(r.ride.to_u64())
+        let (now, was) = (m.at(clock), m.at(clock - 1))
+        r.x += now.x - was.x
+        r.y += now.y - was.y
+    }
+    for i in 0..mover_count(arena) { r.make_way(mover(i).at(clock)) }
+    for i in 0..solid_count(arena) { r.make_way(solid(arena, i).fine()) }
+}
+
+/// Steps out of a wall on the side that is closest.
+fn Robot.make_way(mut r: Robot, wall: Rect) {
+    let b = r.body()
+    if !b.meets(wall) { return }
+    let (left, right) = (b.x + b.w - wall.x, wall.x + wall.w - b.x)
+    let (up, down) = (b.y + b.h - wall.y, wall.y + wall.h - b.y)
+    let least = std.num.min(std.num.min(left, right), std.num.min(up, down))
+    if least == up { r.y -= up } else if least == down { r.y += down } else if least == left { r.x -= left } else { r.x += right }
+}
+
+/// One robot's turn: what it wants, what it is busy with, and where that takes it.
+fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, mut out: Vec<Event>) {
+    let pressed = (input & ~r.before) | r.queued
+    r.before = input
+    r.queued = 0
+    let dir: i32 = (if held(input, RIGHT) { 1 } else { 0 }) - (if held(input, LEFT) { 1 } else { 0 })
+    let lean: i32 = (if held(input, DOWN) { 1 } else { 0 }) - (if held(input, UP) { 1 } else { 0 })
+    let (mx, my) = r.middle()
+
+    if live && r.guard > 0 { r.guard -= 1 }
+    if r.stars < tune.STAR_AMMO {
+        r.star_wait += 1
+        if r.star_wait >= tune.STAR_REFILL {
+            r.stars += 1
+            r.star_wait = 0
+        }
+    }
+
+    // What it was busy with goes on, or is over.
+    if r.act != .Free {
+        r.act_tick += 1
+        let long = match r.act {
+            .Slash => tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.SLASH_RECOVERY,
+            .Throw => tune.THROW_WINDUP + tune.THROW_RECOVERY,
+            .Star => tune.STAR_WINDUP + tune.STAR_RECOVERY,
+            .Landed => if r.spent { tune.PLUNGE_HIT } else { tune.PLUNGE_MISS },
+            .Recoil => tune.CLASH_TICKS,
+            .Plunge | .Free => 1000000,
+        }
+        if r.act_tick >= long { r.act = .Free }
+    }
+
+    if pressed & ATTACK != 0 { r.want_attack = tune.EARLY_ATTACK + 1 }
+    if pressed & THROW != 0 { r.want_throw = tune.EARLY_ATTACK + 1 }
+    if r.act == .Free {
+        if dir != 0 { r.facing = dir }
+        if r.want_attack > 0 && (r.armed || r.stars > 0) {
+            r.want_attack = 0
+            r.guard = 0
+            r.act_tick = 0
+            r.spent = false
+            if !r.armed {
+                r.act = .Star
+                r.aim(dir, lean)
+            } else if !r.grounded && held(input, DOWN) {
+                r.act = .Plunge
+                r.jet = false
+                r.rising = false
+                out.push(Event { what: .Plunge, who, x: mx, y: my })
+            } else {
+                r.act = .Slash
+                out.push(Event { what: .Slash, who, x: mx, y: my })
+            }
+        } else if r.want_throw > 0 && r.armed {
+            r.want_throw = 0
+            r.guard = 0
+            r.act_tick = 0
+            r.act = .Throw
+            r.aim(dir, lean)
+        }
+    } else if (r.act == .Throw && r.act_tick < tune.THROW_WINDUP) || (r.act == .Star && r.act_tick < tune.STAR_WINDUP) {
+        // Fingers are never quite on time: the direction can still come a moment later.
+        if dir != 0 || lean != 0 {
+            if dir != 0 { r.facing = dir }
+            r.aim(dir, lean)
+        }
+    }
+    r.want_attack = std.num.max(r.want_attack - 1, 0)
+    r.want_throw = std.num.max(r.want_throw - 1, 0)
+
+    let plunging = r.act == .Plunge
+    let free = !plunging && r.act != .Landed && r.act != .Recoil
+
+    // Left and right.
+    if free {
+        let (more, less) = if r.grounded { (gain(tune.RUN_GAIN), gain(tune.RUN_STOP)) } else { (gain(tune.AIR_GAIN), gain(tune.AIR_STOP)) }
+        r.vx = if dir == 0 { toward(r.vx, 0, less) } else { toward(r.vx, dir * speed(tune.RUN_SPEED), if r.vx * dir < 0 { more + less } else { more }) }
+    } else if plunging { r.vx = 0 } else { r.vx = toward(r.vx, 0, gain(if r.grounded { tune.RUN_STOP } else { tune.AIR_STOP })) }
+
+    // Up and down.
+    if pressed & JUMP != 0 { r.early = tune.EARLY_JUMP + 1 }
+    if r.grounded {
+        r.late = tune.LATE_JUMP
+        r.fuel = std.num.min(r.fuel + tune.JET_TICKS, FUEL_FULL)
+    }
+    let was_grounded = r.grounded
+    if free && r.early > 0 && r.late > 0 {
+        r.vy = -jump_speed()
+        r.rising = true
+        r.grounded = false
+        r.jet = false
+        r.early = 0
+        r.late = 0
+        out.push(Event { what: .Jump, who, x: mx, y: r.y + tune.ROBOT_H * UNIT })
+    }
+    r.early = std.num.max(r.early - 1, 0)
+    if !r.grounded { r.late = std.num.max(r.late - 1, 0) }
+    if r.rising && r.vy < 0 && !held(input, JUMP) { r.vy = r.vy * tune.SHORT_HOP_KEEP / 100 }
+    if r.vy >= 0 || !held(input, JUMP) { r.rising = false }
+
+    if plunging {
+        r.vy = if r.act_tick < tune.PLUNGE_WINDUP { 0 } else { speed(tune.PLUNGE_SPEED) }
+    } else {
+        let thrust = free && !r.grounded && !r.rising && held(input, JUMP) && r.fuel > 0
+        if thrust {
+            if !r.jet { out.push(Event { what: .JetOn, who, x: mx, y: my }) }
+            r.fuel = std.num.max(r.fuel - tune.JET_REFILL_TICKS, 0)
+            if r.fuel == 0 { out.push(Event { what: .JetEmpty, who, x: mx, y: my }) }
+            // It catches a fall faster than it climbs.
+            r.vy = toward(r.vy, -speed(tune.JET_SPEED), gain(tune.JET_GAIN) * (if r.vy > 0 { 2 } else { 1 }))
+        } else { r.vy = std.num.min(r.vy + gain(tune.GRAVITY), speed(tune.FALL_MAX)) }
+        r.jet = thrust
+    }
+
+    r.go(arena, clock)
+    if r.grounded && !was_grounded { out.push(Event { what: .Land, who, x: r.middle().0, y: r.y + tune.ROBOT_H * UNIT }) }
+    if r.act == .Plunge && r.grounded {
+        r.act = .Landed
+        r.act_tick = 0
+        if !r.spent { out.push(Event { what: .PlungeMiss, who, x: r.middle().0, y: r.y + tune.ROBOT_H * UNIT }) }
+    }
+}
+
+/// Where a throw goes. On the ground nobody throws at their own feet, and with no direction it goes
+/// where the robot looks.
+fn Robot.aim(mut r: Robot, dir: i32, lean: i32) {
+    r.aim_x = dir
+    r.aim_y = if r.grounded && lean > 0 { 0 } else { lean }
+    if r.aim_x == 0 && r.aim_y == 0 { r.aim_x = r.facing }
+}
+
+/// Moves by the speed, first sideways and then up or down, and stops at what is solid.
+fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
+    if r.vx != 0 {
+        r.x += r.vx
+        let bump = blocked(arena, clock, r.body(), 0, sign(r.vx))
+        if bump.hit {
+            r.x = bump.edge
+            r.vx = 0
+        }
+    }
+    r.x = std.num.clamp(r.x, 0, (tune.ARENA_W - tune.ROBOT_W) * UNIT)
+    r.grounded = false
+    r.ride = -1
+    if r.vy != 0 {
+        r.y += r.vy
+        let bump = blocked(arena, clock, r.body(), 1, sign(r.vy))
+        if bump.hit {
+            r.y = bump.edge
+            if r.vy > 0 {
+                r.grounded = true
+                r.ride = bump.ride
+            }
+            r.vy = 0
+        }
+    }
+    // There is a lid on the arena for robots, but not for swords.
+    if r.y < 0 {
+        r.y = 0
+        r.vy = std.num.max(r.vy, 0)
+    }
+    r.y = std.num.min(r.y, (tune.ARENA_H + 80) * UNIT)
+}
+
+// ---- Weapons in the air ---------------------------------------------------------------------------
+
+/// Lets go of a sword or a shuriken when the arm has swung far enough.
+fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
+    let r = s.robots[i]
+    if !r.alive { return }
+    let (x, y) = r.middle()
+    // A slanted throw is as fast as a straight one: 181 / 256 is one over the root of two.
+    let slant = if r.aim_x != 0 && r.aim_y != 0 { 181 } else { 256 }
+    if r.act == .Throw && r.act_tick == tune.THROW_WINDUP && r.armed {
+        let v = speed(tune.SWORD_SPEED) * slant / 256
+        for k in 0..PLAYERS {
+            if s.swords[k].mode != .Held || s.swords[k].owner != i.to_i32() { continue }
+            s.swords[k] = Sword { mode: .Flying, owner: i.to_i32(), x, y, vx: r.aim_x * v, vy: r.aim_y * v, aim_x: r.aim_x, aim_y: r.aim_y, wait: tune.PICKUP_WAIT }
+            break
+        }
+        s.robots[i].armed = false
+        out.push(Event { what: .Throw, who: i.to_i32(), x, y })
+    }
+    if r.act == .Star && r.act_tick == tune.STAR_WINDUP && r.stars > 0 {
+        let v = speed(tune.STAR_SPEED) * slant / 256
+        for k in 0..STARS {
+            if s.stars[k].on { continue }
+            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y, vx: r.aim_x * v, vy: r.aim_y * v }
+            s.robots[i].stars -= 1
+            out.push(Event { what: .Star, who: i.to_i32(), x, y })
+            break
+        }
+    }
+}
+
+/// The part of a weapon that walls stop.
+const TIP: i32 = 6
+
+fn outside(x: i32, y: i32) -> bool { x < -16 * UNIT || x > (tune.ARENA_W + 16) * UNIT || y < -16 * UNIT || y > (tune.ARENA_H + 16) * UNIT }
+
+fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut out: Vec<Event>) {
+    match w.mode {
+        .None | .Held => return,
+        .Stuck => {
+            if w.ride >= 0 {
+                let m = mover(w.ride.to_u64())
+                let (now, was) = (m.at(clock), m.at(clock - 1))
+                w.x += now.x - was.x
+                w.y += now.y - was.y
+            }
+            return
+        }
+        .Lost => {
+            w.wait -= 1
+            if w.wait <= 0 {
+                let at = safe_spot(arena, roll(mut rng, SAFE_SPOTS.to_u32()).to_u64())
+                w = Sword { mode: .Stuck, x: at.0 * UNIT, y: (at.1 - TIP / 2) * UNIT }
+                out.push(Event { what: .SwordBack, who, x: w.x, y: w.y })
+            }
+            return
+        }
+        .Flying => {
+            w.wait = std.num.max(w.wait - 1, 0)
+            // In two halves, so that it never goes far into a wall.
+            for _ in 0..2u64 {
+                w.x += w.vx / 2
+                w.y += w.vy / 2
+                let bump = touching(arena, clock, around(w.x, w.y, TIP * UNIT))
+                if bump.hit {
+                    w.mode = .Stuck
+                    w.ride = bump.ride
+                    w.vx = 0
+                    w.vy = 0
+                    out.push(Event { what: .SwordStuck, who, x: w.x, y: w.y })
+                    break
+                }
+            }
+        }
+        .Loose => {
+            w.wait = std.num.max(w.wait - 1, 0)
+            w.vy = std.num.min(w.vy + gain(tune.GRAVITY), speed(tune.FALL_MAX))
+            w.x += w.vx
+            let side = blocked(arena, clock, around(w.x, w.y, TIP * UNIT), 0, sign(w.vx))
+            if side.hit && w.vx != 0 {
+                w.x = side.edge + TIP * UNIT / 2
+                w.vx = -w.vx / 2
+            }
+            w.y += w.vy
+            let floor = blocked(arena, clock, around(w.x, w.y, TIP * UNIT), 1, if w.vy < 0 { -1 } else { 1 })
+            if floor.hit {
+                w.y = floor.edge + TIP * UNIT / 2
+                if w.vy >= 0 {
+                    w.mode = .Stuck
+                    w.ride = floor.ride
+                    w.vx = 0
+                    w.aim_x = 0
+                    w.aim_y = 1
+                    out.push(Event { what: .SwordStuck, who, x: w.x, y: w.y })
+                }
+                w.vy = 0
+            }
+        }
+    }
+    // Out of the arena, or so low in the side of a pit that nobody could get it.
+    if outside(w.x, w.y) || (w.mode == .Stuck && w.y > (tune.ARENA_H - 6) * UNIT) {
+        w.mode = .Lost
+        w.owner = -1
+        w.ride = -1
+        w.wait = tune.SWORD_RETURN
+        out.push(Event { what: .SwordLost, who, x: w.x, y: w.y })
+    }
+}
+
+fn Star.fly(mut w: Star, arena: u8, clock: i32, mut out: Vec<Event>) {
+    if !w.on { return }
+    w.x += w.vx
+    w.y += w.vy
+    if touching(arena, clock, around(w.x, w.y, 4 * UNIT)).hit {
+        w.on = false
+        out.push(Event { what: .StarGone, who: w.owner, x: w.x, y: w.y })
+    } else if outside(w.x, w.y) { w.on = false }
+}
+
+// ---- Weapons that meet ----------------------------------------------------------------------------
+
+/// Two slashes from opposite sides push both robots back and hurt neither.
+fn State.clash(mut s: State, mut out: Vec<Event>) {
+    let met: [bool; 4] = [false; 4]
+    for i in 0..PLAYERS {
+        for k in i + 1..PLAYERS {
+            let (a, b) = (s.robots[i], s.robots[k])
+            if !a.slash_deadly() || !b.slash_deadly() || a.facing == b.facing || !a.blade().meets(b.blade()) { continue }
+            // Back to back the blades do not meet, however close the robots are.
+            if (b.x - a.x) * a.facing < 0 { continue }
+            met[i] = true
+            met[k] = true
+            out.push(Event { what: .Clash, who: i.to_i32(), other: k.to_i32(), x: (a.middle().0 + b.middle().0) / 2, y: (a.middle().1 + b.middle().1) / 2 })
+        }
+    }
+    for i in 0..PLAYERS {
+        if !met[i] { continue }
+        s.robots[i].act = .Recoil
+        s.robots[i].act_tick = 0
+        s.robots[i].spent = true
+        s.robots[i].vx = -s.robots[i].facing * speed(tune.CLASH_PUSH)
+        s.robots[i].vy = -speed(tune.CLASH_LIFT)
+        s.robots[i].rising = false
+        s.robots[i].jet = false
+    }
+}
+
+/// A slash knocks a flying sword out of the air and breaks a shuriken.
+fn State.deflect(mut s: State, mut out: Vec<Event>) {
+    for i in 0..PLAYERS {
+        let r = s.robots[i]
+        if !r.slash_deflects() { continue }
+        let me = i.to_i32()
+        for k in 0..PLAYERS {
+            let w = s.swords[k]
+            if w.mode != .Flying || w.owner == me || !w.edge().meets(r.blade()) { continue }
+            s.swords[k].mode = .Loose
+            s.swords[k].vx = r.facing * speed(tune.DEFLECT_PUSH)
+            s.swords[k].vy = -speed(tune.DEFLECT_LIFT)
+            s.swords[k].wait = tune.PICKUP_WAIT
+            out.push(Event { what: .Deflect, who: me, other: w.owner, x: w.x, y: w.y })
+        }
+        for k in 0..STARS {
+            let w = s.stars[k]
+            if !w.on || w.owner == me || !w.edge().meets(r.blade()) { continue }
+            s.stars[k].on = false
+            out.push(Event { what: .StarBroken, who: me, other: w.owner, x: w.x, y: w.y })
+        }
+    }
+}
+
+/// Finds everyone who is hit in this tick, and then destroys them all at once.
+fn State.hits(mut s: State, mut out: Vec<Event>) {
+    let dead: [bool; 4] = [false; 4]
+    let by: [i32; 4] = [-1; 4]
+    let struck: [bool; 4] = [false; 4]
+    let used: [bool; 24] = [false; 24]
+    for v in 0..PLAYERS {
+        let r = s.robots[v]
+        if !r.alive { continue }
+        // Nothing protects from a fall.
+        if r.y > (tune.ARENA_H + 8) * UNIT { dead[v] = true }
+        if r.guard > 0 { continue }
+        let hurt = r.hurt()
+        for k in 0..hazard_count(s.arena) {
+            let h = hazard(k)
+            if h.at(s.clock).0 == .Deadly && h.area.fine().meets(hurt) { dead[v] = true }
+        }
+        for k in 0..STARS {
+            let w = s.stars[k]
+            if w.on && w.owner != v.to_i32() && w.edge().meets(hurt) {
+                dead[v] = true
+                by[v] = w.owner
+                used[k] = true
+            }
+        }
+        for w in s.swords {
+            if w.mode == .Flying && w.owner != v.to_i32() && w.edge().meets(hurt) {
+                dead[v] = true
+                by[v] = w.owner
+            }
+        }
+        for k in 0..PLAYERS {
+            if k == v { continue }
+            let a = s.robots[k]
+            let plunged = a.plunge_deadly() && a.spike().meets(hurt)
+            if plunged { struck[k] = true }
+            if plunged || (a.slash_deadly() && a.blade().meets(hurt)) {
+                dead[v] = true
+                by[v] = k.to_i32()
+            }
+        }
+    }
+    for k in 0..STARS { if used[k] { s.stars[k].on = false } }
+    for k in 0..PLAYERS { if struck[k] { s.robots[k].spent = true } }
+    for v in 0..PLAYERS {
+        if !dead[v] { continue }
+        let (x, y) = s.robots[v].middle()
+        s.robots[v].alive = false
+        s.robots[v].act = .Free
+        s.robots[v].jet = false
+        if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 }
+        s.freeze = tune.KILL_FREEZE
+        out.push(Event { what: .Death, who: v.to_i32(), other: by[v], x, y })
+        if !s.robots[v].armed { continue }
+        s.robots[v].armed = false
+        for k in 0..PLAYERS {
+            if s.swords[k].mode == .Held && s.swords[k].owner == v.to_i32() {
+                s.swords[k] = Sword { mode: .Loose, x, y, vx: s.robots[v].vx / 2, vy: -speed(tune.DEFLECT_LIFT) / 2, wait: tune.PICKUP_WAIT }
+            }
+        }
+    }
+}
+
+/// An unarmed robot takes any sword that it touches. If two want the same one, the closer one gets it.
+fn State.pick_up(mut s: State, mut out: Vec<Event>) {
+    for k in 0..PLAYERS {
+        let w = s.swords[k]
+        if w.mode != .Stuck && !(w.mode == .Loose && w.wait == 0) { continue }
+        let best: i32 = -1
+        let least: i32 = 0
+        for i in 0..PLAYERS {
+            let r = s.robots[i]
+            if !r.alive || r.armed || !r.body().wider(tune.PICKUP_REACH * UNIT).meets(w.edge()) { continue }
+            let far = (r.middle().0 - w.x).abs() + (r.middle().1 - w.y).abs()
+            if best < 0 || far < least {
+                best = i.to_i32()
+                least = far
+            }
+        }
+        if best < 0 { continue }
+        s.robots[best.to_u64()].armed = true
+        s.swords[k] = Sword { mode: .Held, owner: best }
+        out.push(Event { what: .Pickup, who: best, x: w.x, y: w.y })
+    }
+}

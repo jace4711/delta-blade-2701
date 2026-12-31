@@ -8,6 +8,8 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "node tools/serve.mjs",
-    "test": "node tools/test.mjs"
+    "test": "node tools/test.mjs",
+    "test:browser": "node tools/browser-test.mjs",
+    "matches": "node tools/matches.mjs"
   }
 }

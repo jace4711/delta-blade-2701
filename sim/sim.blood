@@ -1,3 +1,0 @@
-namespace delta_blade_2701.sim
-
-pub fn hello() -> i32 { 1 }

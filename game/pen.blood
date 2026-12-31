@@ -1,0 +1,208 @@
+/// Drawing. Everything goes onto a picture of 1280 x 720 first, which is then made as large as fits
+/// into the window. A unit of the arena is two pixels of that picture.
+namespace delta_blade_2701.game
+
+pub const WIDE: f32 = 1280.0
+pub const HIGH: f32 = 720.0
+
+// What the host keeps: shaders ...
+const SHAPES: u32 = 1
+const SPRITES: u32 = 2
+const LETTERS: u32 = 3
+const GLOWS: u32 = 4
+const GROW: u32 = 5
+// ... and textures.
+const ATLAS: u32 = 1
+const FONT: u32 = 2
+const PICTURE: u32 = 3
+
+/// What a quad of the shape shader is.
+pub const RECT: f32 = 0.0
+pub const DISK: f32 = 1.0
+/// `q` is the radius of the hole, from 0 to 1.
+pub const RING: f32 = 2.0
+pub const TRIANGLE: f32 = 3.0
+/// Full at the bottom and nothing at the top.
+pub const FADE_UP: f32 = 4.0
+/// The trace of a slash, from the top to the front to the bottom; `q` is how far it has come.
+pub const ARC: f32 = 5.0
+/// Full at the right and nothing at the left.
+pub const FADE_LEFT: f32 = 6.0
+/// `q` is the number of teeth.
+pub const GEAR: f32 = 7.0
+/// `q` is how far the stripes have moved.
+pub const STRIPES: f32 = 8.0
+pub const CROSS: f32 = 9.0
+pub const DIAMOND: f32 = 10.0
+
+const SHAPE_SHADER: str = "
+float soft(float d) { return clamp(0.5 - d / max(fwidth(d), 0.0001), 0.0, 1.0); }
+void main() {
+    vec2 c = (at - 0.5) * 2.0, place = gl_FragCoord.xy;
+    float d = length(c), a = 1.0;
+    int kind = int(p.y + 0.5);
+    if (kind == 1) a = soft(d - 0.98);
+    else if (kind == 2) a = soft(d - 0.98) * soft(p.z - d);
+    else if (kind == 3) a = soft(abs(c.x) - at.y);
+    else if (kind == 4) a = at.y;
+    else if (kind == 5) {
+        float t = (atan(c.y, c.x) + 2.0) / 3.1;
+        float w = 0.98 - 0.42 * clamp(t, 0.0, 1.0) * (1.0 - 0.6 * p.w);
+        a = soft(d - 0.98) * soft(w - d) * step(0.0, t) * step(t, p.z) * smoothstep(p.z - 0.95, p.z, t);
+    }
+    else if (kind == 6) a = at.x;
+    else if (kind == 7) {
+        float t = cos(atan(c.y, c.x) * p.z);
+        a = soft(d - 0.84 - 0.13 * smoothstep(-0.25, 0.25, t)) * soft(0.3 - d) ;
+        a *= 1.0 - soft(d - 0.68) * soft(0.45 - d) * step(0.35, abs(sin(atan(c.y, c.x) * 2.5)));
+    }
+    else if (kind == 8) a = step(0.5, fract((gl_FragCoord.x + gl_FragCoord.y) / 32.0 + p.z));
+    else if (kind == 9) a = soft(min(abs(c.x - c.y), abs(c.x + c.y)) - 0.42) * soft(max(abs(c.x), abs(c.y)) - 0.95);
+    else if (kind == 10) a = soft(abs(c.x) + abs(c.y) - 0.98);
+    // Outside of the frame that shapes have to stay in.
+    if (a <= 0.003 || place.x < u[1].x || place.y < u[1].y || place.x > u[1].z || place.y > u[1].w) discard;
+    o = vec4(color.rgb, color.a * a);
+}
+"
+
+/// Makes the picture larger with sharp pixels, also if the size is not a whole number of times.
+const GROW_SHADER: str = "
+void main() {
+    vec2 size = vec2(textureSize(t0, 0));
+    float s = max(floor(p.y), 1.0);
+    vec2 t = uv * size, i = floor(t), f = t - i - 0.5;
+    float r = 0.5 - 0.5 / s;
+    f = (f - clamp(f, -r, r)) * s + 0.5;
+    o = vec4(texture(t0, (p.y > 1.0 ? i + f : t) / size).rgb, 1.0);
+}
+"
+
+pub struct Pen {
+    pub art: Art
+    font: playlet.Font
+    frame: playlet.Frame
+    /// The shader in use, or 0.
+    now: u32 = 0
+    /// Shapes are only drawn in here: left, upper, right and lower edge.
+    clip: [f32; 4] = [0.0, 0.0, 1280.0, 720.0]
+}
+
+pub fn Pen.new() -> Pen { Pen { art: Art.new(), font: playlet.Font.new(), frame: playlet.Frame.new() } }
+
+/// Gives the host what it has to keep. It asks again if it has lost it.
+fn Pen.load(p: Pen, mut f: playlet.Frame) {
+    f.shader(SHAPES, SHAPE_SHADER)
+    f.shader(SPRITES, playlet.SPRITE_SHADER)
+    f.shader(LETTERS, playlet.TEXT_SHADER)
+    f.shader(GLOWS, playlet.GLOW_SHADER)
+    f.shader(GROW, GROW_SHADER)
+    f.texture(ATLAS, p.art.atlas.width, p.art.atlas.height, .Rgba, false)
+    f.upload(ATLAS, 0, 0, p.art.atlas.width, p.art.atlas.height, p.art.atlas.pixels)
+    f.texture(FONT, p.font.width, p.font.height, .Red, false)
+    f.upload(FONT, 0, 0, p.font.width, p.font.height, p.font.pixels)
+    f.texture(PICTURE, 1280, 720, .Rgba, true)
+}
+
+/// Begins the picture of this frame.
+fn Pen.open(mut p: Pen, mut stage: playlet.Stage, fill: u32) {
+    p.frame = std.mem.replace(mut stage.frame, playlet.Frame.new())
+    p.now = 0
+    p.frame.target(PICTURE, .Some(fill << 8 | 255))
+}
+
+/// Shows it in the window, moved by some pixels if everything shakes.
+fn Pen.close(mut p: Pen, mut stage: playlet.Stage, dx: f32, dy: f32) {
+    let scale = (stage.width / WIDE).min(stage.height / HIGH)
+    let (w, h) = (WIDE * scale, HIGH * scale)
+    let (x, y) = (((stage.width - w) / 2.0).floor(), ((stage.height - h) / 2.0).floor())
+    p.frame.target(0, .Some(0x05060cff))
+    p.frame.begin(GROW, [PICTURE, 0, 0, 0], .Off)
+    p.frame.quad(playlet.Quad { x: x + dx * scale, y: y + dy * scale, w, h, p1: scale })
+    p.frame.end()
+    stage.frame = std.mem.replace(mut p.frame, playlet.Frame.new())
+    p.now = 0
+}
+
+fn Pen.with(mut p: Pen, shader: u32) {
+    if p.now == shader { return }
+    p.now = shader
+    let texture: u32 = if shader == SPRITES { ATLAS } else if shader == LETTERS { FONT } else { 0 }
+    p.frame.begin(shader, [texture, 0, 0, 0], if shader == GLOWS { .Add } else { .Mix })
+    if shader == SHAPES { p.frame.set(1, p.clip[0], p.clip[1], p.clip[2], p.clip[3]) }
+}
+
+/// Keeps shapes inside of a frame, until it is called with the whole picture again.
+pub fn Pen.inside(mut p: Pen, x: f32, y: f32, w: f32, h: f32) {
+    p.clip = [x, y, x + w, y + h]
+    p.now = 0
+}
+
+pub fn Pen.rect(mut p: Pen, x: f32, y: f32, w: f32, h: f32, color: u32, a: f32) {
+    p.with(SHAPES)
+    p.frame.quad(playlet.Quad { x, y, w, h }.tint(color, a))
+}
+
+/// A shape in a box, turned around its middle. `q` and `r` are for some of the shapes.
+pub fn Pen.shape(mut p: Pen, kind: f32, x: f32, y: f32, w: f32, h: f32, color: u32, a: f32, turn: f32, q: f32) {
+    p.with(SHAPES)
+    p.frame.quad(playlet.Quad { x, y, w, h, p0: turn, p1: kind, p2: q }.tint(color, a))
+}
+
+/// A shape around a point.
+pub fn Pen.spot(mut p: Pen, kind: f32, x: f32, y: f32, size: f32, color: u32, a: f32, turn: f32, q: f32) {
+    p.shape(kind, x - size / 2.0, y - size / 2.0, size, size, color, a, turn, q)
+}
+
+/// The trace of a blade. `side` is 1 to the right and -1 to the left.
+pub fn Pen.arc(mut p: Pen, x: f32, y: f32, size: f32, side: f32, color: u32, a: f32, done: f32) {
+    p.with(SHAPES)
+    let q = playlet.Quad { x: x - size / 2.0, y: y - size / 2.0, w: size, h: size, p1: ARC, p2: done }.tint(color, a)
+    // A negative width turns it around.
+    p.frame.quad(if side > 0.0 { q } else { playlet.Quad { x: q.x + size, w: -size, ..q } })
+}
+
+/// Light around a point.
+pub fn Pen.glow(mut p: Pen, x: f32, y: f32, size: f32, color: u32, a: f32) {
+    p.with(GLOWS)
+    p.frame.quad(playlet.Quad { x: x - size / 2.0, y: y - size / 2.0, w: size, h: size }.tint(color, a))
+}
+
+/// A picture around a point. `white` from 0 to 1 makes it brighter, and `shade` is multiplied with it.
+pub fn Pen.sprite(mut p: Pen, s: playlet.Sprite, x: f32, y: f32, scale: f32, turn: f32, flip: bool, white: f32, a: f32, shade: f32) {
+    p.with(SPRITES)
+    let q = p.art.atlas.show(s, x - s.w.to_f32() * scale / 2.0, y - s.h.to_f32() * scale / 2.0, scale)
+    let m = if flip { q.flipped() } else { q }
+    p.frame.quad(playlet.Quad { p0: turn, p1: white, a, r: shade, g: shade, b: shade, ..m })
+}
+
+pub fn Pen.text(mut p: Pen, text: str, x: f32, y: f32, size: f32, color: u32, a: f32) {
+    p.with(LETTERS)
+    let _ = p.font.write(mut p.frame, text, x.floor(), y.floor(), size, color, a)
+}
+
+/// Text with a dark edge below, which can be read on everything.
+pub fn Pen.bold(mut p: Pen, text: str, x: f32, y: f32, size: f32, color: u32, a: f32) {
+    p.text(text, x + size, y + size, size, 0x05060c, a)
+    p.text(text, x, y, size, color, a)
+}
+
+pub fn wide(text: str, size: f32) -> f32 { text.len().to_f32() * 8.0 * size }
+pub fn Pen.mid(mut p: Pen, text: str, x: f32, y: f32, size: f32, color: u32, a: f32) { p.bold(text, x - wide(text, size) / 2.0, y, size, color, a) }
+
+/// A panel to write on.
+pub fn Pen.panel(mut p: Pen, x: f32, y: f32, w: f32, h: f32, edge: u32, a: f32) {
+    p.rect(x, y, w, h, edge, a)
+    p.rect(x + 3.0, y + 3.0, w - 6.0, h - 6.0, 0x10162a, a)
+    p.rect(x + 3.0, y + 3.0, w - 6.0, 3.0, 0x2a3558, a)
+}
+
+/// The shape that belongs to a look, for everyone who does not see the colours.
+pub fn Pen.badge(mut p: Pen, look: u8, x: f32, y: f32, size: f32, a: f32) {
+    let kind = match look { 0 => RING, 1 => TRIANGLE, 2 => RECT, _ => CROSS }
+    let small = if look == 2 { size * 0.84 } else { size }
+    p.spot(kind, x + 1.0, y + 2.0, small + 3.0, 0x05060c, a * 0.8, 0.0, 0.36)
+    p.spot(kind, x, y, small, look_color(look), a, 0.0, 0.5)
+}
+
+pub fn sin(x: f32) -> f32 { std.f32.sin(x) }
+pub fn cos(x: f32) -> f32 { std.f32.cos(x) }

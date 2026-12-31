@@ -1,0 +1,316 @@
+/// Draws the screens around the matches.
+namespace delta_blade_2701.game
+
+const INK: u32 = 0xe6ecff
+const DIM: u32 = 0x8f9cc4
+const GOLD: u32 = 0xffe27a
+
+fn Game.draw(mut g: Game) {
+    // Behind the menus there is a fight: the one that is paused or over, or one of bots.
+    if g.live { g.play.draw(mut g.pen, g.settings, true) } else { g.demo.draw(mut g.pen, g.settings, false) }
+    if g.screen != .Fight { g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, match g.screen { .Title => 0.42, .Paused => 0.6, _ => 0.84 }) }
+    match g.screen {
+        .Title => g.draw_title(),
+        .Join => g.draw_join(),
+        .Arenas => g.draw_arenas(),
+        .Fight => {
+            g.play.score(mut g.pen)
+            g.play.words(mut g.pen)
+        }
+        .Paused => {
+            g.pen.panel(440.0, 170.0, 400.0, 380.0, 0x4a5a94, 0.96)
+            g.pen.mid("PAUSED", WIDE / 2.0, 196.0, 3.0, GOLD, 1.0)
+            g.lines(["GO ON", "START AGAIN", "HOW TO PLAY", "SETTINGS", "LEAVE THE MATCH"], 280.0, 48.0)
+        }
+        .Result => g.draw_result(),
+        .Options => g.draw_options(),
+        .Keys => g.draw_keys(),
+        .Help => g.draw_help(),
+    }
+}
+
+/// A list of choices in the middle.
+fn Game.lines(mut g: Game, names: [str], y: f32, step: f32) {
+    for i in 0..names.len() {
+        let on = i == g.line
+        let at = y + i.to_f32() * step
+        if on {
+            let w = wide(names[i], 2.0) + 60.0 + sin(g.time * 6.0) * 4.0
+            g.pen.rect(WIDE / 2.0 - w / 2.0, at - 5.0, w, 42.0, 0x33447c, 0.95)
+            g.pen.rect(WIDE / 2.0 - w / 2.0, at - 5.0, 5.0, 42.0, GOLD, 1.0)
+        }
+        g.pen.mid(names[i], WIDE / 2.0, at, 2.0, if on { 0xffffff } else { DIM }, 1.0)
+    }
+}
+
+fn Game.heading(mut g: Game, text: str) {
+    g.pen.mid(text, WIDE / 2.0, 26.0, 3.0, GOLD, 1.0)
+    g.pen.rect(WIDE / 2.0 - 60.0, 80.0, 120.0, 4.0, 0x4a5a94, 1.0)
+}
+fn Game.foot(mut g: Game, text: str) { g.pen.mid(text, WIDE / 2.0, 688.0, 1.0, DIM, 1.0) }
+
+fn Game.draw_title(mut g: Game) {
+    let size: f32 = 9.0
+    let w = wide(TITLE, size)
+    let y = 120.0 + sin(g.time * 1.6) * 5.0
+    g.pen.rect(0.0, 112.0, WIDE, 160.0, 0x070a16, 0.55)
+    g.pen.rect(0.0, 112.0, WIDE, 4.0, look_color(0), 0.9)
+    g.pen.rect(0.0, 268.0, WIDE, 4.0, look_color(1), 0.9)
+    // Each letter in the colour of a robot, with a dark edge.
+    for i in 0..TITLE.len() {
+        let x = WIDE / 2.0 - w / 2.0 + i.to_f32() * 8.0 * size
+        let hop = (sin(g.time * 2.4 - i.to_f32() * 0.5) - 0.8).max(0.0) * 30.0
+        g.pen.text(TITLE[i..i + 1], x + 7.0, y + 7.0 - hop, size, 0x05060c, 0.9)
+        g.pen.text(TITLE[i..i + 1], x, y - hop, size, look_color((i % 4).to_u8()), 1.0)
+    }
+    g.pen.mid("ONE HIT. LAST ROBOT STANDING.", WIDE / 2.0, 292.0, 2.0, INK, 1.0)
+    g.pen.panel(460.0, 376.0, 360.0, 196.0, 0x4a5a94, 0.92)
+    g.lines(["PLAY", "HOW TO PLAY", "SETTINGS"], 404.0, 52.0)
+    g.foot("ARROWS OR WASD TO CHOOSE     ENTER OR SPACE TO GO ON     GAMEPAD: STICK AND A")
+}
+
+/// A robot that stands and moves a little.
+fn Game.model(mut g: Game, look: u8, x: f32, y: f32, scale: f32, shade: f32) {
+    let p = Pose { x: x - 16.0 * scale, y, scale, look, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.5 + sin(g.time * 3.6) * 0.06, a: shade }
+    p.draw(mut g.pen)
+}
+
+fn join_row(mut p: Pen, what: str, join: str, leave: str, y: f32) {
+    p.text(what, 300.0, y, 1.0, INK, 1.0)
+    p.text("JOIN: $join", 560.0, y, 1.0, 0xa8e8b8, 1.0)
+    p.text("LEAVE: $leave", 780.0, y, 1.0, 0xffb0a0, 1.0)
+}
+
+fn Game.draw_join(mut g: Game) {
+    g.heading("WHO IS FIGHTING?")
+    for i in 0..4u64 {
+        let s = g.seats[i]
+        let x = 52.0 + i.to_f32() * 298.0
+        let on = i == g.seat
+        let color = look_color(s.look)
+        let here = s.who != .Nobody
+        if on { g.pen.rect(x - 6.0, 106.0, 294.0, 412.0, GOLD, 0.6 + sin(g.time * 6.0) * 0.2) }
+        g.pen.panel(x, 112.0, 282.0, 400.0, if here { color } else { 0x36426c }, 1.0)
+        g.pen.mid("PLACE ${i + 1}", x + 141.0, 128.0, 1.0, DIM, 1.0)
+        if here {
+            g.pen.glow(x + 141.0, 270.0, 330.0, color, 0.35)
+            g.model(s.look, x + 141.0, 180.0, 3.5, 1.0)
+            g.pen.rect(x + 40.0, 351.0, 202.0, 4.0, 0x36426c, 1.0)
+            g.pen.badge(s.look, x + 88.0, 382.0, 24.0, 1.0)
+            g.pen.bold(look_name(s.look), x + 112.0, 366.0, 2.0, color, 1.0)
+        }
+        match s.who {
+            .Nobody => {
+                g.pen.mid("EMPTY", x + 141.0, 262.0, 2.0, 0x5c6a98, 1.0)
+                g.pen.mid("ATTACK TO JOIN", x + 141.0, 316.0, 1.0, DIM, 0.7 + sin(g.time * 4.0) * 0.3)
+                if on { g.pen.mid("DOWN: ADD A BOT", x + 141.0, 470.0, 1.0, GOLD, 1.0) }
+            }
+            .Human => {
+                g.pen.mid("PLAYER ${i + 1}", x + 141.0, 412.0, 2.0, 0xffffff, 1.0)
+                g.pen.mid(device_name(s.device), x + 141.0, 450.0, 1.0, DIM, 1.0)
+                if on { g.pen.mid("UP / DOWN: COLOR", x + 141.0, 482.0, 1.0, GOLD, 1.0) }
+            }
+            .Bot => {
+                g.pen.mid("BOT", x + 141.0, 412.0, 2.0, 0xffffff, 1.0)
+                g.pen.mid(delta_blade_2701.bots.level_name(s.level), x + 141.0, 450.0, 1.0, match s.level { 0 => 0x7fe39a, 1 => GOLD, _ => 0xff7a6a }, 1.0)
+                if on { g.pen.mid("UP / DOWN: LEVEL", x + 141.0, 482.0, 1.0, GOLD, 1.0) }
+            }
+        }
+    }
+    let b = g.settings.binds
+    join_row(mut g.pen, "KEYBOARD LEFT", key_name(0, b[0][SLOT_ATTACK]), key_name(0, b[0][SLOT_THROW]), 536.0)
+    join_row(mut g.pen, "KEYBOARD RIGHT", key_name(1, b[1][SLOT_ATTACK]), key_name(1, b[1][SLOT_THROW]), 558.0)
+    join_row(mut g.pen, "GAMEPADS", "A", "B", 580.0)
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 614.0, 1.0, 0xffb0a0, 1.0) } else if g.taken_seats() >= 2 { g.pen.mid("ENTER OR START TO GO ON", WIDE / 2.0, 610.0, 2.0, GOLD, 0.75 + sin(g.time * 5.0) * 0.25) }
+    g.foot("LEFT / RIGHT: ANOTHER PLACE     ESCAPE: BACK")
+}
+
+fn Game.draw_arenas(mut g: Game) {
+    g.heading("CHOOSE AN ARENA")
+    for i in 0..delta_blade_2701.sim.ARENAS + 1 {
+        let (x, y) = if i < 3 { (52.0 + i.to_f32() * 400.0, 112.0f32) } else { (252.0 + (i - 3).to_f32() * 400.0, 392.0f32) }
+        let on = i == g.arena
+        if on { g.pen.rect(x - 7.0, y - 7.0, 390.0, 268.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
+        g.pen.rect(x, y, 376.0, 254.0, 0x10162a, 1.0)
+        if i < delta_blade_2701.sim.ARENAS { miniature(mut g.pen, x + 4.0, y + 4.0, 368.0 / WIDE, i, if on { g.time * 60.0 } else { 0.0 }) } else {
+            g.pen.rect(x + 4.0, y + 4.0, 368.0, 207.0, 0x1a2344, 1.0)
+            for k in 0..4u8 { g.pen.badge(k, x + 80.0 + k.to_f32() * 72.0, y + 108.0 + sin(g.time * 4.0 + k.to_f32()) * 10.0, 40.0, 1.0) }
+        }
+        g.pen.bold(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 10.0, y + 212.0, 1.0, if on { GOLD } else { INK }, 1.0)
+        g.pen.text(if i < delta_blade_2701.sim.ARENAS { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 10.0, y + 231.0, 1.0, DIM, 1.0)
+    }
+    g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK")
+}
+
+fn Game.draw_result(mut g: Game) {
+    let n = g.play.now
+    let w = std.num.max(n.winner, 0).to_u64()
+    let color = look_color(g.play.looks[w])
+    g.pen.mid("${g.play.name(w)} WINS!", WIDE / 2.0, 34.0, 5.0, color, 1.0)
+    g.pen.glow(330.0, 370.0, 640.0, color, 0.5)
+    g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
+    g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
+    let hop = sin(g.time * 7.0).abs() * 18.0
+    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], time: g.time, arm: -2.7 + sin(g.time * 7.0) * 0.12, sword: -1.4, back: 1.0 }
+    pose.draw(mut g.pen)
+    g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
+
+    g.pen.panel(620.0, 140.0, 590.0, 230.0, 0x4a5a94, 1.0)
+    g.pen.text("ROUNDS", 930.0, 154.0, 1.0, DIM, 1.0)
+    g.pen.text("KILLS", 1090.0, 154.0, 1.0, DIM, 1.0)
+    let y: f32 = 180.0
+    for i in 0..4u64 {
+        let r = n.robots[i]
+        if !r.here { continue }
+        g.pen.badge(g.play.looks[i], 655.0, y + 16.0, 24.0, 1.0)
+        g.pen.bold(g.play.name(i), 685.0, y, 2.0, look_color(g.play.looks[i]), 1.0)
+        g.pen.bold("${r.wins}", 945.0, y, 2.0, 0xffffff, 1.0)
+        g.pen.bold("${r.kills}", 1100.0, y, 2.0, 0xffffff, 1.0)
+        y += 44.0
+    }
+    let names = ["REMATCH", "ANOTHER ARENA", "OTHER PLAYERS", "MAIN MENU"]
+    for i in 0..4u64 {
+        let on = i == g.line
+        let at = 398.0 + i.to_f32() * 52.0
+        g.pen.rect(620.0, at, 590.0, 44.0, if on { 0x33447c } else { 0x141b34 }, 1.0)
+        if on { g.pen.rect(620.0, at, 6.0, 44.0, GOLD, 1.0) }
+        g.pen.bold(names[i], 650.0, at + 6.0, 2.0, if on { 0xffffff } else { DIM }, 1.0)
+    }
+    g.foot("UP / DOWN TO CHOOSE     ENTER, SPACE OR A TO GO ON")
+}
+
+fn Game.draw_options(mut g: Game) {
+    g.heading("SETTINGS")
+    let s = g.settings
+    for i in 0..OPTIONS {
+        let on = i == g.line
+        let y = 116.0 + i.to_f32() * 64.0
+        g.pen.rect(240.0, y, 800.0, 52.0, if on { 0x33447c } else { 0x141b34 }, 0.96)
+        if on { g.pen.rect(240.0, y, 6.0, 52.0, GOLD, 1.0) }
+        let ink: u32 = if on { 0xffffff } else { INK }
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "ROUNDS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "BACK TO NORMAL SETTINGS", _ => "DONE" }, 270.0, y + 10.0, 2.0, ink, 1.0)
+        if i < 2 {
+            let v = if i == 0 { s.music } else { s.effects }
+            for k in 0..10i32 { g.pen.rect(700.0 + k.to_f32() * 24.0, y + 14.0, 18.0, 24.0, if k < v { look_color(i.to_u8()) } else { 0x2a3558 }, 1.0) }
+            g.pen.bold("$v", 960.0, y + 10.0, 2.0, ink, 1.0)
+        }
+        if i == 2 || i == 3 {
+            let v = if i == 2 { s.shake } else { s.flash }
+            g.pen.rect(700.0, y + 12.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
+            g.pen.rect(if v { 734.0 } else { 704.0 }, y + 16.0, 22.0, 20.0, 0xffffff, 1.0)
+            g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 10.0, 2.0, ink, 1.0)
+        }
+        if i == 4 { g.pen.bold("< ${s.goal} >", 700.0, y + 10.0, 2.0, ink, 1.0) }
+        if i == 5 { g.pen.bold(">", 960.0, y + 10.0, 2.0, ink, 1.0) }
+    }
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 646.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 646.0, 1.0, GOLD, 1.0) }
+    g.foot("UP / DOWN TO CHOOSE     LEFT / RIGHT TO CHANGE     ESCAPE: BACK     EVERYTHING IS SAVED")
+}
+
+fn Game.draw_keys(mut g: Game) {
+    g.heading("CONTROLS")
+    for set in 0..3u64 {
+        let x = 330.0 + set.to_f32() * 306.0
+        g.pen.mid(set_name(set), x + 141.0, 104.0, 1.0, look_color(set.to_u8()), 1.0)
+        for k in 0..SLOTS {
+            let y = 130.0 + k.to_f32() * 48.0
+            let on = g.line == set * SLOTS + k
+            if set == 0 { g.pen.text(slot_name(k), 60.0, y + 12.0, 1.0, INK, 1.0) }
+            g.pen.rect(x, y, 282.0, 40.0, if on { 0x33447c } else { 0x141b34 }, 0.96)
+            if on { g.pen.rect(x, y, 5.0, 40.0, GOLD, 1.0) }
+            let wait = on && g.waiting
+            g.pen.mid(if wait { if set == 2 { "PRESS A BUTTON" } else { "PRESS A KEY" } } else { key_name(set, g.settings.binds[set][k]) }, x + 141.0, y + 12.0, 1.0, if wait { GOLD } else if on { 0xffffff } else { INK }, if wait { 0.6 + sin(g.time * 8.0) * 0.4 } else { 1.0 })
+        }
+    }
+    let on = g.line == SLOTS * 3
+    g.pen.rect(540.0, 524.0, 200.0, 42.0, if on { 0x33447c } else { 0x141b34 }, 0.96)
+    g.pen.mid("DONE", WIDE / 2.0, 529.0, 2.0, if on { 0xffffff } else { DIM }, 1.0)
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 580.0, 1.0, 0xffb0a0, 1.0) }
+    g.pen.mid("THE LEFT STICK OF A GAMEPAD ALWAYS MOVES AND AIMS. START AND ESCAPE PAUSE THE FIGHT.", WIDE / 2.0, 608.0, 1.0, DIM, 1.0)
+    g.pen.mid("THREE OR FOUR PLAYERS: PLEASE USE GAMEPADS. MANY KEYBOARDS MISS KEYS WHEN A LOT ARE HELD AT ONCE.", WIDE / 2.0, 632.0, 1.0, GOLD, 1.0)
+    g.foot(if g.waiting { "ESCAPE: KEEP THE OLD ONE" } else { "ARROWS TO CHOOSE     ENTER, SPACE OR A TO CHANGE     ESCAPE: BACK" })
+}
+
+/// The keys of everyone for one thing.
+fn Settings.keys(s: Settings, slot: u64) -> str { "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / PAD ${key_name(2, s.binds[2][slot])}" }
+
+fn Game.draw_help(mut g: Game) {
+    g.heading("HOW TO PLAY")
+    g.pen.mid("ONE HIT DESTROYS A ROBOT. THE LAST ONE STANDING WINS THE ROUND.", WIDE / 2.0, 94.0, 1.0, INK, 1.0)
+    let b = g.settings.binds
+    let t = (g.time * 60.0) % 60.0
+    for i in 0..8u64 {
+        let (x, y) = (40.0 + (i % 2).to_f32() * 604.0, 122.0 + (i / 2).to_f32() * 136.0)
+        g.pen.panel(x, y, 596.0, 128.0, 0x36426c, 0.97)
+        let p = Pose { x: x + 48.0, y: y + 40.0, look: (i % 4).to_u8(), time: g.time, scale: 1.25 }
+        let r = delta_blade_2701.sim.Robot { here: true, alive: true, armed: true, grounded: true, act_tick: (t * 0.5).to_i32() }
+        let show = r
+        match i {
+            0 => {
+                show.vx = 640
+                p = pose_of(show, 0, g.time * 150.0, 0.0, 0.0, g.time)
+            }
+            1 => {
+                show.grounded = false
+                show.jet = true
+                show.vy = -300
+                p = pose_of(show, 1, 0.0, 0.0, 0.0, g.time)
+            }
+            2 => {
+                show.act = if t * 0.5 < 19.0 { .Slash } else { .Free }
+                p = pose_of(show, 2, 0.0, 0.0, 0.0, g.time)
+                if t * 0.5 > 3.0 && t * 0.5 < 12.0 { g.pen.arc(x + 68.0, y + 66.0, 130.0, 1.0, look_color(2), 0.9 - (t * 0.5 - 3.0) / 10.0, ((t * 0.5 - 3.0) / 4.0).min(1.0)) }
+            }
+            3 => {
+                show.act = if t < 26.0 { .Throw } else { .Free }
+                show.aim_x = 1
+                show.armed = t < 8.0
+                p = pose_of(show, 3, 0.0, 0.0, 0.0, g.time)
+                if t >= 8.0 { g.pen.sprite(g.pen.art.sword, x + 90.0 + (t - 8.0) * 1.4, y + 62.0, 1.0, 0.0, false, 0.0, 1.0 - (t - 8.0) / 52.0, 1.0) }
+            }
+            4 => {
+                show.act = if t < 24.0 { .Star } else { .Free }
+                show.aim_x = 1
+                show.armed = false
+                p = pose_of(show, 0, 0.0, 0.0, 0.0, g.time)
+                if t >= 6.0 { g.pen.sprite(g.pen.art.star, x + 90.0 + (t - 6.0) * 1.4, y + 62.0, 1.5, g.time * 20.0, false, 0.0, 1.0 - (t - 6.0) / 54.0, 1.0) }
+            }
+            5 => {
+                show.act = .Plunge
+                show.act_tick = 20
+                show.grounded = false
+                p = pose_of(show, 1, 0.0, 0.0, 0.0, g.time)
+            }
+            6 => {
+                show.act = if t * 0.5 < 19.0 { .Slash } else { .Free }
+                p = pose_of(show, 2, 0.0, 0.0, 0.0, g.time)
+                let sx = if t < 12.0 { 176.0 - t * 5.0 } else { 116.0 + (t - 12.0) * 3.0 }
+                g.pen.sprite(g.pen.art.sword, x + sx, y + 60.0 - (if t < 12.0 { 0.0 } else { (t - 12.0) * 2.0 - (t - 12.0) * (t - 12.0) * 0.05 }), 0.8, if t < 12.0 { std.f32.PI } else { t * 0.4 }, false, 0.0, if t < 40.0 { 1.0 } else { 0.0 }, 1.0)
+            }
+            _ => {
+                show.armed = t > 30.0
+                p = pose_of(show, 3, 0.0, 0.0, 0.0, g.time)
+                if t <= 30.0 { g.pen.sprite(g.pen.art.sword, x + 116.0, y + 74.0, 1.0, std.f32.HALF_PI, false, 0.0, 1.0, 1.0) }
+            }
+        }
+        p.x = x + 48.0
+        p.y = y + 36.0 + (if i == 1 { sin(g.time * 3.0) * 8.0 - 6.0 } else if i == 5 { t * 0.3 - 12.0 } else { 0.0 })
+        p.scale = 1.25
+        p.draw(mut g.pen)
+        let (name, how, one, two) = match i {
+            0 => ("RUN AND JUMP", "${key_name(0, b[0][0])} ${key_name(0, b[0][1])} / ARROWS / STICK, JUMP: ${key_name(0, b[0][SLOT_JUMP])}", "Tap for a short hop, hold for a high jump.", "")
+            1 => ("JETPACK", "HOLD JUMP IN THE AIR: ${g.settings.keys(SLOT_JUMP)}", "The yellow bar is your fuel.", "It fills up on the ground.")
+            2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Quick and close. Two slashes that", "meet push both robots back.")
+            3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "Aim with the direction keys. Then you", "are unarmed until you touch a sword.")
+            4 => ("SHURIKEN", "ATTACK WITHOUT A SWORD", "Three small throwing stars.", "They come back slowly.")
+            5 => ("PLUNGE", "DOWN + ATTACK IN THE AIR", "Falls fast onto whoever is below.", "If you miss, you are stuck for a moment.")
+            6 => ("DEFLECT", "SLASH AT THE RIGHT MOMENT", "Knocks flying swords away", "and breaks shuriken.")
+            _ => ("TAKE ANY SWORD", "TOUCH IT WHILE UNARMED", "Swords stick in walls and floors.", "A lost one comes back after 3 seconds.")
+        }
+        g.pen.bold(name, x + 216.0, y + 14.0, 2.0, look_color((i % 4).to_u8()), 1.0)
+        g.pen.text(how, x + 216.0, y + 50.0, 1.0, GOLD, 1.0)
+        g.pen.text(one, x + 216.0, y + 76.0, 1.0, INK, 1.0)
+        g.pen.text(two, x + 216.0, y + 98.0, 1.0, INK, 1.0)
+    }
+    g.foot("ENTER, SPACE OR A: BACK")
+}

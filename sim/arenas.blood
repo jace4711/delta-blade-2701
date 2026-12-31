@@ -1,0 +1,108 @@
+/// The arenas, as lists of numbers. Everything is in units, from the top left corner; an arena is 640
+/// wide and 360 high. The code that uses these lists is in `arena.blood`.
+namespace delta_blade_2701.sim
+
+/// A platform that goes from one place to another and back. A trip takes `ticks`, and it waits `rest`
+/// ticks at each end.
+@derive(Copy)
+pub struct Mover { pub w: i32, pub h: i32, pub x0: i32, pub y0: i32, pub x1: i32, pub y1: i32, pub ticks: i32, pub rest: i32 }
+
+/// A place that destroys robots for a while, again and again: `quiet` ticks of peace, `warn` ticks of
+/// warning, and `deadly` ticks. The first round of it begins `late` ticks into the fight.
+@derive(Copy)
+pub struct Hazard { pub area: Rect, pub late: i32, pub quiet: i32, pub warn: i32, pub deadly: i32 }
+
+/// Where robots begin (their feet), and which way they look.
+@derive(Copy)
+pub struct Spawn { pub x: i32, pub y: i32, pub facing: i32 }
+
+pub const ARENAS: u8 = 4
+
+// ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
+
+const FOUNDRY: [Rect; 8] = [
+    Rect { x: 0, y: 328, w: 640, h: 32 },
+    Rect { x: 0, y: 0, w: 12, h: 328 },
+    Rect { x: 628, y: 0, w: 12, h: 328 },
+    Rect { x: 92, y: 256, w: 120, h: 12 },
+    Rect { x: 428, y: 256, w: 120, h: 12 },
+    Rect { x: 250, y: 196, w: 140, h: 12 },
+    Rect { x: 12, y: 176, w: 96, h: 12 },
+    Rect { x: 532, y: 176, w: 96, h: 12 },
+]
+const FOUNDRY_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 176, facing: 1 }, Spawn { x: 580, y: 176, facing: -1 }]
+const FOUNDRY_SAFE: [(i32, i32); 3] = [(320, 196), (152, 256), (488, 256)]
+
+// ---- 1: Skybridge. Open pits between the islands. -------------------------------------------------
+
+const SKYBRIDGE: [Rect; 9] = [
+    Rect { x: 0, y: 0, w: 12, h: 360 },
+    Rect { x: 628, y: 0, w: 12, h: 360 },
+    Rect { x: 12, y: 300, w: 138, h: 60 },
+    Rect { x: 490, y: 300, w: 138, h: 60 },
+    Rect { x: 240, y: 312, w: 160, h: 48 },
+    Rect { x: 160, y: 226, w: 80, h: 12 },
+    Rect { x: 400, y: 226, w: 80, h: 12 },
+    Rect { x: 270, y: 154, w: 100, h: 12 },
+    Rect { x: 312, y: 256, w: 16, h: 56 },
+]
+const SKYBRIDGE_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }]
+const SKYBRIDGE_SAFE: [(i32, i32); 3] = [(320, 154), (90, 300), (550, 300)]
+
+// ---- 2: Clockwork. Platforms that move. -----------------------------------------------------------
+
+const CLOCKWORK: [Rect; 7] = [
+    Rect { x: 0, y: 0, w: 12, h: 360 },
+    Rect { x: 628, y: 0, w: 12, h: 360 },
+    Rect { x: 12, y: 328, w: 196, h: 32 },
+    Rect { x: 432, y: 328, w: 196, h: 32 },
+    Rect { x: 12, y: 208, w: 84, h: 12 },
+    Rect { x: 544, y: 208, w: 84, h: 12 },
+    Rect { x: 280, y: 130, w: 80, h: 12 },
+]
+const CLOCKWORK_MOVERS: [Mover; 3] = [
+    Mover { w: 72, h: 12, x0: 216, y0: 334, x1: 352, y1: 334, ticks: 150, rest: 30 },
+    Mover { w: 72, h: 12, x0: 136, y0: 268, x1: 136, y1: 168, ticks: 130, rest: 30 },
+    Mover { w: 72, h: 12, x0: 432, y0: 168, x1: 432, y1: 268, ticks: 130, rest: 30 },
+]
+const CLOCKWORK_SPAWNS: [Spawn; 4] = [Spawn { x: 80, y: 328, facing: 1 }, Spawn { x: 560, y: 328, facing: -1 }, Spawn { x: 54, y: 208, facing: 1 }, Spawn { x: 586, y: 208, facing: -1 }]
+const CLOCKWORK_SAFE: [(i32, i32); 3] = [(320, 130), (110, 328), (530, 328)]
+
+// ---- 3: Reactor. Beams that switch on after a warning. --------------------------------------------
+
+const REACTOR: [Rect; 9] = [
+    Rect { x: 0, y: 328, w: 640, h: 32 },
+    Rect { x: 0, y: 0, w: 12, h: 328 },
+    Rect { x: 628, y: 0, w: 12, h: 328 },
+    Rect { x: 12, y: 248, w: 110, h: 12 },
+    Rect { x: 518, y: 248, w: 110, h: 12 },
+    Rect { x: 230, y: 248, w: 180, h: 12 },
+    Rect { x: 108, y: 168, w: 90, h: 12 },
+    Rect { x: 442, y: 168, w: 90, h: 12 },
+    Rect { x: 276, y: 140, w: 88, h: 12 },
+]
+const REACTOR_HAZARDS: [Hazard; 3] = [
+    Hazard { area: Rect { x: 142, y: 0, w: 32, h: 328 }, late: 120, quiet: 240, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 466, y: 0, w: 32, h: 328 }, late: 120, quiet: 240, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 304, y: 0, w: 32, h: 328 }, late: 315, quiet: 240, warn: 90, deadly: 60 },
+]
+const REACTOR_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 248, facing: 1 }, Spawn { x: 580, y: 248, facing: -1 }]
+const REACTOR_SAFE: [(i32, i32); 3] = [(252, 248), (388, 248), (320, 328)]
+
+// ---- Which list belongs to which arena ------------------------------------------------------------
+
+pub fn arena_name(id: u8) -> str { match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", _ => "REACTOR" } }
+pub fn arena_hint(id: u8) -> str {
+    match id { 0 => "Solid ground, fair and simple", 1 => "Mind the gaps", 2 => "The platforms never stand still", _ => "Leave the beam when it starts to glow" }
+}
+
+pub fn solid_count(id: u8) -> u64 { match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), _ => REACTOR.len() } }
+pub fn solid(id: u8, i: u64) -> Rect { match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], _ => REACTOR[i] } }
+pub fn mover_count(id: u8) -> u64 { if id == 2 { CLOCKWORK_MOVERS.len() } else { 0 } }
+pub fn mover(i: u64) -> Mover { CLOCKWORK_MOVERS[i] }
+pub fn hazard_count(id: u8) -> u64 { if id == 3 { REACTOR_HAZARDS.len() } else { 0 } }
+pub fn hazard(i: u64) -> Hazard { REACTOR_HAZARDS[i] }
+pub fn spawn(id: u8, i: u64) -> Spawn { match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], _ => REACTOR_SPAWNS[i] } }
+/// Solid places where a lost sword can come back: points on top of a platform.
+pub const SAFE_SPOTS: u64 = 3
+pub fn safe_spot(id: u8, i: u64) -> (i32, i32) { match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], _ => REACTOR_SAFE[i] } }

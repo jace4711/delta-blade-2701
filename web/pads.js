@@ -1,6 +1,8 @@
 // Tells the game about up to four gamepads. Playlet only knows one, so each pad gets button numbers of
 // its own: 64 for the first pad, 96 for the second and so on. The sticks become the buttons 20 to 23.
 const FIRST = 64, EACH = 32, PADS = 4;
+// "Button" 250 says that the window lost the focus or a gamepad was unplugged, so that the game can pause.
+const AWAY = 250;
 const STICK = { left: 20, right: 21, up: 22, down: 23 };
 
 export function watchPads(tell) {
@@ -9,9 +11,13 @@ export function watchPads(tell) {
     if (on === (down.get(code) ?? false)) return;
     down.set(code, on);
     tell(on ? 8 : 9, code);
+    // Playlet begins to make sounds with the first key. Some browsers count gamepad buttons as well.
+    if (on) dispatchEvent(new KeyboardEvent("keydown", { key: "Unidentified" }));
   };
+  const away = () => { tell(8, AWAY); tell(9, AWAY); };
   // The game lets go of everything when the window loses the focus, and so does this.
-  addEventListener("blur", () => down.clear());
+  addEventListener("blur", () => { down.clear(); away(); });
+  addEventListener("gamepaddisconnected", away);
   const look = () => {
     requestAnimationFrame(look);
     if (!document.hasFocus()) return;

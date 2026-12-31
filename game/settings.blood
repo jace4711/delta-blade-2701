@@ -1,0 +1,177 @@
+/// What the players can change, and how it is kept for the next time.
+namespace delta_blade_2701.game
+
+/// The devices: 0 and 1 share the keyboard, and 2 to 5 are gamepads.
+pub const DEVICES: u8 = 6
+
+// The slots of a set of controls, in the order of the controls screen.
+const SLOTS: u64 = 8
+const SLOT_JUMP: u64 = 4
+const SLOT_JUMP_TOO: u64 = 5
+const SLOT_ATTACK: u64 = 6
+const SLOT_THROW: u64 = 7
+fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", _ => "THROW SWORD" } }
+/// No key at all.
+const NOTHING: u16 = 999
+
+// Gamepad buttons as `web/pads.js` numbers them: each pad has 32 of its own, and the first begins at 64.
+const PAD_FIRST: u16 = 64
+const PAD_EACH: u16 = 32
+/// The window lost the focus, or a gamepad was unplugged.
+const AWAY: u16 = 250
+
+@derive(Copy)
+pub struct Settings {
+    /// From 0 to 10.
+    pub music: i32 = 6
+    pub effects: i32 = 8
+    pub shake: bool = true
+    pub flash: bool = true
+    /// Rounds that win a match.
+    pub goal: i32 = 5
+    /// For the left and the right half of the keyboard, and for all gamepads.
+    pub binds: [[u16; 8]; 3]
+}
+
+pub fn Settings.new() -> Settings {
+    Settings { binds: [
+        [playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S, playlet.key.W, playlet.key.SPACE, playlet.key.F, playlet.key.G],
+        [playlet.key.LEFT, playlet.key.RIGHT, playlet.key.UP, playlet.key.DOWN, playlet.key.UP, NOTHING, playlet.key.K, playlet.key.L],
+        [14, 15, 12, 13, 0, NOTHING, 2, 1],
+    ] }
+}
+
+/// Everything as numbers with commas between them.
+fn Settings.to_text(s: Settings) -> str {
+    let out = "1,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"
+    for set in s.binds { for k in set { out = "$out,$k" } }
+    out
+}
+
+/// Reads them back. Anything that does not make sense gives the normal settings.
+fn Settings.from_text(text: str) -> Settings {
+    let n: Vec<i32> = []
+    for part in text.split(",") { n.push(number(part)) }
+    let s = Settings.new()
+    if n.len() != 30 || n[0] != 1 { return s }
+    for v in n { if v < 0 || v > 999 { return s } }
+    s.music = std.num.min(n[1], 10)
+    s.effects = std.num.min(n[2], 10)
+    s.shake = n[3] == 1
+    s.flash = n[4] == 1
+    s.goal = std.num.clamp(n[5], 1, 9)
+    for i in 0..3u64 { for k in 0..SLOTS { s.binds[i][k] = n[6 + i * SLOTS + k].to_u16() } }
+    s
+}
+
+/// Digits as a number, or -1.
+fn number(text: str) -> i32 {
+    let v: i32 = 0
+    if text.len() == 0 || text.len() > 3 { return -1 }
+    for i in 0..text.len() {
+        let b = text.byte(i)
+        if b < 48 || b > 57 { return -1 }
+        v = v * 10 + b.to_i32() - 48
+    }
+    v
+}
+
+/// Which slot already has this key, as (set, slot). Up and jump of one player may share a key.
+fn Settings.taken(s: Settings, set: u64, slot: u64, key: u16) -> Option<(u64, u64)> {
+    for i in 0..3u64 {
+        // Gamepad buttons and keys have nothing to do with each other.
+        if (i == 2) != (set == 2) { continue }
+        for k in 0..SLOTS {
+            if s.binds[i][k] != key || (i == set && k == slot) { continue }
+            if i == set && ((k == 2 && (slot == SLOT_JUMP || slot == SLOT_JUMP_TOO)) || (slot == 2 && (k == SLOT_JUMP || k == SLOT_JUMP_TOO))) { continue }
+            return .Some((i, k))
+        }
+    }
+    .None
+}
+
+pub fn device_name(d: u8) -> str { match d { 0 => "KEYBOARD LEFT", 1 => "KEYBOARD RIGHT", _ => "GAMEPAD ${d - 1}" } }
+
+/// A button of a device is down, or went down in this frame.
+fn button(input: playlet.Input, d: u8, code: u16, fresh: bool) -> bool {
+    if code == NOTHING { return false }
+    let n = if d < 2 { code } else { PAD_FIRST + (d.to_u16() - 2) * PAD_EACH + code }
+    let hit = if d < 2 { input.keys.just_pressed(n) } else { input.pad.just_pressed(n) }
+    hit || (!fresh && (if d < 2 { input.keys.is_down(n) } else { input.pad.is_down(n) }))
+}
+
+/// What a device does now, as the rules want it.
+fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
+    let set = s.binds[(if d < 2 { d } else { 2 }).to_u64()]
+    let out: u8 = 0
+    for k in 0..SLOTS {
+        // The stick always works as well.
+        if button(input, d, set[k], false) || (d >= 2 && k < 4 && button(input, d, 20 + k.to_u16(), false)) { out = out | slot_bit(k) }
+    }
+    out
+}
+fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
+
+fn key_name(set: u64, k: u16) -> str {
+    if k == NOTHING { return "-" }
+    if set == 2 {
+        return match k {
+            0 => "A", 1 => "B", 2 => "X", 3 => "Y", 4 => "LB", 5 => "RB", 6 => "LT", 7 => "RT", 8 => "BACK", 9 => "START", 10 => "L-STICK", 11 => "R-STICK"
+            12 => "D-PAD UP", 13 => "D-PAD DOWN", 14 => "D-PAD LEFT", 15 => "D-PAD RIGHT", 20 => "STICK LEFT", 21 => "STICK RIGHT", 22 => "STICK UP", 23 => "STICK DOWN", _ => "BUTTON $k"
+        }
+    }
+    match k {
+        playlet.key.LEFT => "LEFT ARROW", playlet.key.RIGHT => "RIGHT ARROW", playlet.key.UP => "UP ARROW", playlet.key.DOWN => "DOWN ARROW"
+        224 => "CTRL", 225 => "SHIFT", 226 => "ALT", 228 => "RIGHT CTRL", 229 => "RIGHT SHIFT", 230 => "RIGHT ALT"
+        playlet.key.COMMA => "COMMA", playlet.key.PERIOD => "PERIOD", playlet.key.SLASH => "SLASH", playlet.key.MINUS => "MINUS", playlet.key.EQUALS => "EQUALS"
+        _ => {
+            for c in playlet.key.CODES {
+                if c.1 == k {
+                    let name = c.0.upper()
+                    return if name.starts_with("KEY") { name[3..name.len()].clone() } else if name.starts_with("DIGIT") { name[5..name.len()].clone() } else if name.starts_with("NUMPAD") { "PAD ${name[6..name.len()]}" } else { name }
+                }
+            }
+            "KEY $k"
+        }
+    }
+}
+
+test "settings come back as they were saved" {
+    let s = Settings.new()
+    s.music = 3
+    s.flash = false
+    s.goal = 7
+    s.binds[1][SLOT_ATTACK] = playlet.key.M
+    let back = Settings.from_text(s.to_text())
+    assert back.music == 3 && !back.flash && back.shake && back.goal == 7
+    assert back.binds[1][SLOT_ATTACK] == playlet.key.M && back.binds[1][SLOT_JUMP_TOO] == NOTHING && back.binds[2][SLOT_ATTACK] == 2
+}
+
+test "damaged settings are ignored" {
+    for text in ["", "1,2,3", "hello", "1,-5,8,1,1,5"] { assert Settings.from_text(text).goal == 5 && Settings.from_text(text).music == 6 }
+}
+
+test "one key can't do two things" {
+    let s = Settings.new()
+    assert s.taken(0, SLOT_THROW, playlet.key.F).is_some()
+    assert s.taken(0, SLOT_THROW, playlet.key.K).is_some()
+    assert s.taken(0, SLOT_THROW, playlet.key.H).is_none()
+    // W looks up and jumps.
+    assert s.taken(0, 2, playlet.key.W).is_none()
+    // Button 2 of a gamepad is not a key.
+    assert s.taken(2, SLOT_THROW, 14).is_some() && s.taken(0, SLOT_THROW, 2).is_none()
+}
+
+test "keys and gamepads give the same input" {
+    let s = Settings.new()
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.A)
+    input.keys.press(playlet.key.W)
+    input.keys.press(playlet.key.K)
+    assert s.press(input, 0) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.UP | delta_blade_2701.sim.JUMP
+    assert s.press(input, 1) == delta_blade_2701.sim.ATTACK
+    // The stick of the second gamepad to the left, and A.
+    input.pad.press(96 + 20)
+    input.pad.press(96)
+    assert s.press(input, 3) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.JUMP && s.press(input, 2) == 0
+}

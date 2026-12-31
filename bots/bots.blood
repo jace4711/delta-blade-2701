@@ -1,3 +1,357 @@
+/// Players made of code. A bot gives the same buttons as a person, and it sees what a person sees: where
+/// everything on the screen is, but some ticks late, like eyes and fingers are. Only itself it feels at
+/// once. It has a generator of its own, so it never knows what the match will roll.
 namespace delta_blade_2701.bots
 
-pub fn hello() -> i32 { delta_blade_2701.sim.hello() }
+const LEFT: u8 = delta_blade_2701.sim.LEFT
+const RIGHT: u8 = delta_blade_2701.sim.RIGHT
+const UP: u8 = delta_blade_2701.sim.UP
+const DOWN: u8 = delta_blade_2701.sim.DOWN
+const JUMP: u8 = delta_blade_2701.sim.JUMP
+const ATTACK: u8 = delta_blade_2701.sim.ATTACK
+const THROW: u8 = delta_blade_2701.sim.THROW
+const UNIT: i32 = delta_blade_2701.sim.UNIT
+
+/// How good a bot is.
+@derive(Copy)
+struct Skill {
+    /// Ticks between something happening and the bot seeing it.
+    late: u64
+    /// Ticks between two thoughts about where to go.
+    think: i32
+    /// How often out of 100 it answers a weapon that comes at it.
+    parry: u32
+    /// How often out of 100 it takes a chance to strike, in each thought.
+    strike: u32
+    /// The same for throwing the sword, which is risky.
+    toss: u32
+    /// Ticks that it waits after an attack.
+    rest: i32
+}
+
+// Late by 0.42, 0.27 and 0.18 seconds. People need about a quarter of a second.
+const EASY: Skill = Skill { late: 25, think: 16, parry: 12, strike: 35, toss: 6, rest: 45 }
+const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22 }
+const HARD: Skill = Skill { late: 11, think: 4, parry: 80, strike: 85, toss: 14, rest: 10 }
+
+pub const LEVELS: u8 = 3
+pub fn level_name(level: u8) -> str { match level { 0 => "EASY", 1 => "MEDIUM", _ => "HARD" } }
+fn skill(level: u8) -> Skill { match level { 0 => EASY, 1 => MEDIUM, _ => HARD } }
+
+@derive(Copy)
+struct Brain {
+    level: u8 = 1
+    luck: u64 = 1
+    /// Where it is going, as buttons.
+    go: u8 = 0
+    think: i32 = 0
+    rest: i32 = 0
+    /// An answer to a weapon that comes: whether it was decided already, and what to do.
+    alarm: i32 = 0
+    /// The last buttons.
+    was: u8 = 0
+    /// Where it was some time ago, to notice when it does not get on.
+    mark_x: i32 = 0
+    mark_y: i32 = 0
+    mark: i32 = 0
+    wander: i32 = 0
+    wander_go: u8 = 0
+}
+
+const MEMORY: u64 = 32
+
+/// All bots of a match, and what they remember of the last half second.
+pub struct Crew { brains: [Brain; 4], past: Vec<delta_blade_2701.sim.State>, seen: u64 }
+
+pub fn Crew.new(levels: [u8; 4], seed: u64) -> Crew {
+    let c = Crew { brains: [Brain {}; 4], past: [], seen: 0 }
+    for i in 0..4 {
+        c.brains[i].level = levels[i]
+        c.brains[i].luck = seed ^ ((i + 1) << 40)
+        for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
+    }
+    c
+}
+
+/// What every bot presses now. Slots that `bot` says no to get nothing. Call it once before each step.
+pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 4]) -> [u8; 4] {
+    // A new round is a new sight: nobody is where they were.
+    if s.phase == .Countdown { c.seen = 0 }
+    let at = c.seen % MEMORY
+    if at < c.past.len() { c.past[at] = s } else { c.past.push(s) }
+    c.seen += 1
+    let out: [u8; 4] = [0; 4]
+    for i in 0..4 {
+        if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
+        let late = std.num.min(skill(c.brains[i].level).late, c.seen - 1)
+        let old = c.past[(c.seen - 1 - late) % MEMORY]
+        out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32())
+    }
+    out
+}
+
+fn chance(mut luck: u64, percent: u32) -> bool { delta_blade_2701.sim.roll(mut luck, 100) < percent }
+
+/// The top of the highest ground at or below a point, or 9999 over a pit. All in units.
+fn ground(arena: u8, clock: i32, x: i32, feet: i32) -> i32 {
+    let best: i32 = 9999
+    for i in 0..delta_blade_2701.sim.solid_count(arena) { best = nearer(best, delta_blade_2701.sim.solid(arena, i), x, feet) }
+    for i in 0..delta_blade_2701.sim.mover_count(arena) {
+        let m = delta_blade_2701.sim.mover(i).at(clock)
+        best = nearer(best, delta_blade_2701.sim.Rect { x: m.x / UNIT, y: m.y / UNIT, w: m.w / UNIT, h: m.h / UNIT }, x, feet)
+    }
+    best
+}
+fn nearer(best: i32, r: delta_blade_2701.sim.Rect, x: i32, feet: i32) -> i32 { if x >= r.x - 5 && x <= r.x + r.w + 5 && r.y >= feet - 3 && r.y < best && r.y < 350 { r.y } else { best } }
+
+/// What is right above a robot, if it is close enough to be in the way of a jump.
+fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim.Rect> {
+    let found: Option<delta_blade_2701.sim.Rect> = .None
+    let low: i32 = head - 130
+    for i in 0..delta_blade_2701.sim.solid_count(arena) + delta_blade_2701.sim.mover_count(arena) {
+        let n = delta_blade_2701.sim.solid_count(arena)
+        let r = if i < n { delta_blade_2701.sim.solid(arena, i) } else {
+            let m = delta_blade_2701.sim.mover(i - n).at(clock)
+            delta_blade_2701.sim.Rect { x: m.x / UNIT, y: m.y / UNIT, w: m.w / UNIT, h: m.h / UNIT }
+        }
+        let bottom = r.y + r.h
+        if x + 8 > r.x && x - 8 < r.x + r.w && bottom <= head + 2 && bottom > low {
+            low = bottom
+            found = .Some(r)
+        }
+    }
+    found
+}
+
+/// Whether a beam is on, or warns, where a robot would stand at `x`.
+fn hot(arena: u8, clock: i32, x: i32) -> bool {
+    for i in 0..delta_blade_2701.sim.hazard_count(arena) {
+        let h = delta_blade_2701.sim.hazard(i)
+        if h.at(clock).0 != .Quiet && x > h.area.x - 13 && x < h.area.x + h.area.w + 13 { return true }
+    }
+    false
+}
+
+/// The button that leads `dx` to the side, or none if that is `near` enough.
+fn toward(dx: i32, near: i32) -> u8 { if dx > near { RIGHT } else if dx < -near { LEFT } else { 0 } }
+fn way_x(b: u8) -> i32 { if b & RIGHT != 0 { 1 } else if b & LEFT != 0 { -1 } else { 0 } }
+
+fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, clock: i32, late: i32) -> u8 {
+    let k = skill(b.level)
+    let arena = old.arena
+    let (mx, my) = (me.middle().0 / UNIT, me.middle().1 / UNIT)
+    let feet = my + 12
+    b.rest = std.num.max(b.rest - 1, 0)
+    b.alarm = std.num.max(b.alarm - 1, 0)
+
+    // ---- Who is closest? ----
+    let foe: i32 = -1
+    let least: i32 = 99999
+    for i in 0..4u64 {
+        let r = old.robots[i]
+        if i == who || !r.here || !r.alive { continue }
+        let far = (r.middle().0 / UNIT - mx).abs() + (r.middle().1 / UNIT - my).abs() * 3 / 2
+        if far < least {
+            least = far
+            foe = i.to_i32()
+        }
+    }
+    if foe < 0 { return 0 }
+    let them = old.robots[foe.to_u64()]
+    // It guesses that they went on a little.
+    let fx = them.middle().0 / UNIT + them.vx * std.num.min(late, 10) / UNIT / 2
+    let fy = them.middle().1 / UNIT
+    let (dx, dy) = (fx - mx, fy - my)
+
+    // ---- Does something fly at it? ----
+    if b.alarm == 0 {
+        let danger = b.incoming(who, me, old, late)
+        if danger != 0 {
+            b.alarm = 24
+            if chance(mut b.luck, k.parry) {
+                let turn = if danger > 0 { RIGHT } else { LEFT }
+                if me.armed && me.act == .Free {
+                    b.was = turn | ATTACK
+                    return b.was
+                }
+                if me.grounded {
+                    b.go = JUMP | turn
+                    b.think = 14
+                }
+            }
+        }
+    }
+
+    // ---- Where to go ----
+    if b.think > 0 { b.think -= 1 } else {
+        b.think = k.think
+        b.notice(mx, my, k.think + 1)
+        if b.wander > 0 {
+            b.wander -= k.think + 1
+            b.go = b.wander_go
+        } else {
+            let (gx, gy) = b.goal(who, me, old, fx, fy, mx, my)
+            b.go = b.path(arena, clock, me, mx, feet, gx, gy)
+        }
+    }
+    let out = b.go
+    // The jump button has to be let go for the next jump.
+    if me.grounded && b.was & JUMP != 0 && me.vy >= 0 && !me.rising { out = out & ~JUMP }
+
+    // ---- Pits and beams: these it does not have to think about ----
+    let here = ground(arena, clock, mx, feet)
+    let ahead = ground(arena, clock, mx + way_x(out) * 18, feet)
+    if me.grounded && way_x(out) != 0 && ahead > 1000 && here < 1000 { out |= JUMP }
+    if !me.grounded && here > 1000 && me.act != .Plunge {
+        // Over a pit: to the closest ground, with all the fuel there is.
+        for far in 1..=24i32 {
+            if ground(arena, clock, mx + far * 12, feet - 40) < 1000 {
+                out = RIGHT
+                break
+            }
+            if ground(arena, clock, mx - far * 12, feet - 40) < 1000 {
+                out = LEFT
+                break
+            }
+        }
+        if me.vy > -60 || me.rising { out |= JUMP }
+    }
+    if hot(arena, clock, mx) {
+        // Out on the side that is closer.
+        for i in 0..delta_blade_2701.sim.hazard_count(arena) {
+            let h = delta_blade_2701.sim.hazard(i)
+            let middle = h.area.x + h.area.w / 2
+            if h.at(clock).0 != .Quiet && (mx - middle).abs() < 34 { out = (out & ~(LEFT | RIGHT)) | (if mx < middle { LEFT } else { RIGHT }) }
+        }
+    } else if hot(arena, clock, mx + way_x(out) * 14) { out = out & ~(LEFT | RIGHT) }
+
+    // ---- Attacks ----
+    if me.act == .Free && b.rest == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < 25 {
+        let hit = b.attack(k, me, them, arena, clock, mx, my, dx, dy)
+        if hit != 0 {
+            out = hit | (out & JUMP)
+            b.rest = k.rest + delta_blade_2701.sim.roll(mut b.luck, 12).to_i32()
+        }
+    }
+    b.was = out
+    out
+}
+
+/// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
+fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> i32 {
+    let (mx, my) = me.middle()
+    for w in old.swords {
+        if w.mode != .Flying || w.owner == who.to_i32() { continue }
+        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
+        if side != 0 { return side }
+    }
+    for w in old.stars {
+        if !w.on || w.owner == who.to_i32() { continue }
+        let side = arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy)
+        if side != 0 { return side }
+    }
+    0
+}
+
+/// Something is `dx`, `dy` away and moves: is it here in five to nine ticks?
+fn arrives(dx: i32, dy: i32, vx: i32, vy: i32) -> i32 {
+    if vx == 0 || dx * vx > 0 { return 0 }
+    let ticks = (dx / vx).abs()
+    if ticks < 3 || ticks > 9 || (dy + vy * ticks).abs() > 18 * UNIT { return 0 }
+    if dx > 0 { 1 } else { -1 }
+}
+
+/// Notices when it stays at one place for too long, and then walks off somewhere.
+fn Brain.notice(mut b: Brain, mx: i32, my: i32, passed: i32) {
+    b.mark += passed
+    if b.mark < 100 { return }
+    b.mark = 0
+    if (mx - b.mark_x).abs() + (my - b.mark_y).abs() < 14 {
+        b.wander = 30 + delta_blade_2701.sim.roll(mut b.luck, 40).to_i32()
+        b.wander_go = (if delta_blade_2701.sim.roll(mut b.luck, 2) == 0 { LEFT } else { RIGHT }) | (if delta_blade_2701.sim.roll(mut b.luck, 3) > 0 { JUMP } else { 0 })
+    }
+    b.mark_x = mx
+    b.mark_y = my
+}
+
+/// The place it wants to be at: a sword if it has none, or a good distance from the closest robot.
+fn Brain.goal(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, fx: i32, fy: i32, mx: i32, my: i32) -> (i32, i32) {
+    if !me.armed {
+        let best: Option<(i32, i32)> = .None
+        let least: i32 = 99999
+        for w in old.swords {
+            if w.mode != .Stuck && w.mode != .Loose { continue }
+            let (x, y) = (w.x / UNIT, w.y / UNIT)
+            let far = (x - mx).abs() + (y - my).abs() * 2
+            if far < least {
+                least = far
+                best = .Some((x, y))
+            }
+        }
+        if best is .Some(p) { return p }
+        // Nothing to pick up: it keeps away, and shuriken do the rest.
+        let away = if mx < fx { fx - 170 } else { fx + 170 }
+        return (std.num.clamp(away, 30, 610), fy)
+    }
+    let them = old.robots
+    // It waits a moment out of reach before it goes in again.
+    if b.rest > 6 {
+        let side = if mx < fx { -1 } else { 1 }
+        return (std.num.clamp(fx + side * 74, 24, 616), fy)
+    }
+    let _ = them
+    let _ = who
+    (fx, fy)
+}
+
+/// The buttons that lead to a place from here.
+fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robot, mx: i32, feet: i32, gx: i32, gy: i32) -> u8 {
+    let up = feet - 12 - gy
+    let out = toward(gx - mx, 7)
+    if up > 22 {
+        if roof(arena, clock, mx, feet - 24) is .Some(r) {
+            // Something is in the way: around the end of it that is closer, unless that is a wall.
+            let (left, right) = (r.x - 14, r.x + r.w + 14)
+            let go_left = right > 612 || (left > 28 && (mx - left).abs() + (gx - left).abs() < (mx - right).abs() + (gx - right).abs())
+            out = if go_left { LEFT } else { RIGHT }
+            // From the edge on, up.
+            if (if go_left { mx - left } else { right - mx }) < 16 { out |= JUMP }
+            return out
+        }
+        out |= JUMP
+        // Up first and then to the side, if the place is on something above.
+        if (gx - mx).abs() < 60 && up > 50 && !me.grounded && me.vy < 0 {
+            let over = roof(arena, clock, mx + way_x(out) * 12, feet - 24)
+            if over.is_some() { out = out & ~(LEFT | RIGHT) }
+        }
+    } else if up < -26 && (gx - mx).abs() < 40 && me.grounded {
+        // It is below: over the closer end of what it stands on.
+        out = if delta_blade_2701.sim.roll(mut b.luck, 8) == 0 || b.go & (LEFT | RIGHT) == 0 { if mx < 320 { RIGHT } else { LEFT } } else { b.go & (LEFT | RIGHT) }
+    } else if me.grounded && (gx - mx).abs() > 90 && delta_blade_2701.sim.roll(mut b.luck, 14) == 0 { out |= JUMP }
+    out
+}
+
+/// Whether now is a good moment, and for what.
+fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
+    let side = if dx >= 0 { RIGHT } else { LEFT }
+    if me.armed {
+        if dx.abs() < 42 && dy.abs() < 24 { return if chance(mut b.luck, k.strike) { side | ATTACK } else { 0 } }
+        // From above.
+        if !me.grounded && dy > 34 && dx.abs() < 13 && ground(arena, clock, mx, my + 12) < 1000 && chance(mut b.luck, k.strike / 2) { return DOWN | ATTACK }
+        if in_line(dx, dy) != 0 && dx.abs() + dy.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return in_line(dx, dy) | THROW }
+        return 0
+    }
+    if me.stars > 0 && in_line(dx, dy) != 0 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return in_line(dx, dy) | ATTACK }
+    let _ = them
+    0
+}
+
+/// The buttons that aim there, if it is about in one of the eight directions.
+fn in_line(dx: i32, dy: i32) -> u8 {
+    let side = if dx > 0 { RIGHT } else { LEFT }
+    let rise = if dy > 0 { DOWN } else { UP }
+    if dy.abs() < 14 { return side }
+    if dx.abs() < 9 { return rise }
+    if (dx.abs() - dy.abs()).abs() < 16 { return side | rise }
+    0
+}
