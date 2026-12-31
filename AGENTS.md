@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-Robot Brawl is a local multiplayer sword-fighting game written in Blood.
+Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.
 `workspace.blood` groups the packages. Each package declares its dependencies
 in `package.blood`.
 
