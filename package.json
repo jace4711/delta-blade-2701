@@ -10,7 +10,6 @@
   "scripts": {
     "build": "node tools/build.mjs",
     "internet": "node tools/internet.mjs",
-    "lan": "node tools/lan.mjs",
     "start": "node tools/serve.mjs",
     "test": "node --test tools/lan.test.mjs && node tools/test.mjs",
     "test:browser": "node tools/browser-test.mjs",

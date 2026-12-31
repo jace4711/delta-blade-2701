@@ -25,6 +25,7 @@
         packages = [
           pkgs.nodejs_24
           blood
+          pkgs.cloudflared
           pkgs.binaryen
         ];
         BLOOD_CC = "${pkgs.llvmPackages.clang-unwrapped}/bin/clang";

@@ -5,11 +5,24 @@ import { room } from "./lan.mjs";
 
 export async function hostGame(host, guest) {
   const { GAME_HOSTNAME, GAME_TUNNEL } = process.env;
+  const port = Number(process.env.PORT ?? 0);
+  if (GAME_HOSTNAME === undefined && GAME_TUNNEL === undefined) {
+    const server = await room(host, guest, [], "127.0.0.1", port);
+    try {
+      const links = await server.hostLink();
+      console.log("Host only:", links.host);
+      console.log("Public guest link:", links.guest);
+    } catch (error) {
+      server.close();
+      throw error;
+    }
+    return;
+  }
   if (!/^[a-z0-9.-]+$/i.test(GAME_HOSTNAME ?? "") || !/^[a-z0-9][a-z0-9-]*$/i.test(GAME_TUNNEL ?? "")) {
     throw new Error("Set GAME_HOSTNAME and GAME_TUNNEL");
   }
   const invite = `https://${GAME_HOSTNAME}/#guest=${guest}`;
-  const server = await room(host, guest, [invite], "127.0.0.1", Number(process.env.PORT ?? 0));
+  const server = await room(host, guest, [invite], "127.0.0.1", port);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const tunnel = spawn("cloudflared", ["tunnel", "run", "--url", origin, GAME_TUNNEL], {
     stdio: "inherit", env: { HOME: process.env.HOME, PATH: process.env.PATH },

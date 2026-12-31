@@ -1,6 +1,5 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import { match } from "./match.mjs";
@@ -14,24 +13,20 @@ export async function room(host, guest, invites, address, port) {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const privateLink = `${origin}/#host=${host}`;
   let tunnel;
-  async function hostLink(cloudflare) {
-    if (cloudflare) {
-      let link = invites.find(url => url.startsWith("https://"));
-      if (!link) {
-        tunnel ??= quickTunnel(server, origin, () => {
-          tunnel = undefined;
-          if (invites[0]?.startsWith("https://")) invites.shift();
-        }).then(url => {
-          const invite = `${url}/#guest=${guest}`;
-          invites.unshift(invite);
-          return invite;
-        });
-        link = await tunnel;
-      }
-      return { host: privateLink, guest: link };
+  async function hostLink() {
+    let link = invites.find(url => url.startsWith("https://"));
+    if (!link) {
+      tunnel ??= quickTunnel(server, origin, () => {
+        tunnel = undefined;
+        if (invites[0]?.startsWith("https://")) invites.shift();
+      }).then(url => {
+        const invite = `${url}/#guest=${guest}`;
+        invites.unshift(invite);
+        return invite;
+      });
+      link = await tunnel;
     }
-    if (!invites.length) throw new Error("No guest address available");
-    return privateLink;
+    return { host: privateLink, guest: link };
   }
   server.hostLink = hostLink;
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
@@ -65,6 +60,7 @@ export async function room(host, guest, invites, address, port) {
           peers.delete(next.id);
           next.id = 0;
           peers.set(0, next);
+          if (!next.privateLink) next.ws.send(JSON.stringify({ invites }));
         }
         if (!step) return lobby();
         clearTimeout(clock);
@@ -101,7 +97,7 @@ export async function room(host, guest, invites, address, port) {
         seat.held = input & 127;
         if (seat.id === 0 && seat.seq === 1) run(Math.max(1, goal));
       });
-      if (seat.privateLink) ws.send(JSON.stringify({ invites }));
+      if (seat.privateLink || id === 0) ws.send(JSON.stringify({ invites }));
       lobby();
     });
   });
@@ -152,21 +148,3 @@ export async function room(host, guest, invites, address, port) {
   server.on("close", () => clearInterval(heartbeat));
   return server;
 }
-
-export async function startLan(requestedPort) {
-  const addresses = Object.values(networkInterfaces()).flat()
-    .filter(net => net.family === "IPv4" && !net.internal);
-  if (!addresses.length) throw new Error("Connect to a LAN before hosting.");
-  const host = randomUUID(), guest = randomUUID(), invites = [];
-  const server = await room(host, guest, invites, "0.0.0.0", requestedPort);
-  const { port } = server.address();
-
-  invites.push(...addresses.map(net => `http://${net.address}:${port}/#guest=${guest}`));
-  const link = await server.hostLink(false);
-  console.log(`Host only: ${link}`);
-  for (const invite of invites) console.log(`Guest: ${invite}`);
-  console.log("Share only the guest link on your trusted LAN. Ctrl+C stops the server.");
-  return link;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) await startLan(Number(process.env.PORT ?? 0));

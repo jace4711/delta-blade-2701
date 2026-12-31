@@ -23,32 +23,26 @@ function multiplayer(game) {
   const menu = document.querySelector("#multiplayer");
   const field = menu.querySelector("input");
   if (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
-    const host = menu.querySelector("#host");
     const hint = menu.querySelector(".hint");
     const cloud = menu.querySelector("#cloudflare");
     const share = menu.querySelector("#share");
     const guest = share.querySelector("input");
     const copy = share.querySelector("button");
     enableCopy(guest, copy, hint);
-    host.hidden = cloud.hidden = false;
-    hint.textContent = "LAN is for trusted networks. Cloudflare shares the game publicly until Ctrl+C.";
-    host.onclick = cloud.onclick = async event => {
-      const online = event.currentTarget === cloud;
-      host.disabled = cloud.disabled = true;
+    cloud.hidden = false;
+    hint.textContent = "Cloudflare shares the game publicly until Ctrl+C.";
+    cloud.onclick = async () => {
+      cloud.disabled = true;
       share.hidden = true;
-      hint.textContent = online ? "Connecting to Cloudflare…" : "Starting LAN lobby…";
+      hint.textContent = "Connecting to Cloudflare…";
       try {
-        const response = await fetch(online ? "/cloudflare" : "/host", { method: "POST", redirect: "error" });
+        const response = await fetch("/cloudflare", { method: "POST", redirect: "error" });
         if (!response.ok) throw new Error("Hosting unavailable");
-        const links = online ? await response.json() : { host: await response.text() };
+        const links = await response.json();
         const url = URL.parse(links.host);
         if (!url || url.protocol !== "http:" || url.hostname !== "127.0.0.1" ||
             url.username || url.password || roomHash.exec(url.hash)?.[1] !== "host") {
           throw new Error("Invalid host link");
-        }
-        if (!online) {
-          if (menu.open) location.assign(url);
-          return;
         }
         const invite = URL.parse(links.guest);
         if (!invite || invite.protocol !== "https:" || invite.username || invite.password ||
@@ -59,10 +53,9 @@ function multiplayer(game) {
         share.hidden = false;
         hint.textContent = "Open your lobby after sharing. New links may take a minute to work.";
       } catch {
-        hint.textContent = online ? "Couldn’t connect. Check that cloudflared is installed and try again."
-          : "Couldn’t host. Check your network and run npm start.";
+        hint.textContent = "Couldn’t connect. Check that cloudflared is installed and try again.";
       } finally {
-        host.disabled = cloud.disabled = false;
+        cloud.disabled = false;
       }
     };
   }
