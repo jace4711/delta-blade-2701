@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:75c8ac87bd8aeb675584149817cd1cc4d044df97355a35ac0648d373da8acf09",
+  "pageVersion": "sha256:131f8b26790b1c1afe247011eb1e4fce0c05826d280812b6d03bfa34423ed146",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -8,11 +8,11 @@
       "evidence": [
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:19535a0e353c1467ad85bfe310dcca9137ee6ae83e5d8a1e91d9de161127a39f"
+          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
         }
       ]
     },
@@ -22,33 +22,33 @@
       "evidence": [
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:46d225c35c88f144b51f2eb797dd848c3cc89431c9b694841bfbbab23719c426"
+          "version": "repo-file-v1:sha256:780e4162d6675fbf8244471d41f33943bb7150be621bb10d9a6d1ddcdd8e1291"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:7283205cecfde7aa88b8665c7732909e2b5e365ad6e458c550f88e879eb349fd"
+          "version": "repo-file-v1:sha256:9e0c6469845ac7210b69952ab6b1a6163f5f2c2388d3d740ab1390f09a60b1b1"
         }
       ]
     },
     {
       "id": "claim_a01eb3ad81f04347bef96910320652f4",
-      "statement": "A version 4 saved game occupies 2576 bytes including eight robots, eight swords and 72 shuriken.",
+      "statement": "A version 5 saved game occupies 2544 bytes including eight robots, eight swords and 72 shuriken.",
       "evidence": [
         {
           "resource": "repo://sim/bytes.blood",
-          "version": "repo-file-v1:sha256:ba16d92a32f51ca800a8c734b080b2813cf2c02fd255fc535c08f76ecb49f60e"
+          "version": "repo-file-v1:sha256:9f39729dc5f879b2bbf15113534de6ec0961ae149ac01504bc43933ff312053b"
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:d77b03b6877b204c306ff13aac0ee9872bd349320bafaefb184b97824aef37ad"
+          "version": "repo-file-v1:sha256:71779e9d85879e9a6aa5302d5aaacdaa6b6654622b6b4cfad89a586caa86dbdc"
         },
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:46d225c35c88f144b51f2eb797dd848c3cc89431c9b694841bfbbab23719c426"
+          "version": "repo-file-v1:sha256:780e4162d6675fbf8244471d41f33943bb7150be621bb10d9a6d1ddcdd8e1291"
         }
       ]
     },
@@ -57,7 +57,7 @@
       "statement": "Loading rejects invalid versions, lengths and indices. A 64-bit FNV-1a checksum covers the state bytes.",
       "evidence": [
         {
-          "resource": "repo://sim/bytes.blood#L155-L176",
+          "resource": "repo://sim/bytes.blood#L154-L175",
           "version": "repo-lines-v1:sha256:96d82722f5c18fe2dbcdc86e65c7100bcef36c3d92e88e90f7826af5ae0b54d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWY1NTQ2M2NiMjk0MzI5MDcyNjdhYjYwYWQ0MzdiZWI3OWIyYmM2ZGEzZjI0NjdlOTg2MGJmNmI5ZDQ4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTBkYjY0YzU3ZTkwYzUyODExYzg3OTdkYjgwMDZjMTllNDQ0YjljZjEyMGMyMDg2ZjQ1NzIxNTg5NWNlZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:a191493de84d817f10cc10aed362e5322f319d4e2c155382586cc528fcf48c31"
+          "version": "repo-file-v1:sha256:0a87fb1864716ea8dfe8596c230bde3db5d7aae6d2dd76ae7ed4537891a6abb7"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -86,7 +86,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
         }
       ]
     },
@@ -105,7 +105,7 @@
       "statement": "Setup uses an unsigned 64-bit seed.",
       "evidence": [
         {
-          "resource": "repo://sim/state.blood#L211-L220",
+          "resource": "repo://sim/state.blood#L209-L218",
           "version": "repo-lines-v1:sha256:96d558b82355edcf92b6b75cc2640e3fea7668e6348bd2a7a021bea8e14f2f8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NWRlY2RhYWFiMGJhMmI4NTk2MDg4MGI0ZmY3ZTk0MjRiZGY0NmQzNjRmNjE2NDdlNjUzZmQ2ZWRlNWNmMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzIyMDIyNjBmMzEwN2ZkYTQ5MTRhYjJhMzViNjE3ZDNjM2JlZmYwOWYzZmFiMGVjOTRmZDY5NTQ3OGEwMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MzMxZTAzNjQzYjE2OWY4ODNkNTg0NWFkNDM2YjljMWM3NWFlNGM0M2ZjNjU4YmI5ZDZhMDZhZTM3OTA4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNjMxNjg0Nzk3ODIxOTgwNDE2ZDk4Y2JhNDY5ZWU5ZjZhNGVhN2YxMTBmOTc0NDZmZWZiYTRmZjg1OTU4MWIifQ"
         }
       ]
@@ -120,23 +120,23 @@
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:5f4fa2d656f112341c403ed70dffb771a5cfaf7bd407261b92caa818722cd198"
+          "version": "repo-file-v1:sha256:67807ab7c624435e8a0b1faea9f090a88f9cfe6f3e3c15e18205a63472d50d29"
         },
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:0ecffc2ad2fe2db33358fcd6390859434263e07b3eb87d76bb4245b8748d1230"
+          "version": "repo-file-v1:sha256:faf1562c514972e7ad39fff523b5cc1bbb0ff7d26ba139ebea7397e480c68490"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:19535a0e353c1467ad85bfe310dcca9137ee6ae83e5d8a1e91d9de161127a39f"
+          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:4e9adbbadeedcc64e0bb494bafd7290ea62674d7d9b344d72ee8bad50747ee5b"
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
         }
       ]
     },
@@ -150,7 +150,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:4e9adbbadeedcc64e0bb494bafd7290ea62674d7d9b344d72ee8bad50747ee5b"
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
         }
       ]
     },
@@ -164,7 +164,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:4e9adbbadeedcc64e0bb494bafd7290ea62674d7d9b344d72ee8bad50747ee5b"
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
         }
       ]
     },
@@ -174,7 +174,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:d8b0bbb2a52051eff04fe1a095e4c7a7e354e0e8a3ce41cb6cc27261d4ca366e"
+          "version": "repo-file-v1:sha256:72b77c0984f8225b232d6fc42ed84860525e332a962526c5c4ca778654805ba0"
         },
         {
           "resource": "repo://web/index.html",
@@ -182,17 +182,61 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:149d32d6375b0015003b9579212b566692a345de8830a11bdb3a0344c714bdda"
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:4e9adbbadeedcc64e0bb494bafd7290ea62674d7d9b344d72ee8bad50747ee5b"
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
+        }
+      ]
+    },
+    {
+      "id": "claim_1e8de4929068462ea44af59ec32ec483",
+      "statement": "The match sends null for absent connections. Confirmed frames convert departed guest fighters to CPUs and preserve empty seats. Guest inputs cannot trigger takeover.",
+      "evidence": [
+        {
+          "resource": "repo://game/game.blood",
+          "version": "repo-file-v1:sha256:72b77c0984f8225b232d6fc42ed84860525e332a962526c5c4ca778654805ba0"
+        },
+        {
+          "resource": "repo://tools/lan.mjs",
+          "version": "repo-file-v1:sha256:faf1562c514972e7ad39fff523b5cc1bbb0ff7d26ba139ebea7397e480c68490"
+        },
+        {
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
+        },
+        {
+          "resource": "repo://web/match.js",
+          "version": "repo-file-v1:sha256:3fa1f8069e346e419538dd4fd6a20116a22b16a50f2a83b5971b35ab698bf1ef"
+        },
+        {
+          "resource": "repo://web/peer.js",
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
+        },
+        {
+          "resource": "repo://web/rollback.js",
+          "version": "repo-file-v1:sha256:9e0c6469845ac7210b69952ab6b1a6163f5f2c2388d3d740ab1390f09a60b1b1"
+        }
+      ]
+    },
+    {
+      "id": "claim_4a59dc86be2e45debb75c124a334a3f8",
+      "statement": "In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. The new host restores capacity and players restore their fighter picks with readiness cleared. Host loss after arena selection begins or in a private room ends the session.",
+      "evidence": [
+        {
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:2f1149bf3c402cc08d2c93bd8e3b7b977d5a02050809d85af7c5c10fc8c7d22d"
+        },
+        {
+          "resource": "repo://web/peer.js",
+          "version": "repo-file-v1:sha256:081c23ef693e28e66b840154284b7427f167f528ad060f03e3bd199ab2dae2ca"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:11:03.842Z"
+    "at": "2026-12-31T08:21:28.119Z"
   }
 }

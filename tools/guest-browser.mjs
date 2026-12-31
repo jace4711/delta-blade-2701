@@ -206,6 +206,12 @@ test("host and guest can leave fighter selection for the main menu", async t => 
     await leaving.run("game.frame(1 / 60)");
     await press(leaving, "Enter");
     await wait(leaving, "document.querySelector('#multiplayer').open");
-    if (leaving === friend) await player.goto(url + "?reset");
+    if (leaving === friend) {
+      await wait(player, "document.querySelector('canvas').netState === 'pick,00'");
+      await player.shot("build/cpu-takeover.png");
+      await press(player, "Enter");
+      await wait(player, "document.querySelector('canvas').netState?.startsWith('arena,')");
+      await player.goto(url + "?reset");
+    }
   }
 });

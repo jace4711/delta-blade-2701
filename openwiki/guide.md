@@ -45,6 +45,8 @@ sources:
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
@@ -59,10 +61,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:11:03.842Z" }
+generated: { by: "codex", at: "2026-12-31T08:21:28.119Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:11:03.842Z
+    at: 2026-12-31T08:21:28.119Z
 ---
 
 # Delta Blade 2701
@@ -164,11 +166,11 @@ Use the same game version and keep the game tabs visible. A static copy works.
 
 Choose **Multiplayer → Quick Play** to join a public room or host one automatically. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
 
-1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
+1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
-PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. The new host keeps the guest limit. Returning players keep their fighter picks and lock in again. Private rooms and matches already underway still require the original host. Restrictive networks may prevent direct connections.
 
 The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
@@ -186,7 +188,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. In a LAN match, leaving disconnects everyone.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. Once the match starts, a CPU takes over any guest who leaves, keeping their fighter, color and score. The other players can keep playing. If the host leaves, the match ends.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.

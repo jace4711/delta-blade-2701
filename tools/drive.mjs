@@ -20,7 +20,9 @@ export async function open(name, { width = 1280, height = 720 } = {}) {
   // Hosted Linux runners have no GPU. Enable software WebGL only for these isolated game tests.
   const graphics = process.env.GITHUB_ACTIONS && process.platform === "linux" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [];
   const child = spawn(executable, ["--headless=new", ...graphics, "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "--disable-extensions", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", `--window-size=${width},${height}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
-  process.on("exit", () => child.kill());
+  const kill = () => child.kill();
+  process.on("exit", kill);
+  child.once("exit", () => process.off("exit", kill));
   const address = await new Promise((done, fail) => {
     let text = "";
     child.stderr.on("data", (d) => { text += d; const m = text.match(/DevTools listening on (ws:\S+)/); if (m) done(m[1]); });

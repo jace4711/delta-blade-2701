@@ -1,4 +1,4 @@
-import { directRoom } from "./peer.js";
+import { directRoom, LIVE_TICKS, RECOVERY_TICKS } from "./peer.js";
 import { watchPads } from "./pads.js";
 import { begin, bits, confirm, controls, seats } from "./rollback.js";
 
@@ -29,7 +29,7 @@ export function connect(token, canvas, word, game, direct) {
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
-  let id, players, picks, guests, starting, host;
+  let id, players, picks, guests, starting, host, generation, successor;
   function choose(command) {
     if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
   }
@@ -59,7 +59,7 @@ export function connect(token, canvas, word, game, direct) {
     history.replaceState(null, "", location.pathname + location.search);
     location.reload();
   }
-  lobby.onclose = () => { if (!running) leaveRoom(); };
+  lobby.onclose = () => { if (!running && !lobby.open) leaveRoom(); };
   leave.onclick = leaveRoom;
   addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.repeat && !leave.hidden) {
@@ -93,7 +93,7 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function roster(message) {
-    ({ id, players, picks, guests } = message);
+    ({ id, players, picks, guests, generation, successor } = message);
     host = id === 0;
     const ready = new Set(message.ready);
     choices.hidden = false;
@@ -142,7 +142,7 @@ export function connect(token, canvas, word, game, direct) {
       ? guests ? "Lock in to play against CPUs" : "Waiting for guests"
       : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
     notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
-    if (players.length >= 2 && ready.size === players.length) starting = setTimeout(stop, 10000);
+    if ((guests || players.length >= 2) && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
   // Time one input until the server confirms it, including the wait for its tick.
@@ -224,6 +224,18 @@ export function connect(token, canvas, word, game, direct) {
     return new WebSocket(url);
   }
   const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
+  if (direct === "quick") socket.migrate = () => {
+    if (running || !players || host) return;
+    const snapshot = { generation, guests, pick: picks[players.indexOf(id)], first: successor === id };
+    clearTimeout(starting);
+    starting = players = undefined;
+    round = 0;
+    choices.hidden = true;
+    grid.textContent = "";
+    notice.textContent = "Host left · Reconnecting lobby…";
+    notice.focus();
+    return snapshot;
+  };
   const padCommands = new Map([
     [0, "lock"], [2, "lock"], [9, "lock"],
     [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
@@ -241,7 +253,9 @@ export function connect(token, canvas, word, game, direct) {
         const list = message.players;
         return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
-          (direct === "quick" ? uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1) : message.guests === undefined) &&
+          ((direct !== "quick" && message.guests === undefined) ||
+            (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
+          (direct !== "quick" || (uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       return players && uint(message.seed) && message.seed && !message.invites;
@@ -249,15 +263,41 @@ export function connect(token, canvas, word, game, direct) {
     if (!Array.isArray(message) || message.length !== 4) return false;
     const [masks, goal, sequences, state] = message;
     return Array.isArray(masks) && masks.length === 8 &&
-      masks.every((n, i) => uint(n) && n < (i ? 256 : 2 ** 26)) &&
+      masks.every((n, i) => n === null ? i > 0 && i !== id : uint(n) && n < (i ? 256 : 2 ** 26)) &&
       uint(goal) && goal <= 9 && Array.isArray(sequences) && sequences.length === 8 &&
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
   }
 
-  socket.onmessage = ({ data }) => {
+  let tick = 0;
+  const ahead = [];
+  function receiveUpdates({ round: matchRound, tick: last, frames }, fast) {
+    if (fast && (!running || matchRound !== round)) return;
+    if (matchRound !== round || !Array.isArray(frames) || !frames.length ||
+        frames.length > (fast ? LIVE_TICKS : RECOVERY_TICKS) ||
+        !Number.isSafeInteger(last) || last < frames.length) throw new Error("Invalid update window");
+    // Index from the next expected tick. Only a reliable batch may bridge a long outage.
+    const start = last - frames.length - tick;
+    if (fast && last > tick + RECOVERY_TICKS) return;
+    if (!fast && start > 0) throw new Error("Missing server updates");
+    for (const [i, frame] of frames.entries()) {
+      if (start + i < 0 || ahead[start + i]) continue;
+      if (!validHostMessage(frame)) throw new Error("Invalid server frame");
+      ahead[start + i] = frame;
+    }
+    while (running && ahead[0]) {
+      tick++;
+      applyFrame(ahead.shift());
+    }
+  }
+
+  socket.onmessage = ({ data, fast = false }) => {
     try {
       if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
       const message = JSON.parse(data);
+      if (fast || (running && (message.frames || (direct && !socket.isHost)))) {
+        traffic(data);
+        return receiveUpdates(message, fast);
+      }
       if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
       if (message.players) {
@@ -269,63 +309,75 @@ export function connect(token, canvas, word, game, direct) {
       }
       if (message.seed) {
         clearTimeout(starting);
+        starting = undefined;
         if (direct === "quick" && !host) round++;
+        tick = 0;
+        ahead.length = 0;
+        if (socket.inputs) socket.inputs.onmessage = ({ data }) => socket.onmessage({ data, fast: true });
         running = true;
         game.pause(true);
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, players, id, false, picks, guests);
+        begin(game, message.seed, players, id, false, picks, guests, direct === "quick");
         game.frame(0);
         sample();
         if (!host) requestAnimationFrame(guestFrame);
         return;
       }
-      const [masks, goal, sequences, state] = message;
-      // Match packets contain only ASCII numbers and punctuation, one byte per character.
-      if (canvas.traffic) {
-        canvas.traffic.down += data.length;
-        canvas.traffic.received++;
-      }
-      if (probe && sequences[id] >= probe) {
-        canvas.ping = Math.round(performance.now() - sentAt);
-        probe = 0;
-      }
-      if (unconfirmed.length) {
-        unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
-      }
-      // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
-      const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
-      if (index >= 0) pending.splice(0, index + 1);
-      else if (pending[0]?.seq === undefined) pending.shift();
-      lastMasks = masks;
-      confirm(game, masks, goal);
-      // Catch up on every server tick, but only draw once per display frame.
-      const drawn = draw;
-      if (drawn) {
-        predict();
-        draw = false;
-        if (host) requestAnimationFrame(() => { draw = true; });
-      } else bits(game, 255, 1);
-      game.frame(1 / 60);
-      if (canvas.netState !== state) throw new Error("Match diverged from server");
-      leave.hidden = !state.startsWith("pick,");
-      if (direct === "quick" && state === "quick-end") {
-        running = false;
-        pending.length = unconfirmed.length = 0;
-        sent = probe = 0;
-        lastInput = lastMasks = undefined;
-        draw = true;
-        players = undefined;
-        game.pause(false);
-        lobby.showModal();
-        return;
-      }
-      if (host || drawn || canvas.netInput !== lastInput) sample();
+      traffic(data);
+      applyFrame(message);
     } catch (error) {
       console.error(error);
       stop();
     }
   };
+
+  function traffic(data) {
+    if (canvas.traffic) {
+      canvas.traffic.down += data.length;
+      canvas.traffic.received++;
+    }
+  }
+
+  function applyFrame(message) {
+    const [masks, goal, sequences, state] = message;
+    if (probe && sequences[id] >= probe) {
+      canvas.ping = Math.round(performance.now() - sentAt);
+      probe = 0;
+    }
+    if (unconfirmed.length) {
+      unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
+    }
+    // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
+    const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
+    if (index >= 0) pending.splice(0, index + 1);
+    else if (pending[0]?.seq === undefined) pending.shift();
+    lastMasks = masks;
+    confirm(game, masks, goal);
+    // Catch up on every server tick, but only draw once per display frame.
+    const drawn = draw;
+    if (drawn) {
+      predict();
+      draw = false;
+      if (host) requestAnimationFrame(() => { draw = true; });
+    } else bits(game, 255, 1);
+    game.frame(1 / 60);
+    if (canvas.netState !== state) throw new Error("Match diverged from server");
+    leave.hidden = !state.startsWith("pick,");
+    if (direct === "quick" && state === "quick-end") {
+      running = false;
+      pending.length = unconfirmed.length = 0;
+      sent = probe = 0;
+      lastInput = lastMasks = undefined;
+      draw = true;
+      players = undefined;
+      choices.hidden = true;
+      game.pause(false);
+      lobby.showModal();
+      return;
+    }
+    if (host || drawn || canvas.netInput !== lastInput) sample();
+  }
 
   function release() {
     pending.length = 0;

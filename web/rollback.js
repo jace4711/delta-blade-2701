@@ -14,7 +14,8 @@ export function seats(game, players, id, picks = players, guests = 0) {
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks, guests) {
+export function begin(game, seed, players, id, server = false, picks, guests, quick) {
+  if (quick) bits(game, 244, 1);
   bits(game, 251, server || id ? 3 : 1);
   seats(game, players, id, picks, guests);
   bits(game, 160, seed);
@@ -25,7 +26,8 @@ export function controls(game, masks) {
   bits(game, 33, masks[0]);
   if (masks.some(mask => mask & 128)) bits(game, 56, 1);
   for (const [i, mask] of masks.entries()) {
-    if (i) bits(game, 352 + 8 * i, mask & 127);
+    // Only the server can mark an absent guest. A player's bit 7 still means pause.
+    if (i) bits(game, 352 + 8 * i, mask === null ? 128 : mask & 127);
   }
 }
 

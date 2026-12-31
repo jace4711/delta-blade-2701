@@ -18,9 +18,6 @@ fn Game.draw(mut g: Game) {
         .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
             g.play.score(mut g.pen)
             g.play.words(mut g.pen)
-            if !g.online() && g.play.cpu_battle() {
-                g.play.skip_words(mut g.pen, "HOLD ATTACK OR THROW TO SKIP CPU BATTLE")
-            }
         }
         .Paused => {
             g.pen.panel(440.0, 170.0, 400.0, 380.0, 0x8a2444, 0.96)
@@ -260,7 +257,7 @@ fn Game.draw_multiplayer(mut g: Game) {
                 g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
                 g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
             }
-            let label = if !here { if g.public_guests > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
+            let label = if !here { if g.guest_limit > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
             if here && g.seats[i].locked { g.pen.mid("READY", x + 184.0, y + 110.0, 1.25, 0x7fe39a, 1.0) }
             if mine { g.pen.mid("YOU", x + 184.0, y + 54.0, 1.25, GOLD, 1.0) }
             g.pen.mid(label, x + (if here { 184.0 } else { 144.0 }), y + 80.0, 1.5, if mine { GOLD } else if here { INK } else { DIM }, 1.0)
@@ -555,9 +552,9 @@ fn Game.draw_picks(mut g: Game) {
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let s = g.seats[i]
         let (x, y) = place_of(i)
-        g.card(x, y, i == g.player, s.who == .Human, s.look, i)
-        if s.who == .Human {
-            g.pen.mid("P${i + 1}${if i == g.player { " / YOU" } else { "" }}", x + 206.0, y + 86.0, 1.5, INK, 1.0)
+        g.card(x, y, i == g.player, s.who != .Nobody, s.look, i)
+        if s.who != .Nobody {
+            g.pen.mid(if s.who == .Bot { "CPU" } else { "P${i + 1}${if i == g.player { " / YOU" } else { "" }}" }, x + 206.0, y + 86.0, 1.5, INK, 1.0)
             g.pen.mid(if s.locked { "READY" } else { "CHOOSING" }, x + 206.0, y + 132.0, 1.5, if s.locked { 0x7fe39a } else { GOLD }, 1.0)
         } else { g.pen.mid("EMPTY", x + 148.0, y + 86.0, 1.5, DIM, 1.0) }
     }
