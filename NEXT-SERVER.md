@@ -1,11 +1,10 @@
 # The rules on a server, or on every player's computer
 
-**What is there today:** `npm run lan` and `npm run internet` let one guest join. Both browsers run the whole game and
-send each other only their button presses ([web/rollback.js](web/rollback.js), [game/rollback.blood](game/rollback.blood)). Each one guesses what the
-other presses for up to 12 ticks, and plays those ticks again when the real presses arrive.
-
-**What this page is for:** the rules allow eight players, but that connection has room for one guest. This page explains
-the parts that more guests, or a server, would build on.
+The LAN and internet launchers use [one server](tools/lan.mjs) for two players.
+It runs [the game](tools/match.mjs) at 60 ticks per second and sends both inputs
+and a state check to each browser every tick. Browsers predict up to 12 ticks
+and replay confirmed inputs. The rules support eight fighters. The designs
+below explore how to extend the network beyond two seats.
 
 **In one sentence:** the rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. The same start and the same presses

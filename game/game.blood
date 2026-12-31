@@ -442,7 +442,8 @@ fn set_name(set: u64) -> str { match set { 0 => "KEYBOARD LEFT", 1 => "KEYBOARD 
 
 impl playlet.App for Game {
     fn frame(mut app: Game, mut stage: playlet.Stage) {
-        if stage.fresh {
+        let server = stage.input.pad.just_pressed(254)
+        if stage.fresh && !server {
             app.pen.load(mut stage.frame)
             load_sounds(mut stage.frame)
             app.music = -1
@@ -485,7 +486,7 @@ impl playlet.App for Game {
                 app.play.run(elapsed, held)
             }
             shake = app.play.fx.shake
-            for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) }
+            if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
             if app.play.now.phase == .MatchOver && app.play.now.left <= 0 { app.go(.Result) }
         }
@@ -494,6 +495,15 @@ impl playlet.App for Game {
             app.demo.run(elapsed, [0; 8])
             app.demo.fx.noises.clear()
             if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8()) }
+        }
+        if app.online() && advance {
+            let s = app.play.now
+            let state = if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
+            stage.saves.push(("net-state", state))
+        }
+        if server {
+            app.noises.clear()
+            return
         }
         for id in app.noises { stage.frame.play(id, 0.5 * app.settings.effects.to_f32() / 10.0, 0.0, 1.0) }
         app.noises.clear()

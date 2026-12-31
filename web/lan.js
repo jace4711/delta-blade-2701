@@ -1,14 +1,12 @@
 import { watchPads } from "./pads.js";
-import { bits, timeline } from "./rollback.js";
+import { begin, bits, confirm } from "./rollback.js";
 
 export function connect(token, canvas, word, game, host) {
-  const url = "/signal/" + token;
-  const relay = new URLSearchParams(location.search).has("relay");
-  const peer = new RTCPeerConnection({ iceTransportPolicy: relay ? "relay" : "all" });
-  const events = new EventSource(url);
-  const match = timeline(host);
-  let channel, running = false, starting = false;
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+  const url = new URL("/match/" + token, location.href);
+  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+  const socket = new WebSocket(url);
+  const pending = [];
+  let running = false, sent = 0;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
   const proceed = document.querySelector("#proceed");
@@ -28,9 +26,8 @@ export function connect(token, canvas, word, game, host) {
   lobby.showModal();
   word.remove();
 
-  events.addEventListener("invites", ({ data }) => {
-    if (!host) return;
-    const links = JSON.parse(data);
+  function showInvites(links) {
+    if (!host || !links.length) return;
     const field = invite.querySelector("input");
     const copy = invite.querySelector("button");
     field.value = links[0];
@@ -55,7 +52,7 @@ export function connect(token, canvas, word, game, host) {
         notice.textContent = "Copy the selected link using your keyboard.";
       }
     };
-  });
+  }
 
   function ready() {
     other.textContent = "Connected";
@@ -64,37 +61,53 @@ export function connect(token, canvas, word, game, host) {
     if (host) {
       proceed.disabled = false;
       proceed.onclick = () => {
-        if (channel.readyState !== "open") return;
-        starting = proceed.disabled = true;
-        channel.send(JSON.stringify({ seed }));
+        proceed.disabled = true;
+        socket.send("start");
       };
     }
   }
 
-  function begin(number) {
-    running = true;
-    lobby.close();
-    canvas.focus();
-    game.tell(8, 251, 9, 251);
-    if (!host) game.tell(8, 252, 9, 252);
-    bits(game, 160, number);
-    game.frame(0);
-    if (host) watchPads(game.tell);
-    let next = performance.now();
-    function loop(now) {
-      if (!running) return;
-      next = Math.max(next, now - 50);
-      while (next <= now && !match.blocked) {
-        match.tick(game, () => canvas.netInput, data => channel.send(data));
-        next += match.interval;
-      }
-      requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
+  function sample() {
+    if (socket.readyState !== WebSocket.OPEN) return;
+    const input = canvas.netInput;
+    pending.push(input);
+    if (pending.length > 12) pending.shift();
+    socket.send(JSON.stringify([++sent, input]));
   }
 
+  socket.onmessage = ({ data }) => {
+    try {
+      const message = JSON.parse(data);
+      if (message.invites) return showInvites(message.invites);
+      if (message.ready) return ready();
+      if (message.seed) {
+        running = true;
+        lobby.close();
+        canvas.focus();
+        begin(game, message.seed, !host);
+        if (host) watchPads(game.tell);
+        game.frame(0);
+        sample();
+        return;
+      }
+      const [blue, orange, goal, hostSeq, guestSeq, state] = message;
+      const outstanding = sent - (host ? hostSeq : guestSeq);
+      pending.splice(0, Math.max(0, pending.length - outstanding));
+      confirm(game, blue, orange, goal);
+      bits(game, 57, (host ? blue : orange) & 127);
+      for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+      game.frame(1 / 60);
+      if (canvas.netState !== state) throw new Error("Match diverged from server");
+      sample();
+    } catch (error) {
+      console.error(error);
+      stop();
+    }
+  };
+
   function release() {
-    game.tell(12, 8, 250, 9, 250);
+    game.tell(12);
+    if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
   }
   if (!host) {
     const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
@@ -106,15 +119,12 @@ export function connect(token, canvas, word, game, host) {
         game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
       });
     }
-    addEventListener("blur", release);
   }
+  addEventListener("blur", release);
 
   function stop() {
-    if (peer.signalingState === "closed") return;
-    release();
-    events.close();
     running = false;
-    peer.close();
+    socket.close();
     if (!lobby.open) lobby.showModal();
     other.textContent = "Offline";
     other.parentElement.classList.add("waiting");
@@ -124,81 +134,6 @@ export function connect(token, canvas, word, game, host) {
     proceed.onclick = () => location.reload();
   }
 
-  function controls(link) {
-    channel = link;
-    channel.onclose = stop;
-    channel.onopen = ready;
-    if (channel.readyState === "open") ready();
-    channel.onmessage = ({ data }) => {
-      if (typeof data !== "string" || data.length > 100) return stop();
-      try {
-        const packet = JSON.parse(data);
-        if (running) {
-          if (!match.receive(packet)) stop();
-        } else if (!host && Number.isInteger(packet?.seed) && packet.seed > 0 && packet.seed <= 0xffffffff) {
-          channel.send("true");
-          begin(packet.seed);
-        } else if (host && packet === true && starting) {
-          begin(seed);
-        } else stop();
-      } catch (error) {
-        console.error(error);
-        stop();
-      }
-    };
-  }
-
-  if (host) controls(peer.createDataChannel("rollback-v1"));
-  else peer.ondatachannel = ({ channel: link }) => {
-    if (link.label !== "rollback-v1" || channel) return stop();
-    controls(link);
-  };
-
-  addEventListener("pagehide", stop);
-  events.onerror = stop;
-  events.addEventListener("ice", ({ data }) => {
-    try {
-      notice.textContent = "Both players are here. Connecting…";
-      peer.setConfiguration({ iceServers: JSON.parse(data), iceTransportPolicy: relay ? "relay" : "all" });
-    } catch (error) {
-      console.error(error);
-      stop();
-    }
-  });
-  peer.onconnectionstatechange = () => {
-    if (peer.connectionState === "disconnected") release();
-    if (peer.connectionState === "failed") stop();
-  };
-  // Send a complete description so candidates cannot overtake the offer.
-  events.onmessage = async ({ data }) => {
-    try {
-      notice.textContent = "Both players are here. Connecting…";
-      if (data !== "ready") {
-        const description = JSON.parse(data);
-        if (description.type !== (host ? "answer" : "offer")) return stop();
-        await peer.setRemoteDescription(description);
-        if (host) return;
-      } else if (!host) return stop();
-      await peer.setLocalDescription();
-      if (peer.iceGatheringState !== "complete") {
-        await new Promise((resolve) => {
-          peer.onicegatheringstatechange = () => {
-            if (peer.iceGatheringState === "complete") resolve();
-          };
-        });
-      }
-      if (relay && !peer.localDescription.sdp.includes(" typ relay ")) {
-        stop();
-        notice.textContent = "No TURN relay available";
-        return;
-      }
-      const response = await fetch(url, {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(peer.localDescription),
-      });
-      if (!response.ok) stop();
-    } catch (error) {
-      console.error(error);
-      stop();
-    }
-  };
+  socket.onclose = stop;
+  addEventListener("pagehide", () => socket.close());
 }

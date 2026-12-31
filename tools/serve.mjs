@@ -6,11 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
-export function serve(folder, port, address = "127.0.0.1", signal) {
+export function serve(folder, port, address = "127.0.0.1") {
   const base = resolve(folder);
   const server = createServer(async (request, response) => {
     try {
-      if (signal && request.url.startsWith("/signal/")) return await signal(request, response);
       let path = normalize(join(base, decodeURIComponent(new URL(request.url, "http://localhost").pathname)));
       if (path !== base && !path.startsWith(base.endsWith(sep) ? base : base + sep)) throw new Error("outside");
       if ((await stat(path)).isDirectory()) path = join(path, "index.html");
