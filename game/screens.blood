@@ -363,10 +363,12 @@ fn Game.card(mut g: Game, x: f32, y: f32, on: bool, here: bool, look: u8, i: u64
     g.pen.panel(x, y, 296.0, 200.0, if here { color } else { 0x2d3145 }, 1.0)
     g.pen.text("${i + 1}", x + 12.0, y + 10.0, 1.0, DIM, 1.0)
     if here {
-        g.pen.glow(x + 70.0, y + 104.0, 230.0, color, 0.4)
-        g.model(look, g.seats[i].build, x + (if g.seats[i].build >= 2 { 78.0 } else { 70.0 }), y + 36.0, 2.7, 1.0)
-        g.pen.mid(build_name(g.seats[i].build), x + 70.0, y + 178.0, 1.0, INK, 1.0)
-        g.pen.rect(x + 26.0, y + 168.0, 88.0, 3.0, 0x565c70, 1.0)
+        // Tails, scarfs and banners need more room than a hat. The feet stay on the line.
+        let (mid, scale): (f32, f32) = if g.seats[i].build >= 2 { (86.0, 2.35) } else { (70.0, 2.7) }
+        g.pen.glow(x + mid, y + 104.0, 230.0, color, 0.4)
+        g.model(look, g.seats[i].build, x + mid, y + 165.6 - 48.0 * scale, scale, 1.0)
+        g.pen.mid(build_name(g.seats[i].build), x + mid, y + 178.0, 1.0, INK, 1.0)
+        g.pen.rect(x + mid - 44.0, y + 168.0, 88.0, 3.0, 0x565c70, 1.0)
         g.pen.badge(look, x + 206.0 - wide(look_name(look), 1.5) / 2.0 - 18.0, y + 44.0, 20.0, 1.0)
         g.pen.bold(look_name(look), x + 206.0 - wide(look_name(look), 1.5) / 2.0 + 2.0, y + 32.0, 1.5, color, 1.0)
     }
