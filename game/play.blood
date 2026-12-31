@@ -13,9 +13,7 @@ pub struct Play {
     pub fx: Fx
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
-    /// How much of a step has passed. It stays just below one on a screen with 60 pictures a second, so
-    /// that every picture shows the newest step.
-    rest: f32 = 0.99
+    rest: f64 = 0.0
     count: i32 = -1
     count_age: f32 = 99.0
     time: f32 = 0.0
@@ -59,18 +57,18 @@ fn Play.watch(mut m: Play, dt: f32) {
 }
 
 /// Goes on for `dt` seconds. `press` is what the players do now.
-fn Play.run(mut m: Play, dt: f32, press: [u8; 8]) {
+fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
     for i in 0..delta_blade_2701.sim.PLAYERS { m.held[i] = m.held[i] | press[i] }
-    let steps = dt * 60.0
-    // Screens never have exactly 60 pictures a second. Close enough counts, or a step would be left out now and then.
-    m.rest += if (steps - 1.0).abs() < 0.08 { 1.0 } else { steps.min(4.0) }
-    while m.rest >= 1.0 {
+    m.rest += dt * 60.0
+    // Allow for floating-point error when several frames add up to one tick.
+    let due = 1.0 - 0.000000001
+    while m.rest >= due {
         m.rest -= 1.0
         m.tick(m.held)
-        m.held = press
+        m.held = if m.rest >= due { press } else { [0; 8] }
     }
-    m.time += dt
-    m.watch(dt)
+    m.time += dt.to_f32()
+    m.watch(dt.to_f32())
 }
 
 fn Play.tick(mut m: Play, press: [u8; 8]) {
@@ -102,7 +100,7 @@ fn between(a: i32, b: i32, part: f32) -> f32 {
 
 fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     let n = m.now
-    let part = if n.freeze > 0 { 1.0 } else { m.rest.clamp(0.0, 1.0) }
+    let part = if n.freeze > 0 { 1.0 } else { m.rest.to_f32().clamp(0.0, 1.0) }
     let moving = n.phase == .Fight || n.phase == .RoundOver
     p.flat()
     backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part, m.eye_x - world(n.arena).0 / 2.0)
@@ -250,4 +248,20 @@ fn Play.words(m: Play, mut p: Pen) {
             for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) }
         }
     }
+}
+
+test "one second advances sixty ticks across display rates" {
+    for hz in [56u64, 60, 64, 120] {
+        let m = demo_play(5, 0)
+        for _ in 0..hz { m.run(1.0 / hz.to_f64(), [0; 8]) }
+        assert m.now.tick == 60
+    }
+}
+
+test "a short press is buffered only until the next tick" {
+    let m = demo_play(5, 0)
+    m.run(1.0 / 120.0, [1, 0, 0, 0, 0, 0, 0, 0])
+    assert m.held[0] == 1
+    m.run(1.0 / 120.0, [0; 8])
+    assert m.held[0] == 0
 }

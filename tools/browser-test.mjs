@@ -2,36 +2,32 @@
 // against three bots, a gamepad, and saved settings. Pictures of it all land in build/pictures.
 //   npm run test:browser            in Chrome and Edge, if they are there
 //   npm run test:browser -- edge    in one of them
-import { createReadStream, existsSync, mkdirSync } from "node:fs";
-import { createServer } from "node:http";
-import { extname, join } from "node:path";
+//   npm run test:browser -- chrome --match    one duel without benchmarks
+import { parseArgs } from "node:util";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { serve } from "./serve.mjs";
 import { find, open } from "./drive.mjs";
 import { root } from "./common.mjs";
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm", ".svg": "image/svg+xml" };
+const { values, positionals: asked } = parseArgs({ options: { match: { type: "boolean" } }, allowPositionals: true });
 const folder = join(root, "build/web"), pictures = join(root, "build/pictures");
 mkdirSync(pictures, { recursive: true });
-const server = createServer((ask, reply) => {
-  const file = join(folder, ask.url.split("?")[0] === "/" ? "index.html" : ask.url.split("?")[0]);
-  if (!existsSync(file)) { reply.writeHead(404).end(); return; }
-  reply.writeHead(200, { "content-type": TYPES[extname(file)] ?? "text/plain" });
-  createReadStream(file).pipe(reply);
-});
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const server = await serve(folder, 0);
 const url = `http://127.0.0.1:${server.address().port}/?keep&chance=`;
 
 let bad = 0;
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) bad++; };
 
 async function test(name) {
-  const page = await open(name);
+  const page = await open(name, values.match ? { width: 640, height: 360 } : undefined);
   console.log(`${name}: ${page.version}`);
   const shot = (what) => page.shot(join(pictures, `${name}-${what}.png`));
   const frames = (n = 1) => page.run(`for (let i = 0; i < ${n}; i++) game.frame(1 / 60)`);
   const tap = async (...codes) => { for (const c of codes) { await page.key(c, true); await frames(); await page.key(c, false); await frames(2); } };
   const start = async (chance) => { await page.goto(url + chance); await page.run("game.pause(true)"); await frames(5); };
   // The colour of a place in the picture, which says what screen this is.
-  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(${x} * s, c.height - 1 - ${y} * s, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
+  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(Math.floor(${x} * s), c.height - 1 - Math.floor(${y} * s), 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
   // The picture gets darker towards its corners, as `game/pen.blood` does it.
   const near = async (x, y, want) => {
     const got = await color(x, y), dark = 0.975 * (1 - 0.5 * ((x / 1280 - 0.5) ** 2 + (y / 720 - 0.5) ** 2));
@@ -40,6 +36,18 @@ async function test(name) {
   const EDGE = "8a2444";
   const result = async () => (await near(900, 125, EDGE)) && (await near(900, 392, EDGE));
   const paused = async () => (await near(640, 171, EDGE)) && (await near(640, 548, EDGE));
+
+  await start(values.match ? 31 : 11);
+  await tap("Space"); await frames(60); await shot("duel-countdown");
+  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, "duel");
+  check(await result(), "Space starts a duel against a bot that runs to completion");
+  await shot("duel-result");
+
+  if (values.match) {
+    check(page.errors.length === 0, `no browser errors ${page.errors.join(" | ")}`);
+    await page.close();
+    return;
+  }
 
   // Every screen.
   await start(7);
@@ -136,9 +144,11 @@ async function match(page, frames, result, people, shot, name) {
   for (const code of [...down]) await set(code, false);
 }
 
-const asked = process.argv.slice(2);
-for (const name of asked.length ? asked : ["chrome", "edge"]) {
-  if (find(name)) await test(name); else console.log(`${name}: not on this computer, so not tested`);
+const browsers = asked.length ? asked : ["chrome", "edge"].filter(find);
+if (!browsers.length) throw new Error("Chrome or Edge is required");
+for (const name of browsers) {
+  if (!find(name)) throw new Error(`Browser unavailable: ${name}`);
+  await test(name);
 }
 server.close();
 console.log(bad ? `${bad} checks failed` : "Everything works. Pictures: build/pictures");

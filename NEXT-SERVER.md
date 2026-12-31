@@ -1,6 +1,14 @@
-# Playing over the internet, later
+# The rules on a server, or on every player's computer
 
-Nothing here is built yet. This explains what is already in place, so that a server can use the rules as they are.
+**What is there today:** `npm run lan` and `npm run internet` let one guest join. The host's browser plays the whole
+game and sends it as video, and the guest sends key presses, which become the right half of the host's keyboard.
+
+**What this page is for:** the rules allow eight players, but that way has room for one guest. For more guests there are two ways:
+
+- *Keep the video.* Give each guest a seat and an input device of their own instead of the keys of the right keyboard. The devices
+  are in [game/settings.blood](game/settings.blood) (`DEVICES`, `button`). The host sends one video to each guest, so its upload has to carry all of them.
+- *Send only button presses.* Everyone runs the same rules and gets eight bytes for each tick. That needs very little of
+  any connection and the picture stays sharp, but it is more work. The rest of this page explains what is in place for it.
 
 **In one sentence:** the rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. The same start and the same presses
@@ -67,6 +75,10 @@ which do both the writing and the reading. If you change a field, raise `VERSION
 
 Server and clients need the same version of `sim`: another number in the tuning file is another game. Bots run on the
 server, from the package `bots`, which only needs `sim`.
+
+The order of the presses is all that has to be the same everywhere. So it is enough if one computer, for example the
+host's, collects them and tells everyone which eight bytes belong to each tick; the states are only needed for whoever
+joins late or lost track.
 
 In the game itself, the only place that calls `step` is `Play.tick` in [game/play.blood](game/play.blood). That is where a
 client would be connected.

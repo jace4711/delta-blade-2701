@@ -1,6 +1,6 @@
 # Delta Blade 2701
 
-A sword fight for two to four robots on one screen. One hit destroys a robot, the last one standing wins
+A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. One hit destroys a robot, the last one standing wins
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 
@@ -35,6 +35,11 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
+Space or Start on the title begins a fight against one bot at once.
+
+Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
+Chrome and Edge allow. The other places are for bots. The small arenas are for up to four robots. With five or more,
+only the three big ones can be chosen, and the camera follows the fight.
 
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
@@ -51,8 +56,52 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 - **Attack while unarmed** throws a shuriken. You have three, and they come back slowly.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 
-All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or four people, use gamepads:
+All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
+
+## Two computers on a trusted LAN
+
+After building, run `npm run lan` on the host. Open the host link there.
+Share only the guest link for the network both computers use. Keep the host
+tab visible. Both browsers need WebRTC and the guest needs a keyboard.
+
+1. The host presses Enter on Play.
+2. The guest presses K to replace the bot.
+3. The host presses Enter to choose an arena, then Enter to fight.
+
+With default bindings the host uses WASD and F/G, the guest uses the arrows
+and K/L. The guest sees live video. Audio plays on the host only.
+If disconnected, reload both links to start over.
+
+The launcher serves the build on all IPv4 interfaces and exchanges connection
+details over HTTP. Keep it off public networks. Anyone with the guest URL can
+take the guest seat when free. Stop with Ctrl+C. Restart to rotate both links.
+
+## Invite a friend over the internet
+
+Build first. Use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
+with a DNS route to your hostname. Run on the computer with the tunnel credentials.
+
+    GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
+
+Open the private host link locally and send the full HTTPS guest link, including
+the fragment, to one friend. Use the same controls as LAN play. Keep the server
+running and the host tab visible. Ctrl+C stops hosting. Restarting generates new
+links. Anyone with the guest link can watch and control Player 2 when free.
+
+The tunnel carries the page and signaling. Video and controls use direct WebRTC
+where possible. For networks that block direct connections, create a
+[Cloudflare TURN key](https://developers.cloudflare.com/realtime/turn/generate-credentials/)
+with `npx cf realtime turn keys create --name delta-blade`. Store the two values
+outside the repo in `~/.cloudflared/delta-blade.env` with permissions 600.
+
+    TURN_KEY_ID=<uid>
+    TURN_KEY_API_TOKEN=<secret>
+
+The server reads the file each time a pair connects. Environment variables take
+precedence. Only temporary credentials valid for one hour reach the browsers.
+If credentials are missing or the API fails, the server logs a warning and tries
+direct play. To test TURN alone, insert `?relay` before the # in both links.
 
 ## Change how it feels
 
@@ -68,7 +117,7 @@ The arenas are lists of boxes in [sim/arenas.blood](sim/arenas.blood). The name 
 npm test
 ```
 
-runs the tests of the rules, the controls and the settings.
+runs the tests of the rules, the controls, the settings and the connection between two computers.
 
 ```powershell
 npm run matches
@@ -90,11 +139,11 @@ plays whole matches in Chrome and Edge, and saves pictures of all screens in `bu
 | `sim`      | The rules, and nothing else. They know nothing about drawing, sound, keys or browsers. |
 | `bots`     | Bots. They press the same buttons as people, and see everything a moment late. |
 | `game`     | Screens, drawing, sound, music and settings. |
-| `web`      | The page, and what only a browser can do, such as gamepads. |
+| `web`      | The page, and what only a browser can do, such as gamepads and the connection to a guest (`lan.js`). |
 | `headless` | Matches without a screen. |
 | `tools`    | The scripts behind the commands above. |
 
-[NEXT-SERVER.md](NEXT-SERVER.md) explains how to run the rules on a server for play over the internet.
+[NEXT-SERVER.md](NEXT-SERVER.md) explains how the rules could run on a server, for more than one guest.
 [CREDITS.md](CREDITS.md) lists what others have made.
 
 ## Versions

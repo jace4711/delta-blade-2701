@@ -95,7 +95,7 @@ fn Game.draw_title(mut g: Game) {
     }
     g.pen.mid("ONE HIT. LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
     g.lines(["PLAY", "HOW TO PLAY", "SETTINGS"], 396.0, 54.0)
-    g.foot("ARROWS OR WASD TO CHOOSE     ENTER OR SPACE TO GO ON     GAMEPAD: STICK AND A")
+    g.foot("SPACE / START: VS CPU     ENTER / A: SET UP     ARROWS / STICK: CHOOSE")
 }
 
 /// A robot that stands and moves a little.

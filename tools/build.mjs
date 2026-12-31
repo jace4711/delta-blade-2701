@@ -20,5 +20,5 @@ cpSync(host, join(out, "playlet.js"));
 
 const safe = title().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{TITLE}}", safe));
-for (const file of ["main.js", "pads.js", "icon.svg"]) cpSync(join(root, "web", file), join(out, file));
+for (const file of ["main.js", "pads.js", "lan.js", "icon.svg"]) cpSync(join(root, "web", file), join(out, file));
 console.log(`Built: build/web (${Math.round(statSync(join(out, "game.wasm")).size / 1000)} KB of game code)`);

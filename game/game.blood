@@ -111,26 +111,21 @@ fn Game.open(mut g: Game, to: Screen) {
 // ---- Seats ----
 
 fn Game.seat_of(g: Game, device: u8) -> Option<u64> {
-    for i in 0..delta_blade_2701.sim.PLAYERS { if g.seats[i].who == .Human && g.seats[i].device == device { return .Some(i) } }
-    .None
+    std.slice.find_index(g.seats) { s => s.who == .Human && s.device == device }
 }
 fn Game.taken_seats(g: Game) -> u64 {
-    let n: u64 = 0
-    for s in g.seats { if s.who != .Nobody { n += 1 } }
-    n
+    std.slice.to_vec(g.seats).filter({ s => s.who != .Nobody }).len()
 }
 /// Sits down on the first empty seat, or takes one from a bot.
 fn Game.sit(mut g: Game, device: u8) -> bool {
     if g.spare { g.seats[1].who = .Nobody }
     g.spare = false
     for want in [Who.Nobody, Who.Bot] {
-        for i in 0..delta_blade_2701.sim.PLAYERS {
-            if g.seats[i].who == want {
-                g.seats[i].who = .Human
-                g.seats[i].device = device
-                g.seat = i
-                return true
-            }
+        if std.slice.find_index(g.seats, { s => s.who == want }) is .Some(i) {
+            g.seats[i].who = .Human
+            g.seats[i].device = device
+            g.seat = i
+            return true
         }
     }
     false
@@ -139,7 +134,7 @@ fn Game.sit(mut g: Game, device: u8) -> bool {
 /// The next colour. Whoever has it gets the old one, so two robots never look the same.
 fn Game.recolor(mut g: Game, i: u64, by: u8) {
     let (old, new) = (g.seats[i].look, (g.seats[i].look + by) % LOOKS)
-    for k in 0..delta_blade_2701.sim.PLAYERS { if g.seats[k].look == new { g.seats[k].look = old } }
+    if std.slice.find_index(g.seats, { s => s.look == new }) is .Some(k) { g.seats[k].look = old }
     g.seats[i].look = new
 }
 
@@ -174,8 +169,11 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 g.say(OK_SOUND)
                 match g.line {
                     0 => {
-                        g.go(.Join)
-                        if g.taken_seats() == 0 {
+                        let quick = n.start || stage.input.hit(playlet.key.SPACE)
+                        if quick {
+                            for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].who = .Nobody }
+                        }
+                        if quick || std.slice.all(g.seats, { s => s.who == .Nobody }) {
                             // Whoever pressed the button has the first seat, and a bot is ready to play.
                             let d: u8 = 0
                             for i in 2..DEVICES { if button(stage.input, i, 0, true) || button(stage.input, i, 9, true) { d = i } }
@@ -183,6 +181,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                             g.seats[1].who = .Bot
                             g.spare = true
                         }
+                        if quick { g.begin() } else { g.go(.Join) }
                     }
                     1 => g.open(.Help),
                     _ => g.open(.Options),
@@ -263,7 +262,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     let start = input.keys.just_pressed(playlet.key.ENTER) || input.keys.just_pressed(playlet.key.PAD_ENTER) || n.start
     let back = input.keys.just_pressed(playlet.key.ESCAPE)
     for d in 0..DEVICES {
-        let set = g.settings.binds[(if d < 2 { d } else { 2 }).to_u64()]
+        let set = g.settings.binds[std.num.min(d, 2).to_u64()]
         let attack = button(input, d, set[SLOT_ATTACK], true)
         let throw = button(input, d, set[SLOT_THROW], true)
         let a = d >= 2 && button(input, d, 0, true)
@@ -431,7 +430,8 @@ impl playlet.App for Game {
             app.luck = playlet.Rng.new(stage.chance)
             app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8())
         }
-        let dt = stage.dt.to_f32().min(0.1)
+        let elapsed = stage.dt.min(0.1)
+        let dt = elapsed.to_f32()
         app.time += dt
         app.age += dt
         app.press(mut stage)
@@ -440,7 +440,7 @@ impl playlet.App for Game {
         if app.screen == .Fight {
             let held: [u8; 8] = [0; 8]
             for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
-            app.play.run(dt, held)
+            app.play.run(elapsed, held)
             shake = app.play.fx.shake
             for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) }
             app.play.fx.noises.clear()
@@ -448,7 +448,7 @@ impl playlet.App for Game {
         }
         let calm = app.screen != .Fight && !app.live
         if calm {
-            app.demo.run(dt, [0; 8])
+            app.demo.run(elapsed, [0; 8])
             app.demo.fx.noises.clear()
             if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8()) }
         }

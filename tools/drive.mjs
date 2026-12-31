@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const PLACES = {
-  chrome: ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"],
+  chrome: [process.env.CHROME_PATH, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"],
   edge: ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"],
 };
 export const find = (name) => PLACES[name].find(existsSync);
@@ -47,7 +47,8 @@ export async function open(name, { width = 1280, height = 720 } = {}) {
     return r.result.value;
   };
   const key = (code, down) => {
-    const [k, n] = KEYS[code] ?? [code.replace("Key", "").toLowerCase(), code.replace("Key", "").charCodeAt(0)];
+    const letter = code.replace(/^Key/, "");
+    const [k, n] = KEYS[code] ?? [letter.toLowerCase(), letter.charCodeAt(0)];
     return send("Input.dispatchKeyEvent", { type: down ? "rawKeyDown" : "keyUp", key: k, code, windowsVirtualKeyCode: n });
   };
   return {
