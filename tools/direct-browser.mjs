@@ -172,5 +172,6 @@ test("direct guests join by six-digit code automatically and receive confirmed f
     assert.equal(await page.run('document.querySelector("#lobby").open'), false);
   }
   await guest.run('dispatchEvent(new Event("pagehide"))');
-  await wait(host, 'document.querySelector("#lobby.offline")?.open');
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 240');
+  assert.equal(await host.run('document.querySelector("#lobby").open'), false);
 });

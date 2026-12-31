@@ -42,9 +42,10 @@ export async function room(host, guest, invites, address, port) {
           if (!next.privateLink) next.ws.send(JSON.stringify({ invites }));
         }
         if (!step) return lobby();
+        if (seat.id !== 0) return;
         clock?.();
         step = null;
-        for (const partner of peers.values()) partner.ws.close(1000, "Player left");
+        for (const partner of peers.values()) partner.ws.close(1000, "Host left");
         peers.clear();
       });
       ws.on("message", (data, binary) => {

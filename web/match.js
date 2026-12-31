@@ -121,11 +121,11 @@ export function lobbyPick(peers, seat, command, started) {
 
 export function run(step, peers, broadcast, fail) {
   let clock, goal = peers.get(0).goal;
-  const players = seats.map(i => peers.get(i));
   let next = performance.now();
   function tick() {
     try {
-      const masks = players.map(p => p?.mask ?? p?.held ?? 0);
+      const players = seats.map(i => peers.get(i));
+      const masks = players.map(p => p?.mask ?? p?.held ?? null);
       const state = step(masks, goal);
       broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
     } catch (error) {

@@ -26,7 +26,8 @@ export function controls(game, masks) {
   bits(game, 33, masks[0]);
   if (masks.some(mask => mask & 128)) bits(game, 56, 1);
   for (const [i, mask] of masks.entries()) {
-    if (i) bits(game, 352 + 8 * i, mask & 127);
+    // Only the server can mark an absent guest. A player's bit 7 still means pause.
+    if (i) bits(game, 352 + 8 * i, mask === null ? 128 : mask & 127);
   }
 }
 

@@ -133,9 +133,13 @@ test("the server advances both clients without input and separates movement", { 
   do { moved = await frame(); } while (moved[2] === before[2]);
   assert.equal(moved[1], before[1]);
   assert.ok(moved[2] < before[2]);
-  const closed = once(blue, "close");
+  const closed = once(orange, "close");
   orange.close();
   await closed;
+  let tick;
+  do { tick = await blue.read(); } while (tick[0][1] !== null);
+  assert.ok(Number(tick[3].split(",")[0]) > moved[0]);
+  assert.equal(tick[2][1], 0);
 });
 
 test("the first invite hosts and the oldest remaining player inherits start controls", { timeout: 5000 }, async t => {
@@ -218,6 +222,25 @@ test("one link fills seven independent guest seats and rejects overflow and late
   clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
   do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
   assert.deepEqual(tick[0], inputs);
+  clients.splice(3, 1)[0].close();
+  do { tick = await frame(); } while (tick[0][3] !== null);
+  assert.equal(tick[0][7], 64);
+  const closed = once(clients[1], "close");
+  blue.close();
+  assert.equal((await closed)[1].toString(), "Host left");
+});
+
+test("a CPU takes over a departing guest mid-fight and can win", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const step = match(module, 1, [0, 1], [0, 1]);
+  const masks = Array(8).fill(0);
+  step([4096, 0, 0, 0, 0, 0, 0, 0], 1);
+  for (let i = 0; i < 180; i++) step(masks, 0);
+  masks[1] = null;
+  for (let i = 0; i < 1600; i++) {
+    if (step(masks, 0).split(",")[3] === "1") return;
+  }
+  assert.fail("the replacement CPU did not win against an idle host");
 });
 
 test("a CPU win returns only Quick Play to the public lobby", async () => {

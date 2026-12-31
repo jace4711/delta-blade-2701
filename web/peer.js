@@ -78,7 +78,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         if (!closed) socket.onmessage({ data });
       });
     } else if (!seat.channel.open || seat.channel.dataChannel.bufferedAmount > 65536) {
-      fail();
+      seat.channel.close();
     } else seat.channel.send(data);
   }
 
@@ -128,16 +128,14 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function receive(seat, data) {
     if (lobbyPick(peers, seat, data, step)) return step ? undefined : roster();
     // A reliable recovery batch can still arrive after Quick Play returned to the lobby.
-    if (seat !== local && (step || seat.round)) {
-      if (acceptGuestInputs(seat, data)) return;
-      if (!step) return seat.channel.close();
-      return fail("Invalid player input.");
+    if (seat !== local) {
+      if ((step || seat.round) && acceptGuestInputs(seat, data)) return;
+      return seat.channel.close();
     }
     if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
-      if (!step && seat !== local) return seat.channel.close();
       return fail("Invalid player input.");
     }
-    if (step && seat === local && seat.seq === 1) cancel = run(step, peers, broadcast, fail);
+    if (seat.seq === 1) cancel = run(step, peers, broadcast, fail);
   }
 
   function admit(channel) {
@@ -156,13 +154,12 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const inputs = inputChannel(channel);
     if (inputs) inputs.onmessage = ({ data }) => {
       if (peers.get(id) !== seat || closed || !step) return;
-      if (!acceptGuestInputs(seat, data, true)) fail("Invalid player input.");
+      if (!acceptGuestInputs(seat, data, true)) channel.close();
     };
     (step ? waiting : peers).set(id, seat);
     channel.on("close", () => {
       if (closed || waiting.delete(id) || !peers.delete(id)) return;
-      if (step) return fail();
-      roster();
+      if (!step) roster();
     });
     channel.on("data", data => {
       if (peers.get(id) === seat) receive(seat, data);

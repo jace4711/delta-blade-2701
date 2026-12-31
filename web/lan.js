@@ -250,7 +250,7 @@ export function connect(token, canvas, word, game, direct) {
     if (!Array.isArray(message) || message.length !== 4) return false;
     const [masks, goal, sequences, state] = message;
     return Array.isArray(masks) && masks.length === 8 &&
-      masks.every((n, i) => uint(n) && n < (i ? 256 : 2 ** 26)) &&
+      masks.every((n, i) => n === null ? i > 0 && i !== id : uint(n) && n < (i ? 256 : 2 ** 26)) &&
       uint(goal) && goal <= 9 && Array.isArray(sequences) && sequences.length === 8 &&
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
   }

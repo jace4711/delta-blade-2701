@@ -358,6 +358,13 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
     if g.online() {
+        for i in 1..delta_blade_2701.sim.PLAYERS {
+            if g.seats[i].who == .Human && stage.input.pad.just_pressed(359 + 8 * i.to_u16()) {
+                g.seats[i].who = .Bot
+                g.seats[i].locked = true
+                g.play.bots[i] = true
+            }
+        }
         let target = packet(stage.input, 49, 6)
         if target != 0 {
             let i = target % 8
@@ -466,7 +473,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 g.say(OK_SOUND)
                 g.begin()
             } else if n.back {
-                for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = false }
+                for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = g.online() && g.seats[i].who == .Bot }
                 g.previous = confirmed_inputs(stage.input)
                 g.live = false
                 g.say(NO_SOUND)
