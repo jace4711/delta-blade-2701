@@ -89,6 +89,8 @@ pub struct Robot {
     /// The buttons of the last tick, and those pressed while everything stood still.
     pub before: u8 = 0
     pub queued: u8 = 0
+    /// Ticks until it comes back, in a match in which robots do.
+    pub wait: i32 = 0
     pub wins: i32 = 0
     pub kills: i32 = 0
 }
@@ -201,6 +203,10 @@ pub struct State {
     pub arena: u8 = 0
     /// Every round is in another arena: 0 never, 1 a small one, 2 a big one, 3 any.
     pub rotate: u8 = 0
+    /// The robots of the second team, one bit for each slot. Without teams it is 0.
+    pub second: u8 = 0
+    /// Robots come back, there is only one round, and kills win it.
+    pub respawn: bool = false
     pub rng: u64 = 0
     pub robots: [Robot; 8]
     pub swords: [Sword; 8]
@@ -216,6 +222,9 @@ pub struct Setup {
     /// Which of the eight slots someone plays in.
     pub here: [bool; 8]
     pub goal: i32 = 5
+    /// As in [[State]]. It counts only if there is somebody in both teams.
+    pub second: u8 = 0
+    pub respawn: bool = false
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1
 }

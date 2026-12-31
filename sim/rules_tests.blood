@@ -879,7 +879,7 @@ test "a step leaves the state that it was given alone" {
 
 test "a saved match has the size that openwiki/server.md says" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false] })
-    assert s.to_bytes().len() == 2576
+    assert s.to_bytes().len() == 2610
 }
 
 test "a match can go to another arena of the chosen size every round" {
@@ -924,4 +924,44 @@ priv fn same_twice_big() -> bool {
         if t % 20 == 0 && a.checksum() != b.checksum() { return false }
     }
     a.checksum() == b.checksum()
+}
+
+test "a team cannot hurt itself, and wins together when the other one is gone" {
+    let s = begin(Setup { here: [true, true, true, false, false, false, false, false], second: 4, seed: 7 })
+    s.phase = .Fight
+    for i in 0..3u64 { s.robots[i].guard = 0 }
+    put(mut s, 0, 230, FLOOR, 1)
+    put(mut s, 1, 250, FLOOR, -1)
+    put(mut s, 2, 500, FLOOR, -1)
+    for i in 0..60u64 { s = step(s, [if i % 40 == 1 { ATTACK } else { 0 }, 0, 0, 0, 0, 0, 0, 0]).state }
+    assert s.robots[1].health == tune.HEALTH && s.robots[1].alive
+    s.robots[1].alive = false
+    s = step(s, [0; 8]).state
+    assert s.phase == .Fight
+    s.robots[2].alive = false
+    s = step(s, [0; 8]).state
+    assert s.phase == .RoundOver && s.winner == 0
+    assert s.robots[0].wins == 1 && s.robots[1].wins == 1 && s.robots[2].wins == 0
+}
+
+test "in a deathmatch robots come back with a sword until a team has enough kills" {
+    let s = begin(Setup { here: [true, true, true, false, false, false, false, false], second: 4, respawn: true, goal: 1, seed: 7 })
+    s.phase = .Fight
+    for round in 1..=4i32 {
+        for i in 0..3u64 { s.robots[i].guard = 0 }
+        put(mut s, 0, 230, FLOOR, 1)
+        put(mut s, 1, 60, FLOOR, 1)
+        put(mut s, 2, 250, FLOOR, -1)
+        weaken(mut s, 2)
+        for i in 0..30u64 { s = step(s, [if i == 1 { ATTACK } else { 0 }, 0, 0, 0, 0, 0, 0, 0]).state }
+        assert !s.robots[2].alive && s.robots[0].kills == round && s.score(1) == round
+        if round == 4 { break }
+        assert s.phase == .Fight
+        for _ in 0..110u64 { s = step(s, [0; 8]).state }
+        assert s.robots[2].alive && s.robots[2].armed && s.robots[2].health == tune.HEALTH
+        let held: i32 = 0
+        for w in s.swords { if w.mode == .Held { held += 1 } }
+        assert held == 3
+    }
+    assert s.phase == .RoundOver && s.winner == 0 && s.robots[1].wins == 1
 }

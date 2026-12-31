@@ -59,6 +59,26 @@ test("private hosts can fill empty seats with CPUs", async t => {
   for (const page of [host, guest]) {
     await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
   }
+  // The host chooses a team deathmatch: both people against the bots.
+  for (const key of ["KeyT", "KeyT", "KeyT", "Enter"]) {
+    await host.key(key, true);
+    await host.key(key, false);
+    await new Promise(done => setTimeout(done, 250));
+    if (key === "KeyT") await guest.shot("build/online-teams.png");
+  }
+  const seen = `(async () => { const seen = {};
+    for (let i = 0; i < 300; i++) {
+      const [tick, sum] = document.querySelector("canvas").netState.split(",");
+      seen[tick] = sum;
+      await new Promise(done => setTimeout(done, 15));
+    }
+    return seen; })()`;
+  for (const page of [host, guest]) await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 200');
+  const [ours, theirs] = await Promise.all([host.run(seen), guest.run(seen)]);
+  const both = Object.keys(ours).filter(tick => tick in theirs);
+  assert.ok(both.length > 30, "ticks in common: " + both.length);
+  for (const tick of both) assert.equal(ours[tick], theirs[tick], "tick " + tick);
+  await guest.shot("build/online-deathmatch.png");
 });
 
 test("Quick Play pairs strangers without exposing private invites", async t => {

@@ -5,7 +5,7 @@
 namespace delta_blade_2701.sim
 
 /// Changes whenever the layout does. Bytes with another version are refused.
-pub const VERSION: u8 = 6
+pub const VERSION: u8 = 7
 
 pub struct BadBytes {}
 
@@ -102,6 +102,7 @@ fn Robot.pass(mut r: Robot, mut t: Tape) {
     t.i32(mut r.want_throw)
     t.u8(mut r.before)
     t.u8(mut r.queued)
+    t.i32(mut r.wait)
     t.i32(mut r.wins)
     t.i32(mut r.kills)
 }
@@ -139,6 +140,8 @@ fn State.pass(mut s: State, mut t: Tape) {
     t.i32(mut s.goal)
     t.u8(mut s.arena)
     t.u8(mut s.rotate)
+    t.u8(mut s.second)
+    t.bool(mut s.respawn)
     t.u64(mut s.rng)
     for i in 0..PLAYERS { s.robots[i].pass(mut t) }
     for i in 0..PLAYERS { s.swords[i].pass(mut t) }

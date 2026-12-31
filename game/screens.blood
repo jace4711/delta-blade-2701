@@ -47,6 +47,7 @@ const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
 const SEATS_LAYOUT: Rows = Rows { top: 100.0, step: 214.0, height: 200.0 }
 /// The choices for a new arena every round, below the arenas.
 const ROTATE_LAYOUT: Rows = Rows { top: 640.0, step: 60.0, height: 34.0 }
+const TEAM_LAYOUT: Rows = Rows { top: 552.0, step: 42.0, height: 36.0 }
 const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
 
 fn Rows.at(rows: Rows, i: u64) -> f32 { rows.top + i.to_f32() * rows.step }
@@ -58,6 +59,15 @@ fn Rows.hit(rows: Rows, y: f32, count: u64) -> Option<u64> {
         return .Some((offset / step).floor().to_u64())
     }
     .None
+}
+
+/// T or the left shoulder button changes how the match is played, while the arena is chosen.
+fn Game.mode_key(g: Game, input: playlet.Input, mut n: Nav) {
+    if g.screen != .Arenas { return }
+    if input.keys.just_pressed(playlet.key.T) || std.slice.any(PADS, { d => button(input, d, 4, true) }) {
+        n.target = MENU_MODE
+        n.ok = true
+    }
 }
 
 fn Game.can_pick(g: Game, arena: u8) -> bool {
@@ -111,7 +121,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
         },
         .Arenas => {
             if g.online() {
-                if click && x >= 320.0 && x < 960.0 && y >= 80.0 && y < 116.0 {
+                if click && x >= 320.0 && x < 960.0 && y >= 357.0 && y < 386.0 {
                     n.pick = delta_blade_2701.sim.ATTACK
                     return
                 }
@@ -121,6 +131,13 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                     n.back = true
                     return
                 }
+            }
+            if y >= 80.0 && y < 118.0 {
+                if !click { return }
+                let who = TEAM_LAYOUT.hit(x, 8)
+                if x >= 236.0 && x < 536.0 { n.target = MENU_MODE } else if who is .Some(i) { n.target = i } else { return }
+                n.ok = n.target != 0
+                return
             }
             let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
             let arena: u8 = 0
@@ -340,11 +357,35 @@ fn Game.draw_join(mut g: Game) {
 fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
     g.tiles(g.arena, g.taken_seats().to_i32())
+    g.team_row()
     if g.online() {
         let fighter = if g.seats[g.player].oni { "ONI" } else { "RONIN" }
-        g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 88.0, 1.5, INK, 1.0)
+        g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
-    } else { g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK") }
+    } else { g.foot("ARROWS TO CHOOSE     T / LB: MODE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK") }
+}
+
+fn mode_name(mode: u8) -> str { match mode { 0 => "LAST ONE STANDING", 1 => "TEAMS", 2 => "DEATHMATCH", _ => "TEAM DEATHMATCH" } }
+
+/// How the match is played, and who is in which team.
+fn Game.team_row(mut g: Game) {
+    g.pen.rect(236.0, 82.0, 300.0, 34.0, 0x7a1430, 1.0)
+    g.pen.mid(mode_name(g.mode), 386.0, 87.0, 1.5, 0xffffff, 1.0)
+    if g.mode % 2 == 0 {
+        let what = if g.mode == 0 { "CLICK TO PLAY IN TEAMS" } else { "ROBOTS COME BACK. FIRST TO ${g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND} KILLS WINS" }
+        g.pen.text(what, 552.0, 92.0, 1.0, DIM, 1.0)
+        return
+    }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who == .Nobody { continue }
+        let x = TEAM_LAYOUT.at(i)
+        g.pen.rect(x, 82.0, 36.0, 34.0, team_color(g.second, i), 1.0)
+        g.pen.rect(x + 3.0, 85.0, 30.0, 25.0, 0x0d0f18, 1.0)
+        g.pen.badge(g.seats[i].look, x + 18.0, 97.0, 18.0, 1.0)
+    }
+    g.pen.text("TEAM 1", 896.0, 84.0, 1.0, TEAM_ONE, 1.0)
+    g.pen.text("TEAM 2", 966.0, 84.0, 1.0, TEAM_TWO, 1.0)
+    g.pen.text("CLICK ONE TO SWITCH TEAM", 896.0, 102.0, 1.0, DIM, 1.0)
 }
 
 /// All arenas in two rows. The row that suits this many robots shines, but any arena can be chosen.
@@ -379,7 +420,7 @@ fn Game.draw_result(mut g: Game) {
     let n = g.play.now
     let w = std.num.max(n.winner, 0).to_u64()
     let color = look_color(g.play.looks[w])
-    g.pen.mid("${g.play.name(w)} WINS!", WIDE / 2.0, 34.0, 5.0, color, 1.0)
+    g.pen.mid("${g.play.side_name(w)} ${if n.second != 0 { "WIN" } else { "WINS" }}!", WIDE / 2.0, 34.0, 5.0, color, 1.0)
     g.pen.glow(330.0, 370.0, 640.0, color, 0.5)
     g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
     g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
@@ -389,7 +430,7 @@ fn Game.draw_result(mut g: Game) {
     g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
 
     g.pen.panel(620.0, 124.0, 590.0, 270.0, 0x8a2444, 1.0)
-    g.pen.text("ROUNDS", 930.0, 136.0, 1.0, DIM, 1.0)
+    if !n.respawn { g.pen.text("ROUNDS", 930.0, 136.0, 1.0, DIM, 1.0) }
     g.pen.text("KILLS", 1090.0, 136.0, 1.0, DIM, 1.0)
     let y: f32 = 158.0
     for i in 0..delta_blade_2701.sim.PLAYERS {
@@ -397,7 +438,8 @@ fn Game.draw_result(mut g: Game) {
         if !r.here { continue }
         g.pen.badge(g.play.looks[i], 655.0, y + 13.0, 20.0, 1.0)
         g.pen.bold(g.play.name(i), 685.0, y, 1.5, look_color(g.play.looks[i]), 1.0)
-        g.pen.bold("${r.wins}", 945.0, y, 1.5, 0xffffff, 1.0)
+        if n.second != 0 { g.pen.rect(632.0, y, 5.0, 24.0, team_color(n.second, i), 1.0) }
+        if !n.respawn { g.pen.bold("${r.wins}", 945.0, y, 1.5, 0xffffff, 1.0) }
         g.pen.bold("${r.kills}", 1100.0, y, 1.5, 0xffffff, 1.0)
         y += 28.5
     }

@@ -21,7 +21,15 @@ pub fn begin(setup: Setup) -> State {
     let s = State { arena, rotate: setup.rotate % 4, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
-    for i in 0..PLAYERS { s.robots[i].here = setup.here[i] }
+    let everyone: u8 = 0
+    for i in 0..PLAYERS {
+        s.robots[i].here = setup.here[i]
+        if setup.here[i] { everyone = everyone | (1u8 << i.to_u8()) }
+    }
+    s.second = setup.second & everyone
+    // A team alone would have nobody to fight.
+    if s.second == everyone { s.second = 0 }
+    s.respawn = setup.respawn
     s.new_round()
     s
 }
@@ -117,6 +125,7 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         // The winner can do everything after the round too, but nobody can be hurt any more.
         s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, mut out)
     }
+    if live && s.respawn { s.revive(inputs) }
     for i in 0..PLAYERS { s.release(i, mut out) }
     for i in 0..PLAYERS { s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out) }
     for i in 0..STARS { s.stars[i].fly(s.arena, s.clock, mut out) }
@@ -128,20 +137,80 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     if live { s.judge(mut out) }
 }
 
-/// Ends the round if at most one robot is left.
+/// Whether two robots are in the same team. Weapons without an owner belong to nobody.
+pub fn State.allied(s: State, a: i32, b: i32) -> bool {
+    s.second != 0 && a >= 0 && b >= 0 && (s.second >> a.to_u8()) & 1 == (s.second >> b.to_u8()) & 1
+}
+
+/// The kills of a robot and its team, and how many win a deathmatch.
+pub fn State.score(s: State, who: i32) -> i32 {
+    let sum: i32 = 0
+    for i in 0..PLAYERS { if s.robots[i].here && (i.to_i32() == who || s.allied(i.to_i32(), who)) { sum += s.robots[i].kills } }
+    sum
+}
+pub fn State.target(s: State) -> i32 { s.goal * tune.KILLS_PER_ROUND }
+
+/// Brings back those who have waited long enough, at the place that is farthest from all living opponents.
+fn State.revive(mut s: State, inputs: [u8; 8]) {
+    let many: i32 = 0
+    for r in s.robots { if r.here { many += 1 } }
+    for i in 0..PLAYERS {
+        let old = s.robots[i]
+        if !old.here || old.alive { continue }
+        s.robots[i].wait -= 1
+        if s.robots[i].wait > 0 { continue }
+        let best: u64 = 0
+        let most: i32 = -1
+        for p in 0..spawns(s.arena, many) {
+            let at = spawn(s.arena, p)
+            let near: i32 = 99999
+            for k in 0..PLAYERS {
+                if !s.robots[k].alive || s.allied(k.to_i32(), i.to_i32()) { continue }
+                let (x, y) = s.robots[k].middle()
+                near = std.num.min(near, (x / UNIT - at.x).abs() + (y / UNIT - at.y).abs())
+            }
+            if near > most {
+                most = near
+                best = p
+            }
+        }
+        let at = spawn(s.arena, best)
+        s.robots[i] = Robot {
+            here: true, alive: true, x: (at.x - tune.ROBOT_W / 2) * UNIT, y: (at.y - tune.ROBOT_H) * UNIT, facing: at.facing, grounded: true,
+            fuel: FUEL_FULL, armed: true, health: tune.HEALTH, guard: tune.SPAWN_GUARD, before: inputs[i], wins: old.wins, kills: old.kills,
+        }
+        // One of the swords that nobody holds becomes the new one. There is always one, because this robot had none.
+        let sword = i
+        if s.swords[i].mode == .Held || s.swords[i].mode == .Flying {
+            for k in 0..PLAYERS { if s.swords[k].mode == .Flying { sword = k } }
+            for k in 0..PLAYERS { if s.swords[k].mode != .Held && s.swords[k].mode != .Flying { sword = k } }
+        }
+        s.swords[sword] = Sword { mode: .Held, owner: i.to_i32() }
+    }
+}
+
+/// Ends the round if at most one robot or team is left, or in a deathmatch if somebody has enough kills.
 fn State.judge(mut s: State, mut out: Vec<Event>) {
-    let all: i32 = 0
-    for r in s.robots { if r.here { all += 1 } }
-    let living = s.living()
-    if living > 1 || (living == 1 && all == 1) { return }
+    let first: i32 = -1
+    if s.respawn {
+        for i in 0..PLAYERS { if first < 0 && s.robots[i].here && s.score(i.to_i32()) >= s.target() { first = i.to_i32() } }
+        if first < 0 { return }
+    } else {
+        let all: i32 = 0
+        for r in s.robots { if r.here { all += 1 } }
+        for i in 0..PLAYERS {
+            if !s.robots[i].here || !s.robots[i].alive { continue }
+            if first < 0 { first = i.to_i32() } else if !s.allied(first, i.to_i32()) { return }
+        }
+        if first >= 0 && all == 1 { return }
+    }
     s.phase = .RoundOver
     s.left = tune.ROUND_OVER
-    s.winner = -1
+    s.winner = first
+    // The whole team wins, also those who did not live to see it.
     for i in 0..PLAYERS {
-        if s.robots[i].here && s.robots[i].alive {
-            s.winner = i.to_i32()
-            s.robots[i].wins += 1
-        }
+        if first < 0 || !s.robots[i].here || (i.to_i32() != first && !s.allied(first, i.to_i32())) { continue }
+        s.robots[i].wins = if s.respawn { s.goal } else { s.robots[i].wins + 1 }
     }
     out.push(Event { what: .RoundOver, who: s.winner })
 }
@@ -481,7 +550,7 @@ fn State.clash(mut s: State, mut out: Vec<Event>) {
     for i in 0..PLAYERS {
         for k in i + 1..PLAYERS {
             let (a, b) = (s.robots[i], s.robots[k])
-            if !a.slash_deadly() || !b.slash_deadly() || a.facing == b.facing || !a.blade().meets(b.blade()) { continue }
+            if s.allied(i.to_i32(), k.to_i32()) || !a.slash_deadly() || !b.slash_deadly() || a.facing == b.facing || !a.blade().meets(b.blade()) { continue }
             // Back to back the blades do not meet, however close the robots are.
             if (b.x - a.x) * a.facing < 0 { continue }
             met[i] = true
@@ -507,7 +576,7 @@ fn State.cross(mut s: State, mut out: Vec<Event>) {
     for i in 0..PLAYERS {
         for k in i + 1..PLAYERS {
             let (a, b) = (s.swords[i], s.swords[k])
-            if a.mode != .Flying || b.mode != .Flying || !a.edge().meets(b.edge()) { continue }
+            if a.mode != .Flying || b.mode != .Flying || s.allied(a.owner, b.owner) || !a.edge().meets(b.edge()) { continue }
             met[i] = true
             met[k] = true
             out.push(Event { what: .Clash, who: a.owner, other: b.owner, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
@@ -530,7 +599,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
         let me = i.to_i32()
         for k in 0..PLAYERS {
             let w = s.swords[k]
-            if w.mode != .Flying || w.owner == me || !w.edge().meets(r.blade()) { continue }
+            if w.mode != .Flying || w.owner == me || s.allied(w.owner, me) || !w.edge().meets(r.blade()) { continue }
             s.swords[k].mode = .Loose
             s.swords[k].vx = r.facing * speed(tune.DEFLECT_PUSH)
             s.swords[k].vy = -speed(tune.DEFLECT_LIFT)
@@ -539,7 +608,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
         }
         for k in 0..STARS {
             let w = s.stars[k]
-            if !w.on || w.owner == me || !w.edge().meets(r.blade()) { continue }
+            if !w.on || w.owner == me || s.allied(w.owner, me) || !w.edge().meets(r.blade()) { continue }
             s.stars[k].on = false
             out.push(Event { what: .StarBroken, who: me, other: w.owner, x: w.x, y: w.y })
         }
@@ -567,20 +636,20 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         }
         for k in 0..STARS {
             let w = s.stars[k]
-            if w.on && w.owner != v.to_i32() && w.edge().meets(hurt) {
+            if w.on && w.owner != v.to_i32() && !s.allied(w.owner, v.to_i32()) && w.edge().meets(hurt) {
                 pain[v] += tune.STAR_HURT
                 by[v] = w.owner
                 used[k] = true
             }
         }
         for w in s.swords {
-            if w.mode == .Flying && w.owner != v.to_i32() && w.edge().meets(hurt) {
+            if w.mode == .Flying && w.owner != v.to_i32() && !s.allied(w.owner, v.to_i32()) && w.edge().meets(hurt) {
                 dead[v] = true
                 by[v] = w.owner
             }
         }
         for k in 0..PLAYERS {
-            if k == v { continue }
+            if k == v || s.allied(k.to_i32(), v.to_i32()) { continue }
             let a = s.robots[k]
             let plunged = a.plunge_deadly() && a.spike().meets(hurt)
             if plunged { struck[k] = true }
@@ -613,6 +682,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             continue
         }
         s.robots[v].alive = false
+        s.robots[v].wait = tune.RESPAWN
         s.robots[v].act = .Free
         s.robots[v].jet = false
         if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 }

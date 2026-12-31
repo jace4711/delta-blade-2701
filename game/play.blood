@@ -95,7 +95,7 @@ fn Play.watch(mut m: Play, dt: f32) {
 }
 
 fn Play.cpu_battle(m: Play) -> bool {
-    if m.now.phase != .Fight || m.steered || m.people() == 0 { return false }
+    if m.now.phase != .Fight || m.now.respawn || m.steered || m.people() == 0 { return false }
     let slots: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
     !std.slice.any(slots, { i => m.now.robots[i].here && !m.bots[i] && m.now.robots[i].alive })
 }
@@ -360,6 +360,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let head = y - 48.0 * (LARGE - 1.0)
     let top = head - 17.0
     let big = 1.0 / m.zoom.max(0.1)
+    if tags && m.now.second != 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
     if tags { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
     if r.fuel < delta_blade_2701.sim.FUEL_FULL {
         let k = r.fuel.to_f32() / delta_blade_2701.sim.FUEL_FULL.to_f32()
@@ -381,6 +382,15 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     }
 }
 
+const TEAM_ONE: u32 = 0x4fd0ff
+const TEAM_TWO: u32 = 0xff6a5a
+fn team_color(second: u8, i: u64) -> u32 { if (second >> i.to_u8()) & 1 != 0 { TEAM_TWO } else { TEAM_ONE } }
+
+/// Who a point or a win belongs to: a team, or a robot alone.
+fn Play.side_name(m: Play, i: u64) -> str {
+    if m.now.second == 0 { m.name(i) } else if (m.now.second >> i.to_u8()) & 1 != 0 { "TEAM 2" } else { "TEAM 1" }
+}
+
 fn Play.name(m: Play, i: u64) -> str {
     if m.bots[i] { "CPU ${i + 1}" } else { "PLAYER ${i + 1}" }
 }
@@ -398,13 +408,19 @@ fn Play.score(m: Play, mut p: Pen) {
         let a = if r.alive { 0.9 } else { 0.4 }
         let color = look_color(m.looks[i])
         p.rect(x + 4.0, 5.0, w, 28.0, 0x07080f, 0.92)
-        p.rect(x + 4.0, 31.0, w, 3.0, color, a)
+        p.rect(x + 4.0, 31.0, w, 3.0, if m.now.second != 0 { team_color(m.now.second, i) } else { color }, a)
         p.badge(m.looks[i], x + 20.0, 18.0, 15.0, a)
         p.text(m.name(i), x + 34.0, 11.0, 1.0, 0xffffff, a)
-        if slim { p.text("${r.wins}/${m.now.goal}", x + w - 26.0, 11.0, 1.0, color, a) } else {
+        if m.now.respawn { p.text(if m.now.second != 0 { "${r.kills}" } else { "${r.kills}/${m.now.target()}" }, x + w - 42.0, 11.0, 1.0, color, a) } else if slim { p.text("${r.wins}/${m.now.goal}", x + w - 26.0, 11.0, 1.0, color, a) } else {
             for k in 0..m.now.goal { p.rect(x + 210.0 - (m.now.goal - k).to_f32() * 11.0, 14.0, 9.0, 11.0, if k < r.wins { color } else { 0x2d3145 }, a) }
         }
         x += step
+    }
+    if !m.now.respawn || m.now.second == 0 { return }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !m.now.robots[i].here || std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { k => k < i && m.now.robots[k].here && m.now.allied(k.to_i32(), i.to_i32()) }) { continue }
+        let right = (m.now.second >> i.to_u8()) & 1 != 0
+        p.mid("${m.side_name(i)}: ${m.now.score(i.to_i32())}/${m.now.target()}", WIDE / 2.0 + (if right { 120.0 } else { -120.0 }), 42.0, 1.5, team_color(m.now.second, i), 1.0)
     }
 }
 
@@ -415,11 +431,11 @@ fn Play.words(m: Play, mut p: Pen) {
     if n.phase == .Countdown || (n.phase == .Fight && m.count == 0 && m.count_age < 40.0) {
         let k = (m.count_age / 12.0).min(1.0)
         if n.phase == .Countdown {
-            p.mid("ROUND ${n.round}", WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
+            p.mid(if n.respawn { "FIRST TO ${n.target()} KILLS" } else { "ROUND ${n.round}" }, WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
             if m.count > 0 { p.mid("${m.count}", WIDE / 2.0, 252.0 - (1.0 - k) * 20.0, 7.0 + (1.0 - k) * 3.0, 0xffe27a, 0.4 + 0.6 * k) }
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let r = n.robots[i]
-                if r.here { p.mid(m.name(i), (r.x.to_f32() / 128.0 + 16.0 - m.eye_x) * m.zoom + WIDE / 2.0, (r.y.to_f32() / 128.0 - 12.0 - m.eye_y) * m.zoom + HIGH / 2.0 - 36.0, 1.0, look_color(m.looks[i]), 1.0) }
+                if r.here { p.mid(m.name(i), (r.x.to_f32() / 128.0 + 16.0 - m.eye_x) * m.zoom + WIDE / 2.0, (r.y.to_f32() / 128.0 - 12.0 - m.eye_y) * m.zoom + HIGH / 2.0 - 36.0, 1.0, if n.second != 0 { team_color(n.second, i) } else { look_color(m.looks[i]) }, 1.0) }
             }
         } else { p.mid("FIGHT!", WIDE / 2.0, 252.0, 7.0, 0xffe27a, ((40.0 - m.count_age) / 14.0).min(1.0)) }
     }
@@ -430,14 +446,14 @@ fn Play.words(m: Play, mut p: Pen) {
             p.mid("THIS ROUND IS PLAYED AGAIN", WIDE / 2.0, 342.0, 1.5, 0xb8c4e8, 1.0)
         } else {
             let i = n.winner.to_u64()
-            let color = look_color(m.looks[i])
+            let color = if n.second != 0 { team_color(n.second, i) } else { look_color(m.looks[i]) }
             p.rect(0.0, 247.0, WIDE, 3.0, color, 1.0)
             p.rect(0.0, 380.0, WIDE, 3.0, color, 1.0)
-            let text = if n.robots[i].wins >= n.goal { "${m.name(i)} WINS THE MATCH" } else { "${m.name(i)} WINS THE ROUND" }
-            p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0)
+            let text = if n.robots[i].wins >= n.goal { "${m.side_name(i)} WINS THE MATCH" } else { "${m.side_name(i)} WINS THE ROUND" }
+            if n.second == 0 { p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0) }
             p.mid(text, WIDE / 2.0, 268.0, 3.0, color, 1.0)
             let won = n.robots[i].wins
-            for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) }
+            if n.respawn { p.mid("${n.score(n.winner)} KILLS", WIDE / 2.0, 336.0, 2.0, 0xffffff, 1.0) } else { for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) } }
         }
     }
 }

@@ -76,6 +76,15 @@ verified:
 # Delta Blade 2701
 
 A sword fight for two to eight robots. Two slashes or six shuriken destroy a robot, the last one standing wins
+
+Above the arenas you choose how to play. Click the button, or press T or the left shoulder button of a gamepad:
+
+- **Last one standing:** everyone alone.
+- **Teams:** the last team wins the round. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
+- **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each round that would win another match wins, so 20 kills with the normal setting of 5.
+- **Team deathmatch:** the same in teams, and the kills of a team count together.
+
+Online the host chooses, and everyone sees it.
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 

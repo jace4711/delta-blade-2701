@@ -45,6 +45,8 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 // Host bits 20..25 carry a screen and item, confirmed as Playlet buttons 49..54.
 /// The three choices below the arenas, which did not fit into the numbers of that screen.
 const MENU_ROTATE: u64 = 7
+/// The button above the arenas. The numbers 1 to 7 are the robots next to it.
+const MENU_MODE: u64 = 59
 fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
@@ -63,6 +65,7 @@ fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     if g.screen != .Keys && (!g.guest || g.screen == .Join || g.screen == .Arenas) {
         g.point(stage, mut n)
     }
+    if !g.guest { g.mode_key(input, mut n) }
     if mask != 128 { mask |= n.pick.to_u64() }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16

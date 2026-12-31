@@ -53,6 +53,11 @@ pub struct Game {
     arriving: bool = false
     roster: u64 = 0
     lobby_seat: u64 = 8
+    /// How the next match is played: 0 for everyone alone, 1 for teams, and 2 and 3 for the same with robots that come back.
+    pub mode: u8 = 0
+    /// The seats of the second team, one bit for each, and who sat where when the teams were made.
+    pub second: u8 = 0
+    crowd: u64 = 0
     pub live: bool = false
     /// Bots that fight behind the title.
     demo: Play
@@ -93,6 +98,8 @@ struct Page {
     arena: u8
     spare: bool
     guessed: bool
+    mode: u8
+    second: u8
     state: Vec<u8>
 }
 
@@ -100,14 +107,14 @@ fn Game.page(g: Game) -> str {
     let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Help)
     let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
     std.json.encode(Page {
-        screen: g.screen, line: g.line, paused, seats: std.slice.to_vec(g.seats), seat: g.seat, arena: g.arena, spare: g.spare, guessed: g.guessed
+        screen: g.screen, line: g.line, paused, seats: std.slice.to_vec(g.seats), seat: g.seat, arena: g.arena, spare: g.spare, guessed: g.guessed, mode: g.mode, second: g.second
         state: if !live { [] } else if g.play.replay.on { g.play.replay.live.to_bytes() } else { g.play.now.to_bytes() }
     })
 }
 
 fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
-    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 10 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
+    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 10 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
     let lines = match p.screen {
         .Title | .Result => 4u64, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
     }
@@ -118,6 +125,9 @@ fn Game.restore_page(mut g: Game, text: str) {
         .Some(delta_blade_2701.sim.from_bytes(p.state) catch { delta_blade_2701.sim.BadBytes => return })
     } else { .None }
     let _ = std.slice.copy_from(mut g.seats, p.seats)
+    g.mode = p.mode
+    g.second = p.second
+    g.crowd = g.crowd_now()
     if saved is .Some(state) {
         g.arena = state.arena
         g.begin()
@@ -161,6 +171,7 @@ fn demo_play(seed: u64, arena: u8) -> Play {
 
 fn Game.go(mut g: Game, to: Screen) {
     g.screen = to
+    if to == .Arenas { g.make_teams() }
     g.line = 0
     g.age = 0.0
     g.waiting = false
@@ -304,6 +315,52 @@ fn Game.recolor(mut g: Game, i: u64, by: u8) {
     g.seats[i].look = new
 }
 
+/// Who sits where: a bit for each person, and further up one for each bot.
+fn Game.crowd_now(g: Game) -> u64 {
+    let all: u64 = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who == .Human { all |= 1u64 << i }
+        if g.seats[i].who == .Bot { all |= 256u64 << i }
+    }
+    all
+}
+
+/// People against bots, or every other one if there are only people or only bots. Teams that were chosen stay
+/// until somebody comes or goes.
+fn Game.make_teams(mut g: Game) {
+    let now = g.crowd_now()
+    if now == g.crowd { return }
+    g.crowd = now
+    let (people, bots) = (now % 256, now / 256)
+    g.second = bots.to_u8()
+    if people != 0 && bots != 0 { return }
+    g.second = 0
+    let odd = false
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who == .Nobody { continue }
+        if odd { g.second = g.second | (1u8 << i.to_u8()) }
+        odd = !odd
+    }
+}
+
+/// What was clicked above the arenas: the way to play, or a robot that goes to the other team. Neither team may be empty.
+fn Game.set_up(mut g: Game, item: u64) -> bool {
+    if g.screen != .Arenas { return false }
+    if item == MENU_MODE {
+        g.mode = (g.mode + 1) % 4
+        g.say(MOVE_SOUND)
+        return true
+    }
+    if item == 0 || item >= delta_blade_2701.sim.PLAYERS { return false }
+    let now = g.crowd_now()
+    let all = ((now % 256) | (now / 256)).to_u8()
+    let next = g.second ^ (1u8 << item.to_u8())
+    let ok = g.mode % 2 == 1 && g.seats[item].who != .Nobody && next & all != 0 && next & all != all
+    if ok { g.second = next }
+    g.say(if ok { MOVE_SOUND } else { NO_SOUND })
+    true
+}
+
 /// A match with the people and bots that are seated.
 fn Game.begin(mut g: Game) {
     let (here, bots, levels, looks, oni) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [false; 8])
@@ -316,6 +373,8 @@ fn Game.begin(mut g: Game) {
         oni[i] = s.oni
     }
     let many = g.taken_seats().to_i32()
+    g.make_teams()
+    let second = if g.mode % 2 == 1 { g.second } else { 0u8 }
     let arena = g.arena
     let rotate = if arena > delta_blade_2701.sim.ARENAS { arena - delta_blade_2701.sim.ARENAS } else { 0u8 }
     if rotate > 0 {
@@ -325,7 +384,7 @@ fn Game.begin(mut g: Game) {
     // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
     while arena >= delta_blade_2701.sim.ARENAS || (g.arena == delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many)) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
-    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, seed }, bots, levels, looks)
     g.play.replays = true
     g.play.oni = oni
     g.live = true
@@ -376,6 +435,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
         }
         let target = packet(stage.input, 49, 6)
+        if n.ok && g.set_up(target) { return }
         if target != 0 {
             let i = target % 8
             // The choices below the arenas have a number of their own.
@@ -392,7 +452,11 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 _ => return,
             }
         }
-    } else if !g.waiting { g.point(stage, mut n) }
+    } else if !g.waiting {
+        g.point(stage, mut n)
+        g.mode_key(stage.input, mut n)
+        if n.ok && g.set_up(n.target) { return }
+    }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
             let code = packet(stage.input, 357, 3).to_u8()
@@ -435,6 +499,9 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             g.guest = stage.input.pad.just_pressed(252)
             g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
             g.arriving = false
+            g.mode = 0
+            g.crowd = 0
+            g.make_teams()
             // Straight on to the next fight, in the arena of the last one.
             if stage.input.pad.just_pressed(245) {
                 g.arena = std.num.min(packet(stage.input, 224, 4), 10).to_u8()
@@ -1127,4 +1194,30 @@ test "empty seats cycle through Impossible and Expert and back" {
     g.press_join(input, nav(input))
     g.press_join(input, nav(input))
     assert g.seats[7].who == .Nobody
+}
+
+test "people are a team against the bots until somebody changes sides" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    let _ = g.sit(2)
+    for i in 2..8u64 { g.seats[i].who = .Bot }
+    g.go(.Arenas)
+    assert g.second == 252
+    // Only where there are teams.
+    assert g.set_up(2) && g.second == 252
+    assert g.set_up(MENU_MODE) && g.mode == 1
+    assert g.set_up(2) && g.second == 248
+    g.begin()
+    assert g.play.now.second == 248 && !g.play.now.respawn
+    assert g.play.now.allied(0, 2) && !g.play.now.allied(0, 3)
+    g.go(.Arenas)
+    assert g.second == 248
+    assert g.set_up(MENU_MODE) && g.set_up(MENU_MODE) && g.mode == 3
+    g.begin()
+    assert g.play.now.respawn && g.play.now.second == 248 && !g.play.cpu_battle()
+    // Without bots every other one is in the second team, and nobody can leave a team empty.
+    for i in 2..8u64 { g.seats[i].who = .Nobody }
+    g.go(.Arenas)
+    assert g.second == 2
+    assert g.set_up(1) && g.second == 2
 }

@@ -213,7 +213,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let least: i32 = 99999
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let r = old.robots[i]
-        if i == who || !r.here || !r.alive { continue }
+        if i == who || !r.here || !r.alive || old.allied(i.to_i32(), who.to_i32()) { continue }
         let far = (r.middle().0 / UNIT - mx).abs() + (r.middle().1 / UNIT - my).abs() * 3 / 2
         if far < least {
             least = far
@@ -314,12 +314,12 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
 /// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
 fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> i32 {
     let (mx, my) = me.middle()
-    if std.slice.find_index(old.swords, { w => w.mode == .Flying && w.owner != who.to_i32() &&
+    if std.slice.find_index(old.swords, { w => w.mode == .Flying && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) &&
         arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
         let w = old.swords[i]
         return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
-    if std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() &&
+    if std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) &&
         arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
         let w = old.stars[i]
         return if w.x + w.vx * late > mx { 1 } else { -1 }

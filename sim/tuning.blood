@@ -1,6 +1,6 @@
 /// Every number that decides how the game feels. Change one, run `npm run build`, and play.
 ///
-/// Lengths are in units: a small arena is 640 wide and 360 high, and a big one 1120 by 630. Speeds are units per second. Times are
+/// Lengths are in units: a small arena is 640 wide and 360 high, and a big one 864 by 486. Speeds are units per second. Times are
 /// ticks, and there are always 60 ticks in a second.
 namespace delta_blade_2701.sim.tune
 
@@ -112,3 +112,8 @@ pub const COUNTDOWN: i32 = 120
 pub const ROUND_OVER: i32 = 65
 /// Everything stands still this long when a robot is destroyed.
 pub const KILL_FREEZE: i32 = 7
+
+/// Ticks until a robot comes back in a deathmatch.
+pub const RESPAWN: i32 = 90
+/// A deathmatch needs so many kills for each round that would win another match.
+pub const KILLS_PER_ROUND: i32 = 4

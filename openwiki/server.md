@@ -99,19 +99,19 @@ gamepads and bots all give this byte. Empty slots give 0.
 
 ## The state format
 
-`state.to_bytes()` gives the whole match in 2576 bytes, and `from_bytes(bytes)` gives it back, or fails with
+`state.to_bytes()` gives the whole match in 2610 bytes, and `from_bytes(bytes)` gives it back, or fails with
 `BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
 but not whether a match makes sense, so a server should never accept a state from a player.
 `state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
 
 Numbers are little-endian. `i32` and `u32` take 4 bytes, `u64` takes 8, and yes/no and choices take 1. Places are
-in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640 by 360 units and a big one 1120 by 630.
+in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640 by 360 units and a big one 864 by 486.
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 6 |
-| 39 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `rng` u64 |
-| 8 × 91 | The robots |
+| 1 | Version of the format, now 7 |
+| 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
+| 8 × 95 | The robots |
 | 8 × 37 | The swords |
 | 72 × 21 | The shuriken |
 
@@ -121,7 +121,7 @@ which do both the writing and the reading. If you change a field, raise `VERSION
 ## Alternative design using state snapshots
 
 1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
-2. **The server sends the state,** for example 20 times a second. 2576 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
+2. **The server sends the state,** for example 20 times a second. 2610 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
 3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. Measure the cost of replay against the frame budget.
 4. **Compare checksums** now and then, to notice when something is wrong.
 5. **Trust nobody.** Accept one byte per player and tick, clear bit 128, ignore ticks that are too old or too far ahead, and limit how much anyone can send.
