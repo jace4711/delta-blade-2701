@@ -49,8 +49,24 @@ test("the server advances both clients without input and separates movement", { 
     assert.deepEqual(await orange.read(), tick);
     return tick[3].split(",").map(Number);
   }
+  send(1024);
+  const pick = await blue.read();
+  assert.deepEqual(await orange.read(), pick);
+  assert.equal(pick[3], "pick,70,10");
+  send(4096);
+  orange.send("[1,2]");
+  async function until(state) {
+    let tick;
+    do {
+      tick = await blue.read();
+      assert.deepEqual(await orange.read(), tick);
+    } while (tick[3] !== state);
+  }
+  await until("pick,71,20");
+  orange.send("[2,32]");
+  await until("arena,7,71,21");
   send(2048);
-  await frame();
+  await until("arena,0,71,21");
   send(4096);
   let before;
   do { before = await frame(); } while (!(before[0] >= 200));
@@ -61,7 +77,7 @@ test("the server advances both clients without input and separates movement", { 
   assert.equal(moved[2], before[2]);
   send(0);
   for (let i = 0; i < 15; i++) before = await frame();
-  orange.send("[1,1]");
+  orange.send("[3,1]");
   do { moved = await frame(); } while (moved[2] === before[2]);
   assert.equal(moved[1], before[1]);
   assert.ok(moved[2] < before[2]);
@@ -113,16 +129,19 @@ test("one link fills seven independent guest seats and rejects overflow and late
   for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
   assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
   blue.send("[1,4096]");
+  for (const client of clients.slice(1)) client.send("[1,32]");
   async function frame() {
     const tick = await blue.read();
     for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), tick);
     return tick;
   }
   let tick;
+  do { tick = await frame(); } while (!tick[3].startsWith("arena,"));
+  blue.send("[2,4096]");
   do { tick = await frame(); } while (!(Number(tick[3].split(",")[0]) >= 180));
   const inputs = [0, 1, 2, 4, 8, 16, 32, 64];
-  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 1 : 2, inputs[id]])));
-  do { tick = await frame(); } while (tick[2].includes(0) || tick[2][0] < 2);
+  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
+  do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
   assert.deepEqual(tick[0], inputs);
 });
 
@@ -151,7 +170,10 @@ test("the server shows the last kill again, and two of three players can skip it
     for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
     assert.fail("the replay does not end");
   }
-  for (const step of games) step([4096, 0, 0, 0, 0, 0, 0, 0], 5);
+  for (const step of games) {
+    step([4096, attack, attack, 0, 0, 0, 0, 0], 5);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 0);
+  }
   untilReplay();
   frame(0, 0, 0);
   // One of three is not enough, so it takes its 4.4 seconds.
