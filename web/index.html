@@ -25,7 +25,21 @@
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
   #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
-  #direct .row, #kicks { flex-wrap: wrap; }
+  #direct .row, #picks { flex-wrap: wrap; }
+  #lobby:has(#picks:not([hidden])) { inset: calc(50% + min(5vw, 8.89vh)) 0 0; max-height: calc(50% - min(5vw, 8.89vh)); }
+  #kicks {
+    --unit: min(.078125vw, .138889vh);
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: calc(1280 * var(--unit)); height: calc(720 * var(--unit)); pointer-events: none;
+  }
+  #kicks button {
+    position: absolute; left: calc((42 + var(--col) * 302) * var(--unit)); top: calc((96 + var(--row) * 164) * var(--unit));
+    width: calc(288 * var(--unit)); height: calc(148 * var(--unit)); min-height: 0;
+    background: transparent; border: 0; padding: 0; pointer-events: auto; font-size: calc(17 * var(--unit));
+  }
+  #kicks button:is(:hover, :focus) { outline: 3px solid #ff8298; }
+  #kicks span { position: absolute; right: 2%; top: 32%; background: #981638; padding: .25em .6em; }
+  #kicks button:not(:hover, :focus) span { visibility: hidden; }
   #direct input { flex: 0 1 9em; min-width: 8em; text-align: center; }
   #lobby:has(#direct:not([hidden]) #join-room:not([hidden])) { padding-block: .75em; }
   #join-room.row { margin-block: .75em; }
@@ -81,6 +95,7 @@
     <button type="button" value="fighter">W/S · Fighter</button>
     <button type="button" value="previous" aria-label="Previous color">A · ←</button>
     <button type="button" value="next" aria-label="Next color">D · Color →</button>
+    <button type="button" class="primary" value="lock">Lock in</button>
   </div>
   <section id="direct" hidden>
     <div class="row" hidden id="outgoing">
@@ -94,13 +109,13 @@
     </form>
     <p role="status" id="progress"></p>
   </section>
-  <div id="kicks" class="row" hidden></div>
+  <div id="kicks" hidden></div>
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
   <div class="row">
     <button type="button" class="back">Leave lobby</button>
-    <button id="proceed" class="primary" type="button" disabled>Confirm fighters</button>
+    <button id="rejoin" class="primary" type="button" hidden>Rejoin lobby</button>
   </div>
 </dialog>
 <script type="module" src="./{{VERSION}}/main.js"></script>

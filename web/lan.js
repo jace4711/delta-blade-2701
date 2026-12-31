@@ -22,7 +22,8 @@ export function connect(token, canvas, word, game, direct) {
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
-  const proceed = document.querySelector("#proceed");
+  const rejoin = document.querySelector("#rejoin");
+  const lock = document.querySelector("[value=lock]");
   const invite = document.querySelector("#invite");
   const kicks = document.querySelector("#kicks");
   const grid = document.querySelector("#players");
@@ -40,13 +41,19 @@ export function connect(token, canvas, word, game, direct) {
   lobby.addEventListener("keydown", event => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input:not([readonly]), select")) return;
     if (event.target.readOnly && event.code.startsWith("Arrow")) return;
-    const command = keys.get(event.code);
+    if (host && event.code === "KeyK") {
+      const target = kicks.querySelector("button:hover") ?? kicks.querySelector("button:focus");
+      if (target && !event.repeat) choose(target.value);
+      return;
+    }
+    if (event.code === "Enter" && event.target.matches("button:not(#picks button)")) return;
+    const command = (host ? event.code === "Enter" : ["KeyF", "KeyK"].includes(event.code)) ? "lock" : keys.get(event.code);
     if (!command) return;
     event.preventDefault();
     if (!event.repeat) choose(command);
   });
   notice.textContent = "Joining lobby…";
-  proceed.hidden = true;
+  rejoin.onclick = () => location.reload();
   lobby.onclose = () => {
     if (running) return;
     history.replaceState(null, "", location.pathname + location.search);
@@ -80,46 +87,53 @@ export function connect(token, canvas, word, game, direct) {
   function roster(message) {
     ({ id, players, picks } = message);
     host = id === 0;
-    proceed.hidden = !host;
+    const ready = new Set(message.ready);
     choices.hidden = false;
     bits(game, 249, 1);
     seats(game, players, id, picks);
+    for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, picks[index]]));
-    grid.textContent = names.map((_, i) => {
+    const descriptions = names.map((_, i) => {
       if (!roster.has(i)) return `P${i + 1} Open`;
       const pick = roster.get(i);
       const role = i === id ? "You" : "Connected";
       const fighter = pick >= names.length ? "Oni" : "Ronin";
-      return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}`;
-    }).join(". ");
+      return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
+    });
+    grid.textContent = descriptions.join(". ");
     kicks.hidden = !host || players.length < 2;
-    if (host && !running) {
-      kicks.replaceChildren(...message.kicks.map((command, index) => {
-        const button = document.createElement("button");
-        button.textContent = "Kick P" + (players[index + 1] + 1);
-        button.onclick = () => choose(command);
-        return button;
-      }));
+    const commands = message.kicks ?? [];
+    for (const button of [...kicks.children]) {
+      if (!commands.includes(button.value)) {
+        if (button === document.activeElement) notice.focus();
+        button.remove();
+      }
     }
-    if (starting && players.length >= 2) return;
-    clearTimeout(starting);
-    starting = undefined;
-    proceed.disabled = players.length < 2;
-    const hint = host
-      ? proceed.disabled ? "Pick your fighter while you wait." : "Confirm when everyone is here."
-      : "Pick your fighter while the host waits for players.";
-    notice.textContent = `${players.length}/8 connected · ${hint}`;
+    for (const [index, command] of commands.entries()) {
+      const player = players[index + 1];
+      let button = Array.from(kicks.children).find(b => b.value === command);
+      if (!button) {
+        button = document.createElement("button");
+        button.value = command;
+        button.style.setProperty("--col", player % 4);
+        button.style.setProperty("--row", Math.floor(player / 4));
+        const label = document.createElement("span");
+        label.textContent = "Kick P" + (player + 1);
+        button.append(label);
+        button.onclick = event => {
+          button.focus();
+          if (event.target === label || !event.detail) choose(command);
+        };
+        kicks.append(button);
+      }
+      button.setAttribute("aria-label", "Kick " + descriptions[player]);
+    }
+    lock.textContent = ready.has(id) ? "Unlock" : "Lock in";
+    const hint = host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
+    notice.textContent = `${ready.size}/${players.length} ready · ${players.length < 2 ? "Waiting for guests" : hint}`;
+    if (players.length >= 2 && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
-
-  proceed.onclick = () => {
-    if (!host) return;
-    if (socket.readyState !== WebSocket.OPEN) return stop();
-    proceed.disabled = true;
-    notice.textContent = "Opening confirmation…";
-    starting = setTimeout(stop, 10000);
-    socket.send("start");
-  };
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
@@ -150,6 +164,16 @@ export function connect(token, canvas, word, game, direct) {
     return new WebSocket(url);
   }
   const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
+  const padCommands = new Map([
+    [0, "lock"], [2, "lock"], [9, "lock"],
+    [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
+    [20, "previous"], [21, "next"], [22, "fighter"], [23, "fighter"],
+  ]);
+  watchPads((type, code) => {
+    if (running) return game.tell(type, code);
+    const command = padCommands.get((code - 64) % 32);
+    if (type === 8 && command) choose(command);
+  });
   function validHostMessage(message) {
     const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
     if (!running) {
@@ -178,6 +202,8 @@ export function connect(token, canvas, word, game, direct) {
       if (message.players) {
         if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
             !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
+        if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
+            !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
         return roster(message);
       }
       if (message.seed) {
@@ -187,7 +213,6 @@ export function connect(token, canvas, word, game, direct) {
         lobby.close();
         canvas.focus();
         begin(game, message.seed, players, id, false, picks);
-        watchPads(game.tell);
         game.frame(0);
         sample();
         return;
@@ -238,9 +263,7 @@ export function connect(token, canvas, word, game, direct) {
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
     notice.textContent = event?.reason || (direct ? "Disconnected. Rejoin with a room code." : "Disconnected. Rejoin using the same link.");
-    proceed.hidden = proceed.disabled = false;
-    proceed.textContent = "Rejoin lobby";
-    proceed.onclick = () => location.reload();
+    rejoin.hidden = false;
   }
 
   socket.onclose = stop;

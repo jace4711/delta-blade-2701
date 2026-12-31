@@ -50,24 +50,14 @@ export async function room(host, guest, invites, address, port) {
       ws.on("message", (data, binary) => {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
         const command = data.toString();
-        if (lobbyPick(seat, command, step)) return step ? undefined : lobby();
-        if (seat.id === 0 && !step && command.startsWith("kick ")) {
+        if (lobbyPick(peers, seat, command, step)) return step ? undefined : lobby();
+        if (seat.id === 0 && command.startsWith("kick ")) {
+          if (step) return;
           const guest = peers.values().find(player => player.id !== 0 && player.kick === command);
           if (!guest) return;
           peers.delete(guest.id);
           guest.ws.close(1000, "Removed by the host.");
           return lobby();
-        }
-        if (seat.id === 0 && !step && command === "start") {
-          if (peers.size < 2) return lobby();
-          const seed = randomInt(1, 2 ** 32);
-          const { players, picks } = lineup(peers);
-          try { step = match(module, seed, players, picks); } catch (error) {
-            console.error(error);
-            return ws.close(1011);
-          }
-          broadcast({ seed });
-          return;
         }
         if (!step || !acceptInput(seat, data)) return ws.close(1008);
         if (seat.id === 0 && seat.seq === 1) {
@@ -86,6 +76,15 @@ export async function room(host, guest, invites, address, port) {
     for (const [id, seat] of peers) {
       if (seat.ws.bufferedAmount > 65536) seat.ws.terminate();
       else seat.ws.send(lobbyMessage(peers, roster, id));
+    }
+    if (peers.size < 2 || roster.ready.length !== peers.size) return;
+    const seed = randomInt(1, 2 ** 32);
+    try {
+      step = match(module, seed, roster.players, roster.picks);
+      broadcast({ seed });
+    } catch (error) {
+      console.error(error);
+      for (const { ws } of peers.values()) ws.close(1011);
     }
   }
 

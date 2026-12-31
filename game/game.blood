@@ -380,10 +380,13 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
                 g.seats[i].look = pick % LOOKS
                 g.seats[i].oni = pick >= LOOKS
+                g.seats[i].locked = stage.input.pad.just_pressed(356 + 8 * i.to_u16())
             }
         }
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
+            for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = g.seats[i].who == .Human }
+            g.go(.Arenas)
             g.demo.watch(0.0)
             g.guest = stage.input.pad.just_pressed(252)
             g.luck = playlet.Rng.new(packet(stage.input, 160, 32))

@@ -59,22 +59,37 @@ export function acceptInput(seat, data) {
 
 export const seats = Array.from({ length: 8 }, (_, i) => i);
 
+// Only locked colors are reserved. An unlocked player always has at least one choice.
+function available(peers, pick, direction) {
+  const taken = new Set(peers.values().filter(p => p.ready).map(p => p.pick & 7));
+  const colors = seats.map(i => (pick + direction * (i + 1)) & 7);
+  return (pick & 8) | colors.find(color => !taken.has(color));
+}
+
 export function lineup(peers) {
   const players = seats.filter(i => peers.has(i));
-  return { players, picks: players.map(i => peers.get(i).pick ?? i) };
+  const ready = players.filter(i => peers.get(i).ready);
+  for (const seat of peers.values()) {
+    seat.pick ??= seat.id;
+    if (!seat.ready && ready.some(i => (peers.get(i).pick & 7) === (seat.pick & 7))) {
+      seat.pick = available(peers, seat.pick, 1);
+    }
+  }
+  return { players, picks: players.map(i => peers.get(i).pick), ready };
 }
 
 export function lobbyMessage(peers, lineup, id) {
   const kicks = id === 0 ? lineup.players.slice(1).map(i => peers.get(i).kick) : undefined;
-  return JSON.stringify({ id, ...lineup, kicks });
+  return JSON.stringify({ id, ...lineup, ready: lineup.ready.length ? lineup.ready : undefined, kicks });
 }
 
 // The low three bits select a color and the fourth selects Oni.
-export function lobbyPick(seat, command, started) {
-  if (!["fighter", "previous", "next"].includes(command)) return false;
-  if (started) return true; // A pick can cross the host's start packet.
-  const pick = seat.pick ?? seat.id;
-  seat.pick = command === "fighter" ? pick ^ 8 : (pick & 8) | ((pick + (command === "next" ? 1 : 7)) % 8);
+export function lobbyPick(peers, seat, command, started) {
+  if (!["fighter", "previous", "next", "lock"].includes(command)) return false;
+  if (started) return true; // A pick can cross the last lock.
+  if (command === "lock") seat.ready = !seat.ready;
+  if (command === "lock" || seat.ready) return true;
+  seat.pick = command === "fighter" ? seat.pick ^ 8 : available(peers, seat.pick, command === "next" ? 1 : -1);
   return true;
 }
 

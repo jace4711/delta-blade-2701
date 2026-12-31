@@ -41,7 +41,7 @@ test("a direct invite link joins without typing a code", async t => {
   await guest.goto("about:blank");
   await guest.goto(link);
   await wait(guest, '!document.querySelector("#picks").hidden');
-  await wait(host, '!document.querySelector("#proceed").disabled');
+  await wait(host, '!!document.querySelector("#kicks button")');
 });
 
 test("direct rooms reject a different build before seating the guest", async t => {
@@ -54,12 +54,12 @@ test("direct rooms reject a different build before seating the guest", async t =
     };
     document.querySelector("#incoming").value = "${code}";
     document.querySelector("#join-room").requestSubmit()`);
-  await wait(host, 'document.querySelector("#progress").textContent.includes("Refresh") || !document.querySelector("#proceed").disabled');
-  assert.equal(await host.run('document.querySelector("#proceed").disabled'), true);
+  await wait(host, 'document.querySelector("#progress").textContent.includes("Refresh") || !!document.querySelector("#kicks button")');
+  assert.equal(await host.run('!document.querySelector("#kicks button")'), true);
   await wait(guest, 'document.querySelector("#progress").textContent.includes("Refresh")');
   await guest.shot("build/version.png");
   await guest.run('document.querySelector("#join-room").requestSubmit()');
-  await wait(host, '!document.querySelector("#proceed").disabled');
+  await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
 });
 
@@ -76,28 +76,28 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
   await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
   const kick = 'document.querySelector("#kicks button")';
-  await wait(host, '!document.querySelector("#proceed").disabled');
+  await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
   assert.equal(await guest.run(kick), null);
   assert.equal(await host.run(kick + ".textContent"), "Kick P2");
   await host.shot("build/direct.png");
   await host.run(kick + ".click()");
   await wait(guest, 'document.querySelector("#lobby.offline")?.open');
-  await wait(host, 'document.querySelector("#proceed").disabled');
+  await wait(host, '!document.querySelector("#kicks button")');
   guest = await player("join");
   await wait(guest, '!document.querySelector("#join-room").hidden');
   await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
-  await wait(host, '!document.querySelector("#proceed").disabled');
-  await host.run('document.querySelector("#proceed").click()');
+  await wait(host, '!!document.querySelector("#kicks button")');
+  await wait(guest, '!document.querySelector("#picks").hidden');
   async function press(page, key) {
     await page.key(key, true);
     await page.key(key, false);
   }
   const both = prefix => Promise.all([host, guest].map(page =>
     wait(page, `document.querySelector("canvas").netState?.startsWith("${prefix}")`)));
-  await both("pick,");
+
   await press(guest, "KeyK");
-  await both("pick,00,11");
+  await wait(host, 'document.querySelector("#notice").textContent.startsWith("1/2")');
   await press(host, "Enter");
   await both("arena,");
   await press(host, "Enter");

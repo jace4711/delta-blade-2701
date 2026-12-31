@@ -66,34 +66,31 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   await friend.run(`location.assign(${JSON.stringify(await player.run(field))})`);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected (Host)")', true);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P8 Violet: You")', true);
-  await waitFor(player, 'document.querySelector("#proceed").disabled', false);
+  await waitFor(player, '!document.querySelector("#kicks button")', false);
   mkdirSync("build/pictures", { recursive: true });
   await player.shot("build/pictures/friend-lobby.png");
-  await player.run('document.querySelector("#proceed").click()');
+
   async function press(page, code) {
     await page.key(code, true);
     await page.key(code, false);
   }
   const state = "document.querySelector('canvas').netState";
   const both = expected => Promise.all([player, friend].map(page => waitFor(page, state, expected)));
-  await both("pick,00,10,20,30,40,50,60,70");
-  await Promise.all([press(player, "KeyA"), press(friend, "ArrowRight")]);
-  await both("pick,70,10,20,30,40,50,60,00");
+  await press(player, "KeyA");
+  await press(friend, "ArrowRight");
   await press(friend, "ArrowUp");
-  await both("pick,70,10,20,30,40,50,60,80");
   await press(friend, "KeyK");
-  await both("pick,70,10,20,30,40,50,60,81");
+  await waitFor(player, 'document.querySelector("#notice").textContent.startsWith("1/8")', true);
   await player.shot("build/pictures/choose-fighters.png");
   await press(player, "Enter");
-  await both("pick,71,10,20,30,40,50,60,81");
-  for (const socket of guests) socket.send("[1,32]");
+  for (const socket of guests) socket.send("lock");
   await both("arena,7,71,11,21,31,41,51,61,81");
   await press(player, "Escape");
   await both("pick,70,10,20,30,40,50,60,80");
-  for (const socket of guests) socket.send("[2,0]");
+
   await Promise.all([press(player, "Enter"), press(friend, "KeyK")]);
   await both("pick,71,10,20,30,40,50,60,81");
-  for (const socket of guests) socket.send("[3,32]");
+  for (const socket of guests) socket.send("[1,32]");
   await both("arena,7,71,11,21,31,41,51,61,81");
   await press(player, "Enter");
   for (const page of [player, friend]) {
@@ -132,7 +129,45 @@ test("a solo host can pick a fighter before inviting anyone", async t => {
     await page.key(code, false);
   }
   await t.waitFor(async () => assert.match(await page.run(roster), /Violet: You \(Host\), Oni/), { timeout: 6000 });
-  assert.equal(await page.run('document.querySelector("#proceed").disabled'), true);
+  assert.equal(await page.run('!document.querySelector("#kicks button")'), true);
   mkdirSync("build/pictures", { recursive: true });
   await page.shot("build/pictures/solo-lobby.png");
+});
+
+test("host kicks highlighted fighters by K or click during confirmation", { timeout: 15000 }, async t => {
+  const token = crypto.randomUUID();
+  const server = await room(token, "guest", [], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const host = await open("chrome");
+  t.after(() => host.close());
+  await host.goto(url + "#host=" + token);
+
+  const count = 'document.querySelectorAll("#kicks button").length';
+  await t.waitFor(async () => assert.ok(await host.run('!document.querySelector("#picks").hidden')));
+  for (let i = 1; i <= 2; i++) {
+    const guest = new WebSocket(url.replace("http:", "ws:") + "match/guest");
+    t.after(() => guest.close());
+    await once(guest, "open");
+    guest.send("lock");
+    await t.waitFor(async () => assert.equal(await host.run(count), i));
+  }
+  await t.waitFor(async () => assert.ok(await host.run('document.querySelector("#notice").textContent.startsWith("2/3")')));
+  await host.run('document.querySelector("#kicks button:last-child").focus()');
+  await host.shot("build/kick.png");
+  await host.key("KeyK", true);
+  await host.key("KeyK", false);
+  await t.waitFor(async () => assert.equal(await host.run(count), 1));
+  assert.equal(await host.run('document.querySelector("#kicks button").textContent'), "Kick P2");
+  await host.run('document.querySelector("#kicks span").click()');
+  await t.waitFor(async () => assert.equal(await host.run(count), 0));
+  const replacement = new WebSocket(url.replace("http:", "ws:") + "match/guest");
+  t.after(() => replacement.close());
+  await once(replacement, "open");
+  replacement.send("lock");
+  await t.waitFor(async () => assert.equal(await host.run(count), 1));
+  await host.key("Enter", true);
+  await host.key("Enter", false);
+  await t.waitFor(async () => assert.equal(await host.run('document.querySelector("canvas").netState'), "arena,7,01,11", host.errors.join(" ")), { timeout: 5000 });
+  assert.deepEqual(host.errors, []);
 });

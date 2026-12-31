@@ -30,22 +30,12 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     },
     send(data) {
       if (!host) return send(local, data);
-      if (!step && data.startsWith("kick ")) {
+      if (data.startsWith("kick ")) {
+        if (step) return;
         peers.values().find(seat => seat.kick === data)?.channel.close();
         return;
       }
-      if (data !== "start") return receive(local, data);
-      if (step || peers.size < 2) return roster();
-      panel.hidden = invite.hidden = true;
-      try {
-        const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-        const { players, picks } = lineup(peers);
-        step = match(module, seed, players, picks);
-        peer.disconnect();
-        broadcast({ seed });
-      } catch {
-        fail();
-      }
+      receive(local, data);
     },
   };
 
@@ -75,10 +65,20 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const choices = lineup(peers);
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
     outgoing.hidden = !peer.open || peers.size === seats.length;
+    if (peers.size < 2 || choices.ready.length !== peers.size) return;
+    panel.hidden = invite.hidden = true;
+    try {
+      const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
+      step = match(module, seed, choices.players, choices.picks);
+      peer.disconnect();
+      broadcast({ seed });
+    } catch {
+      fail();
+    }
   }
 
   function receive(seat, data) {
-    if (lobbyPick(seat, data, step)) return step ? undefined : roster();
+    if (lobbyPick(peers, seat, data, step)) return step ? undefined : roster();
     if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       if (!step && seat !== local) return seat.channel.close();
       return fail("Invalid player input.");

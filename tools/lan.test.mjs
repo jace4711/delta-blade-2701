@@ -36,8 +36,17 @@ async function pair(t, first = "blue") {
   return { blue, orange, connect };
 }
 
+async function lockAll(...clients) {
+  for (const client of clients) {
+    client.send("lock");
+    for (const peer of clients) assert.ok((await peer.read()).ready);
+  }
+}
+
 test("only the lobby host can kick and stale kicks spare replacement guests", { timeout: 5000 }, async t => {
   const { blue, orange, connect } = await pair(t);
+  orange.send("lock");
+  assert.deepEqual((await blue.read()).ready, [1]);
   const closed = once(orange, "close");
   blue.send("kick 2");
   assert.deepEqual((await blue.read()).players, [0]);
@@ -67,16 +76,16 @@ test("lobby picks survive arrivals, host migration and match start", { timeout: 
   const next = connect("orange");
   assert.deepEqual((await next.read()).picks, [8, 1]);
   await orange.read();
-  orange.send("start");
+  await lockAll(orange, next);
   assert.ok((await orange.read()).seed);
   next.send("fighter"); // In flight when the host started
   orange.send("[1,65536]");
-  assert.equal((await orange.read())[3], "pick,80,10");
+  assert.equal((await orange.read())[3], "arena,7,81,11");
 });
 
 test("the server advances both clients without input and separates movement", { timeout: 10000 }, async t => {
   const { blue, orange } = await pair(t);
-  blue.send("start");
+  await lockAll(blue, orange);
   const start = await blue.read();
   assert.ok(start.seed > 0);
   assert.deepEqual(await orange.read(), start);
@@ -87,10 +96,10 @@ test("the server advances both clients without input and separates movement", { 
     assert.deepEqual(await orange.read(), tick);
     return tick[3].split(",").map(Number);
   }
+  send(8192);
+  await until("pick,00,10");
   send(1024);
-  const pick = await blue.read();
-  assert.deepEqual(await orange.read(), pick);
-  assert.equal(pick[3], "pick,70,10");
+  await until("pick,70,10");
   send(4096);
   orange.send("[1,2]");
   async function until(state) {
@@ -146,7 +155,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
   assert.deepEqual((await third.read()).invites, ["http://game.test/#guest=orange"]);
   assert.deepEqual(await third.read(), { id: 0, players: [0, 1], picks: [2, 1], kicks: ["kick 4"] });
   await local.read();
-  third.send("start");
+  await lockAll(third, local);
   assert.ok((await third.read()).seed);
   third.send("[1,4096]");
   assert.equal((await third.read())[0][0], 4096);
@@ -162,7 +171,7 @@ test("invalid links, duplicates and guest start requests are rejected", { timeou
 
 test("guest input cannot select menus or report a score", { timeout: 3000 }, async t => {
   const { blue, orange } = await pair(t);
-  blue.send("start");
+  await lockAll(blue, orange);
   await orange.read();
   const closed = once(orange, "close");
   orange.send("[1,4096]");
@@ -190,11 +199,11 @@ test("one link fills seven independent guest seats and rejects overflow and late
   await roster();
   clients[3] = connect("orange");
   await roster();
-  blue.send("start");
+  await lockAll(...clients);
   const start = await blue.read();
   for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
   assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
-  blue.send("[1,4096]");
+  blue.send("[1,0]");
   for (const client of clients.slice(1)) client.send("[1,32]");
   async function frame() {
     const tick = await blue.read();
