@@ -58,7 +58,7 @@ behavior. For movement changes, cover normal input and arena boundaries.
 
 ## Commits
 
-Pull the latest changes from `main` before every small change. Commit each
+Run `git pull --rebase origin main` before every small change. Commit each
 change and push it directly to `main`. Do not open pull requests.
 
 Run `git pull --rebase origin main` immediately before every push. If Git
