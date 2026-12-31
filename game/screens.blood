@@ -312,7 +312,7 @@ fn Game.draw_join(mut g: Game) {
             }
             .Human => {
                 g.pen.mid("PLAYER ${i + 1}", x + 206.0, y + 88.0, 1.5, 0xffffff, 1.0)
-                g.pen.mid(device_name(s.device), x + 206.0, y + 122.0, 1.0, DIM, 1.0)
+                g.pen.mid(if g.guessed && s.device == 0 { "KEYBOARD / PAD" } else { device_name(s.device) }, x + 206.0, y + 122.0, 1.0, DIM, 1.0)
                 if on { g.pen.mid("UP/DOWN: COLOR", x + 206.0, y + 166.0, 1.0, GOLD, 1.0) }
             }
             .Bot => {

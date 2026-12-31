@@ -33,6 +33,8 @@ pub struct Game {
     pub seats: [Seat; 8]
     /// The bot of the second seat is there only until someone sits down, unless the players change something.
     spare: bool = false
+    /// The first player sits at the keyboard only because nobody has touched a gamepad yet. The first gamepad gets the seat.
+    guessed: bool = false
     /// The seat, and the arena, that the cursor is on. The arena after the last one is a random one.
     pub seat: u64 = 0
     pub arena: u8 = 7
@@ -139,6 +141,30 @@ fn Game.sit(mut g: Game, device: u8) -> bool {
             g.seats[i].who = .Human
             g.seats[i].device = device
             g.seat = i
+            return true
+        }
+    }
+    false
+}
+
+/// Gives the seat of a first player who was only guessed to be at the keyboard to the first gamepad that is used.
+fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
+    if !g.guessed || g.online() { return false }
+    let .Some(i) = g.seat_of(0) else {
+        g.guessed = false
+        return false
+    }
+    let fight = g.screen == .Fight
+    // Someone does play on the keyboard.
+    if if fight { g.settings.press(input, 0) != 0 } else { button(input, 0, g.settings.binds[0][SLOT_ATTACK], true) } {
+        g.guessed = false
+        return false
+    }
+    for d in 2..DEVICES {
+        if g.seat_of(d).is_some() { continue }
+        if if fight { g.settings.press(input, d) != 0 } else { button(input, d, 0, true) || button(input, d, 9, true) || button(input, d, g.settings.binds[2][SLOT_ATTACK], true) } {
+            g.seats[i].device = d
+            g.guessed = false
             return true
         }
     }
@@ -252,6 +278,11 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             return
         }
     }
+    if (g.screen == .Join || g.screen == .Arenas || g.screen == .Fight) && g.adopt(stage.input) && g.screen == .Join {
+        g.say(OK_SOUND)
+        // A only takes the seat, and Start goes on as well.
+        if !n.start { return }
+    }
     match g.screen {
         .Multiplayer => if stage.input.pad.just_pressed(248) {
             g.go(.Title)
@@ -274,6 +305,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                             let _ = g.sit(d)
                             g.seats[1].who = .Bot
                             g.spare = true
+                            g.guessed = d == 0
                         }
                         if quick { g.begin() } else { g.go(.Join) }
                     }
@@ -688,6 +720,26 @@ test "the guest fighter ignores the host keyboard and accepts only remote contro
     guest.pad.press(196)
     assert g.settings.press(guest, g.seats[0].device) == 0
     assert g.settings.press(guest, g.seats[1].device) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.ATTACK
+}
+
+test "the first gamepad takes the seat of a first player who was not at the keyboard" {
+    for keyboard in [false, true] {
+        let g = Game.new()
+        let _ = g.sit(0)
+        g.seats[1].who = .Bot
+        g.spare = true
+        g.guessed = true
+        g.screen = .Join
+        let input = playlet.Input.new()
+        if keyboard {
+            input.keys.press(playlet.key.F)
+            assert !g.adopt(input)
+            input.next_frame()
+        }
+        input.pad.press(PAD_FIRST)
+        assert g.adopt(input) == !keyboard
+        assert g.seats[0].device == (if keyboard { 0 } else { 2 }) && g.seats[1].who == .Bot
+    }
 }
 
 test "fighters stay with their seats through color swaps and rematches" {
