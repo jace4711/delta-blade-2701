@@ -163,6 +163,7 @@ fn Game.begin(mut g: Game) {
     while !delta_blade_2701.sim.fits(arena, many) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play.replays = true
     g.play.oni = oni
     g.live = true
     g.go(.Fight)
@@ -526,8 +527,7 @@ impl playlet.App for Game {
             if app.online() {
                 if advance {
                     held = confirmed_inputs(stage.input)
-                    app.play.tick(held)
-                    app.play.time += 1.0 / 60.0
+                    app.play.confirm(held)
                 }
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
@@ -568,7 +568,7 @@ impl playlet.App for Game {
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
         app.pen.open(mut stage, 0x0a0e1c)
-        if app.online() && app.screen == .Fight {
+        if app.online() && app.screen == .Fight && !app.play.replay.on {
             let confirmed = app.play.now
             app.predict(stage.input, (mask & 127).to_u8())
             app.play.watch(dt)
