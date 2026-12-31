@@ -1,4 +1,4 @@
-/// All sounds and both pieces of music. They are calculated when the game starts; there are no files.
+/// All sounds and the first two pieces of music, the others are in music.blood. They are calculated when the game starts; there are no files.
 namespace delta_blade_2701.game
 
 const JUMP_SOUND: u32 = 1

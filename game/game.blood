@@ -78,7 +78,7 @@ pub struct Game {
     nudge_line: u64 = 0
     nudge_time: f32 = 0.0
     noises: Vec<u32> = []
-    music: i32 = -1
+    jukebox: Jukebox = Jukebox {}
 }
 
 pub fn Game.new() -> Game {
@@ -874,7 +874,8 @@ impl playlet.App for Game {
         if stage.fresh && !server {
             app.pen.load(mut stage.frame)
             load_sounds(mut stage.frame)
-            app.music = -1
+            load_music(mut stage.frame)
+            app.jukebox.playing = 0
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
         }
         if !app.lucky && !server {
@@ -976,13 +977,8 @@ impl playlet.App for Game {
 
         // The fight has music of its own, which is quieter in a pause.
         let fighting = app.screen == .Fight || app.screen == .Paused
-        let tune = app.settings.music * 4 + (if app.screen == .Fight { 2 } else if fighting { 1 } else { 0 })
-        if tune != app.music {
-            app.music = tune
-            let v = app.settings.music.to_f32() / 100.0 * 0.6
-            stage.frame.loop_sound(MENU_MUSIC, if fighting { 0.0 } else { v })
-            stage.frame.loop_sound(FIGHT_MUSIC, if app.screen == .Fight { v } else if fighting { v * 0.3 } else { 0.0 })
-        }
+        let (tune, loud) = app.jukebox.choose(fighting, app.play.now.round, dt)
+        app.jukebox.play(mut stage.frame, tune, app.settings.music.to_f32() / 100.0 * 0.6 * loud * (if app.screen == .Paused { 0.3 } else { 1.0 }))
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
         // The page shows the buttons for fingers only in a fight.
