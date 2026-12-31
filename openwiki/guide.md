@@ -11,6 +11,10 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-0025c26293a652a03c445a94
+    resource: repo://game/pen.blood
+  - id: openwiki-source-920c0a7b9e5d47dbed9cb170
+    resource: repo://game/play.blood
   - id: openwiki-source-7ac14828c6a22600323dc232
     resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -51,10 +55,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:07:50.377Z" }
+generated: { by: "codex", at: "2026-12-31T07:09:44.578Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:07:50.377Z
+    at: 2026-12-31T07:09:44.578Z
 ---
 
 # Delta Blade 2701
@@ -110,6 +114,8 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 | Attack          | F             | K              | X                  |
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
+
+Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies, cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
 
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.

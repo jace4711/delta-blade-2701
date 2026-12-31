@@ -29,10 +29,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:07:50.377Z" }
+generated: { by: "codex", at: "2026-12-31T07:09:44.578Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:07:50.377Z
+    at: 2026-12-31T07:09:44.578Z
 ---
 
 # The rules on a server, or on every player's computer
