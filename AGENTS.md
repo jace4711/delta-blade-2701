@@ -67,7 +67,8 @@ the push succeeds. Never force-push to `main`.
 
 If any rebase stops for conflicts, resolve them while preserving other
 agents' changes. Stage the resolved files and run `git rebase --continue`.
-Repeat until the rebase finishes, then follow the push instructions above.
+Repeat until the rebase finishes, then rerun the relevant tests. Once they
+pass, follow the push instructions above.
 
 The initial commit uses an imperative summary. Sign commits and use
 Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
