@@ -122,7 +122,10 @@ fn Play.skipped(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
         if press[i] & SKIP_BUTTONS == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
     }
     m.replay.held = if m.replay.votes >= votes_needed(m.people()) { m.replay.held + dt } else { 0.0 }
-    m.replay.held >= SKIP_SECONDS
+    // Adding 24 confirmed ticks falls just short of 0.4 in floating point.
+    if m.replay.held < SKIP_SECONDS - 0.000000001 { return false }
+    m.replay.held = SKIP_SECONDS
+    true
 }
 
 /// Shows `dt` seconds more of the replay.
@@ -149,7 +152,7 @@ fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
 /// One tick of an online match, with the presses that the server sent to everyone. Only these move the
 /// replay and count as votes, so the server and all computers begin and leave it at the same tick.
 fn Play.confirm(mut m: Play, press: [u8; 8]) {
-    if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else {
+    if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else if !m.skip_cpu(1.0 / 60.0, press) {
         m.tick(press)
         m.time += 1.0 / 60.0
     }
@@ -291,4 +294,33 @@ test "a fallen player can skip the CPU battle after releasing attack" {
     m.run(0.4, hit)
     for _ in 0..120 { if m.now.phase == .Fight { m.run(1.0 / 60.0, [0; 8]) } }
     assert m.now.phase == .RoundOver && m.replay.kill == 0
+}
+
+priv fn online_cpu_battle() -> delta_blade_2701.sim.State {
+    let m = demo_play(5, 0)
+    m.now.phase = .Fight
+    m.replays = true
+    m.bots[0] = false
+    m.bots[1] = false
+    m.now.robots[0].alive = false
+    let hit = delta_blade_2701.sim.ATTACK
+    let both: [u8; 8] = [hit, delta_blade_2701.sim.THROW, 0, 0, 0, 0, 0, 0]
+    m.confirm([0; 8])
+    m.confirm(both)
+    assert m.replay.votes == 0
+    m.now.robots[1].alive = false
+    m.confirm([0; 8])
+    for _ in 0..25 { m.confirm([hit, 0, 0, 0, 0, 0, 0, 0]) }
+    assert m.replay.votes == 1 && m.replay.held == 0.0
+    for _ in 0..23 { m.confirm(both) }
+    let before = m.now.tick
+    m.confirm(both)
+    assert m.now.tick > before + 1
+    for _ in 0..120 { if m.now.phase == .Fight { m.confirm([0; 8]) } }
+    assert m.now.phase == .RoundOver && m.replay.kill == 0 && m.replay.held == 0.0
+    m.now
+}
+
+test "online CPU battle skips on both clients after all humans die and a majority votes" {
+    assert online_cpu_battle() == online_cpu_battle()
 }
