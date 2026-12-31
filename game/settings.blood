@@ -43,18 +43,17 @@ pub fn Settings.new() -> Settings {
 
 /// Everything as numbers with commas between them.
 fn Settings.to_text(s: Settings) -> str {
-    let out = "1,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"
-    for set in s.binds { for k in set { out = "$out,$k" } }
-    out
+    let out: Vec<str> = ["1,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
+    for set in s.binds { for k in set { out.push("$k") } }
+    std.text.join(out, ",")
 }
 
 /// Reads them back. Anything that does not make sense gives the normal settings.
 fn Settings.from_text(text: str) -> Settings {
-    let n: Vec<i32> = []
-    for part in text.split(",") { n.push(number(part)) }
+    let n = text.split(",").map(number)
     let s = Settings.new()
     if n.len() != 30 || n[0] != 1 { return s }
-    for v in n { if v < 0 || v > 999 { return s } }
+    if n.any({ v => v < 0 || v > 999 }) { return s }
     s.music = std.num.min(n[1], 10)
     s.effects = std.num.min(n[2], 10)
     s.shake = n[3] == 1
@@ -66,14 +65,10 @@ fn Settings.from_text(text: str) -> Settings {
 
 /// Digits as a number, or -1.
 fn number(text: str) -> i32 {
-    let v: i32 = 0
     if text.len() == 0 || text.len() > 3 { return -1 }
-    for i in 0..text.len() {
-        let b = text.byte(i)
-        if b < 48 || b > 57 { return -1 }
-        v = v * 10 + b.to_i32() - 48
-    }
-    v
+    if std.text.skip_bytes(text, 0, std.text.is_ascii_digit) != text.len() { return -1 }
+    let value = std.num.parse_u16(text) catch { std.Malformed | std.Overflow => return -1 }
+    value.to_i32()
 }
 
 /// Which slot already has this key, as (set, slot). Up and jump of one player may share a key.
@@ -102,7 +97,7 @@ fn button(input: playlet.Input, d: u8, code: u16, fresh: bool) -> bool {
 
 /// What a device does now, as the rules want it.
 fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
-    let set = s.binds[(if d < 2 { d } else { 2 }).to_u64()]
+    let set = s.binds[std.num.min(d, 2).to_u64()]
     let out: u8 = 0
     for k in 0..SLOTS {
         // The stick always works as well.
@@ -125,11 +120,17 @@ fn key_name(set: u64, k: u16) -> str {
         224 => "CTRL", 225 => "SHIFT", 226 => "ALT", 228 => "RIGHT CTRL", 229 => "RIGHT SHIFT", 230 => "RIGHT ALT"
         playlet.key.COMMA => "COMMA", playlet.key.PERIOD => "PERIOD", playlet.key.SLASH => "SLASH", playlet.key.MINUS => "MINUS", playlet.key.EQUALS => "EQUALS"
         _ => {
-            for c in playlet.key.CODES {
-                if c.1 == k {
-                    let name = c.0.upper()
-                    return if name.starts_with("KEY") { name[3..name.len()].clone() } else if name.starts_with("DIGIT") { name[5..name.len()].clone() } else if name.starts_with("NUMPAD") { "PAD ${name[6..name.len()]}" } else { name }
+            if std.slice.find_index(playlet.key.CODES, { c => c.1 == k }) is .Some(i) {
+                let name = playlet.key.CODES[i].0.upper()
+                let short = std.text.strip_prefix(name, "KEY") catch {
+                    _ => std.text.strip_prefix(name, "DIGIT") catch {
+                        _ => {
+                            let pad = std.text.strip_prefix(name, "NUMPAD") catch { std.NotFound => return name }
+                            return "PAD $pad"
+                        }
+                    }
                 }
+                return short
             }
             "KEY $k"
         }
@@ -174,4 +175,11 @@ test "keys and gamepads give the same input" {
     input.pad.press(96 + 20)
     input.pad.press(96)
     assert s.press(input, 3) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.JUMP && s.press(input, 2) == 0
+}
+
+test "settings accept only one to three decimal digits" {
+    assert(number("+1") == -1)
+    assert(number("001") == 1)
+    assert(number("1_2") == -1)
+    assert(number("1234") == -1)
 }

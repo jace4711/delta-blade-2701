@@ -108,26 +108,21 @@ fn Game.open(mut g: Game, to: Screen) {
 // ---- Seats ----
 
 fn Game.seat_of(g: Game, device: u8) -> Option<u64> {
-    for i in 0..4u64 { if g.seats[i].who == .Human && g.seats[i].device == device { return .Some(i) } }
-    .None
+    std.slice.find_index(g.seats) { s => s.who == .Human && s.device == device }
 }
 fn Game.taken_seats(g: Game) -> u64 {
-    let n: u64 = 0
-    for s in g.seats { if s.who != .Nobody { n += 1 } }
-    n
+    std.slice.to_vec(g.seats).filter({ s => s.who != .Nobody }).len()
 }
 /// Sits down on the first empty seat, or takes one from a bot.
 fn Game.sit(mut g: Game, device: u8) -> bool {
     if g.spare { g.seats[1].who = .Nobody }
     g.spare = false
     for want in [Who.Nobody, Who.Bot] {
-        for i in 0..4u64 {
-            if g.seats[i].who == want {
-                g.seats[i].who = .Human
-                g.seats[i].device = device
-                g.seat = i
-                return true
-            }
+        if std.slice.find_index(g.seats, { s => s.who == want }) is .Some(i) {
+            g.seats[i].who = .Human
+            g.seats[i].device = device
+            g.seat = i
+            return true
         }
     }
     false
@@ -136,7 +131,7 @@ fn Game.sit(mut g: Game, device: u8) -> bool {
 /// The next colour. Whoever has it gets the old one, so two robots never look the same.
 fn Game.recolor(mut g: Game, i: u64, by: u8) {
     let (old, new) = (g.seats[i].look, (g.seats[i].look + by) % LOOKS)
-    for k in 0..4u64 { if g.seats[k].look == new { g.seats[k].look = old } }
+    if std.slice.find_index(g.seats, { s => s.look == new }) is .Some(k) { g.seats[k].look = old }
     g.seats[i].look = new
 }
 
@@ -172,7 +167,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                         if quick {
                             for i in 0..4u64 { g.seats[i].who = .Nobody }
                         }
-                        if quick || g.taken_seats() == 0 {
+                        if quick || std.slice.all(g.seats, { s => s.who == .Nobody }) {
                             // Whoever pressed the button has the first seat, and a bot is ready to play.
                             let d: u8 = 0
                             for i in 2..DEVICES { if button(stage.input, i, 0, true) || button(stage.input, i, 9, true) { d = i } }
@@ -258,7 +253,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     let start = input.keys.just_pressed(playlet.key.ENTER) || input.keys.just_pressed(playlet.key.PAD_ENTER) || n.start
     let back = input.keys.just_pressed(playlet.key.ESCAPE)
     for d in 0..DEVICES {
-        let set = g.settings.binds[(if d < 2 { d } else { 2 }).to_u64()]
+        let set = g.settings.binds[std.num.min(d, 2).to_u64()]
         let attack = button(input, d, set[SLOT_ATTACK], true)
         let throw = button(input, d, set[SLOT_THROW], true)
         let a = d >= 2 && button(input, d, 0, true)
