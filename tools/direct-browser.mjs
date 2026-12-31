@@ -35,9 +35,27 @@ async function lobby(t, quick = false) {
   await wait(guest, '!document.querySelector("#join-room").hidden');
   const code = await host.run('document.querySelector("#room-code").value');
   assert.match(code, /^[0-9]{6}$/);
-  assert.equal(await host.run('document.querySelector("#capacity").getClientRects().length'), 0);
+  assert.equal(await host.run('document.querySelector("#guests").value'), "0");
   return { host, guest, code, player, wait };
 }
+
+test("private hosts can fill empty seats with CPUs", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  await host.run(`const guests = document.querySelector("#guests");
+    guests.value = "2";
+    guests.dispatchEvent(new Event("change"))`);
+  await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU. P3 CPU. P4 Closed")');
+  await guest.run(`document.querySelector("#incoming").value = "${code}";
+    document.querySelector("#join-room").requestSubmit()`);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Ronin. P3 CPU")');
+  assert.equal(await guest.run('document.querySelector("#capacity").hidden'), true);
+  await host.shot("build/private-cpu.png");
+  await guest.run('document.querySelector("[value=lock]").click()');
+  await host.run('document.querySelector("[value=lock]").click()');
+  for (const page of [host, guest]) {
+    await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+  }
+});
 
 test("Quick Play pairs strangers without exposing private invites", async t => {
   const { host, player, wait } = await lobby(t, true);

@@ -46,7 +46,8 @@ pub struct Game {
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
     previous: [u8; 8] = [0; 8]
-    public_guests: u64 = 0
+    guest_limit: u64 = 0
+    quick_play: bool = false
     roster: u64 = 0
     lobby_seat: u64 = 8
     pub live: bool = false
@@ -377,7 +378,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
-            g.public_guests = packet(stage.input, 241, 3)
+            g.guest_limit = packet(stage.input, 241, 3)
             let people = packet(stage.input, 229, 8)
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
@@ -386,18 +387,19 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 g.seats[i].oni = pick >= LOOKS
                 g.seats[i].locked = stage.input.pad.just_pressed(356 + 8 * i.to_u16())
             }
-            if g.public_guests > 0 {
+            if g.guest_limit > 0 {
                 let color = 0u8
-                for i in 1..=g.public_guests {
+                for i in 1..=g.guest_limit {
                     if g.seats[i].who == .Human { continue }
                     while std.slice.any(g.seats, { s => s.who == .Human && s.look == color }) { color += 1 }
                     g.seats[i] = Seat { who: .Bot, look: color, locked: true }
                     color += 1
                 }
             }
-            g.roster = if g.public_guests > 0 { (2u64 << g.public_guests) - 1 } else { people }
+            g.roster = if g.guest_limit > 0 { (2u64 << g.guest_limit) - 1 } else { people }
         }
         if stage.input.pad.just_pressed(251) {
+            g.quick_play = stage.input.pad.just_pressed(244)
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
             for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = g.seats[i].who != .Nobody }
             g.go(.Arenas)
@@ -771,7 +773,7 @@ impl playlet.App for Game {
         let elapsed = stage.dt.min(0.1)
         let dt = elapsed.to_f32()
         app.time += dt
-        if app.online() && app.public_guests > 0 && stage.input.pad.just_pressed(249) {
+        if app.online() && app.quick_play && stage.input.pad.just_pressed(249) {
             app.player = 8
             app.guest = false
             app.live = false
@@ -827,7 +829,7 @@ impl playlet.App for Game {
         }
         if app.online() && advance {
             let s = app.play.now
-            let state = if app.public_guests > 0 && (app.screen == .Result || app.screen == .Join) {
+            let state = if app.quick_play && (app.screen == .Result || app.screen == .Join) {
                 "quick-end"
             } else if app.screen == .Join || app.screen == .Arenas {
                 let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }

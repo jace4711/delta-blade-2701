@@ -142,7 +142,7 @@ export function connect(token, canvas, word, game, direct) {
       ? guests ? "Lock in to play against CPUs" : "Waiting for guests"
       : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
     notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
-    if (players.length >= 2 && ready.size === players.length) starting = setTimeout(stop, 10000);
+    if ((guests || players.length >= 2) && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
   // Time one input until the server confirms it, including the wait for its tick.
@@ -241,7 +241,8 @@ export function connect(token, canvas, word, game, direct) {
         const list = message.players;
         return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
-          (direct === "quick" ? uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1) : message.guests === undefined) &&
+          ((direct !== "quick" && message.guests === undefined) ||
+            (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       return players && uint(message.seed) && message.seed && !message.invites;
@@ -274,7 +275,7 @@ export function connect(token, canvas, word, game, direct) {
         game.pause(true);
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, players, id, false, picks, guests);
+        begin(game, message.seed, players, id, false, picks, guests, direct === "quick");
         game.frame(0);
         sample();
         if (!host) requestAnimationFrame(guestFrame);

@@ -14,7 +14,8 @@ export function seats(game, players, id, picks = players, guests = 0) {
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks, guests) {
+export function begin(game, seed, players, id, server = false, picks, guests, quick) {
+  if (quick) bits(game, 244, 1);
   bits(game, 251, server || id ? 3 : 1);
   seats(game, players, id, picks, guests);
   bits(game, 160, seed);

@@ -23,9 +23,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const waiting = new Map();
   const capacity = document.querySelector("#capacity");
   const guests = capacity.querySelector("select");
-  if (quick) {
+  if (host) {
+    if (!quick) guests.add(new Option("Humans only", 0));
     for (const n of seats.slice(1)) guests.add(new Option(n, n));
-    guests.value = String(seats.length - 1);
+    guests.value = quick ? String(seats.length - 1) : "0";
     guests.onchange = () => {
       if (host && !step && !closed) roster();
     };
@@ -100,15 +101,14 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function roster() {
     const choices = lineup(peers);
-    if (quick) {
-      capacity.hidden = false;
-      const last = choices.players.at(-1);
-      for (const option of guests.options) option.disabled = Number(option.value) < last;
-      choices.guests = Number(guests.value);
-    }
+    capacity.hidden = false;
+    const last = choices.players.at(-1);
+    for (const option of guests.options) option.disabled = option.value !== "0" && Number(option.value) < last;
+    const limit = Number(guests.value);
+    if (limit) choices.guests = limit;
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
-    outgoing.hidden = quick || !peer.open || peers.size === seats.length;
-    if ((!quick && peers.size < 2) || choices.ready.length !== peers.size) return;
+    outgoing.hidden = quick || !peer.open || peers.size === (limit || seats.length - 1) + 1;
+    if ((!limit && peers.size < 2) || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
@@ -117,7 +117,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
-      step = match(module, seed, choices.players, choices.picks, choices.guests);
+      step = match(module, seed, choices.players, choices.picks, choices.guests, quick);
       if (!quick) peer.disconnect();
       broadcast({ seed });
     } catch {
@@ -141,7 +141,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   }
 
   function admit(channel) {
-    const limit = quick ? Number(guests.value) : seats.length - 1;
+    const limit = Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
     if (closed || (step && !quick) || !channel.open || id === undefined) return channel.close();
     if (channel.metadata !== version) {
