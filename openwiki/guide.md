@@ -61,10 +61,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:16:32.629Z" }
+generated: { by: "codex", at: "2026-12-31T08:21:28.119Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:16:32.629Z
+    at: 2026-12-31T08:21:28.119Z
 ---
 
 # Delta Blade 2701
@@ -170,7 +170,7 @@ Choose **Multiplayer → Quick Play** to join a public room or host one automati
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
-PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. The new host keeps the guest limit. Returning players keep their fighter picks and lock in again. Private rooms and matches already underway still require the original host. Restrictive networks may prevent direct connections.
 
 The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 

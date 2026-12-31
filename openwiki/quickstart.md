@@ -45,10 +45,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:06:18.174Z" }
+generated: { by: "codex", at: "2026-12-31T08:21:28.119Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:16:32.629Z
+    at: 2026-12-31T08:21:28.119Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -65,7 +65,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 Choose **Multiplayer → Quick Play** to find or host a public room on the same build. No code is required. Hosts choose up to seven guest seats. CPUs fill vacancies, and late arrivals can reserve a CPU seat for the next match. Strangers may see your IP address.
 
-**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Removed guests can rejoin while the lobby is open. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Removed guests can rejoin while the lobby is open. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected during matches. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
 
 Switching tabs pauses play for everyone. The lobby marks your seat with **You**.
 
