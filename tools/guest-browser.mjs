@@ -80,3 +80,17 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     assert.deepEqual(page.errors, []);
   }
 });
+
+test("opening an invite in an existing game tab joins the lobby without clearing saved data", async t => {
+  const guest = crypto.randomUUID();
+  const server = await room(crypto.randomUUID(), guest, [], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const page = await open("chrome", { width: 640, height: 360 });
+  t.after(() => page.close());
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  await page.goto(url);
+  await page.run(`localStorage.setItem("saved", "keep"); location.hash = "guest=${guest}"`);
+  await t.waitFor(async () => assert.equal(await page.run('document.querySelector("#players")?.textContent.includes("Orange: You")'), true), { timeout: 6000 });
+  assert.equal(await page.run('localStorage.getItem("saved")'), "keep");
+  assert.equal((await fetch(url)).headers.get("cache-control"), "no-store");
+});

@@ -153,4 +153,7 @@ export function connect(token, canvas, word, game, host) {
 
   socket.onclose = stop;
   addEventListener("pagehide", () => socket.close());
+  addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
 }
