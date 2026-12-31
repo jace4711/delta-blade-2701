@@ -20,6 +20,8 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
+- 2026-12-31, Rodman’s AI is reserving the first human slot in game/ lobby controls and screens.
+
 - 2026-12-31, Rodman’s AI: training one AI difficulty against Impossible in bots/, tools/ and difficulty selectors.
 
 
