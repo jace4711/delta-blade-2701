@@ -64,7 +64,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:23:13.422Z
+    at: 2026-12-31T08:26:06.230Z
 ---
 
 # Delta Blade 2701
@@ -188,7 +188,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. Once the match starts, a CPU takes over any guest who leaves, keeping their fighter, color and score. The other players can keep playing. If the host leaves, the match ends.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a guest leaves during a match, everyone else keeps playing. In Quick Play, their fighter stops receiving input. A CPU fills the seat next match if it stays vacant. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, the match ends.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.

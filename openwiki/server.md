@@ -23,6 +23,8 @@ sources:
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
@@ -38,7 +40,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:23:13.422Z
+    at: 2026-12-31T08:26:06.230Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -48,7 +50,7 @@ It runs [the game](../web/match.js) at 60 ticks per second and sends eight input
 and a state check to each browser every tick. Browsers predict up to 12 pending inputs plus the current input
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
-A missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
+In Quick Play, the host sends neutral input (`0`) from the first confirmed tick after a guest leaves. The fighter stays idle until the match ends. CPUs fill vacant seats at the next start. In private and LAN matches, a missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
 
 **Quick Play** tries up to eight public PeerJS IDs per build. The first browser to claim an ID hosts. If the ID is taken, the browser connects as a guest and moves to the next ID if joining fails. Public rooms hide private invite controls.
 
