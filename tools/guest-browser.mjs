@@ -33,6 +33,12 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   const field = 'document.querySelector("#invite input").value';
   await waitFor(player, field, invites[0]);
   const guests = [];
+  const paths = await player.run('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
+  const folder = paths.find(path => path.endsWith("/main.js")).split("/")[1];
+  assert.match(folder, /^[a-f0-9-]{36}$/);
+  for (const file of ["main.js", "playlet.js", "pads.js", "lan.js", "rollback.js", "game.wasm"]) {
+    assert.ok(paths.includes(`/${folder}/${file}`), file);
+  }
   for (let i = 1; i < 7; i++) {
     const guestSocket = new WebSocket(url.replace("http:", "ws:") + "match/" + guest);
     guests.push(guestSocket);
@@ -98,4 +104,18 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     await waitFor(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 180', true);
     assert.deepEqual(page.errors, []);
   }
+});
+
+test("opening an invite in an existing game tab joins the lobby without clearing saved data", async t => {
+  const guest = crypto.randomUUID();
+  const server = await room(crypto.randomUUID(), guest, [], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const page = await open("chrome", { width: 640, height: 360 });
+  t.after(() => page.close());
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  await page.goto(url);
+  await page.run(`localStorage.setItem("saved", "keep"); location.hash = "guest=${guest}"`);
+  await t.waitFor(async () => assert.equal(await page.run('document.querySelector("#players")?.textContent.includes("Orange: You")'), true), { timeout: 6000 });
+  assert.equal(await page.run('localStorage.getItem("saved")'), "keep");
+  assert.equal((await fetch(url)).headers.get("cache-control"), "no-store");
 });

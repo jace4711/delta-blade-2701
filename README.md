@@ -56,7 +56,7 @@ only the three big ones can be chosen, and the camera follows the fight.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 1.2 seconds.
+- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:

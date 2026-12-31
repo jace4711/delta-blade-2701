@@ -4,7 +4,6 @@ import { begin, bits, confirm, seats } from "./rollback.js";
 export function connect(token, canvas, word, game, host) {
   const url = new URL("/match/" + token, location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(url);
   const pending = [];
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
@@ -89,6 +88,7 @@ export function connect(token, canvas, word, game, host) {
     socket.send(JSON.stringify([++sent, input]));
   }
 
+  const socket = new WebSocket(url);
   socket.onmessage = ({ data }) => {
     try {
       const message = JSON.parse(data);
@@ -158,4 +158,7 @@ export function connect(token, canvas, word, game, host) {
 
   socket.onclose = stop;
   addEventListener("pagehide", () => socket.close());
+  addEventListener("pageshow", event => {
+    if (event.persisted) location.reload();
+  });
 }
