@@ -45,6 +45,8 @@ sources:
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
@@ -55,10 +57,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:55:09.061Z" }
+generated: { by: "codex", at: "2026-12-31T07:58:27.558Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:55:09.061Z
+    at: 2026-12-31T07:58:27.558Z
 ---
 
 # Delta Blade 2701
@@ -157,6 +159,8 @@ With at least two players, the lobby closes automatically when everyone locks in
 ### Direct play with WebRTC
 
 Use the same game version and keep the game tabs visible. A static copy works.
+
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Wait for another player and lock in your fighters. Other players may see your IP address. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.

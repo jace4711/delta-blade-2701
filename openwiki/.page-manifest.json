@@ -23,25 +23,25 @@
       "completedRunId": "998a4497-f4f0-464f-ab43-d0288ccf3a9d"
     },
     "/openwiki/guide.md": {
-      "pageVersion": "sha256:2e49c58bd7bee7a4b38aedb5077275c2e9174cb94448a93749cad0bad77d061e",
+      "pageVersion": "sha256:d52191f70b9a3f025f9908fd54bdf6557fbff77ad5b01a51f5252535055d0155",
       "completedBy": "codex",
-      "completedRunId": "1db5c432-2c63-442d-8064-e84204d66f34",
-      "gitHead": "3a7ab7371880b9398771ad55a7dadd9f450446d0",
-      "sourceFingerprint": "sha256:3a1ab0a08974dda3cca0c51a0fa085c69f7dc948104d184f5e9051682368cad5"
+      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
+      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
+      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
     },
     "/openwiki/quickstart.md": {
-      "pageVersion": "sha256:60b18a2730c70ca113009c943e3799c2841829483f62f82462186cdb63152e16",
+      "pageVersion": "sha256:cfaab7e859b91daba42c3a3d0bd0f7983cf2c93043e54a67c31be20c49e848e0",
       "completedBy": "codex",
-      "completedRunId": "1db5c432-2c63-442d-8064-e84204d66f34",
-      "gitHead": "3a7ab7371880b9398771ad55a7dadd9f450446d0",
-      "sourceFingerprint": "sha256:3a1ab0a08974dda3cca0c51a0fa085c69f7dc948104d184f5e9051682368cad5"
+      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
+      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
+      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
     },
     "/openwiki/server.md": {
-      "pageVersion": "sha256:f9704a37f5f04b17df99f025acf57b0b1f7903425d43f24614a723c6d8c9b88e",
+      "pageVersion": "sha256:8c029ccb8029e14e5acbacd39fa3f88ff1a02e8bb35f86943ddcc8fd21611209",
       "completedBy": "codex",
-      "completedRunId": "1db5c432-2c63-442d-8064-e84204d66f34",
-      "gitHead": "3a7ab7371880b9398771ad55a7dadd9f450446d0",
-      "sourceFingerprint": "sha256:3a1ab0a08974dda3cca0c51a0fa085c69f7dc948104d184f5e9051682368cad5"
+      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
+      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
+      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
     }
   }
 }

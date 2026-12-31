@@ -23,20 +23,20 @@ sources:
     resource: repo://tools/lan.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
-  - id: openwiki-source-6bd55789d9525d96ad868f5f
-    resource: repo://web/main.js
   - id: openwiki-source-dc4c807ba047d15bd25d3b0a
     resource: repo://web/match.js
   - id: openwiki-source-21f38f2a50210722e59074f7
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:55:09.061Z" }
+generated: { by: "codex", at: "2026-12-31T07:58:27.558Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:55:09.061Z
+    at: 2026-12-31T07:58:27.558Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -45,6 +45,8 @@ The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
 It runs [the game](../web/match.js) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
+
+**Quick Play** tries up to eight public PeerJS IDs per build. The first browser to claim an ID hosts. If the ID is taken, the browser connects as a guest and moves to the next ID if joining fails. Public rooms hide private invite controls.
 
 In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
 
