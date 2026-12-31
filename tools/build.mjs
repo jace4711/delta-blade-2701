@@ -45,5 +45,8 @@ writeFileSync(join(assets, "playlet.js"), player.replace(save,
 const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));
 for (const file of ["icon.svg", "main.js", "pads.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
+const peerjs = join(root, "node_modules", "peerjs");
+cpSync(join(peerjs, "dist", "peerjs.min.js"), join(assets, "peerjs.min.js"));
+cpSync(join(peerjs, "LICENSE"), join(assets, "peerjs-license.txt"));
 cpSync(game, join(assets, "game.wasm"));
 console.log(`Built: build/web (${Math.round(statSync(game).size / 1000)} KB of game code)`);

@@ -96,7 +96,7 @@ export function connect(token, canvas, word, game, direct) {
     starting = undefined;
     proceed.disabled = players.length < 2;
     const hint = host
-      ? direct && players.length < 8 ? "Exchange one code pair per friend." : proceed.disabled ? "Pick your fighter while you wait." : "Confirm when everyone is here."
+      ? proceed.disabled ? "Pick your fighter while you wait." : "Confirm when everyone is here."
       : "Pick your fighter while the host waits for players.";
     notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
@@ -226,7 +226,7 @@ export function connect(token, canvas, word, game, direct) {
     choices.hidden = true;
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
-    notice.textContent = event?.reason || (direct ? "Disconnected. Exchange fresh codes to reconnect." : "Disconnected. Rejoin using the same link.");
+    notice.textContent = event?.reason || (direct ? "Disconnected. Rejoin with a room code." : "Disconnected. Rejoin using the same link.");
     proceed.hidden = proceed.disabled = false;
     proceed.textContent = "Rejoin lobby";
     proceed.onclick = () => location.reload();

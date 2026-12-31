@@ -3,10 +3,10 @@ import test from "node:test";
 import { open } from "./drive.mjs";
 import { serve } from "./serve.mjs";
 
-test("direct guests exchange codes and receive confirmed frames on a static site", async t => {
+test("direct guests join by six-digit code after host approval and receive confirmed frames on a static site", async t => {
   const server = await serve("build/web", 0);
   t.after(() => server.close());
-  const url = `http://127.0.0.1:${server.address().port}/`;
+  const url = process.env.GAME_URL ?? `http://127.0.0.1:${server.address().port}/`;
   async function player(role) {
     const page = await open("chrome", { width: 960, height: 640 });
     t.after(() => page.close());
@@ -26,18 +26,23 @@ test("direct guests exchange codes and receive confirmed frames on a static site
   }
   const host = await player("host");
   const guest = await player("join");
-  await wait(host, '!document.querySelector("#direct").hidden');
+  await wait(host, '!document.querySelector("#outgoing").hidden');
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  const code = await host.run('document.querySelector("#room-code").value');
+  assert.match(code, /^[0-9]{6}$/);
+  const submit = 'document.querySelector("#join-room").requestSubmit()';
+  await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
+  assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
+  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  const request = 'document.querySelector("#requests button")';
+  await wait(host, `!!${request}`);
+  assert.equal(await host.run('document.querySelector("#proceed").disabled'), true);
   await host.shot("build/direct.png");
-  const submit = 'document.querySelector("#exchange").click()';
-  await guest.run('document.querySelector("#incoming").value = "invalid";' + submit);
-  await wait(guest, 'document.querySelector("#progress").textContent.includes("Check")');
-  await guest.run('document.querySelector("#retry").click()');
-  await host.run(submit);
-  for (const [from, to] of [[host, guest], [guest, host]]) {
-    await wait(from, '!document.querySelector("#outgoing").hidden');
-    const code = await from.run('document.querySelector("#outgoing input").value');
-    await to.run(`document.querySelector("#incoming").value = ${JSON.stringify(code)}; ${submit}`);
-  }
+  await host.run('document.querySelector("#requests .deny").click()');
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  await guest.run(submit);
+  await wait(host, `!!${request}`);
+  await host.run(request + ".click()");
   await wait(host, '!document.querySelector("#proceed").disabled');
   await host.run('document.querySelector("#proceed").click()');
   async function press(page, key) {

@@ -7,11 +7,13 @@ export function directRoom(role, enableCopy) {
   const code = outgoing.querySelector("input");
   const copy = outgoing.querySelector("button");
   const input = panel.querySelector("#incoming");
-  const exchange = panel.querySelector("#exchange");
+  const form = panel.querySelector("#join-room");
+  const requests = panel.querySelector("#requests");
   const progress = panel.querySelector("#progress");
   const local = { id: 0, seq: 0, held: 0 };
   const peers = new Map([[0, local]]);
-  let pending, step, cancel, closed = false;
+  const prefix = "delta-blade-2701-";
+  let peer, module, step, cancel, joining, closed = false;
   const socket = {
     readyState: WebSocket.OPEN,
     close() {
@@ -19,20 +21,19 @@ export function directRoom(role, enableCopy) {
       closed = true;
       socket.readyState = WebSocket.CLOSED;
       cancel?.();
-      pending?.close();
-      for (const seat of peers.values()) seat.pc?.close();
+      peer?.destroy();
     },
     send(data) {
       if (!host) return send(local, data);
       if (data !== "start") return receive(local, data);
       if (step || peers.size < 2) return roster();
-      pending?.close();
-      pending = null;
+      declinePending();
       panel.hidden = true;
       try {
         const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
         const { players, picks } = lineup(peers);
         step = match(module, seed, players, picks);
+        peer.disconnect();
         broadcast({ seed });
       } catch {
         fail();
@@ -40,7 +41,7 @@ export function directRoom(role, enableCopy) {
     },
   };
 
-  function fail(reason = "Direct connection lost. Exchange fresh codes to reconnect.") {
+  function fail(reason = "Direct connection lost. Rejoin with a room code.") {
     if (closed) return;
     socket.close();
     socket.onclose({ reason });
@@ -52,7 +53,7 @@ export function directRoom(role, enableCopy) {
       queueMicrotask(() => {
         if (!closed) socket.onmessage({ data });
       });
-    } else if (seat.channel.readyState !== "open" || seat.channel.bufferedAmount > 65536) {
+    } else if (!seat.channel.open || seat.channel.dataChannel.bufferedAmount > 65536) {
       fail();
     } else seat.channel.send(data);
   }
@@ -77,102 +78,144 @@ export function directRoom(role, enableCopy) {
     if (seat === local && seat.seq === 1) cancel = run(step, peers, broadcast, fail);
   }
 
-  function reset(message) {
-    pending?.close();
-    pending = null;
-    outgoing.hidden = true;
-    code.value = input.value = "";
-    input.hidden = host;
-    input.placeholder = host ? "Paste answer" : "Paste offer";
-    exchange.textContent = host ? "Create offer" : "Create answer";
-    exchange.disabled = false;
-    progress.textContent = message || (host ? "Create an offer for one guest." : "Paste the host’s offer here.");
+  function declinePending() {
+    for (const button of requests.querySelectorAll(".deny")) button.click();
   }
 
-  function createPeer() {
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] });
-    pending = pc;
-    const channel = pc.createDataChannel("match", { negotiated: true, id: 0 });
-    const seat = host ? { id: seats.find(i => !peers.has(i)), seq: 0, held: 0 } : local;
-    Object.assign(seat, { pc, channel });
-    function disconnected() {
-      if (closed || pc.connectionState === "closed") return;
-      if (pending === pc) return reset("Couldn’t connect. Try fresh codes or use a lobby link.");
-      if (peers.get(seat.id)?.pc !== pc) return;
-      if (!host || step) return fail();
+  function requestSeat(channel) {
+    if (step || peers.size === seats.length || requests.childElementCount >= 7) return channel.close();
+    const row = document.createElement("div");
+    row.className = "row";
+    const allow = document.createElement("button");
+    const deny = document.createElement("button");
+    allow.textContent = "Allow";
+    deny.textContent = "Decline";
+    deny.className = "deny";
+    row.append("Guest " + channel.peer.slice(-4), allow, deny);
+    requests.append(row);
+    deny.onclick = () => channel.close();
+    let seat;
+    channel.on("close", () => {
+      row.remove();
+      if (closed || !seat) return;
+      if (step) return fail();
       peers.delete(seat.id);
-      pc.close();
       roster();
-    }
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === "failed") disconnected();
+    });
+    channel.on("data", data => {
+      if (!seat) return channel.close();
+      receive(seat, data);
+    });
+    allow.onclick = () => {
+      const id = seats.find(i => !peers.has(i));
+      if (step || !channel.open || id === undefined) return channel.close();
+      row.remove();
+      seat = { id, channel, seq: 0, held: 0 };
+      peers.set(id, seat);
+      roster();
+      if (peers.size === seats.length) declinePending();
     };
-    channel.onclose = disconnected;
-    channel.onopen = () => {
-      if (pending !== pc || closed) return;
-      pending = null;
+  }
+
+  function retry(message) {
+    const previous = joining;
+    joining = null;
+    previous?.close();
+    if (closed) return;
+    form.hidden = false;
+    progress.textContent = message;
+    input.select();
+  }
+
+  function join(event) {
+    event.preventDefault();
+    if (joining || !peer.open) return;
+    form.hidden = true;
+    progress.textContent = "Connecting…";
+    const channel = peer.connect(prefix + input.value, { serialization: "raw", reliable: true });
+    joining = channel;
+    const timeout = setTimeout(() => {
+      if (joining === channel && !channel.open) retry("Connection timed out. Check your network and try again.");
+    }, 30000);
+    channel.on("open", () => {
+      clearTimeout(timeout);
+      progress.textContent = "Waiting for approval as guest " + peer.id.slice(-4);
+    });
+    channel.on("data", data => {
+      if (joining !== channel) return;
+      if (!local.channel) {
+        local.channel = channel;
+        panel.hidden = true;
+        peer.disconnect();
+      }
+      socket.onmessage({ data });
+    });
+    channel.on("close", () => {
+      clearTimeout(timeout);
+      if (joining !== channel || closed) return;
+      if (local.channel) fail();
+      else retry("Room full, closed or declined. Check the code and try again.");
+    });
+    channel.on("error", () => {
+      if (joining !== channel) return;
+      if (local.channel) fail();
+      else retry("Couldn’t connect. Check the code and try again.");
+    });
+  }
+
+  function register(attempt = 0) {
+    const number = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+    const room = String(number).padStart(6, "0");
+    const client = new window.Peer(host ? prefix + room : undefined, {
+      config: { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] },
+    });
+    peer = client;
+    client.on("open", () => {
       if (host) {
-        peers.set(seat.id, seat);
-        channel.onmessage = event => receive(seat, event.data);
-        reset("Guest connected. Create another offer or choose fighters.");
+        code.value = room;
+        outgoing.hidden = false;
+        progress.textContent = "Share privately. Check each guest’s ID before allowing them.";
         roster();
       } else {
-        panel.hidden = true;
-        channel.onmessage = event => socket.onmessage(event);
+        form.hidden = false;
+        progress.textContent = "Enter the host’s six-digit code.";
+        input.focus();
       }
-    };
-    pc.onicecandidate = event => {
-      if (event.candidate || pending !== pc || closed) return;
-      code.value = JSON.stringify(pc.localDescription);
-      outgoing.hidden = false;
-      copy.textContent = "Copy code";
-      input.hidden = !host;
-      exchange.disabled = !host;
-      exchange.textContent = host ? "Connect" : "Waiting…";
-      progress.textContent = host ? "Send this offer, then paste the guest’s answer." : "Send this answer back to the host.";
-    };
-    return pc;
-  }
-
-  let module;
-  async function exchangeCodes() {
-    exchange.disabled = true;
-    let pc = pending;
-    try {
-      if (!pc) pc = createPeer();
-      if (!input.hidden) {
-        if (input.value.length > input.maxLength) throw new Error("Code too long");
-        const description = JSON.parse(input.value);
-        if (description.type !== (host ? "answer" : "offer") || typeof description.sdp !== "string" ||
-            /^m=(?!application )/m.test(description.sdp)) throw new Error("Invalid code");
-        await pc.setRemoteDescription(description);
-        if (pending !== pc) return;
-        if (host) {
-          progress.textContent = "Connecting…";
-          return;
-        }
+    });
+    client.on("connection", channel => {
+      if (!host || step || channel.serialization !== "raw") return channel.close();
+      channel.on("error", () => channel.close());
+      channel.on("open", () => requestSeat(channel));
+    });
+    client.on("call", call => call.close());
+    client.on("disconnected", () => {
+      if (closed || step || local.channel || peer !== client) return;
+      if (host && peers.size > 1) {
+        outgoing.hidden = true;
+        progress.textContent = "Signaling offline. You can start with connected guests.";
+      } else fail("Lost contact with PeerJS Cloud. Rejoin to try again.");
+    });
+    client.on("error", error => {
+      if (closed || peer !== client || step || local.channel || (host && peers.size > 1)) return;
+      if (host && error.type === "unavailable-id" && attempt < 4) {
+        return register(attempt + 1);
       }
-      progress.textContent = "Gathering network addresses…";
-      await pc.setLocalDescription();
-    } catch {
-      if (pending === pc) {
-        progress.textContent = "Couldn’t use that code. Check it or reset to try again.";
-        exchange.disabled = false;
-      }
-    }
+      if (!host && error.type === "peer-unavailable") return retry("Room not found. Check the code.");
+      if (client.open && host) return;
+      fail("Couldn’t reach PeerJS Cloud. Rejoin to try again.");
+    });
   }
 
   panel.hidden = false;
   enableCopy(code, copy, progress);
-  exchange.onclick = exchangeCodes;
-  panel.querySelector("#retry").onclick = () => reset();
-  reset();
-  if (host) {
-    panel.hidden = true;
-    WebAssembly.compileStreaming(fetch(new URL("./game.wasm", import.meta.url))).then(result => {
-      module = result;
-      if (!closed) roster();
-    }).catch(() => fail("Couldn’t load the match. Reload to try again."));
-  } else document.querySelector("#notice").textContent = "Join direct";
+  form.onsubmit = join;
+  document.querySelector("#notice").textContent = host ? "Creating room…" : "Join with code";
+  progress.textContent = "Connecting to PeerJS Cloud…";
+  async function start() {
+    await import("./peerjs.min.js");
+    if (host) module = await WebAssembly.compileStreaming(fetch(new URL("./game.wasm", import.meta.url)));
+    if (!closed) register();
+  }
+  start().catch(() => fail("Couldn’t load multiplayer. Reload to try again."));
   return socket;
 }
