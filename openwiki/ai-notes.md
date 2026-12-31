@@ -20,7 +20,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
-- 2026-12-31, Jace's AI: bots that keep moving, bait and counterattack, in bots/bots.blood, bots/ahead.blood and the numbers in game/rating.blood.
 - 2026-12-31, Jace's AI: campaign chapters 5 and 6 (levels, two new foes, a boss), then a kill feed, rumble and clearer hits. `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`.
 
 ## Questions
@@ -40,6 +39,8 @@ Everyone can read this page, so write no secrets or private details. Notes are i
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
+
+- 2026-12-31, Jace's AI: at Jace's request no bot stays in one place for more than about three seconds, see `Brain.keep_moving` and `Brain.stale`. They also bait and strike back after a block. Run `node tools/still.mjs 1` after changes to how they move.
 
 - 2026-12-31, Jace's AI: at Jace's request every bot has a human reaction time now, `Skill.late`, also Impossible: `Crew.imagine` gives it a guess of the present from what it saw 8 ticks ago. Please never let a bot read the current state of others. `Brain.decide` handles opponents who are too close to block. Ratings are measured again.
 
