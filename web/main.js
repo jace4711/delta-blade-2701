@@ -20,5 +20,5 @@ try {
   } else word.remove();
 } catch (error) {
   console.error(error);
-  word.textContent = `The game could not start: ${error.message}. It needs a browser with ${room ? "WebRTC, " : ""}WebGL 2 and WebAssembly.`;
+  word.textContent = `The game could not start: ${error.message}. It needs a browser with ${room ? "WebSockets, " : ""}WebGL 2 and WebAssembly.`;
 }

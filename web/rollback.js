@@ -5,47 +5,20 @@ export function bits(game, base, value) {
   }
 }
 
-// Only the confirmed prefix can produce effects. Replay the remaining local inputs
-// against the last known remote buttons every frame, including after a correction.
-export function timeline(host) {
-  const local = [], remote = [];
-  let sent = 0, received = 0, last = 0, confirmed = 0, peerLead = 0;
-  return {
-    receive(packet) {
-      if (!Array.isArray(packet) || packet.length !== 3 || packet[0] !== received ||
-          !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] > (host ? 255 : 0xfffff) ||
-          !Number.isSafeInteger(packet[2]) || packet[2] < 0 || packet[2] > sent || remote.length >= 24) return false;
-      peerLead = received - packet[2];
-      remote.push(packet[1]);
-      received++;
-      return true;
-    },
-    get blocked() { return local.length >= 12 && !remote.length; },
-    // Slow the leading peer slightly when the two reported frame leads differ.
-    get interval() { return 1000 / 60 + (sent - received > peerLead + 2 ? 1 : 0); },
-    tick(game, sample, send) {
-      let first = true;
-      do {
-        if (!first) bits(game, 253, 1);
-        if (local.length && remote.length) {
-          const own = local.shift();
-          last = remote.shift();
-          const blue = host ? own : last;
-          bits(game, 32, 1);
-          bits(game, 33, blue & 65535);
-          bits(game, 49, host ? last : own);
-          if (confirmed++ === 0) bits(game, 224, 16 | (blue >>> 16));
-        }
-        bits(game, 57, last & 127);
-        for (const [i, mask] of local.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
-        game.frame(1 / 60);
-        if (first) {
-          const input = sample();
-          local.push(input);
-          send(JSON.stringify([sent++, input, received]));
-          first = false;
-        }
-      } while (local.length && remote.length);
-    },
-  };
+export function begin(game, seed, players, id, server = false) {
+  bits(game, 251, server || id ? 3 : 1);
+  for (const player of players) bits(game, 229 + player, 1);
+  bits(game, 237, id);
+  bits(game, 160, seed);
+  game.frame(0);
+}
+
+export function confirm(game, masks, goal) {
+  bits(game, 32, 1);
+  bits(game, 33, masks[0]);
+  if (masks.some(mask => mask & 128)) bits(game, 56, 1);
+  for (const [i, mask] of masks.entries()) {
+    if (i) bits(game, 352 + 8 * i, mask & 127);
+  }
+  if (goal) bits(game, 224, 16 | goal);
 }

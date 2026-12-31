@@ -1,6 +1,6 @@
 namespace delta_blade_2701.game
 
-// web/rollback.js packs one confirmed pair and up to twelve unconfirmed local inputs.
+// web/rollback.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
 fn packet(input: playlet.Input, base: u16, width: u16) -> u64 {
     let value: u64 = 0
     for i in 0..width {
@@ -17,9 +17,18 @@ fn network_nav(input: playlet.Input) -> Nav {
     }
 }
 
+fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
+    let masks: [u8; 8] = [0; 8]
+    masks[0] = packet(input, 33, 7).to_u8()
+    for i in 1..delta_blade_2701.sim.PLAYERS {
+        masks[i] = packet(input, 352 + 8 * i.to_u16(), 7).to_u8()
+    }
+    masks
+}
+
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
-    let other = packet(input, 57, 7).to_u8()
+    let masks = confirmed_inputs(input)
     for i in 0..12u16 {
         let base = 256 + i * 8
         let pending = input.pad.just_pressed(base + 7)
@@ -27,10 +36,8 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
         // The next round comes after the replay, so nobody may see it yet.
         if g.play.replay_due() { break }
         let own = if pending { packet(input, base, 7).to_u8() } else { current }
-        let pair: [u8; 8] = [0; 8]
-        pair[0] = if g.guest { other } else { own }
-        pair[1] = if g.guest { own } else { other }
-        g.play.now = delta_blade_2701.sim.step(g.play.now, pair).state
+        masks[g.player] = own
+        g.play.now = delta_blade_2701.sim.step(g.play.now, masks).state
         if !pending { break }
     }
 }
@@ -54,7 +61,7 @@ fn Game.sample(g: Game, input: playlet.Input) -> u64 {
 
 test "late movement replaces prediction and both seats converge on the same state" {
     let g = Game.new()
-    g.network_match()
+    g.network_match(3, 0)
     g.begin()
     for i in 0..240u64 { g.play.tick([0; 8]) }
     let base = g.play.now
@@ -67,15 +74,36 @@ test "late movement replaces prediction and both seats converge on the same stat
     g.play.tick([2, 1, 0, 0, 0, 0, 0, 0])
     let confirmed = g.play.now
     input = playlet.Input.new()
-    input.pad.press(57)
+    input.pad.press(360)
     g.predict(input, 2)
     let corrected = g.play.now
     assert corrected != predicted
     g.play.now = confirmed
     g.guest = true
+    g.player = 1
     input = playlet.Input.new()
-    input.pad.press(58)
+    input.pad.press(34)
     g.predict(input, 1)
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
+}
+
+test "a gap in the lobby keeps the last guest on fighter eight" {
+    let g = Game.new()
+    g.network_match(129, 7)
+    assert g.online()
+    assert g.taken_seats() == 2
+    assert g.seats[1].who == .Nobody
+    assert g.seats[7].who == .Human
+    g.begin()
+    for i in 0..200u64 { g.play.tick([0; 8]) }
+    let before = g.play.now
+    let input = playlet.Input.new()
+    input.pad.press(409)
+    let masks = confirmed_inputs(input)
+    assert masks == [0, 0, 0, 0, 0, 0, 0, 2]
+    g.predict(input, 2)
+    assert g.play.now == delta_blade_2701.sim.step(before, masks).state
+    assert g.play.now.robots[7].x > before.robots[7].x
+    assert g.play.now.robots[0].x == before.robots[0].x
 }

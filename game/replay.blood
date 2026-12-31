@@ -142,8 +142,8 @@ fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
     m.watch(slow)
 }
 
-/// One tick of an online match, with presses that both computers agree on. Only these move the replay and
-/// count as votes, so both computers begin and leave it at the same tick.
+/// One tick of an online match, with the presses that the server sent to everyone. Only these move the
+/// replay and count as votes, so the server and all computers begin and leave it at the same tick.
 fn Play.confirm(mut m: Play, press: [u8; 8]) {
     if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else {
         m.tick(press)
@@ -229,7 +229,7 @@ test "an attack button that is still held from the fight does not skip the repla
 priv fn online_replay() -> delta_blade_2701.sim.State {
     let hit = delta_blade_2701.sim.ATTACK
     let g = Game.new()
-    g.network_match()
+    g.network_match(3, 0)
     g.begin()
     for _ in 0..240u64 { g.play.confirm([0; 8]) }
     g.play.now.robots[1].alive = false
@@ -254,6 +254,6 @@ priv fn online_replay() -> delta_blade_2701.sim.State {
     g.play.now
 }
 
-test "online, the replay needs both votes, and both computers leave it with the same match" {
+test "online, the replay needs both votes, and every computer leaves it with the same match" {
     assert online_replay() == online_replay()
 }

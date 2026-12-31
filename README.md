@@ -15,6 +15,7 @@ winget install --id OpenJS.NodeJS.LTS -e
 Then, in the folder of the game, **build** it:
 
 ```powershell
+npm ci --ignore-scripts
 npm run build
 ```
 
@@ -61,33 +62,34 @@ only the three big ones can be chosen, and the camera follows the fight.
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
-## Two computers on a trusted LAN
+## Two to eight players on a trusted LAN
 
 After building, run `npm run lan` on the host. Open the host link there.
-Share only the guest link for the network both computers use. Keep both tabs
-visible. Both browsers need WebRTC, WebGL 2 and WebAssembly. The guest needs a keyboard.
+Share only the guest link for the network everyone shares. Keep all game tabs
+visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
 
 1. Open the host link and click **Copy link** in the lobby. If several addresses
    appear, select the network you share with your friend first.
-2. Send your friend the copied link. Opening it joins them automatically.
-3. When both players are connected, click **Choose arena**. Use the arrow keys
+2. Send the same link to up to seven friends. Opening it joins them automatically.
+   The browser loads the game from the host. Guests need no repository access or installation.
+3. When everyone is connected, click **Choose arena**. Use the arrow keys
    to pick an arena and press Enter to fight.
 
-The host controls blue with WASD and F/G by default. The guest controls orange
-with the arrows and K/L. Spawn positions can switch sides between rounds.
+The host controls blue with WASD and F/G by default. Each guest uses the
+arrows and K/L on their own device. The lobby marks your fighter with **You**.
+Choosing an arena locks the roster. Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
 
-Both browsers render and play audio locally. Each sends its own inputs at 60 ticks
-per second. Both predict up to 12 ticks (200 ms) using the last remote input,
-then replay from the last confirmed state. Longer delays stall play until inputs
-arrive. The host chooses the arena and controls menus. Both players can pause by
-switching away from the tab.
-If disconnected, both players can click **Rejoin lobby** to start over.
+The server runs the match at 60 ticks per second. Browsers render locally
+and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
+The host chooses the arena and controls menus. Switching tabs pauses play.
+Leaving the lobby frees your seat. Disconnecting during a match ends it for
+everyone. Click **Rejoin lobby** to start over.
 
 The launcher serves the build on all IPv4 interfaces and exchanges connection
 details over HTTP. Keep it off public networks. Anyone with the guest URL can
-take the guest seat when free. Stop with Ctrl+C. Restart to rotate both links.
+take a free guest seat. Stop with Ctrl+C. Restart to rotate both links.
 
-## Invite a friend over the internet
+## Invite friends over the internet
 
 Build first. Use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
 with a DNS route to your hostname. Run on the computer with the tunnel credentials.
@@ -95,23 +97,13 @@ with a DNS route to your hostname. Run on the computer with the tunnel credentia
     GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
 
 Open the private host link locally. Click **Copy link** in the lobby and send
-the copied HTTPS guest link to one friend. Use the same controls as LAN play. Keep the server
-running and both tabs visible. Ctrl+C stops hosting. Restarting generates new
-links. Anyone with the guest link can watch and control Player 2 when free.
+the copied HTTPS guest link to up to seven friends. Opening the link loads the game and joins
+the lobby automatically. Use the same controls as LAN play. Keep the server
+running and all game tabs visible. Ctrl+C stops hosting. Restarting generates new
+links. Anyone with the guest link can claim a free guest seat before the match starts.
 
-The tunnel carries the page and signaling. Inputs use direct WebRTC
-where possible. For networks that block direct connections, create a
-[Cloudflare TURN key](https://developers.cloudflare.com/realtime/turn/generate-credentials/)
-with `npx cf realtime turn keys create --name delta-blade`. Store the two values
-outside the repo in `~/.cloudflared/delta-blade.env` with permissions 600.
-
-    TURN_KEY_ID=<uid>
-    TURN_KEY_API_TOKEN=<secret>
-
-The server reads the file each time a pair connects. Environment variables take
-precedence. Only temporary credentials valid for one hour reach the browsers.
-If credentials are missing or the API fails, the server logs a warning and tries
-direct play. To test TURN alone, insert `?relay` before the # in both links.
+The tunnel carries the game page and each guest’s secure WebSocket connection.
+All players send controls to the server. No TURN credentials are needed.
 
 ## Change how it feels
 
@@ -127,7 +119,7 @@ The arenas are lists of boxes in [sim/arenas.blood](sim/arenas.blood). The name 
 npm test
 ```
 
-runs the tests of the rules, the controls, the settings and the connection between two computers.
+runs the tests of the rules, the controls, the settings and online play with two to eight clients.
 
 ```powershell
 npm run matches
@@ -153,7 +145,7 @@ plays whole matches in Chrome and Edge, and saves pictures of all screens in `bu
 | `headless` | Matches without a screen. |
 | `tools`    | The scripts behind the commands above. |
 
-[NEXT-SERVER.md](NEXT-SERVER.md) explains how the rules could run on a server, for more than one guest.
+[NEXT-SERVER.md](NEXT-SERVER.md) explains how the server runs the rules for up to eight players.
 [CREDITS.md](CREDITS.md) lists what others have made.
 
 ## Versions

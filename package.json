@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "A sword fight for up to eight robots on one screen, written in Blood",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "build": "node tools/build.mjs",
     "internet": "node tools/internet.mjs",
@@ -13,5 +15,8 @@
     "test": "node --test tools/lan.test.mjs && node tools/test.mjs",
     "test:browser": "node tools/browser-test.mjs",
     "matches": "node tools/matches.mjs"
+  },
+  "dependencies": {
+    "ws": "8.23.4"
   }
 }
