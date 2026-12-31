@@ -25,7 +25,7 @@ pub const BUILT_END: u8 = 255
 pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id >= BUILT }
 pub fn is_arena(id: u8) -> bool { id < ARENAS || (id >= BUILT && id < BUILT_END) }
 pub fn arena_w(id: u8) -> i32 { if is_level(id) { level_w(id) } else if small(id) { 640 } else { 864 } }
-pub fn arena_h(id: u8) -> i32 { if is_level(id) { 360 } else if small(id) { 360 } else { 486 } }
+pub fn arena_h(id: u8) -> i32 { if is_level(id) { level_h(id) } else if small(id) { 360 } else { 486 } }
 /// Which arenas a match with a new one every round goes through: the first, and the one after the last.
 pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), 4 => (BUILT, BUILT_END), _ => (0, ARENAS) } }
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
@@ -216,21 +216,22 @@ pub fn solid(id: u8, i: u64) -> Rect {
     match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] }
 }
 pub fn mover_count(id: u8) -> u64 {
-    if is_level(id) { return if id == FIRST_LEVEL + 3 { SHRINE_MOVERS.len() } else { 0 } }
+    if is_level(id) { return level_movers(id) }
     if id >= BUILT { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
     match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 }
 }
 pub fn mover(id: u8, i: u64) -> Mover {
-    if is_level(id) { return SHRINE_MOVERS[i] }
+    if is_level(id) { return level_mover(id, i) }
     if id >= BUILT { return BUILT_MOVER }
     if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] }
 }
 pub fn hazard_count(id: u8) -> u64 {
-    if is_level(id) { return 0 }
+    if is_level(id) { return level_hazards(id) }
     if id >= BUILT { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
     match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
 }
 pub fn hazard(id: u8, i: u64) -> Hazard {
+    if is_level(id) { return CASTLE_HAZARDS[i] }
     if id >= BUILT { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
     if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
 }

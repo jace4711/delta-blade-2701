@@ -19,7 +19,7 @@ pub struct Play {
     /// Who is a bot, and how everyone looks.
     pub bots: [bool; 8]
     pub looks: [u8; 8]
-    pub oni: [bool; 8] = [false; 8]
+    pub builds: [u8; 8] = [0; 8]
     pub fx: Fx
     /// Whether the last kill of each round is shown again.
     pub replays: bool = false
@@ -48,6 +48,11 @@ pub struct Play {
     said_color: u32 = 0
     said_age: f32 = 999.0
     met: u32 = 0
+    /// The ability that was just found, while the level stands still to show it, or 0, and for how many seconds.
+    card: i32 = 0
+    card_age: f32 = 0.0
+    /// With which button everyone here takes back a sword that they put down, see [[Game.drop_keys]].
+    drops: [u8; 8] = [9; 8]
     /// The controls, for what the words say.
     keys: Settings
 }
@@ -226,7 +231,7 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
         // Who won the round was announced already.
         if again && e.what == .RoundOver { continue }
         if e.what == .Pickup { m.settle[e.who.to_u64()] = 8 }
-        m.fx.hear(e, m.now, m.looks, m.oni)
+        m.fx.hear(e, m.now, m.looks, m.builds)
     }
     if m.now.freeze == 0 && m.now.phase != .Countdown { m.fx.follow(m.now, m.looks) }
     beam_noise(m.now, m.was, mut m.fx)
@@ -300,7 +305,18 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         }
         // As large as in the hand.
         p.sprite(p.art.sword, x, y, LARGE * SWORD_LARGE, turn, false, 0.0, 1.0, 1.0)
-        if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
+        if w.wait < 0 && w.owner >= 0 && m.drops[w.owner.to_u64()] < 9 {
+            let color = look_color(m.looks[w.owner.to_u64()])
+            let key = m.drops[w.owner.to_u64()]
+            let top = y - 82.0 - sin(m.time * 4.0) * 3.0
+            p.rect(x - 19.0, top - 2.0, 38.0, 38.0, 0x05060c, 0.9)
+            p.rect(x - 17.0, top, 34.0, 34.0, color, 1.0)
+            p.rect(x - 14.0, top + 3.0, 28.0, 25.0, 0x10152a, 1.0)
+            if key == 3 {
+                p.spot(TRIANGLE, x, top + 15.0, 18.0, 0x7fe3c0, 1.0, 0.0, 0.0)
+                p.spot(TRIANGLE, x, top + 16.0, 9.0, 0x10152a, 1.0, 0.0, 0.0)
+            } else { p.mid(match key { 0 => "H", 1 => ";", _ => "Y" }, x, top + 3.0, 1.5, 0xffffff, 1.0) }
+        } else if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
     }
 
     for i in 0..delta_blade_2701.sim.PLAYERS {
@@ -315,6 +331,7 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     }
     if level > 0 {
         m.covers(mut p, WIDE / 2.0 / m.zoom.max(0.1), time)
+        m.eyes(mut p, time)
         for i in 0..delta_blade_2701.sim.HEROES { if n.covered(i) { p.mid("HIDDEN", n.robots[i].middle().0.to_f32() / 128.0, n.robots[i].y.to_f32() / 128.0 - 34.0, 1.0, 0xd8f0d8, 0.75) } }
     }
     for i in 0..n.stars.len() {
@@ -324,6 +341,10 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         let back = w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.RETURN_SPEED)
         if level > 0 && (back || w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.ARROW_SPEED)) {
             arrow(mut p, x, y, if w.vx < 0 { -1.0 } else { 1.0 }, back)
+            continue
+        }
+        if level > 0 && w.vy != 0 {
+            fireball(mut p, x, y, time)
             continue
         }
         p.glow(x, y, 60.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.8)
@@ -390,7 +411,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     }
     if r.act == .Plunge && r.act_tick < delta_blade_2701.sim.tune.PLUNGE_WINDUP { p.spot(RING, mx, my, 86.0 - t * 9.0, 0xffffff, 0.9, 0.0, 0.88) }
     let pose = pose_of(r, m.looks[i], x, y, part - 1.0, m.time + i.to_f32())
-    pose.oni = m.oni[i]
+    pose.build = m.builds[i]
     if r.act == .Free {
         if m.settle[i] > 0 && r.grounded {
             let bend = m.settle[i].to_f32() / 8.0
@@ -420,7 +441,8 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK
         if own { pose.armed = false }
     }
-    pose.draw(mut p)
+    if !hero && delta_blade_2701.sim.flies(kind) { wings(mut p, kind, mx, my, side, m.time, r.act == .Plunge, m.now.quest.stun[i] > 0) }
+    if kind == delta_blade_2701.sim.WISP && !hero { ghost(mut p, mx, my, m.time + i.to_f32(), m.now.quest.cue[i] > 0) } else { pose.draw(mut p) }
     if !hero {
         arms(mut p, kind, pose, r, m.now.quest.stun[i] > 0)
         m.sign(mut p, i, mx, my, part)
@@ -434,8 +456,9 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let big = 1.0 / m.zoom.max(0.1)
     if tags && m.now.second != 0 && m.now.quest.level == 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
     if tags && hero && (m.now.quest.level == 0 || m.now.robots[1].here) { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
-    if hero && m.now.can(delta_blade_2701.sim.JET_SCROLL) && r.fuel < delta_blade_2701.sim.FUEL_FULL {
-        let k = r.fuel.to_f32() / delta_blade_2701.sim.FUEL_FULL.to_f32()
+    let full = m.now.full_fuel()
+    if hero && m.now.can(delta_blade_2701.sim.JET_SCROLL) && r.fuel < full {
+        let k = r.fuel.to_f32() / full.to_f32()
         let bx = mx - side * 35.0 - 3.0
         p.rect(bx - 1.0, y + 5.0, 8.0, 36.0, 0x05060c, 0.8)
         p.rect(bx + 1.0, y + 7.0 + 32.0 * (1.0 - k), 4.0, 32.0 * k, if k < 0.25 { 0xff5a4a } else { 0xffc94a }, 1.0)
@@ -446,7 +469,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         for k in 0..3u64 { p.sprite(p.art.star, mx + (k.to_f32() - 1.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, if ready { 1.0 } else { 0.25 }, 1.0) }
     }
     // What it can still take, under the feet, once it was hurt.
-    let all = if hero { delta_blade_2701.sim.tune.HEALTH } else { delta_blade_2701.sim.tune.FOE_HEALTH[std.num.max(kind, 1).to_u64() - 1] }
+    let all = if hero { m.now.full_health() } else { delta_blade_2701.sim.tune.FOE_HEALTH[std.num.max(kind, 1).to_u64() - 1] }
     if r.health < all && r.health > 0 {
         let left = mx - all.to_f32() * 4.0
         p.rect(left - 2.0, y + 51.0, all.to_f32() * 8.0 + 3.0, 9.0, 0x05060c, 0.9)

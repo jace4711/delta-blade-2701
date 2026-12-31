@@ -106,7 +106,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 7, or 9 with the campaign or the sword drop: then their fields follow at the end |
+| 1 | Version of the format, now 7, or 10 with the campaign or the sword drop: then their fields follow at the end |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
 | 8 × 37 | The swords |

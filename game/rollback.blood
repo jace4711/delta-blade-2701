@@ -49,6 +49,10 @@ const MENU_ROTATE: u64 = 7
 const MENU_MODE: u64 = 60
 /// The switch for putting the sword down.
 const MENU_DROP: u64 = 61
+/// Robots come back, teams, and how many points or kills it takes.
+const MENU_RESPAWN: u64 = 62
+const MENU_GOAL: u64 = 63
+const MENU_TEAMS: u64 = 55
 fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
@@ -158,7 +162,7 @@ fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
         g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
         let change = if i == g.host { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
         if change && !g.seats[i].locked {
-            g.seats[i].oni = !g.seats[i].oni
+            g.seats[i].build = next_build(g.seats[i].build)
             g.say(MOVE_SOUND)
         }
         let lock = if i == g.host { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }

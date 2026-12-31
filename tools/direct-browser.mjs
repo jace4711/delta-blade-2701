@@ -201,10 +201,8 @@ test("Quick Play survives host loss during a fight and a second migration", asyn
     await second.key(code, false);
     await second.sleep(100);
   }
-  await wait(second, state + '?.startsWith("arena,")');
-  await second.key("Escape", true);
-  await second.key("Escape", false);
-  await wait(second, 'document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU. P3 CPU")');
+  // The last line of the pause goes back to the lobby.
+  await wait(second, 'document.querySelector("#lobby").open && document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU")');
   await second.run(lock);
   await wait(second, state + '?.startsWith("arena,")');
 });
@@ -343,7 +341,7 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   await press(host, "KeyW");
   await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
   await press(host, "KeyS");
-  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Ronin")');
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Kitsune")');
   const submit = 'document.querySelector("#join-room").requestSubmit()';
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);

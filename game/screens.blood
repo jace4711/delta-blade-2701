@@ -6,8 +6,12 @@ const DIM: u32 = 0x8f9cc4
 const GOLD: u32 = 0xffe27a
 
 fn Game.draw(mut g: Game) {
-    if g.screen == .Levels {
-        g.draw_levels()
+    // The hints name one device if one person plays, and all of them for more.
+    let many = if g.quest > 0 || g.screen == .Levels { g.pair } else { !g.online() && std.slice.any(g.seats[1..8], { s => s.who == .Human }) }
+    g.settings.hand = if many { 3 } else if g.pad { 2 } else if g.half { 1 } else { 0 }
+    g.play.keys.hand = g.settings.hand
+    if g.screen == .Levels || g.screen == .Skills {
+        if g.screen == .Levels { g.draw_levels() } else { g.draw_skills() }
         return
     }
     // Behind the menus there is a fight: the one that is paused or over, or one of bots.
@@ -29,16 +33,17 @@ fn Game.draw(mut g: Game) {
             let many = g.pause_lines()
             g.pen.panel(440.0, 170.0, 400.0, 140.0 + many.to_f32() * 48.0, 0x8a2444, 0.96)
             g.pen.mid("PAUSED", WIDE / 2.0, 196.0, 3.0, GOLD, 1.0)
-            let lines: Vec<str> = ["GO ON", if g.quest > 0 { "START THE LEVEL AGAIN" } else { "START AGAIN" }, "HOW TO PLAY", "SETTINGS", if g.online() { "CHANGE THE MAP" } else if g.quest > 0 { "LEAVE THE LEVEL" } else { "LEAVE THE MATCH" }]
+            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.online() { "CHANGE THE MAP" } else if g.quest > 0 { "LEAVE THE LEVEL" } else { "LEAVE THE MATCH" }]
             if many > 5 { lines.push("PLAYERS AND BOTS") }
             g.lines(lines, PAUSE_LAYOUT)
+            g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     ESC: RESUME", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(1)}: RESUME"))
         }
         .Result => g.draw_result(),
         .Options => g.draw_options(),
         .Keys => g.draw_keys(),
         .Music => g.draw_music(),
         .Help => g.draw_help(),
-        .Levels => (),
+        .Levels | .Skills => (),
     }
 }
 
@@ -48,7 +53,7 @@ struct Rows { top: f32, step: f32, height: f32 }
 const TITLE_LAYOUT: Rows = Rows { top: 375.0, step: 54.0, height: 38.0 }
 const PAUSE_LAYOUT: Rows = Rows { top: 277.0, step: 48.0, height: 38.0 }
 const RESULT_LAYOUT: Rows = Rows { top: 412.0, step: 52.0, height: 44.0 }
-const OPTION_LAYOUT: Rows = Rows { top: 112.0, step: 48.0, height: 43.0 }
+const OPTION_LAYOUT: Rows = Rows { top: 100.0, step: 44.0, height: 40.0 }
 const SETS_LAYOUT: Rows = Rows { top: 330.0, step: 306.0, height: 282.0 }
 const BINDINGS_LAYOUT: Rows = Rows { top: 130.0, step: 48.0, height: 40.0 }
 const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
@@ -56,6 +61,8 @@ const SEATS_LAYOUT: Rows = Rows { top: 100.0, step: 214.0, height: 200.0 }
 /// The choices for a new arena every round, below the arenas.
 const ROTATE_LAYOUT: Rows = Rows { top: 640.0, step: 60.0, height: 34.0 }
 const CHOICE_LAYOUT: Rows = Rows { top: 326.0, step: 233.0, height: 221.0 }
+/// Teams, coming back, the goal and the sword drop, above the arenas.
+const SWITCH_LAYOUT: Rows = Rows { top: 30.0, step: 129.0, height: 123.0 }
 const TEAM_LAYOUT: Rows = Rows { top: 552.0, step: 42.0, height: 36.0 }
 const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
 
@@ -81,6 +88,16 @@ fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
     }
     if input.keys.just_pressed(playlet.key.H) || std.slice.any(PADS, { d => button(input, d, 2, true) }) {
         n.target = MENU_DROP
+        n.ok = true
+        return
+    }
+    if input.keys.just_pressed(playlet.key.R) || std.slice.any(PADS, { d => button(input, d, 6, true) }) {
+        n.target = MENU_RESPAWN
+        n.ok = true
+        return
+    }
+    if input.keys.just_pressed(playlet.key.G) || std.slice.any(PADS, { d => button(input, d, 7, true) }) {
+        n.target = MENU_GOAL
         n.ok = true
         return
     }
@@ -112,7 +129,8 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
-        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 4),
+        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, 6),
+        .Skills if x >= 300.0 && x < 980.0 => SKILL_LAYOUT.hit(y, 7),
         .Paused if x >= 440.0 && x < 840.0 => PAUSE_LAYOUT.hit(y, g.pause_lines()),
         .Result if g.age >= 1.0 && x >= 620.0 && x < 1210.0 => RESULT_LAYOUT.hit(y, if g.online() { 2 } else { 4 }),
         .Options if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, g.options()),
@@ -146,7 +164,11 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
             let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
             let .Some(r) = SEATS_LAYOUT.hit(y, 2) else { return }
             g.seat = r * 4 + col
-            n.down = n.down || click
+            if !click { return }
+            let (cx, cy) = place_of(g.seat)
+            let who = g.seats[g.seat].who
+            // On a card: the cross, the fighter, and arrows for the color or for how good the bot is.
+            if who == .Nobody { n.down = true } else if x >= cx + 262.0 && y < cy + 34.0 { n.pick = delta_blade_2701.sim.THROW } else if x < cx + 120.0 { n.pick = delta_blade_2701.sim.DOWN } else if x < cx + 206.0 { n.up = true } else { n.down = true }
             return
         },
         .Arenas => {
@@ -165,7 +187,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
             if y >= 80.0 && y < 118.0 {
                 if !click { return }
                 let who = TEAM_LAYOUT.hit(x, 8)
-                if x >= 30.0 && x < 228.0 { n.target = MENU_DROP } else if x >= 236.0 && x < 536.0 { n.target = MENU_MODE } else if who is .Some(i) { n.target = i } else { return }
+                if SWITCH_LAYOUT.hit(x, 4) is .Some(k) { n.target = [MENU_TEAMS, MENU_RESPAWN, MENU_GOAL, MENU_DROP][k] } else if who is .Some(i) { n.target = i } else { return }
                 n.ok = n.target != 0
                 return
             }
@@ -179,6 +201,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                 arena = (r * 4 + col).to_u8()
             }
             if !g.can_pick(arena) { return }
+            if !g.online() { g.bar = 0 }
             if g.online() { n.target = if arena >= 8 { MENU_ROTATE * 8 + arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + arena.to_u64() } } else { g.arena = arena }
             n.ok = n.ok || click
             return
@@ -278,9 +301,9 @@ fn Game.draw_title(mut g: Game) {
         g.pen.shape(RECT, left + (i * 379 % 1000).to_f32() / 1000.0 * w, y + 28.0 + (i * 61 % 90).to_f32(), 46.0 + (n % 4.0) * 16.0, 2.5, 0x070a1c, 0.9, -0.5 + (n % 3.0) * 0.12, 0.0)
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
-    g.lines(["PLAY", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS", "CAMPAIGN"], TITLE_LAYOUT)
+    g.lines(["PLAY", "CAMPAIGN", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS"], TITLE_LAYOUT)
     if g.rating.wins + g.rating.losses > 0 { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.record()}", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
-    g.foot("SPACE / START: VS CPU     ENTER / A / CLICK: SET UP     ARROWS / STICK / MOUSE: CHOOSE")
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     SPACE: QUICK FIGHT AGAINST A BOT", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(9)}: QUICK FIGHT AGAINST A BOT"))
 }
 
 fn Game.draw_multiplayer(mut g: Game) {
@@ -295,7 +318,7 @@ fn Game.draw_multiplayer(mut g: Game) {
         if g.roster == 0 {
             let x = 115.0 + i.to_f32() * 150.0
             g.pen.glow(x, 275.0, 214.0, color, 0.3)
-            g.model(look, false, x, 184.0, 3.4, 1.0)
+            g.model(look, 0, x, 184.0, 3.4, 1.0)
             g.pen.badge(look, x, 380.0, 22.0, 1.0)
         } else {
             let mine = i == g.lobby_seat
@@ -307,13 +330,13 @@ fn Game.draw_multiplayer(mut g: Game) {
             g.pen.bold("P${i + 1}  ${look_name(look)}", x + 52.0, y + 16.0, 1.5, color, 1.0)
             if here {
                 g.pen.glow(x + 64.0, y + 93.0, 140.0, color, 0.38)
-                g.model(look, g.seats[i].oni, x + 64.0, y + 47.0, 1.85, 1.0)
+                g.model(look, g.seats[i].build, x + 64.0, y + 47.0, 1.85, 1.0)
             }
             if here && i == 0 {
                 g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
                 g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
             }
-            let label = if !here { if g.guest_limit > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
+            let label = if !here { if g.guest_limit > 0 { "CLOSED" } else { "OPEN" } } else if g.seats[i].who == .Bot { "CPU" } else { build_name(g.seats[i].build) }
             if g.seats[i].who == .Bot {
                 let level = g.seats[i].level
                 g.pen.mid(delta_blade_2701.bots.level_name(level), x + 184.0, y + 110.0, 1.0, level_color(level), 1.0)
@@ -325,8 +348,8 @@ fn Game.draw_multiplayer(mut g: Game) {
 }
 
 /// A robot that stands and moves a little.
-fn Game.model(mut g: Game, look: u8, oni: bool, x: f32, y: f32, scale: f32, shade: f32) {
-    let p = Pose { x: x - 16.0 * scale, y, scale, look, oni, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.25 + sin(g.time * 3.6) * 0.08, a: shade }
+fn Game.model(mut g: Game, look: u8, build: u8, x: f32, y: f32, scale: f32, shade: f32) {
+    let p = Pose { x: x - 16.0 * scale, y, scale, look, build, time: g.time, bob: sin(g.time * 3.6 + look.to_f32()) * 0.8 + 0.8, arm: -0.25 + sin(g.time * 3.6) * 0.08, a: shade }
     p.draw(mut g.pen)
 }
 
@@ -344,8 +367,8 @@ fn Game.card(mut g: Game, x: f32, y: f32, on: bool, here: bool, look: u8, i: u64
     g.pen.text("${i + 1}", x + 12.0, y + 10.0, 1.0, DIM, 1.0)
     if here {
         g.pen.glow(x + 70.0, y + 104.0, 230.0, color, 0.4)
-        g.model(look, g.seats[i].oni, x + 70.0, y + 36.0, 2.7, 1.0)
-        g.pen.mid(if g.seats[i].oni { "ONI" } else { "RONIN" }, x + 70.0, y + 178.0, 1.0, INK, 1.0)
+        g.model(look, g.seats[i].build, x + (if g.seats[i].build >= 2 { 78.0 } else { 70.0 }), y + 36.0, 2.7, 1.0)
+        g.pen.mid(build_name(g.seats[i].build), x + 70.0, y + 178.0, 1.0, INK, 1.0)
         g.pen.rect(x + 26.0, y + 168.0, 88.0, 3.0, 0x565c70, 1.0)
         g.pen.badge(look, x + 206.0 - wide(look_name(look), 1.5) / 2.0 - 18.0, y + 44.0, 20.0, 1.0)
         g.pen.bold(look_name(look), x + 206.0 - wide(look_name(look), 1.5) / 2.0 + 2.0, y + 32.0, 1.5, color, 1.0)
@@ -365,29 +388,30 @@ fn Game.draw_join(mut g: Game) {
         let (x, y) = place_of(i)
         let on = i == g.seat
         g.card(x, y, on, s.who != .Nobody, s.look, i)
+        if s.who != .Nobody && !g.pad { g.pen.mid("X", x + 279.0, y + 8.0, 1.5, 0xffb0a0, 1.0) }
         match s.who {
             .Nobody => {
                 g.pen.mid("EMPTY", x + 206.0, y + 62.0, 2.0, 0x565c70, 1.0)
-                g.pen.mid(if on { "DOWN: ADD A BOT" } else { "ATTACK TO JOIN" }, x + 206.0, y + 112.0, 1.0, if on { GOLD } else { DIM }, 1.0)
+                g.pen.mid(if on { g.tip("DOWN / CLICK: ADD A BOT", "DOWN: ADD A BOT") } else { g.tip("CLICK: ADD A BOT", "${g.settings.pad(0)}: JOIN") }, x + 180.0, y + 112.0, 1.0, if on { GOLD } else { DIM }, 1.0)
             }
             .Human => {
                 g.pen.mid("PLAYER ${i + 1}", x + 206.0, y + 88.0, 1.5, 0xffffff, 1.0)
                 g.pen.mid(if g.guessed && s.device == 0 { "KEYBOARD / PAD" } else { device_name(s.device) }, x + 206.0, y + 122.0, 1.0, DIM, 1.0)
-                if on { g.pen.mid("UP/DOWN: COLOR", x + 206.0, y + 166.0, 1.0, GOLD, 1.0) }
+                g.pen.mid("< COLOR >", x + 206.0, y + 162.0, 1.5, if on { GOLD } else { DIM }, 1.0)
             }
             .Bot => {
                 g.pen.mid("BOT", x + 206.0, y + 88.0, 1.5, 0xffffff, 1.0)
                 g.pen.mid(delta_blade_2701.bots.level_name(s.level), x + 206.0, y + 122.0, 1.0, level_color(s.level), 1.0)
-                if on { g.pen.mid("UP/DOWN: LEVEL", x + 206.0, y + 166.0, 1.0, GOLD, 1.0) }
+                g.pen.mid("< LEVEL >", x + 206.0, y + 162.0, 1.5, if on { GOLD } else { DIM }, 1.0)
             }
         }
     }
     let b = g.settings.binds
     join_row(mut g.pen, "KEYBOARD LEFT", key_name(0, b[0][SLOT_ATTACK]), key_name(0, b[0][SLOT_THROW]), 536.0)
     join_row(mut g.pen, "KEYBOARD RIGHT", key_name(1, b[1][SLOT_ATTACK]), key_name(1, b[1][SLOT_THROW]), 558.0)
-    join_row(mut g.pen, "GAMEPADS", "A", "B", 580.0)
-    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 614.0, 1.0, 0xffb0a0, 1.0) } else if g.taken_seats() >= 2 { g.pen.mid("ENTER OR START TO GO ON", WIDE / 2.0, 610.0, 2.0, GOLD, 0.75 + sin(g.time * 5.0) * 0.25) }
-    g.foot("LEFT / RIGHT: SEAT     SPACE / Y: RONIN OR ONI     ESC: BACK")
+    join_row(mut g.pen, "GAMEPADS", g.settings.pad(0), g.settings.pad(1), 580.0)
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 614.0, 1.0, 0xffb0a0, 1.0) } else if g.taken_seats() >= 2 { g.pen.mid(g.tip("ENTER OR CLICK HERE TO GO ON", "${g.settings.pad(9)} TO GO ON"), WIDE / 2.0, 610.0, 2.0, GOLD, 0.75 + sin(g.time * 5.0) * 0.25) }
+    g.foot(g.tip("LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     SPACE: SWITCH FIGHTER     ESC: BACK", "LEFT / RIGHT: PLACE     UP / DOWN: COLOR OR BOT LEVEL     ${g.settings.pad(3)}: SWITCH FIGHTER     ${g.settings.pad(1)}: BACK"))
 }
 
 fn Game.draw_arenas(mut g: Game) {
@@ -395,36 +419,44 @@ fn Game.draw_arenas(mut g: Game) {
     g.tiles(g.arena, g.taken_seats().to_i32())
     g.team_row()
     if g.online() {
-        let fighter = if g.seats[g.player].oni { "ONI" } else { "RONIN" }
+        let fighter = build_name(g.seats[g.player].build)
         g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
-    } else { g.foot("ARROWS TO CHOOSE     T / LB: MODE     ENTER / A OR SPACE TO FIGHT     ESCAPE: BACK") }
+    } else { if g.bar > 0 {
+        g.foot(g.tip("LEFT / RIGHT: CHOOSE     ENTER: CHANGE     DOWN: TO THE ARENAS", "LEFT / RIGHT: CHOOSE     ${g.settings.pad(0)}: CHANGE     DOWN: TO THE ARENAS"))
+    } else { g.foot(g.tip("ARROWS / MOUSE: CHOOSE     UP FROM THE TOP ROW: MATCH RULES     ENTER / CLICK: FIGHT     ESC: BACK", "D-PAD / STICK: CHOOSE     UP FROM THE TOP ROW: MATCH RULES     ${g.settings.pad(0)}: FIGHT     ${g.settings.pad(1)}: BACK")) } }
 }
-
-fn mode_name(mode: u8) -> str { match mode { 0 => "LAST ONE STANDING", 1 => "TEAMS", 2 => "DEATHMATCH", _ => "TEAM DEATHMATCH" } }
 
 /// How the match is played, and who is in which team.
 fn Game.team_row(mut g: Game) {
-    g.pen.rect(236.0, 82.0, 300.0, 34.0, 0x7a1430, 1.0)
-    g.pen.mid(mode_name(g.mode), 386.0, 87.0, 1.5, 0xffffff, 1.0)
-    g.pen.rect(30.0, 82.0, 198.0, 34.0, if g.drop { 0x1f6a48 } else { 0x2a3252 }, 1.0)
-    g.pen.mid(if g.drop { "SWORD DROP (Y): ON" } else { "SWORD DROP (Y): OFF" }, 129.0, 92.0, 1.0, 0xffffff, 1.0)
-    if g.mode % 2 == 0 {
-        let what = if g.mode == 0 { "CLICK TO PLAY IN TEAMS" } else { "ROBOTS COME BACK. FIRST TO ${g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND} KILLS WINS" }
-        g.pen.text(what, 552.0, 92.0, 1.0, DIM, 1.0)
+    let (teams, back) = (g.mode % 2 == 1, g.mode >= 2)
+    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    let names: [str; 4] = [if teams { "TEAMS: ON" } else { "TEAMS: OFF" }, if back { "RESPAWN: ON" } else { "RESPAWN: OFF" }, if back { "TO ${kills} KILLS" } else { "TO ${g.settings.goal} POINTS" }, if g.drop { "DROP SWORD: ON" } else { "DROP SWORD: OFF" }]
+    let keys: [str; 4] = if g.pad { [g.settings.pad(4), g.settings.pad(6), g.settings.pad(7), g.settings.pad(2)] } else { ["T", "R", "G", "H"] }
+    for k in 0..4u64 {
+        let x = SWITCH_LAYOUT.at(k)
+        let on = match k { 0 => teams, 1 => back, 2 => true, _ => g.drop }
+        if g.bar == k + 1 { g.pen.rect(x - 3.0, 77.0, 129.0, 44.0, 0xffffff, 1.0) }
+        g.pen.rect(x, 80.0, 123.0, 38.0, if on { GOLD } else { 0x5a648c }, 1.0)
+        g.pen.rect(x + 2.0, 82.0, 119.0, 34.0, if !on { 0x2a3252 } else if k == 2 { 0x7a1430 } else { 0x1f6a48 }, 1.0)
+        g.pen.mid(names[k], x + 61.0, 86.0, 1.0, 0xffffff, 1.0)
+        g.pen.mid(keys[k], x + 61.0, 102.0, 1.0, DIM, 1.0)
+    }
+    if !teams {
+        g.pen.text(if back { "ROBOTS COME BACK, WITHOUT ROUNDS. FIRST TO ${kills} KILLS WINS" } else { "ONE LIFE PER ROUND. A POINT FOR EACH KILL" }, 552.0, 92.0, 1.0, DIM, 1.0)
         return
     }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if g.seats[i].who == .Nobody { continue }
         let x = TEAM_LAYOUT.at(i)
-        if i == g.mark { g.pen.rect(x - 4.0, 78.0, 44.0, 42.0, 0xffffff, 1.0) }
+        if i == g.mark || g.bar == i + 4 && g.bar > 4 { g.pen.rect(x - 4.0, 78.0, 44.0, 42.0, 0xffffff, 1.0) }
         g.pen.rect(x, 82.0, 36.0, 34.0, team_color(g.second, i), 1.0)
         g.pen.rect(x + 3.0, 85.0, 30.0, 25.0, 0x0d0f18, 1.0)
         g.pen.badge(g.seats[i].look, x + 18.0, 97.0, 18.0, 1.0)
     }
     g.pen.text("TEAM 1", 896.0, 84.0, 1.0, TEAM_ONE, 1.0)
     g.pen.text("TEAM 2", 966.0, 84.0, 1.0, TEAM_TWO, 1.0)
-    g.pen.text("CLICK, OR RB AND Y: SWITCH TEAM", 896.0, 102.0, 1.0, DIM, 1.0)
+    g.pen.text(g.tip("CLICK A ROBOT TO SWITCH ITS TEAM", "${g.settings.pad(5)} AND ${g.settings.pad(3)}: SWITCH TEAM"), 896.0, 102.0, 1.0, DIM, 1.0)
 }
 
 /// All arenas in two rows. The row that suits this many robots shines, but any arena can be chosen.
@@ -464,7 +496,7 @@ fn Game.draw_result(mut g: Game) {
     g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
     g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
     let hop = sin(g.time * 7.0).abs() * 18.0
-    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], oni: g.play.oni[w], time: g.time, arm: -1.9 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
+    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], build: g.play.builds[w], time: g.time, arm: -1.9 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
     pose.draw(mut g.pen)
     g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
 
@@ -492,7 +524,7 @@ fn Game.draw_result(mut g: Game) {
         if on { g.pen.rect(620.0, at, 6.0, 44.0, GOLD, 1.0) }
         g.pen.bold(names[i], 650.0, at + 6.0, 2.0, if on { 0xffffff } else { DIM }, 1.0)
     }
-    g.foot("UP / DOWN TO CHOOSE     ENTER, SPACE OR A TO GO ON")
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK"))
 }
 
 /// The button for the tracks, in the line of the music volume.
@@ -505,13 +537,13 @@ fn Game.draw_options(mut g: Game) {
     for i in 0..g.options() {
         let on = i == g.line
         let y = OPTION_LAYOUT.at(i)
-        g.pen.rect(240.0, y, 800.0, 43.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
-        if on { g.pen.rect(240.0, y, 6.0, 43.0, GOLD, 1.0) }
+        g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
+        if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
-        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", USER_LINE if s.dev => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", USER_LINE if s.dev => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
         if i == 0 {
-            g.pen.rect(TRACKS_LEFT, y + 6.0, TRACKS_WIDE, 31.0, if on { GOLD } else { 0x2a3558 }, 1.0)
-            g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 14.0, 1.0, if on { 0x12141f } else { INK }, 1.0)
+            g.pen.rect(TRACKS_LEFT, y + 5.0, TRACKS_WIDE, 30.0, if on { GOLD } else { 0x2a3558 }, 1.0)
+            g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 12.0, 1.0, if on { 0x12141f } else { INK }, 1.0)
         }
         if i < 2 {
             let v = if i == 0 { s.music } else { s.effects }
@@ -526,11 +558,12 @@ fn Game.draw_options(mut g: Game) {
             g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 5.0, 2.0, ink, 1.0)
         }
         if i == 4 { g.pen.bold("< ${s.goal} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
+        if i == PADS_LINE { g.pen.bold(if s.shapes { "< PLAYSTATION >" } else { "< XBOX >" }, 700.0, y + 4.0, 2.0, ink, 1.0) }
         if i == USER_LINE && s.dev { g.pen.bold("< ${s.user()} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
         if i == 5 { g.pen.bold(">", 960.0, y + 5.0, 2.0, ink, 1.0) }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 643.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 643.0, 1.0, GOLD, 1.0) }
-    g.foot("UP / DOWN TO CHOOSE     LEFT / RIGHT TO CHANGE     ESCAPE: BACK     EVERYTHING IS SAVED")
+    g.foot(g.tip("UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ESC: BACK     EVERYTHING IS SAVED", "UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ${g.settings.pad(1)}: BACK     EVERYTHING IS SAVED"))
 }
 
 fn Game.draw_music(mut g: Game) {
@@ -543,8 +576,8 @@ fn Game.draw_music(mut g: Game) {
         let (place, i) = music_line(line)
         let done = line == MUSIC_LINES - 1
         let left: f32 = if done || i == 0 { 240.0 } else { 290.0 }
-        g.pen.rect(left, y, 1040.0 - left, 43.0, if on { 0x7a1430 } else if done || i == 0 { 0x1c2340 } else { 0x12141f }, 0.96)
-        if on { g.pen.rect(left, y, 6.0, 43.0, GOLD, 1.0) }
+        g.pen.rect(left, y, 1040.0 - left, 40.0, if on { 0x7a1430 } else if done || i == 0 { 0x1c2340 } else { 0x12141f }, 0.96)
+        if on { g.pen.rect(left, y, 6.0, 40.0, GOLD, 1.0) }
         if done {
             g.pen.bold("DONE", 270.0, y + 5.0, 2.0, ink, 1.0)
         } else if i == 0 {
@@ -555,16 +588,16 @@ fn Game.draw_music(mut g: Game) {
             let quiet = s.songs[place] >= 2
             let hears = s.hears(place, i - 1)
             let id = tune_of(place, i - 1).0
-            g.pen.rect(312.0, y + 10.0, 24.0, 24.0, 0x8f9cc4, if quiet { 0.4 } else { 1.0 })
-            g.pen.rect(315.0, y + 13.0, 18.0, 18.0, 0x12141f, 1.0)
-            if hears { g.pen.rect(318.0, y + 16.0, 12.0, 12.0, 0x5fd68c, if quiet { 0.4 } else { 1.0 }) }
+            g.pen.rect(312.0, y + 8.0, 24.0, 24.0, 0x8f9cc4, if quiet { 0.4 } else { 1.0 })
+            g.pen.rect(315.0, y + 11.0, 18.0, 18.0, 0x12141f, 1.0)
+            if hears { g.pen.rect(318.0, y + 14.0, 12.0, 12.0, 0x5fd68c, if quiet { 0.4 } else { 1.0 }) }
             g.pen.bold(tune_name(id), 356.0, y + 5.0, 2.0, if hears && !quiet || on { ink } else { DIM }, 1.0)
             if g.jukebox.playing == id { g.pen.bold("PLAYING", 900.0, y + 13.0, 1.0, GOLD, 1.0) }
         }
     }
     let tip = if g.line == MUSIC_LINES - 1 { "" } else if music_line(g.line).1 == 0 { "IN ORDER AND RANDOM PLAY THE TRACKS WITH A TICK. OR CHOOSE ONE TRACK FOR ALWAYS." } else if s.songs[music_line(g.line).0] >= 2 { "THE TICKS COUNT AGAIN WITH IN ORDER OR RANDOM" } else { "WITHOUT A TICK, THIS TRACK IS LEFT OUT" }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 648.0, 1.0, 0xffb0a0, 1.0) } else { g.pen.mid(tip, WIDE / 2.0, 648.0, 1.0, GOLD, 1.0) }
-    g.foot("UP / DOWN TO LISTEN     LEFT / RIGHT, ENTER OR CLICK TO CHANGE     ESCAPE: BACK     EVERYTHING IS SAVED")
+    g.foot(g.tip("UP / DOWN: LISTEN     LEFT / RIGHT / CLICK: CHANGE     ESC: BACK     EVERYTHING IS SAVED", "UP / DOWN: LISTEN     LEFT / RIGHT: CHANGE     ${g.settings.pad(1)}: BACK     EVERYTHING IS SAVED"))
 }
 
 fn Game.draw_keys(mut g: Game) {
@@ -579,7 +612,7 @@ fn Game.draw_keys(mut g: Game) {
             g.pen.rect(x, y, 282.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
             if on { g.pen.rect(x, y, 5.0, 40.0, GOLD, 1.0) }
             let wait = on && g.waiting
-            g.pen.mid(if wait { if set == 2 { "PRESS A BUTTON" } else { "PRESS A KEY" } } else { key_name(set, g.settings.binds[set][k]) }, x + 141.0, y + 12.0, 1.0, if wait { GOLD } else if on { 0xffffff } else { INK }, if wait { 0.6 + sin(g.time * 8.0) * 0.4 } else { 1.0 })
+            g.pen.mid(if wait { if set == 2 { "PRESS A BUTTON" } else { "PRESS A KEY" } } else { g.settings.name(set, g.settings.binds[set][k]) }, x + 141.0, y + 12.0, 1.0, if wait { GOLD } else if on { 0xffffff } else { INK }, if wait { 0.6 + sin(g.time * 8.0) * 0.4 } else { 1.0 })
         }
     }
     let on = g.line == SLOTS * 3
@@ -588,11 +621,15 @@ fn Game.draw_keys(mut g: Game) {
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 580.0, 1.0, 0xffb0a0, 1.0) }
     g.pen.mid("THE LEFT STICK OF A GAMEPAD ALWAYS MOVES. START AND ESCAPE PAUSE THE FIGHT.", WIDE / 2.0, 608.0, 1.0, DIM, 1.0)
     g.pen.mid("THREE OR MORE PLAYERS: PLEASE USE GAMEPADS. MANY KEYBOARDS MISS KEYS WHEN A LOT ARE HELD AT ONCE.", WIDE / 2.0, 632.0, 1.0, GOLD, 1.0)
-    g.foot(if g.waiting { "ESCAPE: KEEP THE OLD ONE" } else { "ARROWS TO CHOOSE     ENTER, SPACE OR A TO CHANGE     ESCAPE: BACK" })
+    g.foot(if g.waiting { "ESCAPE: KEEP THE OLD ONE" } else { g.tip("ARROWS / MOUSE: CHOOSE     ENTER / CLICK: CHANGE     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: CHANGE     ${g.settings.pad(1)}: BACK") })
 }
 
 /// The keys of everyone for one thing.
-fn Settings.keys(s: Settings, slot: u64) -> str { "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / PAD ${key_name(2, s.binds[2][slot])}" }
+fn Settings.keys(s: Settings, slot: u64) -> str {
+    // Only what the player has in their hands, once that is known.
+    if s.hand < 3 { return s.name(s.hand.to_u64(), s.binds[s.hand.to_u64()][slot]) }
+    "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / ${s.pad(s.binds[2][slot])}"
+}
 
 fn Game.draw_help(mut g: Game) {
     g.heading("HOW TO PLAY")
@@ -675,7 +712,7 @@ fn Game.draw_help(mut g: Game) {
         g.pen.text(one, x + 216.0, y + 76.0, 1.0, INK, 1.0)
         g.pen.text(two, x + 216.0, y + 98.0, 1.0, INK, 1.0)
     }
-    g.foot("ENTER, SPACE OR A: BACK")
+    g.foot(g.tip("ENTER / ESC / CLICK: BACK", "${g.settings.pad(1)}: BACK"))
 }
 
 fn Game.draw_picks(mut g: Game) {

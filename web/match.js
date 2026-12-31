@@ -45,8 +45,8 @@ export function acceptInput(seat, data, host = 0) {
   const input = packet[1];
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
-  // Targets 1 to 7 are the teams and 60 is the mode, above the arenas. 49 to 55 do not exist.
-  if (seat.id === host ? goal > 10 || target > 60 || (target > 48 && target < 56) : input > 255) return false;
+  // Targets 1 to 7 are the robots above the arenas, 55 and 60 to 63 the buttons next to them. 49 to 54 do not exist.
+  if (seat.id === host ? goal > 10 || target > 63 || (target > 48 && target < 55) : input > 255) return false;
   if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.
@@ -64,7 +64,7 @@ export const seats = Array.from({ length: 8 }, (_, i) => i);
 function available(peers, pick, direction) {
   const taken = new Set(peers.values().filter(p => p.ready).map(p => p.pick & 7));
   const colors = seats.map(i => (pick + direction * (i + 1)) & 7);
-  return (pick & 8) | colors.find(color => !taken.has(color));
+  return (pick & ~7) | colors.find(color => !taken.has(color));
 }
 
 export function lineup(peers) {
@@ -84,13 +84,13 @@ export function lobbyMessage(peers, lineup, id) {
   return JSON.stringify({ id, ...lineup, ready: lineup.ready.length ? lineup.ready : undefined, kicks });
 }
 
-// The low three bits select a color and the fourth selects Oni.
+// The low three bits select a color, and the rest the fighter: Ronin, Oni, Kitsune, Kage or Shogun.
 export function lobbyPick(peers, seat, command, started) {
   if (!["fighter", "previous", "next", "lock"].includes(command)) return false;
   if (started) return true; // A pick can cross the last lock.
   if (command === "lock") seat.ready = !seat.ready;
   if (command === "lock" || seat.ready) return true;
-  seat.pick = command === "fighter" ? seat.pick ^ 8 : available(peers, seat.pick, command === "next" ? 1 : -1);
+  seat.pick = command === "fighter" ? (seat.pick + 8) % 40 : available(peers, seat.pick, command === "next" ? 1 : -1);
   return true;
 }
 

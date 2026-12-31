@@ -127,7 +127,7 @@ export function connect(token, canvas, word, game, direct) {
       if (pick === undefined && cpus?.[i]) return `P${i + 1} CPU ${LEVELS[cpus[i]]}`;
       if (pick === undefined) return `P${i + 1} ${guests ? i <= guests ? "CPU" : "Closed" : "Open"}`;
       const role = i === id ? "You" : "Connected";
-      const fighter = pick >= names.length ? "Oni" : "Ronin";
+      const fighter = ["Ronin", "Oni", "Kitsune", "Kage", "Shogun"][pick >> 3];
       return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
     });
     grid.textContent = descriptions.join(". ") + (guests ? `. CPU difficulty: ${difficulty.value}` : "");
@@ -313,7 +313,7 @@ export function connect(token, canvas, word, game, direct) {
         if (message.cpu !== undefined && (!Number.isInteger(message.cpu) || message.cpu < 0 ||
             message.cpu >= difficulty.options.length)) throw new Error("Invalid CPU difficulty");
         if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
-            !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
+            !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 40)) throw new Error("Invalid picks");
         if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
             !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
         socket.roster?.(message);

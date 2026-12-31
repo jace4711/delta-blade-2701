@@ -419,3 +419,12 @@ test("LAN guests cannot change CPU difficulty", { timeout: 3000 }, async t => {
   orange.send("cpus 3 4");
   assert.equal((await closed)[0], 1008);
 });
+
+test("every fighter and color reaches the game of the others", async () => {
+  const module = new WebAssembly.Module(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  for (const picks of [[0, 9], [18, 27], [36, 7], [39, 32]]) {
+    const step = match(module, 5, [0, 1], picks);
+    const state = step(Array(8).fill(0), 0);
+    assert.match(state, new RegExp(`^(pick|arena,\\d+),${picks[0]}\\d,${picks[1]}\\d`), state);
+  }
+});

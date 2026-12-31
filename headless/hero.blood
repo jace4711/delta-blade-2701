@@ -2,7 +2,7 @@
 namespace delta_blade_2701.headless
 
 const DIRS: [u8; 3] = [delta_blade_2701.sim.RIGHT, 0, delta_blade_2701.sim.LEFT]
-const PLANS: u64 = 18
+const PLANS: u64 = 21
 const STEP: u32 = 6
 const AHEAD: u32 = 42
 
@@ -14,6 +14,8 @@ fn plan(n: u64, t: u32) -> u8 {
         2 => if t == 1 { delta_blade_2701.sim.ATTACK } else { 0 },
         3 => if t == 1 { delta_blade_2701.sim.THROW } else { 0 },
         4 => if t < 14 { delta_blade_2701.sim.JUMP } else if t == 20 { delta_blade_2701.sim.DOWN | delta_blade_2701.sim.ATTACK } else { 0 },
+        // As long as the jetpack goes.
+        6 => delta_blade_2701.sim.JUMP,
         5 => if t < 10 { delta_blade_2701.sim.JUMP } else if t == 12 { delta_blade_2701.sim.ATTACK } else { 0 },
         _ => 0,
     }
@@ -48,18 +50,20 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
     let far: i32 = 0
     // When somebody last hit a foe or got farther.
     let moved: u32 = 0
+    // It takes longer to fly over something than to jump on it.
+    let (plans, ahead) = if level == 4 { (PLANS, 84u32) } else { (18u64, AHEAD) }
     while s.phase != .MatchOver && s.tick < 28800 {
         for i in 0..2u64 {
             if since[i] < STEP || !s.robots[i].alive { continue }
             since[i] = 0
             if delta_blade_2701.sim.roll(mut luck, 100) < clumsy || s.tick % 480 >= 380 && s.tick - moved > 300 {
-                chosen[i] = delta_blade_2701.sim.roll(mut luck, PLANS.to_u32()).to_u64()
+                chosen[i] = delta_blade_2701.sim.roll(mut luck, plans.to_u32()).to_u64()
                 continue
             }
             let best: i32 = -100000
-            for n in 0..PLANS {
+            for n in 0..plans {
                 let t = s
-                for k in 0..AHEAD {
+                for k in 0..ahead {
                     let press: [u8; 8] = [0; 8]
                     press[i] = plan(n, k)
                     t = delta_blade_2701.sim.step(t, press).state

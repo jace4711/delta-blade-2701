@@ -52,7 +52,7 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     await friend.key(code, false);
     await friend.run("game.frame(1 / 60)");
   }
-  await tap("ArrowDown");
+  await tap("ArrowDown"); await tap("ArrowDown");
   await tap("Enter");
   const menu = 'document.querySelector("#multiplayer").open';
   await waitFor(friend, menu, true);
@@ -202,6 +202,8 @@ test("host and guest can leave fighter selection for the main menu", async t => 
     if (leaving === player) await press(player, "Escape");
     else await friend.run("document.querySelector('#leave').click()");
     await wait(leaving, "!location.hash && window.game && !document.querySelector('canvas').netState");
+    await press(leaving, "ArrowDown");
+    await leaving.run("game.frame(1 / 60)");
     await press(leaving, "ArrowDown");
     await leaving.run("game.frame(1 / 60)");
     await press(leaving, "Enter");

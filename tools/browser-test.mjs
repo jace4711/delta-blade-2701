@@ -53,22 +53,22 @@ async function test(name) {
   // Every screen.
   await start(7);
   await frames(240); await shot("title");
-  await tap("ArrowDown", "ArrowDown", "Enter"); await frames(40); await shot("how-to-play"); await tap("Escape");
-  await tap("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings");
+  await tap("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await frames(40); await shot("how-to-play"); await tap("Escape");
+  await tap("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings");
 
-  await tap("ArrowUp", "ArrowUp", "ArrowUp", "Enter", "ArrowDown", "ArrowDown", "ArrowDown");
+  await tap("ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "Enter", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown");
   // Another volume, no shaking, no flashes, and three rounds; then another key.
-  await tap("ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowDown", "Enter", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowDown", "Enter");
+  await tap("ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowDown", "Enter", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowUp", "Enter");
   await shot("controls");
   await tap("ArrowUp", "ArrowUp", "Enter", "KeyF"); await shot("controls-key-taken");
   await tap("KeyH"); await frames(2); await shot("controls-changed");
   const saved = await page.run("Object.entries(localStorage).map(String).join()");
   await page.goto(url + 7); await page.run("game.pause(true)"); await frames(3);
-  await tap("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
+  await tap("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
   check(await page.run("document.querySelector('#stats').hidden"), "HUD stays clear of menus");
-  check(/2,5,8,0,0,3/.test(saved), "settings are saved");
-  check((await near(712, 258, "ffffff")) && (await near(712, 316, "ffffff")), "settings are still there after loading the page again");
-  check(await near(744, 490, "ffffff"), "performance HUD toggle survives reload");
+  check(/4,9,10,0,0,3/.test(saved), "settings are saved");
+  check((await near(712, 208, "ffffff")) && (await near(712, 252, "ffffff")), "settings are still there after loading the page again");
+  check(await near(744, 384, "ffffff"), "performance HUD toggle survives reload");
   await page.run("localStorage.clear()");
 
   // Two people on one keyboard play a whole match. Both press things like people who are in a hurry.
