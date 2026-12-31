@@ -16,10 +16,38 @@ export function inputChannel(channel) {
   }
 }
 
+const rooms = Array.from({ length: 8 }, (_, i) => i);
+
+export function probeRooms(client, prefix, select, now = () => performance.now()) {
+  const replies = [];
+  for (const slot of rooms) {
+    const channel = client.connect(prefix + slot, { serialization: "raw", reliable: true, metadata: "probe" });
+    let start;
+    channel.once("open", () => {
+      start = now();
+      channel.send("ping");
+    });
+    channel.once("data", data => {
+      if (data === "pong" && start !== undefined) replies.push({ slot, rtt: now() - start });
+    });
+    channel.on("error", () => channel.close());
+  }
+  let limit = 50;
+  const timer = setInterval(() => {
+    const best = replies.sort((a, b) => a.rtt - b.rtt)[0];
+    if (limit >= 200 || best?.rtt < limit) {
+      clearInterval(timer);
+      select(replies.map(reply => reply.slot));
+    }
+    limit += 50;
+  }, 500);
+  return () => clearInterval(timer);
+}
+
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const quick = role === "quick";
   let host = quick || role === "host";
-  let slot = 0;
+  let slot = 0, stopScan, candidates;
   const generation = quick ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
   let resume, previousGeneration, migrationTimer, retries = 0;
   const waiting = new Map();
@@ -45,6 +73,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const local = { id: 0, seq: 0, held: 0 };
   const peers = new Map([[0, local]]);
   const prefix = "delta-blade-2701-";
+  const publicPrefix = prefix + "quick-" + version + "-";
   let peer, module, step, cancel, joining, closed = false;
   const socket = {
     get isHost() { return host; },
@@ -54,6 +83,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       closed = true;
       socket.readyState = WebSocket.CLOSED;
       clearTimeout(migrationTimer);
+      stopScan?.();
       cancel?.();
       peer?.destroy();
     },
@@ -156,6 +186,15 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const limit = Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
     if (closed || (step && !quick) || !channel.open || id === undefined) return channel.close();
+    if (quick && channel.metadata === "probe") {
+      const timeout = setTimeout(() => channel.close(), 3000);
+      channel.once("close", () => clearTimeout(timeout));
+      channel.once("data", data => {
+        if (data === "ping") channel.send("pong");
+        else channel.close();
+      });
+      return;
+    }
     const returning = quick && channel.metadata?.version === version;
     if (returning) {
       const { generation, pick } = channel.metadata;
@@ -209,6 +248,13 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     migrationTimer = setTimeout(() => register(), resume.first ? 0 : 1000);
   }
 
+  function nextRoom() {
+    host = candidates.length === 0;
+    slot = candidates.shift() ?? 0;
+    if (host) candidates = undefined;
+    register();
+  }
+
   function retry(message) {
     const previous = joining;
     joining = null;
@@ -219,7 +265,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       return reclaim();
     }
     if (quick) {
-      if (++slot >= 8) return fail("No open rooms. Try Quick Play again.");
+      if (candidates) return nextRoom();
+      if (++slot >= rooms.length) return fail("No open rooms. Try Quick Play again.");
       host = true;
       return register();
     }
@@ -276,11 +323,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     channel.on("error", () => disconnected("Couldn’t connect. Check the code and try again."));
   }
 
-  function register(attempt = 0) {
-    const room = quick ? "quick-" + version + "-" + slot
+  function register(attempt = 0, scan = false) {
+    const room = quick ? undefined
       : String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
-    const id = prefix + room;
-    const client = new window.Peer(host ? id : undefined, {
+    const id = quick ? publicPrefix + slot : prefix + room;
+    const client = new window.Peer(host && !scan ? id : undefined, {
       config: { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] },
     });
     const previous = peer;
@@ -289,6 +336,14 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     client.on("open", () => {
       if (closed || peer !== client) return;
       if (quick) {
+        if (scan) {
+          stopScan = probeRooms(client, publicPrefix, selected => {
+            stopScan = undefined;
+            candidates = selected;
+            nextRoom();
+          });
+          return;
+        }
         if (!host) return join(id);
         previousGeneration = resume?.generation;
         resume = undefined;
@@ -315,7 +370,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       }
     });
     client.on("connection", channel => {
-      if (peer !== client || !host || (step && !quick) || channel.serialization !== "raw") return channel.close();
+      if (peer !== client || scan || !host || (step && !quick) || channel.serialization !== "raw") return channel.close();
       channel.on("error", () => channel.close());
       channel.on("open", () => admit(channel));
     });
@@ -329,6 +384,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     });
     client.on("error", error => {
       if (closed || peer !== client || step || local.channel || (host && peers.size > 1)) return;
+      if (scan && error.type === "peer-unavailable") return;
       if (quick && host && error.type === "unavailable-id") {
         host = false;
         return register();
@@ -353,7 +409,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   async function start() {
     await import("./peerjs.min.js");
     if (host) module = await WebAssembly.compileStreaming(fetch(new URL("./game.wasm", import.meta.url)));
-    if (!closed) register();
+    if (!closed) register(0, quick);
   }
   start().catch(() => fail("Couldn’t load multiplayer. Reload to try again."));
   return socket;

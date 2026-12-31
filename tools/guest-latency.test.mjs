@@ -164,3 +164,45 @@ test("Quick Play ignores delayed inputs after a rematch resets sequence numbers"
   assert(acceptGuestInputs(seat, "[2,1,2]"));
   assert.equal(seat.mask, 2);
 });
+
+test("Quick Play ranks host round trips and relaxes the limit before falling back", async t => {
+  const { probeRooms } = await import("../web/peer.js");
+  const { EventEmitter } = await import("node:events");
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  const channels = [];
+  const peer = { connect(id, options) {
+    assert.equal(options.metadata, "probe");
+    const channel = new EventEmitter();
+    channel.send = data => assert.equal(data, "ping");
+    channels.push(channel);
+    return channel;
+  } };
+  const results = [];
+  let now = 0;
+  const scan = () => probeRooms(peer, "room-", slots => results.push(slots), () => now);
+  scan();
+  assert.equal(channels.length, 8);
+  channels[0].emit("open");
+  now = 90;
+  channels[0].emit("data", "pong");
+  now = 150;
+  channels[5].emit("open");
+  now = 170;
+  channels[5].emit("data", "pong");
+  t.mock.timers.tick(500);
+  assert.deepEqual(results, [[5, 0]]);
+  scan();
+  channels[9].emit("open");
+  now += 80;
+  channels[9].emit("data", "pong");
+  t.mock.timers.tick(500);
+  assert.deepEqual(results, [[5, 0]]);
+  t.mock.timers.tick(500);
+  assert.deepEqual(results, [[5, 0], [1]]);
+  scan();
+  t.mock.timers.tick(2000);
+  assert.deepEqual(results, [[5, 0], [1], []]);
+  scan()();
+  t.mock.timers.tick(2000);
+  assert.equal(results.length, 3);
+});
