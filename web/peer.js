@@ -39,12 +39,9 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const generation = quick ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
   let resume, previousGeneration, migrationTimer, retries = 0;
   const waiting = new Map();
-  const capacity = document.querySelector("#capacity");
-  const guests = capacity.querySelector("select");
-  if (!quick) guests.add(new Option("Humans only", 0));
-  for (const n of seats.slice(1)) guests.add(new Option(n, n));
-  guests.value = quick ? String(seats.length - 1) : "0";
-  guests.onchange = () => {
+  const guests = document.querySelector("#guests");
+  const difficulty = document.querySelector("#cpu");
+  difficulty.onchange = guests.onchange = () => {
     if (host && !step && !closed) roster();
   };
   const panel = document.querySelector("#direct");
@@ -82,8 +79,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     },
     seed(seed) {
       if (host) return;
-      const { players, picks, guests } = rosterInfo;
-      backup = match(module, seed, players, picks, guests, quick);
+      const { players, picks, guests, cpu } = rosterInfo;
+      backup = match(module, seed, players, picks, guests, quick, cpu);
       frame = 0;
     },
     confirmed(message) {
@@ -181,11 +178,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function roster() {
     const choices = lineup(peers);
     choices.links = choices.players.map(id => id ? peers.get(id).channel.peer : null);
-    capacity.hidden = false;
     const last = choices.players.at(-1);
     for (const option of guests.options) option.disabled = option.value !== "0" && Number(option.value) < last;
     const limit = Number(guests.value);
     if (limit) choices.guests = limit;
+    choices.cpu = difficulty.selectedIndex;
     if (quick) {
       choices.generation = generation;
       choices.successor = peers.keys().find(id => id !== 0);
@@ -201,7 +198,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
-      step = match(module, seed, choices.players, choices.picks, choices.guests, quick);
+      step = match(module, seed, choices.players, choices.picks, choices.guests, quick, choices.cpu);
       if (!quick) peer.disconnect();
       broadcast({ seed });
     } catch {

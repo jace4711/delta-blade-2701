@@ -5,7 +5,9 @@ export function bits(game, base, value) {
   }
 }
 
-export function seats(game, players, id, picks = players, guests = 0) {
+export function seats(game, players, id, picks = players, guests = 0, cpu = 1) {
+  // P1 lobby bits above the ready flag. Zero means the legacy Medium default.
+  bits(game, 357, cpu + 1);
   bits(game, 241, guests);
   for (const [index, player] of players.entries()) {
     bits(game, 229 + player, 1);
@@ -14,10 +16,10 @@ export function seats(game, players, id, picks = players, guests = 0) {
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks, guests, quick) {
+export function begin(game, seed, players, id, server = false, picks, guests, quick, cpu) {
   if (quick) bits(game, 244, 1);
   bits(game, 251, server || id ? 3 : 1);
-  seats(game, players, id, picks, guests);
+  seats(game, players, id, picks, guests, cpu);
   bits(game, 160, seed);
   game.frame(0);
 }

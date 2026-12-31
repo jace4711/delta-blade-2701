@@ -12,7 +12,7 @@ export async function room(host, guest, invites, address, port) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
   const peers = new Map();
-  let step, clock, serial = 0;
+  let step, clock, serial = 0, guests = 0, cpu = 1;
   function startClock() {
     clock = run(step, peers, broadcast, () => {
       for (const { ws } of peers.values()) ws.terminate();
@@ -30,7 +30,7 @@ export async function room(host, guest, invites, address, port) {
       return;
     }
     sockets.handleUpgrade(req, socket, head, ws => {
-      if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
+      if (step || id === undefined || (guests && id > guests)) return ws.close(1008, step ? "Match already started" : "Lobby full");
       const seat = { ws, id, kick: "kick " + ++serial, pick: id, privateLink: role === "host", seq: 0, held: 0, alive: true };
       peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
@@ -38,6 +38,7 @@ export async function room(host, guest, invites, address, port) {
       ws.on("close", () => {
         if (peers.get(seat.id) !== seat) return;
         peers.delete(seat.id);
+        if (!peers.size) { guests = 0; cpu = 1; }
         if (!step && seat.id === 0 && peers.size) {
           // P1 carries the menu controls. Map iteration preserves join order across seat reuse.
           const next = peers.values().next().value;
@@ -57,6 +58,15 @@ export async function room(host, guest, invites, address, port) {
       ws.on("message", (data, binary) => {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
         const command = data.toString();
+        if (seat.id === 0 && /^cpus [0-7] [0-4]$/.test(command)) {
+          if (step) return;
+          const [, count, level] = command.split(" ").map(Number);
+          if (!count || count >= Math.max(...peers.keys())) {
+            guests = count;
+            cpu = level;
+          }
+          return lobby();
+        }
         if (lobbyPick(peers, seat, command, step)) return step ? undefined : lobby();
         if (seat.id === 0 && command.startsWith("kick ")) {
           if (step) return;
@@ -77,14 +87,16 @@ export async function room(host, guest, invites, address, port) {
 
   function lobby() {
     const roster = lineup(peers);
+    if (guests) roster.guests = guests;
+    if (cpu !== 1) roster.cpu = cpu;
     for (const [id, seat] of peers) {
       if (seat.ws.bufferedAmount > 65536) seat.ws.terminate();
       else seat.ws.send(lobbyMessage(peers, roster, id));
     }
-    if (peers.size < 2 || roster.ready.length !== peers.size) return;
+    if (!peers.size || (!guests && peers.size < 2) || roster.ready.length !== peers.size) return;
     const seed = randomInt(1, 2 ** 32);
     try {
-      step = match(module, seed, roster.players, roster.picks);
+      step = match(module, seed, roster.players, roster.picks, guests, false, cpu);
       broadcast({ seed });
     } catch (error) {
       console.error(error);

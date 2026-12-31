@@ -390,11 +390,13 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
+            let code = packet(stage.input, 357, 3).to_u8()
+            let level: u8 = if code > 0 && code <= delta_blade_2701.bots.LEVELS { code - 1 } else { 1 }
             g.guest_limit = packet(stage.input, 241, 3)
             let people = packet(stage.input, 229, 8)
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
-                g.seats[i] = Seat { look: pick % LOOKS }
+                g.seats[i] = Seat { look: pick % LOOKS, level }
                 if people & (1u64 << i) != 0 { g.seats[i].who = .Human }
                 g.seats[i].oni = pick >= LOOKS
                 g.seats[i].locked = stage.input.pad.just_pressed(356 + 8 * i.to_u16())
@@ -404,7 +406,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 for i in 1..=g.guest_limit {
                     if g.seats[i].who == .Human { continue }
                     while std.slice.any(g.seats, { s => s.who == .Human && s.look == color }) { color += 1 }
-                    g.seats[i] = Seat { who: .Bot, look: color, locked: true }
+                    g.seats[i] = Seat { who: .Bot, look: color, locked: true, level }
                     color += 1
                 }
             }

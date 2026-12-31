@@ -49,6 +49,10 @@ test("private hosts can fill empty seats with CPUs", async t => {
     document.querySelector("#join-room").requestSubmit()`);
   await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Ronin. P3 CPU")');
   assert.equal(await guest.run('document.querySelector("#capacity").hidden'), true);
+  await host.run(`const cpu = document.querySelector("#cpu");
+    cpu.value = "Impossible";
+    cpu.dispatchEvent(new Event("change"))`);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("CPU difficulty: Impossible")');
   await host.shot("build/private-cpu.png");
   await guest.run('document.querySelector("[value=lock]").click()');
   await host.run('document.querySelector("[value=lock]").click()');
