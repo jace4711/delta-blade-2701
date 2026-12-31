@@ -1,13 +1,13 @@
 // After npm run build, run node tools/guest-browser.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
+import { once } from "node:events";
 import { open } from "./drive.mjs";
 import { room } from "./lan.mjs";
-import { serve } from "./serve.mjs";
 
-test("a fresh browser joins the host using only the guest link", async (t) => {
+test("a fresh browser joins as P8 using the same link as six other guests", async (t) => {
   const host = crypto.randomUUID(), guest = crypto.randomUUID(), invites = [];
-  const server = await serve("build/web", 0, "127.0.0.1", room(host, guest, undefined, invites));
+  const server = await room(host, guest, invites, "127.0.0.1", 0);
   t.after(() => {
     server.closeAllConnections();
     server.close();
@@ -31,12 +31,24 @@ test("a fresh browser joins the host using only the guest link", async (t) => {
   await player.goto(url + "#host=" + host);
   const field = 'document.querySelector("#invite input").value';
   await waitFor(player, field, invites[0]);
+  for (let i = 1; i < 7; i++) {
+    const guestSocket = new WebSocket(url.replace("http:", "ws:") + "match/" + guest);
+    t.after(() => guestSocket.close());
+    await once(guestSocket, "open");
+  }
   await friend.goto(await player.run(field));
-  await waitFor(friend, 'document.querySelector("#host-state").textContent', "Connected");
+  await waitFor(friend, 'document.querySelector("#players div:first-of-type span").textContent', "Connected");
+  await waitFor(friend, 'document.querySelector(".mine b")?.textContent', "P8 · Violet");
   await waitFor(player, 'document.querySelector("#proceed").disabled', false);
   await player.run('document.querySelector("#proceed").click()');
   for (const page of [player, friend]) {
     await waitFor(page, '!!window.game && !document.querySelector("#lobby").open', true);
+  }
+  await player.key("Enter", true);
+  await player.sleep(100);
+  await player.key("Enter", false);
+  for (const page of [player, friend]) {
+    await waitFor(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 180', true);
     assert.deepEqual(page.errors, []);
   }
 });

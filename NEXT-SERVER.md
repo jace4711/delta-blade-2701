@@ -1,10 +1,9 @@
 # The rules on a server, or on every player's computer
 
-The LAN and internet launchers use [one server](tools/lan.mjs) for two players.
-It runs [the game](tools/match.mjs) at 60 ticks per second and sends both inputs
+The LAN and internet launchers use [one server](tools/lan.mjs) for two to eight players.
+It runs [the game](tools/match.mjs) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
-and replay confirmed inputs. The rules support eight fighters. The designs
-below explore how to extend the network beyond two seats.
+and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
 **In one sentence:** the rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. The same start and the same presses

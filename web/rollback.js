@@ -5,15 +5,20 @@ export function bits(game, base, value) {
   }
 }
 
-export function begin(game, seed, guest) {
-  bits(game, 251, guest ? 3 : 1);
+export function begin(game, seed, players, id, server = false) {
+  bits(game, 251, server || id ? 3 : 1);
+  for (const player of players) bits(game, 229 + player, 1);
+  bits(game, 237, id);
   bits(game, 160, seed);
   game.frame(0);
 }
 
-export function confirm(game, blue, orange, goal) {
+export function confirm(game, masks, goal) {
   bits(game, 32, 1);
-  bits(game, 33, blue);
-  bits(game, 49, orange);
+  bits(game, 33, masks[0]);
+  if (masks.some(mask => mask & 128)) bits(game, 56, 1);
+  for (const [i, mask] of masks.entries()) {
+    if (i) bits(game, 352 + 8 * i, mask & 127);
+  }
   if (goal) bits(game, 224, 16 | goal);
 }
