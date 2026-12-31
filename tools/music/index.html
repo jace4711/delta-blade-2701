@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Blade 2701 music options</title>
+<style>
+  :root { color-scheme: dark; --ink: #ece7df; --dim: #a29b93; --line: #37323a; --red: #ff5a4d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #131116; color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 14px; }
+  h2 { font-size: 17px; margin: 32px 0 4px; }
+  label { display: flex; align-items: center; gap: 12px; color: var(--dim); }
+  input { flex: 1; max-width: 240px; accent-color: var(--red); }
+  .track { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; width: 100%; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .track:hover { background: #1c1920; }
+  .track:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+  .key { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); font-weight: 700; font-size: 18px; }
+  .name { font-weight: 600; }
+  .about, .state { color: var(--dim); font-size: 14px; }
+  .state { text-align: right; min-width: 72px; font-variant-numeric: tabular-nums; }
+  .bar { grid-column: 2 / 4; height: 3px; background: var(--line); visibility: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--red); transform: scaleX(0); transform-origin: left; }
+  .on .bar { visibility: visible; }
+  .on .key { background: var(--red); border-color: var(--red); color: #131116; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music options</h1>
+  <label>Volume <input id="volume" type="range" min="0" max="100" value="60"></label>
+  <div id="list"></div>
+</main>
+<script type="module">
+import { RATE, TRACKS, render } from "./tracks.js";
+
+const list = document.getElementById("list");
+const volume = document.getElementById("volume");
+const ready = new Map();
+let audio, master, now;
+
+const clock = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+function samples(track) {
+  if (!ready.has(track)) {
+    const data = render(track);
+    const buffer = audio.createBuffer(1, data.length, RATE);
+    buffer.copyToChannel(data, 0);
+    // All tracks about equally loud, so that the louder one does not win for that alone.
+    const power = Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
+    ready.set(track, { buffer, level: 0.13 / power });
+  }
+  return ready.get(track);
+}
+
+function stop() {
+  if (!now) return;
+  now.source?.stop();
+  now.row.classList.remove("on");
+  now.row.setAttribute("aria-pressed", "false");
+  now.state.textContent = "Play";
+  now = undefined;
+}
+
+function play(track, row) {
+  const same = now?.track === track;
+  stop();
+  if (same) return;
+  audio ??= new AudioContext();
+  audio.resume();
+  if (!master) { master = audio.createGain(); master.connect(audio.destination); setVolume(); }
+  const mine = now = { track, row, state: row.querySelector(".state"), fill: row.querySelector("i") };
+  row.classList.add("on");
+  row.setAttribute("aria-pressed", "true");
+  mine.state.textContent = "Loading";
+  setTimeout(() => {
+    if (now !== mine) return;
+    const { buffer, level } = samples(track);
+    const gain = audio.createGain();
+    gain.gain.value = level;
+    gain.connect(master);
+    mine.source = audio.createBufferSource();
+    mine.source.buffer = buffer;
+    mine.source.loop = true;
+    mine.source.connect(gain);
+    mine.source.start();
+    mine.start = audio.currentTime;
+    mine.long = buffer.duration;
+  }, 40);
+}
+
+function setVolume() { if (master) master.gain.value = (volume.value / 100) ** 2 * 1.6; }
+volume.addEventListener("input", setVolume);
+
+function draw() {
+  if (now?.source) {
+    const at = (audio.currentTime - now.start) % now.long;
+    now.fill.style.transform = `scaleX(${at / now.long})`;
+    now.state.textContent = clock(at) + " / " + clock(now.long);
+  }
+  requestAnimationFrame(draw);
+}
+draw();
+
+for (const [title, pick] of [
+  ["New, for the fight", t => t.use === "fight" && !t.current],
+  ["New, for the menus", t => t.use === "menu" && !t.current],
+  ["In the game now", t => t.current],
+]) {
+  const heading = document.createElement("h2");
+  heading.textContent = title;
+  list.append(heading);
+  for (const track of TRACKS.filter(pick)) {
+    const row = document.createElement("button");
+    row.className = "track";
+    row.setAttribute("aria-pressed", "false");
+    row.innerHTML = `<span class="key">${track.id}</span><span><span class="name">${track.name}</span><br><span class="about">${track.about}</span></span><span class="state">Play</span><span class="bar"><i></i></span>`;
+    row.addEventListener("click", () => play(track, row));
+    list.append(row);
+  }
+}
+</script>
+</body>
+</html>
