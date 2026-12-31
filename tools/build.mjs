@@ -2,10 +2,8 @@
 import { randomUUID } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { bin, install } from "cloudflared";
 import { blood, root, title, tools, wasm } from "./common.mjs";
 
-if (!process.env.CLOUDFLARED_BIN) await install(bin, {});
 if (process.platform === "win32") await import("./setup.mjs");
 const out = join(root, "build", "web");
 rmSync(out, { recursive: true, force: true });
@@ -29,8 +27,8 @@ if (!player.includes(save)) throw new Error("Playlet save hook changed");
 writeFileSync(join(assets, "playlet.js"), player.replace(save,
   'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new Event("multiplayer")); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
-const safe = title().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));
-for (const file of ["icon.svg", "main.js", "pads.js", "lan.js", "rollback.js"]) cpSync(join(root, "web", file), join(assets, file));
+for (const file of ["icon.svg", "main.js", "pads.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
 cpSync(join(out, "game.wasm"), join(assets, "game.wasm"));
 console.log(`Built: build/web (${Math.round(statSync(join(out, "game.wasm")).size / 1000)} KB of game code)`);

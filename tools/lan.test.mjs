@@ -4,7 +4,7 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { match } from "./match.mjs";
+import { match } from "../web/match.js";
 
 async function pair(t, first = "blue") {
   const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);

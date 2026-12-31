@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { match } from "./match.mjs";
+import { acceptInput, match, run, seats } from "../web/match.js";
 import { quickTunnel } from "./cloudflare.mjs";
 import { serve } from "./serve.mjs";
 
@@ -23,6 +23,9 @@ export async function room(host, guest, invites, address, port) {
         const invite = `${url}/#guest=${guest}`;
         invites.unshift(invite);
         return invite;
+      }).catch(error => {
+        tunnel = undefined;
+        throw error;
       });
       link = await tunnel;
     }
@@ -31,7 +34,6 @@ export async function room(host, guest, invites, address, port) {
   server.hostLink = hostLink;
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
-  const seats = Array.from({ length: 8 }, (_, i) => i);
   const peers = new Map();
   let step, clock;
 
@@ -63,7 +65,7 @@ export async function room(host, guest, invites, address, port) {
           if (!next.privateLink) next.ws.send(JSON.stringify({ invites }));
         }
         if (!step) return lobby();
-        clearTimeout(clock);
+        clock?.();
         step = null;
         for (const partner of peers.values()) partner.ws.close(1000, "Player left");
         peers.clear();
@@ -80,22 +82,12 @@ export async function room(host, guest, invites, address, port) {
           broadcast({ seed });
           return;
         }
-        let packet;
-        try { packet = JSON.parse(data); } catch { return ws.close(1008); }
-        if (!step || !Array.isArray(packet) || packet.length !== 2 || packet[0] !== seat.seq + 1 ||
-            !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] >= 2 ** 26) return ws.close(1008);
-        const input = packet[1];
-        const target = input >>> 20;
-        const goal = (input >>> 16) & 15;
-        if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return ws.close(1008);
-        seat.seq++;
-        // A hover must not replace a tap or combine two item numbers in one tick.
-        const previous = seat.mask ?? 0;
-        const buttons = (previous | input) & 65535;
-        const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
-        seat.mask = (selection << 16) | buttons;
-        seat.held = input & 127;
-        if (seat.id === 0 && seat.seq === 1) run(Math.max(1, goal));
+        if (!step || !acceptInput(seat, data)) return ws.close(1008);
+        if (seat.id === 0 && seat.seq === 1) {
+          clock = run(step, peers, broadcast, () => {
+            for (const { ws } of peers.values()) ws.terminate();
+          });
+        }
       });
       if (seat.privateLink || id === 0) ws.send(JSON.stringify({ invites }));
       lobby();
@@ -113,27 +105,6 @@ export async function room(host, guest, invites, address, port) {
       if (ws.bufferedAmount > 65536) ws.terminate();
       else ws.send(data);
     }
-  }
-
-  function run(goal) {
-    const players = seats.map(i => peers.get(i));
-    let next = performance.now();
-    function tick() {
-      try {
-        const masks = players.map(p => p?.mask ?? p?.held ?? 0);
-        const state = step(masks, goal);
-        broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
-      } catch (error) {
-        console.error(error);
-        for (const { ws } of peers.values()) ws.terminate();
-        return;
-      }
-      for (const seat of peers.values()) seat.mask = undefined;
-      goal = 0;
-      next = Math.max(next + 1000 / 60, performance.now() - 50);
-      clock = setTimeout(tick, Math.max(0, next - performance.now()));
-    }
-    tick();
   }
 
   const heartbeat = setInterval(() => {

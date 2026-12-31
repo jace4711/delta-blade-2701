@@ -1,10 +1,18 @@
-import { bin } from "cloudflared";
+import { existsSync } from "node:fs";
+import { bin, install } from "cloudflared";
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-export function quickTunnel(server, origin, onClose) {
+export async function tunnelBinary() {
+  if (!process.env.CLOUDFLARED_BIN && !existsSync(bin)) await install(bin, {});
+  return bin;
+}
+
+export async function quickTunnel(server, origin, onClose) {
+  const executable = await tunnelBinary();
+  if (!server.listening) throw new Error("Server closed");
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, ["tunnel", "--no-autoupdate", "--url", origin], {
+    const child = spawn(executable, ["tunnel", "--no-autoupdate", "--url", origin], {
       stdio: ["ignore", "ignore", "pipe"],
       env: { HOME: process.env.HOME, PATH: process.env.PATH },
     });

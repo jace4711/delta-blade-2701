@@ -1,0 +1,83 @@
+import { begin, bits, confirm } from "./rollback.js";
+
+// Use Playlet's existing WASM entry point and the same confirmed frames as both clients.
+// Button 254 skips drawing and sound. The only output is the net-state save.
+export function match(module, seed, players) {
+  const w = new WebAssembly.Instance(module).exports;
+  w.__wasm_call_ctors?.();
+  const decoder = new TextDecoder();
+  const capacity = 4096;
+  const ptr = w.blood_alloc(capacity, 16) >>> 0;
+  new Uint32Array(w.memory.buffer, ptr, 2).set([0, 1]);
+  const handle = w.playlet(0, 0n, ptr, 8, ptr, 0);
+  const words = [];
+  const game = {
+    tell(...pulse) { words.push(...pulse); },
+    frame(dt) {
+      bits(game, 253, 3);
+      new Float32Array(w.memory.buffer, ptr, 3).set([1280, 720, dt]);
+      new Uint32Array(w.memory.buffer, ptr + 12, words.length).set(words);
+      const size = Number(w.playlet(1, handle, ptr, 12 + words.length * 4, ptr, 0));
+      words.length = 0;
+      if (size < 40 || size > capacity) throw new Error("Unexpected server frame size");
+      w.playlet(2, handle, ptr, 0, ptr, size);
+      const frame = new DataView(w.memory.buffer, ptr, size);
+      const text = (offset, length) => decoder.decode(new Uint8Array(frame.buffer, ptr + offset, length));
+      const length = frame.getUint32(36, true);
+      if (frame.getUint32(16, true) !== 1 || text(24, 9) !== "net-state" || length > size - 40) {
+        throw new Error("Missing server state");
+      }
+      return text(40, length);
+    },
+  };
+  begin(game, seed, players, 0, true);
+  return (masks, goal) => {
+    confirm(game, masks, goal);
+    return game.frame(1 / 60);
+  };
+}
+
+export function acceptInput(seat, data) {
+  let packet;
+  try { packet = JSON.parse(data); } catch { return false; }
+  if (!Array.isArray(packet) || packet.length !== 2 || packet[0] !== seat.seq + 1 ||
+      !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] >= 2 ** 26) return false;
+  const input = packet[1];
+  const target = input >>> 20;
+  const goal = (input >>> 16) & 15;
+  if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return false;
+  if (!seat.seq) seat.goal = Math.max(1, goal);
+  seat.seq++;
+  // A hover must not replace a tap or combine two item numbers in one tick.
+  const previous = seat.mask ?? 0;
+  const buttons = (previous | input) & 65535;
+  const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
+  seat.mask = (selection << 16) | buttons;
+  seat.held = input & 127;
+  return true;
+}
+
+export const seats = Array.from({ length: 8 }, (_, i) => i);
+
+export function run(step, peers, broadcast, fail) {
+  let clock, goal = peers.get(0).goal;
+  const players = seats.map(i => peers.get(i));
+  let next = performance.now();
+  function tick() {
+    try {
+      const masks = players.map(p => p?.mask ?? p?.held ?? 0);
+      const state = step(masks, goal);
+      broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
+    } catch (error) {
+      console.error(error);
+      fail();
+      return;
+    }
+    for (const seat of peers.values()) seat.mask = undefined;
+    goal = 0;
+    next = Math.max(next + 1000 / 60, performance.now() - 50);
+    clock = setTimeout(tick, Math.max(0, next - performance.now()));
+  }
+  tick();
+  return () => clearTimeout(clock);
+}

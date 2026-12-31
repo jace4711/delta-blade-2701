@@ -8,7 +8,8 @@ const asked = new URLSearchParams(location.search);
 // Tests look at the picture after it was drawn.
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
-const room = roomHash.exec(location.hash);
+const direct = /^#direct-(host|join)$/.exec(location.hash)?.[1];
+const room = roomHash.exec(location.hash) || direct;
 const stats = document.querySelector("#stats");
 const rate = document.querySelector("#rate");
 const traffic = document.querySelector("#traffic");
@@ -52,7 +53,7 @@ canvas.stats = enabled => {
 
 // Fragment-only navigation keeps the old document and its socket alive.
 addEventListener("hashchange", () => {
-  if (room || roomHash.test(location.hash)) location.reload();
+  if (room || roomHash.test(location.hash) || location.hash.startsWith("#direct-")) location.reload();
 });
 for (const dialog of document.querySelectorAll("dialog")) {
   // Keep text editing and keyboard navigation out of Playlet.
@@ -100,6 +101,10 @@ function multiplayer(game) {
       }
     };
   }
+  for (const button of menu.querySelectorAll("[data-direct]")) {
+    button.disabled = !window.RTCPeerConnection;
+    button.onclick = () => { location.hash = "direct-" + button.dataset.direct; };
+  }
   canvas.addEventListener("multiplayer", () => menu.showModal());
   menu.onclose = () => {
     game.tell(12, 8, 248, 9, 248);
@@ -128,12 +133,12 @@ try {
   window.game = game;
   canvas.focus();
   if (room) {
-    connect(room[2], canvas, word, game);
+    connect(direct ? null : room[2], canvas, word, game, direct);
   } else {
     multiplayer(game);
     word.remove();
   }
 } catch (error) {
   console.error(error);
-  word.textContent = `The game could not start: ${error.message}. It needs a browser with ${room ? "WebSockets, " : ""}WebGL 2 and WebAssembly.`;
+  word.textContent = `The game could not start: ${error.message}. It needs a browser with ${direct ? "WebRTC, " : room ? "WebSockets, " : ""}WebGL 2 and WebAssembly.`;
 }

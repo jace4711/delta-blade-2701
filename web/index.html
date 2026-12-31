@@ -25,6 +25,9 @@
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
   #multiplayer .row:has(#cloudflare) { flex-wrap: wrap; }
+  #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
+  #direct .row { flex-wrap: wrap; }
+  #direct input { min-width: min(14em, 80vw); }
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
@@ -40,6 +43,10 @@
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">
+  <div class="row">
+    <button data-direct="host">Host direct</button>
+    <button data-direct="join">Join direct</button>
+  </div>
   <form>
     <label for="link">Enter a multiplayer link</label>
     <div class="row">
@@ -61,6 +68,18 @@
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
   <p id="notice" role="status" autofocus tabindex="-1"></p>
+  <section id="direct" hidden>
+    <p class="hint">Cloudflare STUN helps find your address. Share codes only with trusted players. Peers can see your IP.</p>
+    <div class="row" hidden id="outgoing">
+      <input readonly aria-label="Your connection code"><button type="button">Copy code</button>
+    </div>
+    <div class="row">
+      <input id="incoming" aria-label="Other player's code" autocomplete="off" spellcheck="false" maxlength="32768">
+      <button type="button" id="exchange"></button>
+      <button type="button" id="retry">Reset</button>
+    </div>
+    <p role="status" id="progress"></p>
+  </section>
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>

@@ -1,4 +1,4 @@
-import { bin } from "cloudflared";
+import { tunnelBinary } from "./cloudflare.mjs";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,7 @@ export async function hostGame(host, guest) {
   if (!/^[a-z0-9.-]+$/i.test(GAME_HOSTNAME ?? "") || !/^[a-z0-9][a-z0-9-]*$/i.test(GAME_TUNNEL ?? "")) {
     throw new Error("Set GAME_HOSTNAME and GAME_TUNNEL");
   }
+  const bin = await tunnelBinary();
   const invite = `https://${GAME_HOSTNAME}/#guest=${guest}`;
   const server = await room(host, guest, [invite], "127.0.0.1", port);
   const origin = `http://127.0.0.1:${server.address().port}`;

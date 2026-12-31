@@ -1,23 +1,23 @@
+import { directRoom } from "./peer.js";
 import { watchPads } from "./pads.js";
 import { begin, bits, confirm, seats } from "./rollback.js";
 
 export function enableCopy(field, copy, notice) {
+  const label = copy.textContent;
   field.onclick = () => field.select();
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(field.value);
       copy.textContent = "Copied!";
     } catch {
-      copy.textContent = "Copy link";
+      copy.textContent = label;
       field.select();
-      notice.textContent = "Copy the selected link using your keyboard.";
+      notice.textContent = "Copy the selected text using your keyboard.";
     }
   };
 }
 
-export function connect(token, canvas, word, game) {
-  const url = new URL("/match/" + token, location.href);
-  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+export function connect(token, canvas, word, game, direct) {
   const pending = [];
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
@@ -75,7 +75,7 @@ export function connect(token, canvas, word, game) {
     ).join(". ");
     proceed.disabled = players.length < 2;
     const hint = host
-      ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
+      ? direct ? "Exchange one code pair per friend." : proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
       : "Waiting for fighter selection.";
     notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
@@ -112,10 +112,36 @@ export function connect(token, canvas, word, game) {
     }
   }
 
-  const socket = new WebSocket(url);
+  function openSocket() {
+    const url = new URL("/match/" + token, location.href);
+    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    return new WebSocket(url);
+  }
+  const socket = direct ? directRoom(direct, enableCopy) : openSocket();
+  function validHostMessage(message) {
+    const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
+    if (!running) {
+      if (message.players) {
+        const list = message.players;
+        return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
+          list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
+          message.id > 0 && list.includes(message.id) && !message.invites;
+      }
+      return players && uint(message.seed) && message.seed && !message.invites;
+    }
+    if (!Array.isArray(message) || message.length !== 4) return false;
+    const [masks, goal, sequences, state] = message;
+    return Array.isArray(masks) && masks.length === 8 &&
+      masks.every((n, i) => uint(n) && n < (i ? 256 : 2 ** 26)) &&
+      uint(goal) && goal <= 9 && Array.isArray(sequences) && sequences.length === 8 &&
+      sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
+  }
+
   socket.onmessage = ({ data }) => {
     try {
+      if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
       const message = JSON.parse(data);
+      if (direct === "join" && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
       if (message.players) return roster(message);
       if (message.seed) {
@@ -165,6 +191,7 @@ export function connect(token, canvas, word, game) {
   addEventListener("blur", release);
 
   function stop(event) {
+    if (lobby.classList.contains("offline")) return;
     clearTimeout(starting);
     running = false;
     socket.close();
@@ -172,7 +199,8 @@ export function connect(token, canvas, word, game) {
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
     invite.hidden = true;
-    notice.textContent = event?.reason || "Disconnected. Rejoin using the same link.";
+    document.querySelector("#direct").hidden = true;
+    notice.textContent = event?.reason || (direct ? "Disconnected. Exchange fresh codes to reconnect." : "Disconnected. Rejoin using the same link.");
     proceed.hidden = proceed.disabled = false;
     proceed.textContent = "Rejoin lobby";
     proceed.onclick = () => location.reload();
