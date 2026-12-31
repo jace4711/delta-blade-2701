@@ -4,15 +4,25 @@ namespace delta_blade_2701.game
 
 /// What tells the looks apart: a colour, and always a shape too.
 pub const LOOKS: u8 = 8
-pub fn look_name(look: u8) -> str { match look { 0 => "BLUE", 1 => "ORANGE", 2 => "GREEN", 3 => "PINK", 4 => "YELLOW", 5 => "RED", 6 => "WHITE", _ => "VIOLET" } }
-pub fn look_color(look: u8) -> u32 { match look { 0 => 0x38b6ff, 1 => 0xff8a1e, 2 => 0x3fe57e, 3 => 0xff62c4, 4 => 0xffe03a, 5 => 0xff3b46, 6 => 0xe4ecff, _ => 0xa06aff } }
+pub fn look_name(look: u8) -> str {
+    let values = ["BLUE", "ORANGE", "GREEN", "PINK", "YELLOW", "RED", "WHITE", "VIOLET"]
+    values[std.num.min(look, LOOKS - 1).to_u64()].clone()
+}
+
+pub fn look_color(look: u8) -> u32 {
+    let values: [u32; 8] = [0x38b6ff, 0xff8a1e, 0x3fe57e, 0xff62c4, 0xffe03a, 0xff3b46, 0xe4ecff, 0xa06aff]
+    values[std.num.min(look, LOOKS - 1).to_u64()]
+}
+
 /// The jetpack burns in a colour that no robot next to it has.
-pub fn flame_color(look: u8) -> u32 { match look { 0 => 0xff8a2a, 1 => 0x2ab8ff, 2 => 0xff4ac0, 3 => 0x4affa0, 4 => 0x5a7aff, 5 => 0x3affe0, 6 => 0xff5a3a, _ => 0xffd23a } }
+pub fn flame_color(look: u8) -> u32 {
+    let values: [u32; 8] = [0xff8a2a, 0x2ab8ff, 0xff4ac0, 0x4affa0, 0x5a7aff, 0x3affe0, 0xff5a3a, 0xffd23a]
+    values[std.num.min(look, LOOKS - 1).to_u64()]
+}
+
 fn look_palette(look: u8) -> str {
-    let own = match look {
-        0 => "m#1f93e6 l#8adcff d#125a9c", 1 => "m#ee7414 l#ffc07a d#9c440c", 2 => "m#26bd60 l#98f7bc d#146c3a", 3 => "m#e348a6 l#ffb4e2 d#8e2468"
-        4 => "m#e6be1c l#fff39a d#94740c", 5 => "m#d9262f l#ff948c d#841420", 6 => "m#bcc6dc l#ffffff d#76809a", _ => "m#7f48e4 l#cdaeff d#4a2596"
-    }
+    let palettes = ["m#1f93e6 l#8adcff d#125a9c", "m#ee7414 l#ffc07a d#9c440c", "m#26bd60 l#98f7bc d#146c3a", "m#e348a6 l#ffb4e2 d#8e2468", "m#e6be1c l#fff39a d#94740c", "m#d9262f l#ff948c d#841420", "m#bcc6dc l#ffffff d#76809a", "m#7f48e4 l#cdaeff d#4a2596"]
+    let own = palettes[std.num.min(look, LOOKS - 1).to_u64()]
     "$own k#07080f e#1b1e2c E#2d3145 v#0a0b14 w#ffffff y#ffe27a g#565c70 G#9aa2b6 b#12141f s#eef4ff t#7f8db0"
 }
 
@@ -32,15 +42,17 @@ pub fn Art.new() -> Art {
     let a = playlet.Atlas.new(512, 256)
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
     let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 8], torsos: [none; 8], legs: [none; 8], arms: [none; 8], packs: [none; 8], emblems: [none; 8], sword: none, star: none }
+    let heads = [HEAD_ROUND, HEAD_EARS, HEAD_BOX, HEAD_CREST, HEAD_HORN, HEAD_SPIKES, HEAD_DOME, HEAD_VEIL]
+    let marks = [MARK_RING, MARK_TRIANGLE, MARK_SQUARE, MARK_CROSS, MARK_DIAMOND, MARK_DOWN, MARK_GEAR, MARK_DOT]
     for look in 0..LOOKS {
         let p = look_palette(look)
         let i = look.to_u64()
-        art.heads[i] = a.art(p, match look { 0 => HEAD_ROUND, 1 => HEAD_EARS, 2 => HEAD_BOX, 3 => HEAD_CREST, 4 => HEAD_HORN, 5 => HEAD_SPIKES, 6 => HEAD_DOME, _ => HEAD_VEIL })
+        art.heads[i] = a.art(p, heads[i])
         art.torsos[i] = a.art(p, TORSO)
         art.legs[i] = a.art(p, LEG)
         art.arms[i] = a.art(p, ARM)
         art.packs[i] = a.art(p, PACK)
-        art.emblems[i] = a.art(p, match look { 0 => MARK_RING, 1 => MARK_TRIANGLE, 2 => MARK_SQUARE, 3 => MARK_CROSS, 4 => MARK_DIAMOND, 5 => MARK_DOWN, 6 => MARK_GEAR, _ => MARK_DOT })
+        art.emblems[i] = a.art(p, marks[i])
     }
     art.sword = a.art(look_palette(0), SWORD)
     art.star = a.art(look_palette(0), STAR)
@@ -50,8 +62,16 @@ pub fn Art.new() -> Art {
 
 /// A part by its number: head, body, leg, arm or jetpack.
 fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
-    let i = look.to_u64()
-    match part { 0 => a.heads[i], 1 => a.torsos[i], 2 => a.legs[i], 3 => a.arms[i], _ => a.packs[i] }
+    let i = std.num.min(look, LOOKS - 1).to_u64()
+    let parts = [a.heads[i], a.torsos[i], a.legs[i], a.arms[i], a.packs[i]]
+    parts[std.num.min(part, 4).to_u64()]
+}
+
+test "unknown looks and parts use the violet jetpack" {
+    let art = Art.new()
+    let pack = art.part(255, 255)
+    assert(pack.x == art.packs[7].x && pack.y == art.packs[7].y)
+    assert(look_name(255) == "VIOLET" && look_color(255) == look_color(7))
 }
 
 const HEAD_ROUND: str = "

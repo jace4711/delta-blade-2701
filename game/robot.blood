@@ -132,7 +132,7 @@ fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f
 }
 
 pub fn Pose.draw(p: Pose, mut pen: Pen) {
-    let i = p.look.to_u64()
+    let i = std.num.min(p.look, LOOKS - 1).to_u64()
     let (head, torso, leg, arm, pack, mark, sword) = (pen.art.heads[i], pen.art.torsos[i], pen.art.legs[i], pen.art.arms[i], pen.art.packs[i], pen.art.emblems[i], pen.art.sword)
     let up = -p.bob
     if p.flame > 0.0 {
