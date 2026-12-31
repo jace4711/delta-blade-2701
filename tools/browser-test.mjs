@@ -2,12 +2,15 @@
 // against three bots, a gamepad, and saved settings. Pictures of it all land in build/pictures.
 //   npm run test:browser            in Chrome and Edge, if they are there
 //   npm run test:browser -- edge    in one of them
+//   npm run test:browser -- chrome --match    one duel without benchmarks
+import { parseArgs } from "node:util";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { serve } from "./serve.mjs";
 import { find, open } from "./drive.mjs";
 import { root } from "./common.mjs";
 
+const { values, positionals: asked } = parseArgs({ options: { match: { type: "boolean" } }, allowPositionals: true });
 const folder = join(root, "build/web"), pictures = join(root, "build/pictures");
 mkdirSync(pictures, { recursive: true });
 const server = await serve(folder, 0);
@@ -17,7 +20,7 @@ let bad = 0;
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) bad++; };
 
 async function test(name) {
-  const page = await open(name);
+  const page = await open(name, values.match ? { width: 640, height: 360 } : undefined);
   console.log(`${name}: ${page.version}`);
   const shot = (what) => page.shot(join(pictures, `${name}-${what}.png`));
   const frames = (n = 1) => page.run(`for (let i = 0; i < ${n}; i++) game.frame(1 / 60)`);
@@ -28,11 +31,17 @@ async function test(name) {
   const near = (a, b) => [0, 2, 4].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 10);
   const result = async () => (await color(200, 606)) === "1a2344" && (await color(1205, 200)) === "10162a";
 
-  await start(11);
+  await start(values.match ? 31 : 11);
   await tap("Space"); await frames(60); await shot("duel-countdown");
   await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, "duel");
   check(await result(), "Space starts a duel against a bot that runs to completion");
   await shot("duel-result");
+
+  if (values.match) {
+    check(page.errors.length === 0, `no browser errors ${page.errors.join(" | ")}`);
+    await page.close();
+    return;
+  }
 
   // Every screen.
   await start(7);
@@ -115,9 +124,11 @@ async function match(page, frames, result, people, shot, name) {
   for (const code of [...down]) await set(code, false);
 }
 
-const asked = process.argv.slice(2);
-for (const name of asked.length ? asked : ["chrome", "edge"]) {
-  if (find(name)) await test(name); else console.log(`${name}: not on this computer, so not tested`);
+const browsers = asked.length ? asked : ["chrome", "edge"].filter(find);
+if (!browsers.length) throw new Error("Chrome or Edge is required");
+for (const name of browsers) {
+  if (!find(name)) throw new Error(`Browser unavailable: ${name}`);
+  await test(name);
 }
 server.close();
 console.log(bad ? `${bad} checks failed` : "Everything works. Pictures: build/pictures");
