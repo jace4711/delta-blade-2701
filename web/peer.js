@@ -27,7 +27,7 @@ export function serverUpdates(round, reliable) {
     history.push(frame);
     if (history.length > RECOVERY_TICKS) history.shift();
     const fast = channel?.readyState === "open" && channel.bufferedAmount <= 65536;
-    const end = frame[3] === "quick-end";
+    const end = frame[3].startsWith("quick-");
     if (fast && !end) {
       try {
         channel.send(JSON.stringify({ round, tick, frames: history.slice(-LIVE_TICKS) }));
@@ -41,6 +41,8 @@ export function serverUpdates(round, reliable) {
   };
 }
 
+export const LEVELS = ["", "Easy", "Medium", "Hard"];
+
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const quick = role === "quick";
   let host = quick || role === "host";
@@ -48,12 +50,16 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const generation = quick ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
   let resume, previousGeneration, migrationTimer, retries = 0;
   const waiting = new Map();
+  // The bots of Quick Play by seat: 0 for none, or 1 to 3 for easy, medium and hard.
+  const cpus = Array(seats.length).fill(0);
+  let news = false;
   const capacity = document.querySelector("#capacity");
   const guests = capacity.querySelector("select");
-  if (host) {
-    if (!quick) guests.add(new Option("Humans only", 0));
+  if (quick) setUpBots();
+  else if (host) {
+    guests.add(new Option("Humans only", 0));
     for (const n of seats.slice(1)) guests.add(new Option(n, n));
-    guests.value = quick ? String(seats.length - 1) : "0";
+    guests.value = "0";
     guests.onchange = () => {
       if (host && !step && !closed) roster();
     };
@@ -100,6 +106,32 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     },
   };
 
+  function setUpBots() {
+    const change = () => { if (host && !step && !closed) roster(); };
+    const [less, more] = document.querySelectorAll("#bots [data-by]");
+    less.onclick = () => { cpus[cpus.findLastIndex(Boolean)] = 0; change(); };
+    more.onclick = () => { cpus[seats.find(i => i && !cpus[i] && !peers.has(i))] = 2; change(); };
+    for (const i of seats.slice(1)) {
+      const level = document.createElement("button");
+      level.type = "button";
+      level.onclick = () => { cpus[i] = cpus[i] % 3 + 1; change(); };
+      document.querySelector("#bots").append(level);
+    }
+  }
+
+  function showBots() {
+    const bots = document.querySelector("#bots");
+    const [less, more, ...levels] = bots.querySelectorAll("button");
+    const many = cpus.filter(Boolean).length;
+    bots.hidden = !host;
+    less.disabled = many <= (peers.size > 1 ? 0 : 1);
+    more.disabled = many + peers.size >= seats.length;
+    for (const [i, level] of levels.entries()) {
+      level.hidden = !cpus[i + 1];
+      level.textContent = `P${i + 2} · ${LEVELS[cpus[i + 1]]}`;
+    }
+  }
+
   function fail(reason = quick ? "Disconnected. Try Quick Play again." : "Direct connection lost. Rejoin with a room code.") {
     if (closed) return;
     socket.close();
@@ -123,34 +155,48 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (seat !== local && Array.isArray(message)) seat.update(message, seat.fast);
       else send(seat, data);
     }
-    if (quick && message[3] === "quick-end") queueMicrotask(returnToLobby);
+    if (quick && Array.isArray(message) && message[3].startsWith("quick-")) queueMicrotask(() => returnToLobby(message[3]));
   }
 
-  function returnToLobby() {
+  // "quick-next" goes straight on to a match with those who waited, in the same arena.
+  function returnToLobby(state) {
     if (closed) return;
     cancel();
     step = undefined;
-    for (const seat of peers.values()) seat.ready = false;
-    for (const [id, seat] of waiting) peers.set(id, seat);
+    news = false;
+    const [end, arena] = state.split(",");
+    const next = end === "quick-next" ? { arena: Number(arena), goal: local.goal } : undefined;
+    for (const seat of peers.values()) seat.ready = !!next;
+    if (waiting.size) cpus.fill(0);
+    for (const [id, seat] of waiting) {
+      peers.set(id, seat);
+      // Whoever was here keeps their color.
+      if (next) lineup(peers);
+      seat.ready = !!next;
+    }
     waiting.clear();
-    panel.hidden = false;
-    roster();
+    panel.hidden = !!next;
+    roster(next);
   }
 
-  function roster() {
+  function roster(next) {
     const choices = lineup(peers);
-    capacity.hidden = false;
+    capacity.hidden = quick;
     const last = choices.players.at(-1);
     for (const option of guests.options) option.disabled = option.value !== "0" && Number(option.value) < last;
     const limit = Number(guests.value);
     if (limit) choices.guests = limit;
     if (quick) {
+      for (const i of choices.players) cpus[i] = 0;
+      if (peers.size === 1 && !cpus.some(Boolean)) cpus[1] = 2;
+      choices.cpus = [...cpus];
+      showBots();
       choices.generation = generation;
       choices.successor = peers.keys().find(id => id !== 0);
     }
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
     outgoing.hidden = quick || !peer.open || peers.size === (limit || seats.length - 1) + 1;
-    if ((!limit && peers.size < 2) || choices.ready.length !== peers.size) return;
+    if ((!limit && !cpus.some(Boolean) && peers.size < 2) || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
@@ -160,9 +206,9 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
-      step = match(module, seed, choices.players, choices.picks, choices.guests, quick);
+      step = match(module, seed, choices.players, choices.picks, choices.guests, quick, choices.cpus, next);
       if (!quick) peer.disconnect();
-      broadcast({ seed });
+      broadcast({ seed, next });
     } catch {
       fail();
     }
@@ -178,7 +224,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       return fail("Invalid player input.");
     }
-    if (seat.seq === 1) cancel = run(step, peers, broadcast, fail);
+    if (seat.seq === 1) cancel = run(step, peers, broadcast, fail, () => news && !(news = false));
   }
 
   function admit(channel) {
@@ -218,8 +264,14 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (peers.get(id) === seat) receive(seat, data);
       else channel.close();
     });
-    if (step) channel.send("waiting");
-    else roster();
+    if (step) {
+      news ||= cpus.some(Boolean);
+      channel.send(news ? "next round" : "waiting");
+    } else {
+      // Real players take over. The host can add bots again.
+      if (quick) cpus.fill(0);
+      roster();
+    }
   }
 
   function migrate() {
@@ -229,7 +281,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     joining = local.channel = socket.inputs = undefined;
     local.seated = false;
     local.pick = resume.pick;
-    guests.value = String(resume.guests);
+    cpus.fill(0);
     retries = 0;
     reclaim();
   }
@@ -290,8 +342,9 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         peer.disconnect();
       }
       if (quick && data === "removed") return fail("Removed by the host.");
-      if (quick && data === "waiting" && !local.seated) {
-        document.querySelector("#notice").textContent = "Match in progress · Seat reserved for the next match";
+      if (quick && ["waiting", "next round"].includes(data) && !local.seated) {
+        document.querySelector("#notice").textContent = data === "waiting"
+          ? "Match in progress · Seat reserved for the next match" : "You’re in! Joining next round…";
         return;
       }
       local.seated = true;

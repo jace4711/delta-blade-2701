@@ -1,3 +1,6 @@
+// In the place of a goal, this says that someone waits to join after the round.
+export const NEWS = 10;
+
 // Playlet button pulses carry a fresh bit field even when consecutive masks match.
 export function bits(game, base, value) {
   for (let i = 0; value; i++, value >>>= 1) {
@@ -5,8 +8,10 @@ export function bits(game, base, value) {
   }
 }
 
-export function seats(game, players, id, picks = players, guests = 0) {
+// `cpus` has a number for each seat: 0 for no bot, or 1 to 3 for how good it is.
+export function seats(game, players, id, picks = players, guests = 0, cpus = []) {
   bits(game, 241, guests);
+  for (const [i, level] of cpus.entries()) if (i) bits(game, 357 + 8 * i, level);
   for (const [index, player] of players.entries()) {
     bits(game, 229 + player, 1);
     bits(game, 352 + 8 * player, picks[index]);
@@ -14,10 +19,15 @@ export function seats(game, players, id, picks = players, guests = 0) {
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks, guests, quick) {
+export function begin(game, seed, players, id, server = false, picks, guests, quick, cpus, next) {
+  if (next) {
+    bits(game, 245, 1);
+    bits(game, 224, next.arena);
+    bits(game, 256, next.goal);
+  }
   if (quick) bits(game, 244, 1);
   bits(game, 251, server || id ? 3 : 1);
-  seats(game, players, id, picks, guests);
+  seats(game, players, id, picks, guests, cpus);
   bits(game, 160, seed);
   game.frame(0);
 }
@@ -34,5 +44,6 @@ export function controls(game, masks) {
 export function confirm(game, masks, goal) {
   bits(game, 32, 1);
   controls(game, masks);
-  if (goal) bits(game, 224, 16 | goal);
+  if (goal === NEWS) bits(game, 246, 1);
+  else if (goal) bits(game, 224, 16 | goal);
 }

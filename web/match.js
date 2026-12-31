@@ -1,8 +1,8 @@
-import { begin, bits, confirm } from "./rollback.js";
+import { begin, bits, confirm, NEWS } from "./rollback.js";
 
 // Use Playlet's existing WASM entry point and the same confirmed frames as both clients.
 // Button 254 skips drawing and sound. The only output is the net-state save.
-export function match(module, seed, players, picks, guests, quick) {
+export function match(module, seed, players, picks, guests, quick, cpus, next) {
   const w = new WebAssembly.Instance(module).exports;
   w.__wasm_call_ctors?.();
   const decoder = new TextDecoder();
@@ -30,7 +30,7 @@ export function match(module, seed, players, picks, guests, quick) {
       return text(40, length);
     },
   };
-  begin(game, seed, players, 0, true, picks, guests, quick);
+  begin(game, seed, players, 0, true, picks, guests, quick, cpus, next);
   return (masks, goal) => {
     confirm(game, masks, goal);
     return game.frame(1 / 60);
@@ -72,7 +72,7 @@ export function acceptInput(seat, data) {
 }
 
 function applyInput(seat, input, target = 0, goal = 0) {
-  if (!seat.seq) seat.goal = Math.max(1, goal);
+  if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.
   const previous = seat.mask ?? 0;
@@ -119,13 +119,14 @@ export function lobbyPick(peers, seat, command, started) {
 }
 
 
-export function run(step, peers, broadcast, fail) {
+export function run(step, peers, broadcast, fail, news) {
   let clock, goal = peers.get(0).goal;
   let next = performance.now();
   function tick() {
     try {
       const players = seats.map(i => peers.get(i));
       const masks = players.map(p => p?.mask ?? p?.held ?? null);
+      if (!goal && news?.()) goal = NEWS;
       const state = step(masks, goal);
       broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
     } catch (error) {

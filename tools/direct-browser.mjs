@@ -70,9 +70,6 @@ test("Quick Play pairs strangers without exposing private invites", async t => {
 
 test("Quick Play promotes a guest and reconnects the lobby after the host leaves", async t => {
   const { host, player, wait } = await lobby(t, true);
-  await host.run(`const guests = document.querySelector("#guests");
-    guests.value = "3";
-    guests.dispatchEvent(new Event("change"))`);
   const first = await player("quick");
   const grid = 'document.querySelector("#players").textContent';
   await wait(first, grid + '.includes("P2 Orange: You")');
@@ -97,7 +94,6 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   await wait(first, '!!document.querySelector("#kicks button")');
   await wait(second, grid + '.includes("P1 Orange: Connected (Host), Oni")');
   assert.ok(await second.run(grid + '.includes("Green: You, Ronin")'));
-  assert.equal(await first.run('document.querySelector("#guests").value'), "3");
   assert.ok(await first.run('document.querySelector("#notice").textContent.startsWith("0/2")'));
   await first.shot("build/migrated.png");
   for (const page of [first, second]) await page.run(lock);
@@ -117,38 +113,43 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   await wait(next, back);
   await first.goto("about:blank");
   await wait(next, grid + '.includes("You (Host)")');
-  assert.equal(await next.run('document.querySelector("#guests").value'), "3");
+  await wait(next, grid + '.includes("CPU Medium")');
 });
 
-test("Quick Play fills guest seats with CPUs and reserves one for the next match", async t => {
+test("Quick Play starts against bots, and a newcomer replaces them after the round", async t => {
   const { host, player, wait } = await lobby(t, true);
-  await host.run(`const guests = document.querySelector("#guests");
-    guests.value = "2";
-    guests.dispatchEvent(new Event("change"))`);
   const grid = 'document.querySelector("#players").textContent';
-  await wait(host, grid + '.includes("P2 CPU. P3 CPU. P4 Closed")');
-  await host.shot("build/cpu.png");
-  const lock = 'document.querySelector("[value=lock]").click()';
-  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
-  await host.run(lock);
-  await wait(host, arena);
+  await wait(host, grid + '.includes("P2 CPU Medium. P3 Open")');
+  const press = async key => { await host.key(key, true); await host.key(key, false); };
+  await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
+  await wait(host, grid + '.includes("P3 CPU Medium. P4 Open")');
+  await host.run('document.querySelector("#bots button:nth-child(3)").click()');
+  await wait(host, grid + '.includes("P2 CPU Hard. P3 CPU Medium")');
+  await host.shot("build/bots.png");
+  await host.run('document.querySelector("[value=lock]").click()');
+  await wait(host, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+  await press("Enter");
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 150');
   const guest = await player("quick");
-  await wait(guest, 'document.querySelector("#notice").textContent.includes("Seat reserved")');
-  await guest.shot("build/waiting.png");
-  await host.key("Escape", true);
-  await host.key("Escape", false);
-  await wait(guest, grid + '.includes("P2 Orange: You")');
-  await wait(host, grid + '.includes("P3 CPU")');
-  assert.ok(await host.run('document.querySelector("#guests").value === "2"'));
-  await guest.run(lock);
-  await host.run(lock);
-  await wait(host, arena);
-  await wait(guest, arena);
-  await host.key("Enter", true);
-  await host.key("Enter", false);
-  for (const page of [host, guest]) {
-    await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
-  }
+  await wait(guest, 'document.querySelector("#notice").textContent.includes("Joining next round")');
+  await host.shot("build/joining.png");
+  // Nobody fights for the host, so the bots win the round.
+  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  for (const page of [host, guest]) assert.ok(!(await page.run(grid)).includes("CPU"));
+  await host.shot("build/people.png");
+  await press("Escape");
+  await new Promise(done => setTimeout(done, 500));
+  await host.shot("build/pause.png");
+  // The last line of the pause goes back to the lobby, where the host can add bots and kick.
+  await press("ArrowUp");
+  await new Promise(done => setTimeout(done, 200));
+  await press("Enter");
+  for (const page of [host, guest]) await wait(page, 'document.querySelector("#lobby").open && !document.querySelector("#picks").hidden');
+  assert.ok(await host.run('!!document.querySelector("#kicks button")'));
+  assert.ok(await guest.run('document.querySelector("#bots").hidden'));
+  await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
+  await wait(guest, grid + '.includes("P3 CPU Medium")');
 });
 
 test("a direct invite link joins without typing a code", async t => {

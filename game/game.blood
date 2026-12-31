@@ -48,6 +48,8 @@ pub struct Game {
     previous: [u8; 8] = [0; 8]
     guest_limit: u64 = 0
     quick_play: bool = false
+    /// Someone waits to join, so this match against bots ends with the round.
+    arriving: bool = false
     roster: u64 = 0
     lobby_seat: u64 = 8
     pub live: bool = false
@@ -185,6 +187,9 @@ fn nav(input: playlet.Input) -> Nav {
 }
 
 /// Moves the chosen line of a list.
+/// The host of Quick Play can also change who plays.
+fn Game.pause_lines(g: Game) -> u64 { if g.online() && g.quick_play { 6 } else { 5 } }
+
 fn Game.choose(mut g: Game, n: Nav, lines: u64) {
     if n.up { g.line = (g.line + lines - 1) % lines }
     if n.down { g.line = (g.line + 1) % lines }
@@ -375,7 +380,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     if !g.can_pick(i.to_u8()) { return }
                     g.arena = i.to_u8()
                 },
-                .Paused if i < 5 => g.line = i,
+                .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
                 .Options => g.line = i,
                 .Help | .Join => (),
@@ -403,6 +408,15 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     color += 1
                 }
             }
+            // In Quick Play the host chooses each bot, and how good it is.
+            for i in 1..delta_blade_2701.sim.PLAYERS {
+                let cpu = packet(stage.input, 357 + 8 * i.to_u16(), 2).to_u8()
+                if cpu == 0 || g.seats[i].who != .Nobody { continue }
+                let color = 0u8
+                while std.slice.any(g.seats, { s => s.who != .Nobody && s.look == color }) { color += 1 }
+                g.seats[i] = Seat { who: .Bot, look: color, level: cpu - 1, locked: true }
+                people |= 1u64 << i
+            }
             g.roster = if g.guest_limit > 0 { (2u64 << g.guest_limit) - 1 } else { people }
         }
         if stage.input.pad.just_pressed(251) {
@@ -413,6 +427,13 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             g.demo.watch(0.0)
             g.guest = stage.input.pad.just_pressed(252)
             g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
+            g.arriving = false
+            // Straight on to the next fight, in the arena of the last one.
+            if stage.input.pad.just_pressed(245) {
+                g.arena = std.num.min(packet(stage.input, 224, 4), 10).to_u8()
+                if g.guest { g.settings.goal = std.num.clamp(packet(stage.input, 256, 4).to_i32(), 1, 9) }
+                g.begin()
+            }
             return
         }
         if stage.input.pad.just_pressed(249) {
@@ -488,7 +509,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
         }
         .Paused => {
-            g.choose(n, 5)
+            g.choose(n, g.pause_lines())
             if n.back || n.start {
                 g.say(OK_SOUND)
                 g.go(.Fight)
@@ -499,6 +520,8 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     1 => g.begin(),
                     2 => g.open(.Help),
                     3 => g.open(.Options),
+                    // Quick Play goes back to its lobby from there.
+                    5 => g.go(.Join),
                     _ => {
                         g.live = false
                         g.go(if g.online() { .Arenas } else { .Title })
@@ -803,6 +826,7 @@ impl playlet.App for Game {
             if app.guest && stage.input.pad.just_pressed(228) { app.settings.goal = std.num.clamp(packet(stage.input, 224, 4).to_i32(), 1, 9) }
             app.age += dt
             app.press(mut stage)
+            if app.online() && stage.input.pad.just_pressed(246) { app.arriving = true }
         }
 
         let shake: f32 = 0.0
@@ -836,7 +860,10 @@ impl playlet.App for Game {
         }
         if app.online() && advance {
             let s = app.play.now
-            let state = if app.quick_play && (app.screen == .Result || app.screen == .Join) {
+            let between = app.screen == .Result || (app.screen == .Fight && s.phase == .Countdown && !app.play.replay.on)
+            let state = if app.quick_play && app.arriving && between {
+                "quick-next,${app.arena}"
+            } else if app.quick_play && (app.screen == .Result || app.screen == .Join) {
                 "quick-end"
             } else if app.screen == .Join || app.screen == .Arenas {
                 let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }
@@ -879,6 +906,10 @@ impl playlet.App for Game {
             app.play.score(mut app.pen)
             app.play.words(mut app.pen)
         } else { app.draw() }
+        if app.arriving && app.online() && app.screen == .Fight {
+            app.pen.rect(WIDE / 2.0 - 230.0, 640.0, 460.0, 38.0, 0x080b18, 0.85)
+            app.pen.mid("PLAYER JOINING NEXT ROUND", WIDE / 2.0, 650.0, 1.5, GOLD, 1.0)
+        }
         app.pen.bold("DEVBUILD", 24.0, 688.0, 1.0, DIM, 1.0)
         if !app.settings.shake { shake = 0.0 }
         app.pen.close(mut stage, sin(app.time * 91.0) * shake, cos(app.time * 77.0) * shake * 0.7, if app.settings.flash && app.screen == .Fight { app.play.fx.torn } else if app.screen == .Title && app.settings.flash && app.time % 5.3 < 0.16 { 0.5 } else { 0.0 }, app.time)

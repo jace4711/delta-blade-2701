@@ -243,6 +243,25 @@ test("a CPU takes over a departing guest mid-fight and can win", async () => {
   assert.fail("the replacement CPU did not win against an idle host");
 });
 
+test("a newcomer ends a Quick Play match against CPUs with the round", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const idle = Array(8).fill(0);
+  const step = match(module, 1, [0], [0], undefined, true, [0, 3, 0, 0, 0, 0, 0, 0], { arena: 8, goal: 3 });
+  // It begins without a choice of the arena.
+  assert.match(step(idle, 3), /^\d+,/);
+  for (let i = 0; i < 200; i++) assert.match(step(idle, 0), /^\d+,/);
+  step(idle, 10);
+  let ended;
+  for (let i = 0; i < 4000 && !ended; i++) {
+    const state = step(idle, 0);
+    if (state.startsWith("quick-")) ended = state;
+  }
+  assert.equal(ended, "quick-next,8");
+  // Two people and no CPU: nobody attacks, so nobody loses.
+  const people = match(module, 1, [0, 1], [0, 1], undefined, true, Array(8).fill(0), { arena: 0, goal: 3 });
+  for (let i = 0; i < 1500; i++) assert.equal(people(idle, i ? 0 : 3).split(",")[3], "-1");
+});
+
 test("a CPU win returns only Quick Play to the public lobby", async () => {
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
   const step = match(module, 1, [0], [0], 1, true);

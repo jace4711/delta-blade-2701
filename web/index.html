@@ -47,6 +47,8 @@
   #room-code { color: #ffe27a; font-weight: bold; letter-spacing: .2em; }
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
+  #bots { flex-wrap: wrap; }
+  #bots button[hidden] { display: none; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
   .hint { color: #b9c3e5; font-size: .9em; }
   #touch { --s: clamp(54px, min(17vh, 15vw), 104px); position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -106,6 +108,10 @@
   </div>
   <section id="direct" hidden>
     <label hidden id="capacity">Guest seats <select id="guests"></select> · CPUs fill empty seats</label>
+    <div class="row" hidden id="bots">
+      <button type="button" data-by="-1">− Bot</button>
+      <button type="button" data-by="1">+ Bot</button>
+    </div>
     <div class="row" hidden id="outgoing">
       <label for="room-code">Room code</label>
       <input id="room-code" readonly><button type="button">Copy code</button>
