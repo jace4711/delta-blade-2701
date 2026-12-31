@@ -42,13 +42,24 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
     }
 }
 
-fn Game.sample(g: Game, input: playlet.Input) -> u64 {
+// Host bits 20..25 carry a screen and item, confirmed as Playlet buttons 49..54.
+fn menu_id(screen: Screen) -> u64 {
+    match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
+}
+
+fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
+    let input = stage.input
     let mask = g.settings.press(input, if g.guest { REMOTE } else { 0 }).to_u64()
     if input.pad.just_pressed(AWAY) { mask = 128 }
+    let n = nav(input)
+    if g.screen != .Keys && (!g.guest || g.screen == .Join || g.screen == .Arenas) {
+        g.point(stage, mut n)
+    }
+    if mask != 128 { mask |= n.pick.to_u64() }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16
     if g.screen == .Keys { return mask }
-    let n = nav(input)
+    mask |= n.target << 20
     if n.up { mask |= 256 }
     if n.down { mask |= 512 }
     if n.left { mask |= 1024 }
@@ -163,4 +174,38 @@ test "a held guest pick cannot change the host or repeatedly lock the guest" {
     assert g.screen == .Arenas
     g.begin()
     assert g.play.looks[0] == 0 && g.play.looks[7] == 1
+}
+
+test "online mouse picks stay on the guest's card and host choices wait for confirmation" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    stage.width = 1280.0
+    stage.height = 720.0
+    g.network_match(3, 1)
+    g.guest = true
+    stage.input.mouse.press(0)
+    stage.input.mouse_y = 144.0
+    stage.input.mouse_x = 100.0
+    assert g.sample(stage) == 0
+    stage.input.mouse_x = 410.0
+    assert g.sample(stage) == delta_blade_2701.sim.DOWN.to_u64()
+    stage.input.mouse_x = 540.0
+    assert g.sample(stage) == delta_blade_2701.sim.RIGHT.to_u64()
+    stage.input.mouse_y = 240.0
+    assert g.sample(stage) == delta_blade_2701.sim.ATTACK.to_u64()
+    g.go(.Arenas)
+    assert g.sample(stage) == 0
+    g.guest = false
+    g.player = 0
+    let mask = g.sample(stage)
+    assert mask >> 20 == 9 && mask & 4096 != 0
+    assert g.screen == .Arenas && g.arena == 7
+    stage.input.pad.press(49)
+    stage.input.pad.press(52)
+    g.press(mut stage)
+    assert g.arena == 1
+    g.go(.Paused)
+    stage.input.pad.press(45)
+    g.press(mut stage)
+    assert g.screen == .Paused
 }

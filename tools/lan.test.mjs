@@ -67,6 +67,11 @@ test("the server advances both clients without input and separates movement", { 
   await until("arena,7,71,21");
   send(2048);
   await until("arena,0,71,21");
+  // Hover a specific arena without starting it.
+  send((8 + 3) << 20);
+  await until("arena,3,71,21");
+  send(8 << 20);
+  await until("arena,0,71,21");
   send(4096);
   let before;
   do { before = await frame(); } while (!(before[0] >= 200));

@@ -1,7 +1,12 @@
 /// A match on the screen: it asks the rules for one step after another, and draws what they say.
 namespace delta_blade_2701.game
 
-const LARGE: f32 = 1.28
+/// How much larger robots are drawn than the box that counts.
+const LARGE: f32 = 1.45
+/// How close the camera comes in a fight, and how much room it leaves around the outermost robots.
+const CLOSE: f32 = 1.2
+const ROOM_X: f32 = 400.0
+const ROOM_Y: f32 = 340.0
 
 pub struct Play {
     pub now: delta_blade_2701.sim.State
@@ -34,7 +39,7 @@ pub fn Play.new(setup: delta_blade_2701.sim.Setup, bots: [bool; 8], levels: [u8;
     Play { now: s, was: s, crew: delta_blade_2701.bots.Crew.new(levels, setup.seed + 17), bots, looks, replay: Replay.new(s), fx: Fx { wide: world(s.arena).0, ..Fx.new() } }
 }
 
-/// The camera shows all living robots, as large as it can. A small arena is always shown whole.
+/// The camera shows all living robots, and a sword for those without one, as large as it can. Between fights it does not come as close.
 fn Play.watch(mut m: Play, dt: f32) {
     let (w, h) = world(m.now.arena)
     let least = WIDE / w
@@ -46,9 +51,27 @@ fn Play.watch(mut m: Play, dt: f32) {
         x1 = x1.max(x)
         y0 = y0.min(y)
         y1 = y1.max(y)
+        // Whoever has no sword has to see the closest one.
+        if r.armed { continue }
+        let least_far: f32 = 99999.0
+        let (sx, sy) = (x, y)
+        for w in m.now.swords {
+            if w.mode != .Stuck && w.mode != .Loose { continue }
+            let (wx, wy) = (w.x.to_f32() / 128.0, w.y.to_f32() / 128.0)
+            let far = (wx - x).abs() + (wy - y).abs()
+            if far < least_far {
+                least_far = far
+                sx = wx
+                sy = wy
+            }
+        }
+        x0 = x0.min(sx)
+        x1 = x1.max(sx)
+        y0 = y0.min(sy)
+        y1 = y1.max(sy)
     }
     if x0 > x1 { return }
-    let zoom = (WIDE / (x1 - x0 + 520.0)).min(HIGH / (y1 - y0 + 380.0)).clamp(least, 1.0f32.max(least))
+    let zoom = (WIDE / (x1 - x0 + ROOM_X)).min(HIGH / (y1 - y0 + ROOM_Y)).clamp(least, if m.now.phase == .Fight { CLOSE } else { 1.0f32.max(least) })
     if m.now.phase == .Countdown { zoom = least }
     // Out quickly, so that nobody is ever outside of the picture, and in slowly.
     let ease = if m.zoom == 0.0 { 1.0 } else { (dt * (if zoom < m.zoom { 5.0 } else { 1.1 })).min(1.0) }
@@ -226,12 +249,13 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     if r.guard > 0 && m.now.phase == .Fight { p.spot(RING, mx, my, 76.0 + sin(m.time * 12.0) * 3.0, color, (r.guard.to_f32() / 20.0).min(1.0) * 0.7, 0.0, 0.9) }
 
     // Above the head: whose robot it is. Below that, only when they matter: fuel and shuriken.
-    let top = y - 30.0
+    let head = y - 48.0 * (LARGE - 1.0)
+    let top = head - 17.0
     let big = 1.0 / m.zoom.max(0.1)
-    if tags { p.badge(m.looks[i], mx, y - 20.0 - 10.0 * big, 12.0 * big, 0.95) }
+    if tags { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
     if r.fuel < delta_blade_2701.sim.FUEL_FULL {
         let k = r.fuel.to_f32() / delta_blade_2701.sim.FUEL_FULL.to_f32()
-        let bx = mx - side * 31.0 - 3.0
+        let bx = mx - side * 35.0 - 3.0
         p.rect(bx - 1.0, y + 5.0, 8.0, 36.0, 0x05060c, 0.8)
         p.rect(bx + 1.0, y + 7.0 + 32.0 * (1.0 - k), 4.0, 32.0 * k, if k < 0.25 { 0xff5a4a } else { 0xffc94a }, 1.0)
     }
@@ -307,6 +331,54 @@ fn Play.words(m: Play, mut p: Pen) {
             for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) }
         }
     }
+}
+
+test "the camera keeps every living robot in the picture, with four and with eight" {
+    for arena in [1u8, 5] {
+        let m = demo_play(5, arena)
+        let (_, h) = world(arena)
+        for _ in 0..300u64 {
+            m.run(1.0 / 60.0, [0; 8])
+            if m.now.phase != .Fight { continue }
+            for r in m.now.robots {
+                let (x, y) = (r.x.to_f32() / 128.0 + 16.0, r.y.to_f32() / 128.0 + 24.0)
+                // Whoever falls into a pit leaves the arena, and the picture.
+                if !r.alive || y > h - 24.0 { continue }
+                assert(((x - m.eye_x) * m.zoom).abs() < WIDE / 2.0)
+                assert(((y - m.eye_y) * m.zoom).abs() < HIGH / 2.0)
+            }
+        }
+    }
+}
+
+test "the camera comes closer to a duel than to a crowd" {
+    let m = demo_play(5, 4)
+    m.now.phase = .Fight
+    for i in 0..8u64 {
+        m.now.robots[i].alive = i < 2
+        m.now.robots[i].x = (500 + i.to_i32() * 40) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 500 * delta_blade_2701.sim.UNIT
+    }
+    m.watch(0.0)
+    assert m.zoom == CLOSE
+    m.now.robots[2].alive = true
+    m.now.robots[2].x = 20 * delta_blade_2701.sim.UNIT
+    for _ in 0..120u64 { m.watch(1.0 / 60.0) }
+    assert m.zoom < 1.0
+}
+
+test "the camera shows the closest sword to a robot without one" {
+    let m = demo_play(5, 4)
+    m.now.phase = .Fight
+    for i in 0..8u64 {
+        m.now.robots[i].alive = i < 2
+        m.now.robots[i].x = (500 + i.to_i32() * 40) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 500 * delta_blade_2701.sim.UNIT
+    }
+    m.now.robots[0].armed = false
+    m.now.swords[0] = delta_blade_2701.sim.Sword { mode: .Stuck, x: 60 * delta_blade_2701.sim.UNIT, y: 590 * delta_blade_2701.sim.UNIT }
+    m.watch(0.0)
+    assert((120.0 - m.eye_x) * m.zoom > -WIDE / 2.0)
 }
 
 test "one second advances sixty ticks across display rates" {

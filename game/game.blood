@@ -20,7 +20,7 @@ pub struct Seat {
 
 /// What the buttons mean in menus, for everyone together. These never change, so nobody can lose the way.
 @derive(Copy)
-struct Nav { up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, start: bool }
+struct Nav { up: bool, down: bool, left: bool, right: bool, ok: bool, back: bool, start: bool, target: u64 = 0, pick: u8 = 0 }
 
 pub struct Game {
     pen: Pen
@@ -202,6 +202,24 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
+    if g.online() {
+        let target = packet(stage.input, 49, 6)
+        if target != 0 {
+            let i = target % 8
+            if target / 8 != menu_id(g.screen) { return }
+            match g.screen {
+                .Arenas => {
+                    if !g.can_pick(i.to_u8()) { return }
+                    g.arena = i.to_u8()
+                },
+                .Paused if i < 5 => g.line = i,
+                .Result if i < 2 && g.age >= 1.0 => g.line = i,
+                .Options => g.line = i,
+                .Help | .Join => (),
+                _ => return,
+            }
+        }
+    } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
@@ -376,6 +394,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
         }
     }
     if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
+    if g.taken_seats() >= 2 { g.note = "" }
     if back {
         g.say(NO_SOUND)
         g.go(.Title)
@@ -444,7 +463,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if set < 2 {
             for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
             // The browser wants these for itself.
-            if std.slice.find_index([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) is .Some(_) {
+            if std.slice.any([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) {
                 g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
                 g.say(NO_SOUND)
                 return
@@ -515,9 +534,11 @@ impl playlet.App for Game {
         let dt = elapsed.to_f32()
         app.time += dt
         let sample = app.online() && !stage.input.pad.just_pressed(253)
-        let mask = if sample { app.sample(stage.input) } else { 0u64 }
+        let mask = if sample { app.sample(stage) } else { 0u64 }
         if sample && app.screen == .Keys && !app.guest {
-            app.press_keys(mut stage, nav(stage.input))
+            let n = nav(stage.input)
+            if !app.waiting { app.point(stage, mut n) }
+            app.press_keys(mut stage, n)
             if app.screen != .Keys { mask |= 32768 }
         }
         if sample { stage.saves.push(("net-input", "$mask")) }
@@ -642,4 +663,27 @@ test "confirmed attack switches only the online fighter who pressed it" {
     input.pad.press(38)
     g.select_online(input)
     assert g.seats[0].oni && !g.seats[7].oni
+}
+
+test "mouse selects a scaled menu row once and leaves keyboard navigation alone" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    stage.width = 640.0
+    stage.height = 480.0
+    stage.input.mouse_x = 320.0
+    stage.input.mouse_y = 338.0
+    stage.input.mouse_moved = true
+    g.press(mut stage)
+    assert g.line == 3 && g.screen == .Title
+    stage.input.next_frame()
+    stage.input.keys.press(playlet.key.UP)
+    g.press(mut stage)
+    assert g.line == 2
+    stage.input.next_frame()
+    stage.input.mouse.press(0)
+    g.press(mut stage)
+    assert g.screen == .Options
+    stage.input.next_frame()
+    g.press(mut stage)
+    assert g.line == 0
 }

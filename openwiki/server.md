@@ -1,0 +1,116 @@
+---
+type: "Reference"
+title: "The rules on a server, or on every player's computer"
+description: "Understand input masks, rollback and the saved state format."
+tags: [game, server]
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:53:45.679Z
+sources:
+  - id: openwiki-source-920c0a7b9e5d47dbed9cb170
+    resource: repo://game/play.blood
+  - id: openwiki-source-d1e452b189844b2922aace60
+    resource: repo://game/rollback.blood
+  - id: openwiki-source-4fd04365ab5007b128de9914
+    resource: repo://sim/bytes.blood
+  - id: openwiki-source-13987881d311d7955917c862
+    resource: repo://sim/rules_tests.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-b8ad925ff8608957375ba38a
+    resource: repo://tools/build.mjs
+  - id: openwiki-source-92cf6c98765b64c2b71fb278
+    resource: repo://tools/lan.mjs
+  - id: openwiki-source-eac77bd836193fd71c6cec51
+    resource: repo://tools/test.mjs
+  - id: openwiki-source-fe4ab5066d891f36f5924b2a
+    resource: repo://web/lan.js
+  - id: openwiki-source-338ac318e7229dd28bb325b1
+    resource: repo://web/rollback.js
+generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+---
+
+# The rules on a server, or on every player's computer
+
+The LAN and internet launchers use [one server](../tools/lan.mjs) for two to eight players.
+It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eight input masks
+and a state check to each browser every tick. Browsers predict up to 12 ticks
+and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
+
+The rules are a function that takes a match and eight small numbers, one for what each
+player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
+
+The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies and no permissions, so it cannot
+read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
+in Node.js without a browser; [tools/matches.mjs](../tools/matches.mjs) shows how.
+
+## The step function
+
+```
+begin(setup: Setup) -> State
+step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
+```
+
+- `Setup` is `arena` (0 to 6), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
+- `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
+- When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
+
+## The input format
+
+One byte for each player and tick, with these added up:
+
+| Value | Button | Value | Button |
+|-------|--------|-------|--------|
+| 1 | Left  | 16 | Jump (hold in the air for the jetpack) |
+| 2 | Right | 32 | Attack |
+| 4 | Up    | 64 | Throw |
+| 8 | Down  | 128 | Reserved in the simulation. The network uses this bit to request a pause. |
+
+It says what is **held** in this tick. The rules find out themselves what was pressed anew. Keyboards,
+gamepads and bots all give this byte. Empty slots give 0.
+
+## The state format
+
+`state.to_bytes()` gives the whole match in 2575 bytes, and `from_bytes(bytes)` gives it back, or fails with
+`BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
+but not whether a match makes sense, so a server should never accept a state from a player.
+`state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
+
+Numbers are little-endian. `i32` and `u32` take 4 bytes, `u64` takes 8, and yes/no and choices take 1. Places are
+in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640 by 360 units and a big one 1120 by 630.
+
+| Bytes | What |
+|-------|------|
+| 1 | Version of the format, now 3 |
+| 38 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rng` u64 |
+| 8 × 91 | The robots |
+| 8 × 37 | The swords |
+| 72 × 21 | The shuriken |
+
+The order inside of a robot, a sword and a shuriken is that of the `pass` functions in [sim/bytes.blood](../sim/bytes.blood),
+which do both the writing and the reading. If you change a field, raise `VERSION` there.
+
+## Alternative design using state snapshots
+
+1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
+2. **The server sends the state,** for example 20 times a second. 2575 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
+3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. Measure the cost of replay against the frame budget.
+4. **Compare checksums** now and then, to notice when something is wrong.
+5. **Trust nobody.** Accept one byte per player and tick, clear bit 128, ignore ticks that are too old or too far ahead, and limit how much anyone can send.
+
+Server and clients need the same version of `sim`: another number in the tuning file is another game. Bots run on the
+server, from the package `bots`, which only needs `sim`.
+
+The order of the presses is all that has to be the same everywhere. So it is enough if one computer, for example the
+host's, collects them and tells everyone which eight bytes belong to each tick; the states are only needed for whoever
+joins late or lost track.
+
+## Where it fits into the game
+
+[Play.tick](../game/play.blood) gathers input, advances the simulation and handles events for sounds and effects. [Rollback](../game/rollback.blood) also calls `step` to replay inputs after a correction. It keeps the resulting state so those events do not play twice.
+
+The same match needs the same arena, seats, goal and seed. The [server](../tools/lan.mjs) distributes match inputs and state checks. Keep bot decisions consistent across clients by using the same input masks for each tick.
+
+The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the WebSocket.
