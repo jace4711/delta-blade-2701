@@ -65,11 +65,13 @@ many keyboards miss keys when a lot of them are held at once.
 
 ## Two to eight players on a trusted LAN
 
-After building, run `npm run lan` on the host. Open the host link there.
+After building, run `npm start` and choose **Multiplayer → Create LAN link**.
+This starts one lobby on all network interfaces until you stop the server with Ctrl+C.
+Alternatively, run `npm run lan` and open the private host link.
 Share only the guest link for the network everyone shares. Keep all game tabs
 visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
 
-1. Open the host link and click **Copy link** in the lobby. If several addresses
+1. Click **Copy link** in the lobby. If several addresses
    appear, select the network you share with your friend first.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
