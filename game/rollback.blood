@@ -1,6 +1,6 @@
 namespace delta_blade_2701.game
 
-// web/rollback.js packs one confirmed pair and up to twelve unconfirmed local inputs.
+// web/rollback.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
 fn packet(input: playlet.Input, base: u16, width: u16) -> u64 {
     let value: u64 = 0
     for i in 0..width {
@@ -17,18 +17,25 @@ fn network_nav(input: playlet.Input) -> Nav {
     }
 }
 
+fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
+    let masks: [u8; 8] = [0; 8]
+    masks[0] = packet(input, 33, 7).to_u8()
+    for i in 1..delta_blade_2701.sim.PLAYERS {
+        masks[i] = packet(input, 352 + 8 * i.to_u16(), 7).to_u8()
+    }
+    masks
+}
+
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
-    let other = packet(input, 57, 7).to_u8()
+    let masks = confirmed_inputs(input)
     for i in 0..12u16 {
         let base = 256 + i * 8
         let pending = input.pad.just_pressed(base + 7)
         if !pending && input.pad.just_pressed(253) { break }
         let own = if pending { packet(input, base, 7).to_u8() } else { current }
-        let pair: [u8; 8] = [0; 8]
-        pair[0] = if g.guest { other } else { own }
-        pair[1] = if g.guest { own } else { other }
-        g.play.now = delta_blade_2701.sim.step(g.play.now, pair).state
+        masks[g.player] = own
+        g.play.now = delta_blade_2701.sim.step(g.play.now, masks).state
         if !pending { break }
     }
 }
@@ -52,7 +59,7 @@ fn Game.sample(g: Game, input: playlet.Input) -> u64 {
 
 test "late movement replaces prediction and both seats converge on the same state" {
     let g = Game.new()
-    g.network_match()
+    g.network_match(3, 0)
     g.begin()
     for i in 0..240u64 { g.play.tick([0; 8]) }
     let base = g.play.now
@@ -65,59 +72,87 @@ test "late movement replaces prediction and both seats converge on the same stat
     g.play.tick([2, 1, 0, 0, 0, 0, 0, 0])
     let confirmed = g.play.now
     input = playlet.Input.new()
-    input.pad.press(57)
+    input.pad.press(360)
     g.predict(input, 2)
     let corrected = g.play.now
     assert corrected != predicted
     g.play.now = confirmed
     g.guest = true
+    g.player = 1
     input = playlet.Input.new()
-    input.pad.press(58)
+    input.pad.press(34)
     g.predict(input, 1)
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
 }
 
-// Each player owns one cursor. Skip the other fighter instead of swapping their choice.
-fn Game.pick_fighters(mut g: Game, n: Nav, guest: u8) {
-    let pressed = guest & (g.guest_buttons ^ guest)
-    g.guest_buttons = guest
-    for i in 0..2u64 {
+test "a gap in the lobby keeps the last guest on fighter eight" {
+    let g = Game.new()
+    g.network_match(129, 7)
+    assert g.online()
+    assert g.taken_seats() == 2
+    assert g.seats[1].who == .Nobody
+    assert g.seats[7].who == .Human
+    g.begin()
+    for i in 0..200u64 { g.play.tick([0; 8]) }
+    let before = g.play.now
+    let input = playlet.Input.new()
+    input.pad.press(409)
+    let masks = confirmed_inputs(input)
+    assert masks == [0, 0, 0, 0, 0, 0, 0, 2]
+    g.predict(input, 2)
+    assert g.play.now == delta_blade_2701.sim.step(before, masks).state
+    assert g.play.now.robots[7].x > before.robots[7].x
+    assert g.play.now.robots[0].x == before.robots[0].x
+}
+
+// Resolve simultaneous claims in seat order. Browsing never changes a locked fighter.
+fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who != .Human { continue }
+        let pressed = masks[i] & (g.previous[i] ^ masks[i])
         let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
         let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
         let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
-        if !g.locked[i] && left != right {
-            let by: u8 = if left { LOOKS - 1 } else { 1 }
-            let taken = (g.seats[i].look + by) % LOOKS == g.seats[1 - i].look
-            g.recolor(i, if taken { by * 2 } else { by })
+        if !g.seats[i].locked && left != right {
+            g.seats[i].look = g.available(g.seats[i].look, if left { LOOKS - 1 } else { 1 })
             g.say(MOVE_SOUND)
         }
         if lock {
-            g.locked[i] = !g.locked[i]
-            g.say(if g.locked[i] { OK_SOUND } else { NO_SOUND })
+            let look = g.seats[i].look
+            if std.slice.any(g.seats, { s => s.locked && s.look == look }) && !g.seats[i].locked { continue }
+            g.seats[i].locked = !g.seats[i].locked
+            g.say(if g.seats[i].locked { OK_SOUND } else { NO_SOUND })
         }
     }
-    if std.slice.all(g.locked, { ready => ready }) { g.go(.Arenas) }
+    g.previous = masks
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let seat = g.seats[i]
+        if seat.who == .Human && !seat.locked && std.slice.any(g.seats, { s => s.locked && s.look == seat.look }) {
+            g.seats[i].look = g.available(seat.look, 1)
+        }
+    }
+    if std.slice.all(g.seats, { s => s.who != .Human || s.locked }) { g.go(.Arenas) }
+}
+
+fn Game.available(g: Game, from: u8, by: u8) -> u8 {
+    let look = (from + by) % LOOKS
+    while std.slice.any(g.seats, { s => s.locked && s.look == look }) { look = (look + by) % LOOKS }
+    look
 }
 
 test "a held guest pick cannot change the host or repeatedly lock the guest" {
     let g = Game.new()
-    g.network_match()
+    g.network_match(129, 7)
     let n = nav(playlet.Input.new())
-    g.pick_fighters(n, 1)
-    g.pick_fighters(n, 1)
-    assert g.seats[0].look == 0 && g.seats[1].look == 7
-    g.pick_fighters(n, 32)
-    g.pick_fighters(n, 32)
-    assert g.locked[1] && g.screen == .Join
-    g.pick_fighters(n, 0)
-    g.pick_fighters(n, 32)
-    assert !g.locked[1]
-    g.pick_fighters(n, 0)
-    n.right = true
     n.ok = true
-    g.pick_fighters(n, 32)
+    g.pick_fighters(n, [0,0,0,0,0,0,0,2])
+    n.ok = false
+    assert g.seats[0].locked && g.seats[7].look == 1
+    g.pick_fighters(n, [0,0,0,0,0,0,0,2])
+    assert g.seats[7].look == 1 && g.screen == .Join
+    g.pick_fighters(n, [0,0,0,0,0,0,0,32])
     assert g.screen == .Arenas
     g.begin()
-    assert g.play.looks[0] == 1 && g.play.looks[1] == 7
+    assert g.play.looks[0] == 0 && g.play.looks[7] == 1
 }

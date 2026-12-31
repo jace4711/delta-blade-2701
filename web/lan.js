@@ -6,19 +6,23 @@ export function connect(token, canvas, word, game, host) {
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   const socket = new WebSocket(url);
   const pending = [];
-  let running = false, sent = 0, starting, drawing = false;
+  let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
   const proceed = document.querySelector("#proceed");
   const invite = document.querySelector("#invite");
-  const other = document.querySelector(host ? "#guest-state" : "#host-state");
-  document.querySelector(host ? "#host-state" : "#guest-state").textContent = "You";
+  const grid = document.querySelector("#players");
+  const cards = Array.from({ length: 8 }, (_, i) => {
+    const card = grid.querySelector("template").content.firstElementChild.cloneNode(true);
+    card.querySelector("b").textContent = i ? `P${i + 1}` : "P1 · Host";
+    grid.append(card);
+    return card;
+  });
+  let id, players, starting;
   document.querySelector("#controls").textContent = host
     ? "WASD to move · F to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
-  other.textContent = "Waiting";
-  other.parentElement.classList.add("waiting");
-  notice.textContent = host ? "Send your friend the guest link and keep this tab open." : "Waiting for the host to open the lobby.";
+  notice.textContent = "Joining lobby…";
   proceed.hidden = !host;
   lobby.oncancel = (event) => event.preventDefault();
   // Playlet listens on window, including while the dialog has focus.
@@ -56,21 +60,28 @@ export function connect(token, canvas, word, game, host) {
     };
   }
 
-  function ready() {
-    other.textContent = "Connected";
-    other.parentElement.classList.remove("waiting");
-    notice.textContent = host ? "Both players connected. Choose your fighters." : "Connected. Waiting for the host to open fighter selection.";
-    if (host) {
-      proceed.disabled = false;
-      proceed.onclick = () => {
-        if (socket.readyState !== WebSocket.OPEN) return stop();
-        proceed.disabled = true;
-        notice.textContent = "Opening fighter selection…";
-        starting = setTimeout(stop, 10000);
-        socket.send("start");
-      };
-    }
+  function roster(message) {
+    ({ id, players } = message);
+    cards.forEach((card, i) => {
+      const here = players.includes(i);
+      card.classList.toggle("mine", i === id);
+      card.classList.toggle("waiting", !here);
+      card.querySelector("span").textContent = i === id ? "You" : here ? "Connected" : "Open";
+    });
+    proceed.disabled = players.length < 2;
+    const hint = host
+      ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
+      : players.includes(0) ? "Waiting for fighter selection." : "Waiting for the host.";
+    notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
+
+  if (host) proceed.onclick = () => {
+    if (socket.readyState !== WebSocket.OPEN) return stop();
+    proceed.disabled = true;
+    notice.textContent = "Opening fighter selection…";
+    starting = setTimeout(stop, 10000);
+    socket.send("start");
+  };
 
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
@@ -84,30 +95,28 @@ export function connect(token, canvas, word, game, host) {
     try {
       const message = JSON.parse(data);
       if (message.invites) return showInvites(message.invites);
-      if (message.ready) return ready();
+      if (message.players) return roster(message);
       if (message.seed) {
         clearTimeout(starting);
         running = true;
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, !host);
+        begin(game, message.seed, players, id);
         if (host) watchPads(game.tell);
         game.frame(0);
         sample();
         return;
       }
-      const [blue, orange, goal, hostSeq, guestSeq, state] = message;
-      const outstanding = sent - (host ? hostSeq : guestSeq);
+      const [masks, goal, sequences, state] = message;
+      const outstanding = sent - sequences[id];
       pending.splice(0, Math.max(0, pending.length - outstanding));
-      confirm(game, blue, orange, goal);
-      bits(game, 57, (host ? orange : blue) & 127);
+      confirm(game, masks, goal);
       for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
-      // Keep every simulation tick, but submit at most one picture per browser refresh.
-      if (drawing) bits(game, 248, 1);
-      else {
-        drawing = true;
-        requestAnimationFrame(() => { drawing = false; });
-      }
+      // Catch up on every server tick, but only draw once per display frame.
+      if (draw) {
+        draw = false;
+        requestAnimationFrame(() => { draw = true; });
+      } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
       sample();
@@ -134,14 +143,13 @@ export function connect(token, canvas, word, game, host) {
   }
   addEventListener("blur", release);
 
-  function stop() {
+  function stop(event) {
     clearTimeout(starting);
     running = false;
     socket.close();
     if (!lobby.open) lobby.showModal();
-    other.textContent = "Offline";
-    other.parentElement.classList.add("waiting");
-    notice.textContent = "Connection closed. Both players can rejoin using the same links.";
+    grid.hidden = true;
+    notice.textContent = event?.reason || "Disconnected. Rejoin using the same link.";
     proceed.hidden = proceed.disabled = false;
     proceed.textContent = "Rejoin lobby";
     proceed.onclick = () => location.reload();

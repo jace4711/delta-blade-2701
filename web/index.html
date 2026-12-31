@@ -12,11 +12,12 @@
   #lobby::backdrop { background: #05071422; }
   #lobby small { display: block; color: #ffe27a; letter-spacing: .24em; text-transform: uppercase; font-weight: bold; }
   #lobby h1 { margin: 8px 0 24px; font: 900 clamp(24px,4vw,40px)/1.2 ui-monospace, monospace; text-transform: uppercase; letter-spacing: -.05em; background: linear-gradient(90deg, transparent, #bb123a, transparent); text-shadow: -2px 0 #38b6ff, 2px 0 #ff3b46; }
-  #players { display: flex; gap: 12px; }
-  #players div { flex: 1; background: #181b31; padding: 12px 4px; border-top: 3px solid #ffe27a; }
+  #players:not([hidden]) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: 13px; }
+  #players .mine { outline: 2px solid #ffe27a; }
+  #players div { flex: 1; background: #181b31; padding: 6px 2px; border-top: 3px solid #ffe27a; }
   #players b, #players span { display: block; }
   #players b { text-transform: uppercase; }
-  #players span { color: #91edb3; font-size: 14px; }
+  #players span { color: #91edb3; font-size: 12px; }
   #players .waiting { border-top: 3px dashed #8088a6; }
   #players .waiting span, #controls { color: #b9c3e0; }
   #lobby p { font-size: 14px; }
@@ -48,8 +49,7 @@
   <small>{{TITLE}}</small>
   <h1 id="lobby-title">Friend lobby</h1>
   <div id="players">
-    <div><b>P1 · Host</b><span id="host-state"></span></div>
-    <div><b>P2 · Guest</b><span id="guest-state"></span></div>
+    <template><div><b></b><span></span></div></template>
   </div>
   <p id="notice" role="status"></p>
   <div id="invite" hidden>

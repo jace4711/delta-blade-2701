@@ -166,7 +166,7 @@ fn Game.draw_join(mut g: Game) {
 fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
     g.tiles(g.arena, g.taken_seats().to_i32(), 122.0)
-    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     ESCAPE TO CHANGE FIGHTERS" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
+    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     ESC TO CHANGE FIGHTERS     YOU: ${look_name(g.seats[g.player].look)}" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
 }
 
 /// All arenas in two rows; those without room for everyone are dark.
@@ -384,15 +384,19 @@ fn Game.draw_picks(mut g: Game) {
     g.heading("CHOOSE YOUR FIGHTER")
     for i in 0..LOOKS {
         let (x, y) = place_of(i.to_u64())
-        let host = g.seats[0].look == i
-        let chosen = host || g.seats[1].look == i
-        g.card(x, y, chosen, true, i, i.to_u64())
-        if chosen {
-            let locked = g.locked[if host { 0u64 } else { 1u64 }]
-            g.pen.mid(if host { "P1 / HOST" } else { "P2 / GUEST" }, x + 206.0, y + 86.0, 1.5, INK, 1.0)
-            g.pen.mid(if locked { "READY" } else { "CHOOSING" }, x + 206.0, y + 132.0, 1.5, if locked { 0x7fe39a } else { GOLD }, 1.0)
+        let mine = g.seats[g.player].look == i
+        g.card(x, y, mine, true, i, i.to_u64())
+        for j in 0..delta_blade_2701.sim.PLAYERS {
+            let seat = g.seats[j]
+            if seat.who != .Human || seat.look != i { continue }
+            if seat.locked {
+                g.pen.mid("P${j + 1} READY", x + 206.0, y + 102.0, 1.5, 0x7fe39a, 1.0)
+            } else {
+                g.pen.mid("P${j + 1}", x + 152.0 + (j % 4).to_f32() * 36.0, y + 90.0 + (j / 4).to_f32() * 32.0, 1.0, if j == g.player { GOLD } else { INK }, 1.0)
+            }
         }
     }
-    g.pen.mid(if g.guest { "P2   LEFT / RIGHT TO CHOOSE    K TO LOCK OR UNLOCK" } else { "P1   A / D TO CHOOSE    ENTER TO LOCK OR UNLOCK" }, 640.0, 576.0, 1.5, GOLD, 1.0)
-    g.foot("WHEN BOTH PLAYERS ARE READY THE HOST CHOOSES THE ARENA")
+    let controls = if g.guest { "LEFT / RIGHT TO CHOOSE    K TO LOCK OR UNLOCK" } else { "A / D TO CHOOSE    ENTER TO LOCK OR UNLOCK" }
+    g.pen.mid("P${g.player + 1}   $controls", 640.0, 576.0, 1.5, GOLD, 1.0)
+    g.foot("WHEN EVERYONE IS READY THE HOST CHOOSES THE ARENA")
 }
