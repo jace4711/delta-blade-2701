@@ -53,8 +53,8 @@ async function test(name) {
   // Every screen.
   await start(7);
   await frames(240); await shot("title");
-  await tap("ArrowDown", "Enter"); await frames(40); await shot("how-to-play"); await tap("Escape");
-  await tap("ArrowDown", "ArrowDown", "Enter"); await shot("settings");
+  await tap("ArrowDown", "ArrowDown", "Enter"); await frames(40); await shot("how-to-play"); await tap("Escape");
+  await tap("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings");
   // Another volume, no shaking, no flashes, and three rounds; then another key.
   await tap("ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowDown", "Enter", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowDown", "Enter");
   await shot("controls");
@@ -62,7 +62,7 @@ async function test(name) {
   await tap("KeyH"); await frames(2); await shot("controls-changed");
   const saved = await page.run("Object.entries(localStorage).map(String).join()");
   await page.goto(url + 7); await page.run("game.pause(true)"); await frames(3);
-  await tap("ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
+  await tap("ArrowDown", "ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
   check(/1,5,8,0,0,3/.test(saved), "settings are saved");
   check((await near(712, 270, "ffffff")) && (await near(712, 334, "ffffff")), "settings are still there after loading the page again");
   await page.run("localStorage.clear()");
