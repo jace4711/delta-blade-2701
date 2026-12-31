@@ -34,8 +34,8 @@ pub const LATE_JUMP: i32 = 6
 pub const EARLY_JUMP: i32 = 6
 
 // ---- Jetpack ----
-/// 1.8 seconds of thrust.
-pub const JET_TICKS: i32 = 108
+/// 2.3 seconds of thrust.
+pub const JET_TICKS: i32 = 140
 /// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
 pub const JET_GAIN: i32 = 950
