@@ -61,8 +61,10 @@ behavior. For movement changes, cover normal input and arena boundaries.
 Run `git pull --rebase origin main` before every small change. Commit each
 change and push it directly to `main`. Do not open pull requests.
 
-Run `git pull --rebase origin main` immediately before every push. If Git
-rejects the push because `main` advanced, repeat the pull and push until
+Run `git pull --rebase origin main` immediately before every push. If the
+rebase brings in changes that affect your work, rerun the relevant tests
+even if there are no conflicts. Push only after those tests pass.
+If Git rejects the push because `main` advanced, repeat these steps until
 the push succeeds. Never force-push to `main`.
 
 If any rebase stops for conflicts, resolve them while preserving other
