@@ -47,6 +47,8 @@ sources:
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-feee9bf33b125a7ac86ddb0c
@@ -66,7 +68,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T08:34:41.507Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:34:41.507Z
+    at: 2026-12-31T08:39:02.629Z
 ---
 
 # Delta Blade 2701
@@ -194,7 +196,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a guest leaves during a match, everyone else keeps playing. In Quick Play, their fighter stops receiving input. A CPU fills the seat next match if it stays vacant. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves during a match, a CPU takes over their fighter immediately in every mode. Another player becomes host and keeps their own fighter. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a player leaves during a match, everyone else can keep playing. In Quick Play, their fighter stops receiving input. A CPU fills the seat next match if it stays vacant. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, another player takes over hosting and keeps their own fighter. The former host follows the same rule as any other departing player. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.
