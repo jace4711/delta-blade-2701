@@ -2,45 +2,45 @@
 /// parts can fly apart. Nothing here comes from another game.
 namespace delta_blade_2701.game
 
-/// What tells the four looks apart: a colour, and always a shape too.
-pub const LOOKS: u8 = 4
-pub fn look_name(look: u8) -> str { match look { 0 => "BLUE", 1 => "ORANGE", 2 => "GREEN", _ => "PINK" } }
-pub fn look_color(look: u8) -> u32 { match look { 0 => 0x4fb8ff, 1 => 0xff9330, 2 => 0x4fe08a, _ => 0xff72c0 } }
+/// What tells the looks apart: a colour, and always a shape too.
+pub const LOOKS: u8 = 8
+pub fn look_name(look: u8) -> str { match look { 0 => "BLUE", 1 => "ORANGE", 2 => "GREEN", 3 => "PINK", 4 => "YELLOW", 5 => "RED", 6 => "WHITE", _ => "VIOLET" } }
+pub fn look_color(look: u8) -> u32 { match look { 0 => 0x38b6ff, 1 => 0xff8a1e, 2 => 0x3fe57e, 3 => 0xff62c4, 4 => 0xffe03a, 5 => 0xff3b46, 6 => 0xe4ecff, _ => 0xa06aff } }
+/// The jetpack burns in a colour that no robot next to it has.
+pub fn flame_color(look: u8) -> u32 { match look { 0 => 0xff8a2a, 1 => 0x2ab8ff, 2 => 0xff4ac0, 3 => 0x4affa0, 4 => 0x5a7aff, 5 => 0x3affe0, 6 => 0xff5a3a, _ => 0xffd23a } }
 fn look_palette(look: u8) -> str {
     let own = match look {
-        0 => "m#3f9fe8 l#a8e0ff d#1f5fa8",
-        1 => "m#ee7f22 l#ffc98a d#a84a10",
-        2 => "m#38b86c l#a8f5c4 d#1c7446",
-        _ => "m#e65aa8 l#ffc0e2 d#9a2c6e",
+        0 => "m#1f93e6 l#8adcff d#125a9c", 1 => "m#ee7414 l#ffc07a d#9c440c", 2 => "m#26bd60 l#98f7bc d#146c3a", 3 => "m#e348a6 l#ffb4e2 d#8e2468"
+        4 => "m#e6be1c l#fff39a d#94740c", 5 => "m#d9262f l#ff948c d#841420", 6 => "m#bcc6dc l#ffffff d#76809a", _ => "m#7f48e4 l#cdaeff d#4a2596"
     }
-    "$own k#0c1020 v#101a30 w#ffffff y#ffe27a g#6d7890 G#aab4c8 b#141c30 s#dfe9ff t#8fa0c4"
+    "$own k#07080f e#1b1e2c E#2d3145 v#0a0b14 w#ffffff y#ffe27a g#565c70 G#9aa2b6 b#12141f s#eef4ff t#7f8db0"
 }
 
 pub struct Art {
     pub atlas: playlet.Atlas
-    pub heads: [playlet.Sprite; 4]
-    pub torsos: [playlet.Sprite; 4]
-    pub legs: [playlet.Sprite; 4]
-    pub arms: [playlet.Sprite; 4]
-    pub packs: [playlet.Sprite; 4]
-    pub emblems: [playlet.Sprite; 4]
+    pub heads: [playlet.Sprite; 8]
+    pub torsos: [playlet.Sprite; 8]
+    pub legs: [playlet.Sprite; 8]
+    pub arms: [playlet.Sprite; 8]
+    pub packs: [playlet.Sprite; 8]
+    pub emblems: [playlet.Sprite; 8]
     pub sword: playlet.Sprite
     pub star: playlet.Sprite
 }
 
 pub fn Art.new() -> Art {
-    let a = playlet.Atlas.new(256, 128)
+    let a = playlet.Atlas.new(512, 256)
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 4], torsos: [none; 4], legs: [none; 4], arms: [none; 4], packs: [none; 4], emblems: [none; 4], sword: none, star: none }
+    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 8], torsos: [none; 8], legs: [none; 8], arms: [none; 8], packs: [none; 8], emblems: [none; 8], sword: none, star: none }
     for look in 0..LOOKS {
         let p = look_palette(look)
         let i = look.to_u64()
-        art.heads[i] = a.art(p, match look { 0 => HEAD_ROUND, 1 => HEAD_EARS, 2 => HEAD_BOX, _ => HEAD_CREST })
+        art.heads[i] = a.art(p, match look { 0 => HEAD_ROUND, 1 => HEAD_EARS, 2 => HEAD_BOX, 3 => HEAD_CREST, 4 => HEAD_HORN, 5 => HEAD_SPIKES, 6 => HEAD_DOME, _ => HEAD_VEIL })
         art.torsos[i] = a.art(p, TORSO)
         art.legs[i] = a.art(p, LEG)
         art.arms[i] = a.art(p, ARM)
         art.packs[i] = a.art(p, PACK)
-        art.emblems[i] = a.art(p, match look { 0 => MARK_RING, 1 => MARK_TRIANGLE, 2 => MARK_SQUARE, _ => MARK_CROSS })
+        art.emblems[i] = a.art(p, match look { 0 => MARK_RING, 1 => MARK_TRIANGLE, 2 => MARK_SQUARE, 3 => MARK_CROSS, 4 => MARK_DIAMOND, 5 => MARK_DOWN, 6 => MARK_GEAR, _ => MARK_DOT })
     }
     art.sword = a.art(look_palette(0), SWORD)
     art.star = a.art(look_palette(0), STAR)
@@ -55,143 +55,199 @@ fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
 }
 
 const HEAD_ROUND: str = "
-.........kk.........
-........kyyk........
-.........kk.........
-......kkkkkkkk......
-....kkllllllmmkk....
-...klllmmmmmmmmdk...
-..kllmmmmmmmmmmmdk..
-..klmmmkkkkkkkkkkkk.
-.kllmmkvvvvvvvvvvvk.
-.klmmmkvvvvwwvvwwvk.
-.kmmmmkvvvvwwvvwwvk.
-.kmmmmkkvvvvvvvvvvk.
-..kmmmmmkkkkkkkkkk..
-..kddmmmmmmmmmmddk..
-...kkddddddddddkk...
-.....kkkkkkkkkk.....
+.....kkkkkkkkk......
+...kkllllllmmmkk....
+..klllmmmmmmmmmdk...
+.kllmmmmmmmmmmmmdk..
+.klmmmmmmmmmmmmmddk.
+.kmmmmmddddddddddddk
+kkkkkkkkkkkkkkkkkkkk
+.kEeeevvvvvvvvvvvvk.
+.kEeeevvvvvllwwvvvk.
+.keeeevvvvvllwwvvvk.
+.keeeevvvvvvvvvvvk..
+..keeeeeeeeeeeeek...
+..kkeEeEeEeEeeek....
+....kkkkkkkkkkk.....
 "
 const HEAD_EARS: str = "
-..kk..........kk....
-..klk........klk....
-..klmk......klmk....
-..klmmkkkkkklmmk....
-..kllmmmmmmmmmmdk...
-..klmmmmmmmmmmmdk...
-..klmmmmmmmmmmmmdk..
-..klmkkkkkkkkkkkkkk.
-..kmmkvvvvvvvvvvvvk.
-..kmmkvvwwvvvvwwvvk.
-..kmmkvvvwwvvwwvvvk.
-..kmmkkvvvvvvvvvvkk.
-..kdmmmkkkkkkkkkkk..
-...kdmmmmmmmmmmdk...
-....kkddddddddkk....
-......kkkkkkkk......
+..kkk.......kkk.....
+..kmdk.....klmdk....
+..klmdk...kllmmdk...
+..kllmmkkkllmmmdk...
+.kllmmmmmmmmmmmmdk..
+.klmmmmmmmmmmmmmdk..
+.kmmddddddddddddddk.
+.kkkkkkkkkkkkkkkkkk.
+.kEeevvvvvvvvvvvvk..
+.kEeevvvvvwwllvvvk..
+.keeevvvvvvwwllvvk..
+..keevvvvvvvvvvvk...
+..kkeeeeeeeeeeek....
+....kkkkkkkkkkk.....
 "
 const HEAD_BOX: str = "
-.....k........k.....
-.....k........k.....
-.kkkkkkkkkkkkkkkkkk.
-.klllllllllmmmmmmdk.
+....k...............
+....k..kkkkkkkkkk...
+.kkkkkkllllllmmmdkk.
+.klllllmmmmmmmmmmdk.
 .klmmmmmmmmmmmmmmdk.
-.klmmmmmmmmmmmmmmdk.
-.klmmkkkkkkkkkkkkkk.
-.klmmkvvvvvvvvvvvvk.
-.kmmmkvvvwwwwwwvvvk.
-.kmmmkvvvwwwwwwvvvk.
-.kmmmkvvvvvvvvvvvvk.
-.kmmmkkkkkkkkkkkkkk.
-.kmmmmmmmmmmmmmmmdk.
-.kdmmmmmmmmmmmmmddk.
-.kddddddddddddddddk.
+.kmmmmmmmmmmmmmmddk.
 .kkkkkkkkkkkkkkkkkk.
+.kEeevvvvvvvvvvvvvk.
+.kEeevvllwwwwwwwwvk.
+.keeevvllwwwwwwwwvk.
+.keeevvvvvvvvvvvvvk.
+.keeeeeeeeeeeeeeeek.
+.kEkEkEkEeeeeeeeekk.
+.kkkkkkkkkkkkkkkkk..
 "
 const HEAD_CREST: str = "
-......kkkkkk........
-....kkyyyyyykk......
-...kyyyyyyyyyyk.....
-....kkkyyyyyyk......
-....kkkkkkkkkkkk....
-...klllmmmmmmmmdk...
-..kllmmmmmmmmmmmdk..
+...kkkkkkk..........
+.kkllllmmmkkk.......
+klllkkkmmmmmmkk.....
+kllk..kkmmmmmmdk....
+klk..kkllmmmmmmdk...
+.k..klllmmmmmmmmdk..
+...kllmmmmmmmmmmddk.
+...kkkkkkkkkkkkkkkk.
+...kEeevvvvvvvvvvk..
+...kEeevvvvlwwwwvk..
+...keeevvvvvvlwwvk..
+...keeeevvvvvvvvk...
+....keeeeeeeeeek....
+.....kkkkkkkkkk.....
+"
+const HEAD_HORN: str = "
+................kkk.
+..............kkllk.
+.....kkkkkkkkkllmk..
+...kkllllllmmllmk...
+..klllmmmmmmmmmk....
+.kllmmmmmmmmmmmdk...
+.klmmmmmmmmmmmmmdk..
+.kkkkkkkkkkkkkkkkkk.
+.kEeevvvvvvvvvvvvk..
+.kEeevvvvvvwwwlvvk..
+.keeevvvvvwwwlvvvk..
+..keeevvvvvvvvvvk...
+..kkeeeeeeeeeekk....
+....kkkkkkkkkk......
+"
+const HEAD_SPIKES: str = "
+..k...k...k.........
+.klk.klk.klk.kk.....
+.kllkkllkkllklmk....
+.klmmmlmmmlmmmmmkk..
 ..klmmmmmmmmmmmmmdk.
-..klmmmmkkkkkkkkkkk.
-..kmmmmkwwvwwvwwvvk.
-..kmmmmkkkkkkkkkkkk.
-..kmmmmmmmdkdkdkdk..
-..kdmmmmmmdkdkdkdk..
-...kdmmmmmmmmmmdk...
-....kkddddddddkk....
-......kkkkkkkk......
+.kklmmmmmmmmmmmmmdk.
+klmmmddddddddddddddk
+kkkkkkkkkkkkkkkkkkkk
+.kEeevvvvvvvvvvvvk..
+.kEeevvwwvvvwwlvvk..
+.keeevvvwwvwwlvvvk..
+..keevvvvvvvvvvvk...
+..kkeEeEeEeEeEek....
+....kkkkkkkkkkk.....
+"
+const HEAD_DOME: str = "
+......kkkkkkk.......
+....kkssllllmkk.....
+...ksslllllmmmmk....
+..kssllllmmmmmmmk...
+..kslllmmmmmmmmdk...
+.kslllmmmmmmmmmmdk..
+.kkkkkkkkkkkkkkkkk..
+.kEeevvvvvvvvvvvvk..
+.kEeevvvvkkkkkvvvk..
+.keeevvvkwwwwskvvk..
+.keeevvvvkkkkkvvvk..
+..keeevvvvvvvvvvk...
+...keeeeeeeeeeek....
+....kkkkkkkkkkk.....
+"
+const HEAD_VEIL: str = "
+.......kkkkkk.......
+.....kkllmmmmkk.....
+....kllmmmmmmmdk....
+...kllmmmmmmmmmdk...
+..kllmmmmkkkkkkkkk..
+..klmmmkkvvvvvvvvk..
+.kllmmkvvvvvlwwvvk..
+.klmmmkvvvvvlwwvvk..
+.klmmmkvvvvvvvvvvk..
+.klmmmmkkvvvvvvvk...
+kllmmmmmmkkkkkkk....
+klmmmmmmddk.........
+.kmmkkmmdk..........
+..kk..kkk...........
 "
 const TORSO: str = "
-...kkkkkkkkkkkk...
-..kllllmmmmmmmdk..
-.kllmmmmmmmmmmmdk.
-.klmmmmmmmmmmmmdk.
-.klmmkkkkkkkkmmdk.
-.kmmmkbbbbbbkmmdk.
-.kmmmkbbbbbbkmmdk.
-.kmmmkbbbbbbkmmdk.
-.kmmmkbbbbbbkmmdk.
-.kmmmkbbbbbbkmmdk.
-.kmmmkkkkkkkkmddk.
-..kmmmmmmmmmmmdk..
-..kdddddddddddgk..
-...kgggggggggggk..
-...kkkkkkkkkkkkk..
+..kkkkkkkkkkkk...
+.kllmmkEEeeklmk..
+klllmmkEeeeklmdk.
+klmmmdkeeeekmmdk.
+kmmmddkeeeekmddk.
+.kkkkkbbbbbbkkk..
+..kEekbbbbbbkek..
+..keekbbbbbbkek..
+...kekbbbbbbkk...
+...keeeeeeeeek...
+....kgGgGgGgk....
+....keeeeeeek....
+...kmmmmmmmmdk...
+...kkmmkkkmmdk...
+....kkk...kkk....
 "
 const LEG: str = "
+..kkkk..
+.keEek..
+.keEek..
+.keeek..
+..kgk...
+..kgk...
 .kkkkk..
-.kgggk..
-.kgGgk..
-.kgggk..
-.kgggk..
-.kkkkk..
-.kmmmk..
-.klmmk..
-.klmmk..
+.kllmdk.
 .klmmdk.
 .klmmdk.
-.klmmdk.
-.kmmmdk.
-kkkkkkkk
-kmmmmmdk
-kddddddk
+..kmmdk.
+..kmmdk.
+..kmmdk.
+..kmddk.
+.kkkkkk.
+kEeeeeek
 kkkkkkkk
 "
 const ARM: str = "
+.kkkk..
+kllmdk.
+klmmdk.
+kmmddk.
+.kkkk..
+..kgk..
+..kgk..
+..kgk..
 .kkkkk.
-kllmmdk
-klmmmdk
-kkkkkkk
-.kgggk.
-.kgGgk.
-.kgggk.
-.kkkkk.
+.klmdk.
+.klmdk.
 .kmmdk.
-.klmdk.
-.klmdk.
 .kkkkk.
-kggggGk
-kggggGk
+kEeeeek
 .kkkkk.
 "
 const PACK: str = "
 ..kkkkk..
-.kGgggGk.
-kGggggggk
-kGgkkkggk
-kGgkykggk
-kGgkkkggk
-kGggggggk
-kgggggggk
-kgkkkkkgk
+.kEEEEek.
+kEeeeeeek
+kEmmmmdek
+kEmlllmek
+kEmmmmdek
+kEeeeeeek
+keeeeeeek
+kkkkkkkkk
 .kGgkGgk.
-.kGgkGgk.
-.kkkkkkk.
+kGggkGggk
+kkkkkkkkk
 "
 const MARK_RING: str = "
 .wwww.
@@ -220,6 +276,34 @@ ww..ww
 ..ww..
 .wwww.
 ww..ww
+"
+const MARK_DIAMOND: str = "
+..ww..
+.wwww.
+wwwwww
+.wwww.
+..ww..
+"
+const MARK_DOWN: str = "
+wwwwww
+.wwww.
+.wwww.
+..ww..
+..ww..
+"
+const MARK_GEAR: str = "
+w.ww.w
+wwwwww
+.w..w.
+wwwwww
+w.ww.w
+"
+const MARK_DOT: str = "
+......
+..ww..
+.wwww.
+..ww..
+......
 "
 const SWORD: str = "
 .....kk.....................................

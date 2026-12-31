@@ -36,7 +36,7 @@ pub struct Bump { pub hit: bool = false, pub ride: i32 = -1, pub edge: i32 = 0 }
 pub fn blocked(arena: u8, clock: i32, box: Rect, way: i32, sign: i32) -> Bump {
     let found = Bump {}
     for i in 0..solid_count(arena) { found.look(box, solid(arena, i).fine(), way, sign, -1) }
-    for i in 0..mover_count(arena) { found.look(box, mover(i).at(clock), way, sign, i.to_i32()) }
+    for i in 0..mover_count(arena) { found.look(box, mover(arena, i).at(clock), way, sign, i.to_i32()) }
     found
 }
 

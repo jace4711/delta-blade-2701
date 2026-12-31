@@ -61,11 +61,11 @@ struct Brain {
 const MEMORY: u64 = 32
 
 /// All bots of a match, and what they remember of the last half second.
-pub struct Crew { brains: [Brain; 4], past: Vec<delta_blade_2701.sim.State>, seen: u64 }
+pub struct Crew { brains: [Brain; 8], past: Vec<delta_blade_2701.sim.State>, seen: u64 }
 
-pub fn Crew.new(levels: [u8; 4], seed: u64) -> Crew {
-    let c = Crew { brains: [Brain {}; 4], past: [], seen: 0 }
-    for i in 0..4 {
+pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
+    let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = levels[i]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
@@ -74,14 +74,14 @@ pub fn Crew.new(levels: [u8; 4], seed: u64) -> Crew {
 }
 
 /// What every bot presses now. Slots that `bot` says no to get nothing. Call it once before each step.
-pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 4]) -> [u8; 4] {
+pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) -> [u8; 8] {
     // A new round is a new sight: nobody is where they were.
     if s.phase == .Countdown { c.seen = 0 }
     let at = c.seen % MEMORY
     if at < c.past.len() { c.past[at] = s } else { c.past.push(s) }
     c.seen += 1
-    let out: [u8; 4] = [0; 4]
-    for i in 0..4 {
+    let out: [u8; 8] = [0; 8]
+    for i in 0..delta_blade_2701.sim.PLAYERS {
         if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
         let late = std.num.min(skill(c.brains[i].level).late, c.seen - 1)
         let old = c.past[(c.seen - 1 - late) % MEMORY]
@@ -97,12 +97,12 @@ fn ground(arena: u8, clock: i32, x: i32, feet: i32) -> i32 {
     let best: i32 = 9999
     for i in 0..delta_blade_2701.sim.solid_count(arena) { best = nearer(best, delta_blade_2701.sim.solid(arena, i), x, feet) }
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
-        let m = delta_blade_2701.sim.mover(i).at(clock)
+        let m = delta_blade_2701.sim.mover(arena, i).at(clock)
         best = nearer(best, delta_blade_2701.sim.Rect { x: m.x / UNIT, y: m.y / UNIT, w: m.w / UNIT, h: m.h / UNIT }, x, feet)
     }
     best
 }
-fn nearer(best: i32, r: delta_blade_2701.sim.Rect, x: i32, feet: i32) -> i32 { if x >= r.x - 5 && x <= r.x + r.w + 5 && r.y >= feet - 3 && r.y < best && r.y < 350 { r.y } else { best } }
+fn nearer(best: i32, r: delta_blade_2701.sim.Rect, x: i32, feet: i32) -> i32 { if x >= r.x - 5 && x <= r.x + r.w + 5 && r.y >= feet - 3 && r.y < best { r.y } else { best } }
 
 /// What is right above a robot, if it is close enough to be in the way of a jump.
 fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim.Rect> {
@@ -111,7 +111,7 @@ fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim
     for i in 0..delta_blade_2701.sim.solid_count(arena) + delta_blade_2701.sim.mover_count(arena) {
         let n = delta_blade_2701.sim.solid_count(arena)
         let r = if i < n { delta_blade_2701.sim.solid(arena, i) } else {
-            let m = delta_blade_2701.sim.mover(i - n).at(clock)
+            let m = delta_blade_2701.sim.mover(arena, i - n).at(clock)
             delta_blade_2701.sim.Rect { x: m.x / UNIT, y: m.y / UNIT, w: m.w / UNIT, h: m.h / UNIT }
         }
         let bottom = r.y + r.h
@@ -126,7 +126,7 @@ fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim
 /// Whether a beam is on, or warns, where a robot would stand at `x`.
 fn hot(arena: u8, clock: i32, x: i32) -> bool {
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
-        let h = delta_blade_2701.sim.hazard(i)
+        let h = delta_blade_2701.sim.hazard(arena, i)
         if h.at(clock).0 != .Quiet && x > h.area.x - 13 && x < h.area.x + h.area.w + 13 { return true }
     }
     false
@@ -147,7 +147,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     // ---- Who is closest? ----
     let foe: i32 = -1
     let least: i32 = 99999
-    for i in 0..4u64 {
+    for i in 0..delta_blade_2701.sim.PLAYERS {
         let r = old.robots[i]
         if i == who || !r.here || !r.alive { continue }
         let far = (r.middle().0 / UNIT - mx).abs() + (r.middle().1 / UNIT - my).abs() * 3 / 2
@@ -219,7 +219,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if hot(arena, clock, mx) {
         // Out on the side that is closer.
         for i in 0..delta_blade_2701.sim.hazard_count(arena) {
-            let h = delta_blade_2701.sim.hazard(i)
+            let h = delta_blade_2701.sim.hazard(arena, i)
             let middle = h.area.x + h.area.w / 2
             if h.at(clock).0 != .Quiet && (mx - middle).abs() < 34 { out = (out & ~(LEFT | RIGHT)) | (if mx < middle { LEFT } else { RIGHT }) }
         }
@@ -291,13 +291,13 @@ fn Brain.goal(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta
         if best is .Some(p) { return p }
         // Nothing to pick up: it keeps away, and shuriken do the rest.
         let away = if mx < fx { fx - 170 } else { fx + 170 }
-        return (std.num.clamp(away, 30, 610), fy)
+        return (std.num.clamp(away, 30, delta_blade_2701.sim.arena_w(old.arena) - 30), fy)
     }
     let them = old.robots
     // It waits a moment out of reach before it goes in again.
     if b.rest > 6 {
         let side = if mx < fx { -1 } else { 1 }
-        return (std.num.clamp(fx + side * 74, 24, 616), fy)
+        return (std.num.clamp(fx + side * 74, 24, delta_blade_2701.sim.arena_w(old.arena) - 24), fy)
     }
     let _ = them
     let _ = who
@@ -312,7 +312,7 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
         if roof(arena, clock, mx, feet - 24) is .Some(r) {
             // Something is in the way: around the end of it that is closer, unless that is a wall.
             let (left, right) = (r.x - 14, r.x + r.w + 14)
-            let go_left = right > 612 || (left > 28 && (mx - left).abs() + (gx - left).abs() < (mx - right).abs() + (gx - right).abs())
+            let go_left = right > delta_blade_2701.sim.arena_w(arena) - 28 || (left > 28 && (mx - left).abs() + (gx - left).abs() < (mx - right).abs() + (gx - right).abs())
             out = if go_left { LEFT } else { RIGHT }
             // From the edge on, up.
             if (if go_left { mx - left } else { right - mx }) < 16 { out |= JUMP }
@@ -326,7 +326,7 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
         }
     } else if up < -26 && (gx - mx).abs() < 40 && me.grounded {
         // It is below: over the closer end of what it stands on.
-        out = if delta_blade_2701.sim.roll(mut b.luck, 8) == 0 || b.go & (LEFT | RIGHT) == 0 { if mx < 320 { RIGHT } else { LEFT } } else { b.go & (LEFT | RIGHT) }
+        out = if delta_blade_2701.sim.roll(mut b.luck, 8) == 0 || b.go & (LEFT | RIGHT) == 0 { if mx < delta_blade_2701.sim.arena_w(arena) / 2 { RIGHT } else { LEFT } } else { b.go & (LEFT | RIGHT) }
     } else if me.grounded && (gx - mx).abs() > 90 && delta_blade_2701.sim.roll(mut b.luck, 14) == 0 { out |= JUMP }
     out
 }

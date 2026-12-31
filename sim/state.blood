@@ -5,8 +5,8 @@ namespace delta_blade_2701.sim
 
 /// How many parts a unit has.
 pub const UNIT: i32 = 256
-pub const PLAYERS: u64 = 4
-pub const STARS: u64 = 24
+pub const PLAYERS: u64 = 8
+pub const STARS: u64 = 48
 
 /// From units per second to parts per tick.
 pub fn speed(per_second: i32) -> i32 { per_second * UNIT / 60 }
@@ -187,17 +187,17 @@ pub struct State {
     pub goal: i32 = 5
     pub arena: u8 = 0
     pub rng: u64 = 0
-    pub robots: [Robot; 4]
-    pub swords: [Sword; 4]
-    pub stars: [Star; 24]
+    pub robots: [Robot; 8]
+    pub swords: [Sword; 8]
+    pub stars: [Star; 48]
 }
 
 /// How a match begins.
 @derive(Copy)
 pub struct Setup {
     pub arena: u8 = 0
-    /// Which of the four slots someone plays in.
-    pub here: [bool; 4]
+    /// Which of the eight slots someone plays in.
+    pub here: [bool; 8]
     pub goal: i32 = 5
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1

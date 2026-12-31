@@ -5,15 +5,15 @@
 /// | 1  | plays a whole match between bots, checks it at every tick, and writes a [[Report]] into `out`   |
 /// | 2  | records a match, plays it twice more from its inputs, and saves and restores it in the middle   |
 ///
-/// `handle` is the seed. `data` has the arena, the number of robots, four levels, and the goal.
+/// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
 
 @export("delta_blade_2701")
 pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
-    if data.len() < 7 { return 99 }
+    if data.len() < 11 { return 99 }
     let n = data[1].to_u64()
-    let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3], goal: data[6].to_i32(), seed: handle }
-    let levels: [u8; 4] = [data[2], data[3], data[4], data[5]]
+    let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
+    let levels: [u8; 8] = [data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]]
     match op { 1 => watch(setup, levels, mut out), 2 => replay(setup, levels), _ => 99 }
 }
 
@@ -23,7 +23,7 @@ const LIMIT: u32 = 216000
 /// Plays a match. Returns 0 if all was well, 1 if it did not end, 2 if a robot was in a wall, 3 if a
 /// robot was outside, 4 if a sword went missing, 5 if nobody was hit for five minutes, and
 /// 6 if a robot stayed at one place for half a minute.
-fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u64 {
+fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], mut out: [u8]) -> u64 {
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
     let players: i32 = 0
@@ -32,8 +32,8 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u
     let quiet: u32 = 0
     let longest: u32 = 0
     let draws: u32 = 0
-    let still: [u32; 4] = [0; 4]
-    let spot: [(i32, i32); 4] = [(0, 0); 4]
+    let still: [u32; 8] = [0; 8]
+    let spot: [(i32, i32); 8] = [(0, 0); 8]
     while s.phase != .MatchOver {
         let next = delta_blade_2701.sim.step(s, crew.press(s, setup.here))
         s = next.state
@@ -49,7 +49,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u
         }
         if s.tick > LIMIT { return 1 }
         if quiet > 18000 { return 5 }
-        for i in 0..4u64 {
+        for i in 0..delta_blade_2701.sim.PLAYERS {
             let r = s.robots[i]
             let far = (r.x - spot[i].0).abs() + (r.y - spot[i].1).abs()
             if !r.alive || s.phase != .Fight || far > 16 * 256 {
@@ -63,7 +63,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 4], mut out: [u8]) -> u
             if !r.here || !r.alive { continue }
             // One part less on each side: touching a wall is not being in it.
             if delta_blade_2701.sim.touching(s.arena, s.clock, r.body().wider(-1)).hit { return 2 }
-            if r.x < 0 || r.x > 624 * 256 || r.y < 0 { return 3 }
+            if r.x < 0 || r.x > (delta_blade_2701.sim.arena_w(s.arena) - 16) * 256 || r.y < 0 { return 3 }
         }
         for w in s.swords { if w.mode != .None { swords += 1 } }
         if swords != players { return 4 }
@@ -91,10 +91,10 @@ fn number(w: delta_blade_2701.sim.What) -> u64 {
 
 /// Returns 0 if the match goes the same way every time, 1 if a replay differs at some tick, 2 if a match
 /// that was saved and restored differs, and 3 if the bytes cannot be read.
-fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 4]) -> u64 {
+fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 8]) -> u64 {
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
-    let inputs: Vec<[u8; 4]> = []
+    let inputs: Vec<[u8; 8]> = []
     while s.phase != .MatchOver && s.tick < LIMIT {
         let pressed = crew.press(s, setup.here)
         inputs.push(pressed)
@@ -114,7 +114,7 @@ fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 4]) -> u64 {
     for t in 0..inputs.len() {
         if t == inputs.len() / 2 {
             let bytes = r.to_bytes()
-            r = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [false; 4] })
+            r = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [false; 8] })
             r = delta_blade_2701.sim.from_bytes(bytes) catch { _ => return 3 }
         }
         r = delta_blade_2701.sim.step(r, inputs[t]).state

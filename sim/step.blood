@@ -1,13 +1,13 @@
 /// One step of a match: the state and what each player presses go in, and the next state and what
 /// happened come out. There is no other way to change a match.
 ///
-/// Robots always take their turns from slot 0 to slot 3, and hits are first all found and then all
+/// Robots always take their turns from slot 0 to slot 7, and hits are first all found and then all
 /// done, so it is no advantage to be first.
 namespace delta_blade_2701.sim
 
 pub struct Stepped { pub state: State, pub events: Vec<Event> }
 
-pub fn step(from: State, inputs: [u8; 4]) -> Stepped {
+pub fn step(from: State, inputs: [u8; 8]) -> Stepped {
     let state = from
     let events: Vec<Event> = []
     state.advance(inputs, mut events)
@@ -17,7 +17,11 @@ pub fn step(from: State, inputs: [u8; 4]) -> Stepped {
 // ---- Rounds ---------------------------------------------------------------------------------------
 
 pub fn begin(setup: Setup) -> State {
-    let s = State { arena: setup.arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 4], swords: [Sword {}; 4], stars: [Star {}; 24] }
+    let many: i32 = 0
+    for h in setup.here { if h { many += 1 } }
+    // More than four robots need more room than a small arena has.
+    let arena = if fits(setup.arena, many) { setup.arena } else { SMALL_ARENAS + setup.arena % (ARENAS - SMALL_ARENAS) }
+    let s = State { arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 48] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
     for i in 0..PLAYERS { s.robots[i].here = setup.here[i] }
@@ -32,17 +36,19 @@ fn State.new_round(mut s: State) {
     s.clock = 0
     s.freeze = 0
     s.winner = -1
-    let order: [u64; 4] = [0, 1, 2, 3]
-    for i in 1..PLAYERS {
+    let order: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
+    for i in 1..spawns(s.arena) {
         let k = roll(mut s.rng, i.to_u32() + 1).to_u64()
         let was = order[i]
         order[i] = order[k]
         order[k] = was
     }
+    let next: u64 = 0
     for i in 0..PLAYERS {
         let old = s.robots[i]
         if !old.here { continue }
-        let at = spawn(s.arena, order[i])
+        let at = spawn(s.arena, order[next])
+        next += 1
         s.robots[i] = Robot {
             here: true, alive: true, x: (at.x - tune.ROBOT_W / 2) * UNIT, y: (at.y - tune.ROBOT_H) * UNIT, facing: at.facing, grounded: true,
             fuel: FUEL_FULL, armed: true, stars: tune.STAR_AMMO, guard: tune.SPAWN_GUARD, before: old.before, wins: old.wins, kills: old.kills,
@@ -52,7 +58,7 @@ fn State.new_round(mut s: State) {
     for i in 0..STARS { s.stars[i] = Star {} }
 }
 
-fn State.advance(mut s: State, inputs: [u8; 4], mut out: Vec<Event>) {
+fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.tick += 1
     if s.freeze > 0 {
         s.freeze -= 1
@@ -156,12 +162,12 @@ pub fn jump_speed() -> i32 {
 fn Robot.carry(mut r: Robot, arena: u8, clock: i32) {
     if mover_count(arena) == 0 { return }
     if r.ride >= 0 {
-        let m = mover(r.ride.to_u64())
+        let m = mover(arena, r.ride.to_u64())
         let (now, was) = (m.at(clock), m.at(clock - 1))
         r.x += now.x - was.x
         r.y += now.y - was.y
     }
-    for i in 0..mover_count(arena) { r.make_way(mover(i).at(clock)) }
+    for i in 0..mover_count(arena) { r.make_way(mover(arena, i).at(clock)) }
     for i in 0..solid_count(arena) { r.make_way(solid(arena, i).fine()) }
 }
 
@@ -316,7 +322,7 @@ fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
             r.vx = 0
         }
     }
-    r.x = std.num.clamp(r.x, 0, (tune.ARENA_W - tune.ROBOT_W) * UNIT)
+    r.x = std.num.clamp(r.x, 0, (arena_w(arena) - tune.ROBOT_W) * UNIT)
     r.grounded = false
     r.ride = -1
     if r.vy != 0 {
@@ -336,7 +342,7 @@ fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
         r.y = 0
         r.vy = std.num.max(r.vy, 0)
     }
-    r.y = std.num.min(r.y, (tune.ARENA_H + 80) * UNIT)
+    r.y = std.num.min(r.y, (arena_h(arena) + 80) * UNIT)
 }
 
 // ---- Weapons in the air ---------------------------------------------------------------------------
@@ -373,14 +379,14 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
 /// The part of a weapon that walls stop.
 const TIP: i32 = 6
 
-fn outside(x: i32, y: i32) -> bool { x < -16 * UNIT || x > (tune.ARENA_W + 16) * UNIT || y < -16 * UNIT || y > (tune.ARENA_H + 16) * UNIT }
+fn outside(arena: u8, x: i32, y: i32) -> bool { x < -16 * UNIT || x > (arena_w(arena) + 16) * UNIT || y < -16 * UNIT || y > (arena_h(arena) + 16) * UNIT }
 
 fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut out: Vec<Event>) {
     match w.mode {
         .None | .Held => return,
         .Stuck => {
             if w.ride >= 0 {
-                let m = mover(w.ride.to_u64())
+                let m = mover(arena, w.ride.to_u64())
                 let (now, was) = (m.at(clock), m.at(clock - 1))
                 w.x += now.x - was.x
                 w.y += now.y - was.y
@@ -439,7 +445,7 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
         }
     }
     // Out of the arena, or so low in the side of a pit that nobody could get it.
-    if outside(w.x, w.y) || (w.mode == .Stuck && w.y > (tune.ARENA_H - 6) * UNIT) {
+    if outside(arena, w.x, w.y) || (w.mode == .Stuck && w.y > (arena_h(arena) - 6) * UNIT) {
         w.mode = .Lost
         w.owner = -1
         w.ride = -1
@@ -455,14 +461,14 @@ fn Star.fly(mut w: Star, arena: u8, clock: i32, mut out: Vec<Event>) {
     if touching(arena, clock, around(w.x, w.y, 4 * UNIT)).hit {
         w.on = false
         out.push(Event { what: .StarGone, who: w.owner, x: w.x, y: w.y })
-    } else if outside(w.x, w.y) { w.on = false }
+    } else if outside(arena, w.x, w.y) { w.on = false }
 }
 
 // ---- Weapons that meet ----------------------------------------------------------------------------
 
 /// Two slashes from opposite sides push both robots back and hurt neither.
 fn State.clash(mut s: State, mut out: Vec<Event>) {
-    let met: [bool; 4] = [false; 4]
+    let met: [bool; 8] = [false; 8]
     for i in 0..PLAYERS {
         for k in i + 1..PLAYERS {
             let (a, b) = (s.robots[i], s.robots[k])
@@ -512,19 +518,19 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
 
 /// Finds everyone who is hit in this tick, and then destroys them all at once.
 fn State.hits(mut s: State, mut out: Vec<Event>) {
-    let dead: [bool; 4] = [false; 4]
-    let by: [i32; 4] = [-1; 4]
-    let struck: [bool; 4] = [false; 4]
-    let used: [bool; 24] = [false; 24]
+    let dead: [bool; 8] = [false; 8]
+    let by: [i32; 8] = [-1; 8]
+    let struck: [bool; 8] = [false; 8]
+    let used: [bool; 48] = [false; 48]
     for v in 0..PLAYERS {
         let r = s.robots[v]
         if !r.alive { continue }
         // Nothing protects from a fall.
-        if r.y > (tune.ARENA_H + 8) * UNIT { dead[v] = true }
+        if r.y > (arena_h(s.arena) + 8) * UNIT { dead[v] = true }
         if r.guard > 0 { continue }
         let hurt = r.hurt()
         for k in 0..hazard_count(s.arena) {
-            let h = hazard(k)
+            let h = hazard(s.arena, k)
             if h.at(s.clock).0 == .Deadly && h.area.fine().meets(hurt) { dead[v] = true }
         }
         for k in 0..STARS {

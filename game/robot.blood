@@ -136,14 +136,18 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     let (head, torso, leg, arm, pack, mark, sword) = (pen.art.heads[i], pen.art.torsos[i], pen.art.legs[i], pen.art.arms[i], pen.art.packs[i], pen.art.emblems[i], pen.art.sword)
     let up = -p.bob
     if p.flame > 0.0 {
-        let long = (22.0 + sin(p.time * 61.0) * 6.0) * p.flame
+        let fire = flame_color(p.look)
+        let long = (38.0 + sin(p.time * 61.0) * 9.0) * p.flame
+        let k = p.scale
+        pen.glow(p.x + (16.0 - p.side * 12.0) * k, p.y + 50.0 * k, 130.0 * k, fire, 0.7 * p.a)
         for n in [0.0f32, 1.0] {
-            let fx = p.x + (16.0 + p.side * (-14.0 + n * 5.0)) * p.scale
-            pen.shape(TRIANGLE, fx - 4.0 * p.scale, p.y + (33.0 + up) * p.scale, 8.0 * p.scale, long * p.scale, 0xff8a2a, 0.9 * p.a, std.f32.PI, 0.0)
-            pen.shape(TRIANGLE, fx - 2.0 * p.scale, p.y + (33.0 + up) * p.scale, 4.0 * p.scale, long * 0.6 * p.scale, 0xfff2b0, p.a, std.f32.PI, 0.0)
+            let fx = p.x + (16.0 + p.side * (-14.0 + n * 6.0)) * k
+            let fy = p.y + (32.0 + up) * k
+            pen.shape(TRIANGLE, fx - 6.0 * k, fy, 12.0 * k, long * k, fire, 0.9 * p.a, std.f32.PI, 0.0)
+            pen.shape(TRIANGLE, fx - 3.5 * k, fy, 7.0 * k, long * 0.72 * k, 0xffffff, p.a, std.f32.PI, 0.0)
         }
-        pen.glow(p.x + (16.0 - p.side * 12.0) * p.scale, p.y + 42.0 * p.scale, 70.0 * p.scale, 0xff7a20, 0.55 * p.a)
     }
+    p.scarf(mut pen, up)
     p.part(mut pen, arm, 10.0 + p.lean * 0.6, 20.0 + up, p.back, 0.0, 6.0, 0.62)
     p.part(mut pen, leg, 20.0, 31.0 - p.lift_b, p.leg_b, 0.0, 8.5, 0.72)
     p.part(mut pen, pack, 5.0 + p.lean * 0.5, 25.0 + up, 0.0, 0.0, 0.0, 1.0)
@@ -157,4 +161,19 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
         p.part(mut pen, sword, jx - sin(p.arm) * 12.0, jy + cos(p.arm) * 12.0, p.sword, 19.0, 0.0, 1.0)
     }
     p.part(mut pen, arm, jx, jy, p.arm, 0.0, 6.0, 1.0)
+}
+
+
+/// A cloth in the robot's colour that blows behind its neck. It shows from far away who that is.
+fn Pose.scarf(p: Pose, mut pen: Pen, up: f32) {
+    let color = look_color(p.look)
+    let wind = 0.5 + (p.lean / 8.0).clamp(-0.3, 0.6)
+    for i in 0..6u64 {
+        let n = i.to_f32()
+        let wave = sin(p.time * 9.0 - n * 0.9) * (1.0 + n * 0.55)
+        let lx = 8.0 + p.lean - n * (3.0 + wind * 2.4)
+        let ly = 16.5 + up + n * (2.4 - wind * 2.6) + wave
+        let size = 6.5 - n * 0.55
+        pen.shape(RECT, p.x + (16.0 + p.side * (lx - 16.0) - 4.0) * p.scale, p.y + (ly - size / 2.0) * p.scale, 8.0 * p.scale, size * p.scale, color, p.a * (1.0 - n * 0.09), p.side * wave * 0.05, 0.0)
+    }
 }

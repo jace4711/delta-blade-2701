@@ -3,7 +3,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq)
-enum Kind { Spark, Smoke, Ring, Part, Trail, Light }
+enum Kind { Spark, Smoke, Ring, Part, Trail, Light, Flame }
 
 @derive(Copy)
 struct Bit {
@@ -25,6 +25,10 @@ pub struct Fx {
     luck: playlet.Rng
     pub shake: f32 = 0.0
     pub flash: f32 = 0.0
+    /// How much the picture is torn after a kill, from 0 to 1.
+    pub torn: f32 = 0.0
+    /// How wide the arena is, for the side a sound comes from.
+    pub wide: f32 = 1280.0
 }
 
 pub fn Fx.new() -> Fx { Fx { luck: playlet.Rng.new(3) } }
@@ -34,7 +38,7 @@ fn Fx.any(mut f: Fx, low: f32, high: f32) -> f32 { low + f.luck.unit() * (high -
 fn Fx.noise(mut f: Fx, id: u32, volume: f32, x: f32) {
     // A little different each time, so that it never sounds like a machine gun.
     let speed = f.any(0.95, 1.06)
-    f.noises.push(Noise { id, volume, pan: (x / WIDE * 1.2 - 0.6).clamp(-0.6, 0.6), speed })
+    f.noises.push(Noise { id, volume, pan: (x / f.wide * 1.2 - 0.6).clamp(-0.6, 0.6), speed })
 }
 
 fn Fx.sparks(mut f: Fx, x: f32, y: f32, many: u64, fast: f32, color: u32) {
@@ -55,7 +59,7 @@ fn Fx.ring(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bit
 fn Fx.light(mut f: Fx, x: f32, y: f32, size: f32, ticks: f32, color: u32) { f.bits.push(Bit { kind: .Light, x, y, vx: 0.0, vy: 0.0, left: ticks, all: ticks, size, color }) }
 
 /// Something happened.
-fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
+fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
     let (x, y) = (e.x.to_f32() / 128.0, e.y.to_f32() / 128.0)
     let color = if e.who >= 0 { look_color(looks[e.who.to_u64()]) } else { 0xffffff }
     match e.what {
@@ -123,47 +127,55 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.noise(BACK_SOUND, 0.6, x)
         }
         .Death => f.explode(e, s, looks),
-        .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, WIDE / 2.0),
-        .RoundOver => f.noise(if e.who < 0 { DRAW_SOUND } else { ROUND_SOUND }, 0.7, WIDE / 2.0),
-        .MatchOver => f.noise(MATCH_SOUND, 0.8, WIDE / 2.0),
+        .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, f.wide / 2.0),
+        .RoundOver => f.noise(if e.who < 0 { DRAW_SOUND } else { ROUND_SOUND }, 0.7, f.wide / 2.0),
+        .MatchOver => f.noise(MATCH_SOUND, 0.8, f.wide / 2.0),
     }
 }
 
 /// A robot flies apart.
-fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
+fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
     let i = e.who.to_u64()
     let look = looks[i]
-    let (x, y) = (e.x.to_f32() / 128.0, (e.y.to_f32() / 128.0).min(HIGH - 10.0))
+    let (x, y) = (e.x.to_f32() / 128.0, (e.y.to_f32() / 128.0).min(world(s.arena).1 - 10.0))
     let color = look_color(looks[i])
     let push = s.robots[i].vx.to_f32() / 256.0
     // It flies away from whoever did it.
     let from = if e.other >= 0 { (s.robots[i].x - s.robots[e.other.to_u64()].x).to_f32() / 25600.0 } else { 0.0 }
     let away = push + from.clamp(-4.0, 4.0)
     for one in [(0u8, -16.0f32), (1, 0.0), (2, 14.0), (2, 16.0), (3, -4.0), (3, 2.0), (4, 0.0)] {
-        let left = f.any(90.0, 130.0)
+        let left = 6000.0 + f.any(0.0, 60.0)
         f.bits.push(Bit { kind: .Part, x, y: y + one.1, vx: away + f.any(-5.0, 5.0), vy: f.any(-11.0, -3.0), left, all: left, size: 1.0, color, spin: f.any(-0.3, 0.3), part: one.0, look })
     }
     f.sparks(x, y, 34, 12.0, color)
     f.sparks(x, y, 16, 8.0, 0xffffff)
-    f.smoke(x, y, 12, 16.0, 0x9098b0)
+    f.smoke(x, y, 14, 22.0, 0x40465c)
+    for _ in 0..16u64 {
+        let left = f.any(12.0, 34.0)
+        f.bits.push(Bit { kind: .Flame, x: x + f.any(-14.0, 14.0), y: y + f.any(-18.0, 18.0), vx: f.any(-3.5, 3.5) + away * 0.4, vy: f.any(-4.0, 1.0), left, all: left, size: f.any(50.0, 120.0), color: flame_color(look) })
+    }
     f.ring(x, y, 190.0, 16.0, color)
     f.ring(x, y, 110.0, 11.0, 0xffffff)
-    f.light(x, y, 420.0, 14.0, color)
+    f.light(x, y, 620.0, 16.0, color)
     f.shake = 9.0
     f.flash = 1.0
+    f.torn = 1.0
     f.noise(DEATH_SOUND, 1.0, x)
 }
 
 /// What goes on all the time: flames and traces.
-fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
-    for i in 0..4u64 {
+fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
+    for i in 0..delta_blade_2701.sim.PLAYERS {
         let r = s.robots[i]
         if !r.alive { continue }
         let (x, y) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
         if r.jet {
-            let left = f.any(8.0, 16.0)
             let back = x - r.facing.to_f32() * 12.0
-            f.bits.push(Bit { kind: .Smoke, x: back + f.any(-4.0, 4.0), y: y + 26.0, vx: f.any(-0.6, 0.6), vy: f.any(2.0, 4.0), left, all: left, size: f.any(5.0, 10.0), color: 0xffa050 })
+            for _ in 0..2u64 {
+                let left = f.any(8.0, 17.0)
+                f.bits.push(Bit { kind: .Flame, x: back + f.any(-5.0, 5.0), y: y + 34.0, vx: f.any(-0.8, 0.8), vy: f.any(3.0, 6.0), left, all: left, size: f.any(34.0, 60.0), color: flame_color(looks[i]) })
+            }
+            if s.clock % 4 == 0 { f.smoke(back, y + 58.0, 1, 5.0, 0x4a5068) }
             if s.clock % 7 == 0 { f.noise(JET_SOUND, 0.16, x) }
         }
         if r.act == .Plunge && r.act_tick >= delta_blade_2701.sim.tune.PLUNGE_WINDUP { f.bits.push(Bit { kind: .Trail, x, y, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 26.0, color: look_color(looks[i]) }) }
@@ -176,6 +188,7 @@ fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 4]) {
 fn Fx.tick(mut f: Fx, arena: u8, clock: i32) {
     f.shake = if f.shake < 0.3 { 0.0 } else { f.shake * 0.86 }
     f.flash = (f.flash - 0.12).max(0.0)
+    f.torn = if f.torn < 0.03 { 0.0 } else { f.torn * 0.86 }
     for i in 0..f.bits.len() {
         let b = f.bits[i]
         b.left -= 1.0
@@ -213,7 +226,7 @@ fn Fx.draw(f: Fx, mut p: Pen, front: bool, flashes: bool) {
     for b in f.bits {
         let k = b.left / b.all
         match b.kind {
-            .Trail => if !front { p.spot(DISK, b.x, b.y, b.size * (0.3 + k * 0.7), b.color, k * 0.45, 0.0, 0.0) },
+            .Trail => if !front { p.spot(DISK, b.x, b.y, b.size * (0.3 + k * 0.7), b.color, k * 0.5, 0.0, 0.0) },
             .Smoke => if !front { p.spot(DISK, b.x, b.y, b.size * (1.6 - k * 0.6), b.color, k * 0.4, 0.0, 0.0) },
             .Part => if !front { p.sprite(p.art.part(b.part, b.look), b.x, b.y, b.size, b.turn, false, 0.0, (k * 4.0).min(1.0), 0.9) },
             .Spark => if front {
@@ -221,8 +234,22 @@ fn Fx.draw(f: Fx, mut p: Pen, front: bool, flashes: bool) {
                 p.shape(RECT, b.x - long / 2.0, b.y - b.size / 2.0, long, b.size * k.max(0.3), b.color, k, std.f32.atan2(b.vy, b.vx), 0.0)
             },
             .Ring => if front { p.spot(RING, b.x, b.y, b.size * (1.1 - k * k * 0.8), b.color, k, 0.0, 1.0 - 0.35 * k) },
+            .Flame => {},
             .Light => {},
+        }
+    }
+    if !front {
+        for b in f.bits {
+            if b.kind == .Flame {
+                let k = b.left / b.all
+                p.glow(b.x, b.y, b.size * (0.5 + k * 0.7), b.color, k * 0.9)
+                p.glow(b.x, b.y, b.size * k * 0.55, 0xffffff, k)
+            }
         }
     }
     if front && flashes { for b in f.bits { if b.kind == .Light { p.glow(b.x, b.y, b.size, b.color, b.left / b.all * 0.8) } } }
 }
+
+
+/// A new round begins on a clean floor.
+fn Fx.sweep(mut f: Fx) { f.bits.clear() }
