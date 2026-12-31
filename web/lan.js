@@ -147,33 +147,12 @@ export function connect(token, canvas, word, game, direct) {
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
-  let lastInput, lastSample = 0, lastMasks, leader = 0;
-  const unconfirmed = [];
-  let attempts = 0, firstSent = 0, round = 0;
+  let lastInput, lastSent = 0, lastMasks, leader = 0;
   function sendInput(input) {
-    if (input !== undefined) {
-      lastInput = input;
-      sent++;
-      if (!unconfirmed.length) firstSent = lastSample;
-      unconfirmed.push(input);
-      attempts = 0;
-    }
-    if (!unconfirmed.length) return;
-    const channel = socket.inputs;
-    const fast = channel?.readyState === "open" && channel.bufferedAmount <= 65536 &&
-      input !== 128 && unconfirmed.length < 10 && lastSample - firstSent < 200;
-    if (fast && attempts >= 3) return;
-    const packet = [sent - unconfirmed.length + 1, ...unconfirmed];
-    if (round) packet.unshift(round);
-    const data = JSON.stringify(packet);
-    // Flush reliably on blur, congestion or a prolonged gap in acknowledgments.
-    if (fast) {
-      channel.send(data);
-      attempts++;
-    } else {
-      socket.send(data);
-      unconfirmed.length = 0;
-    }
+    lastInput = input;
+    lastSent = performance.now();
+    const data = JSON.stringify([++sent, input]);
+    socket.send(data);
     if (canvas.traffic) {
       canvas.traffic.up += data.length;
       canvas.traffic.sent++;
@@ -183,28 +162,24 @@ export function connect(token, canvas, word, game, direct) {
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
     const input = canvas.netInput;
-    lastSample = performance.now();
-    // The server holds guest buttons. Keep sampling locally and refresh idle ping once a second.
-    const transmit = host || input !== lastInput || (!probe && lastSample - sentAt >= 1000);
-    pending.push({ input, seq: transmit ? sent + 1 : undefined });
+    pending.push(input);
     if (pending.length > 12) pending.shift();
-    sendInput(transmit ? input : undefined);
-    if (!transmit) return;
+    sendInput(input);
     if (!probe) {
       probe = sent;
-      sentAt = lastSample;
+      sentAt = performance.now();
     }
   }
 
   function predict() {
-    for (const [i, { input }] of pending.entries()) bits(game, 256 + 8 * i, 128 | (input & 127));
+    for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
   }
 
   function guestFrame() {
     if (!running || host) return;
     try {
       // Fill gaps between confirmations without advancing the authoritative match.
-      if (draw && performance.now() - lastSample >= Math.floor(1000 / 60)) {
+      if (draw && performance.now() - lastSent >= Math.floor(1000 / 60)) {
         if (lastMasks) controls(game, lastMasks, leader);
         predict();
         game.frame(0);
@@ -229,7 +204,6 @@ export function connect(token, canvas, word, game, direct) {
     const snapshot = { generation, guests, pick: picks[players.indexOf(id)], first: successor === id };
     clearTimeout(starting);
     starting = players = undefined;
-    round = 0;
     choices.hidden = true;
     grid.textContent = "";
     notice.textContent = "Host left · Reconnecting lobby…";
@@ -237,11 +211,10 @@ export function connect(token, canvas, word, game, direct) {
     return snapshot;
   };
   socket.onresume = () => {
-    pending.length = unconfirmed.length = 0;
+    pending.length = 0;
     lastInput = lastMasks = undefined;
     sent = probe = 0;
     draw = true;
-    round = running && direct === "quick" && !socket.isHost ? 1 : 0;
   };
   const padCommands = new Map([
     [0, "lock"], [2, "lock"], [9, "lock"],
@@ -292,7 +265,6 @@ export function connect(token, canvas, word, game, direct) {
       if (message.seed) {
         clearTimeout(starting);
         starting = undefined;
-        if (direct === "quick" && !host) round++;
         leader = 0;
         running = true;
         game.pause(true);
@@ -306,6 +278,7 @@ export function connect(token, canvas, word, game, direct) {
         return;
       }
       const [masks, goal, sequences, state] = message;
+      const outstanding = sent - sequences[id];
       // Match packets contain only ASCII numbers and punctuation, one byte per character.
       if (canvas.traffic) {
         canvas.traffic.down += data.length;
@@ -315,13 +288,7 @@ export function connect(token, canvas, word, game, direct) {
         canvas.ping = Math.round(performance.now() - sentAt);
         probe = 0;
       }
-      if (unconfirmed.length) {
-        unconfirmed.splice(0, Math.max(0, unconfirmed.length - (sent - sequences[id])));
-      }
-      // Each confirmed tick consumes one held sample, or everything through the latest acknowledged change.
-      const index = pending.findLastIndex(({ seq }) => seq !== undefined && seq <= sequences[id]);
-      if (index >= 0) pending.splice(0, index + 1);
-      else if (pending[0]?.seq === undefined) pending.shift();
+      pending.splice(0, Math.max(0, pending.length - outstanding));
       lastMasks = masks;
       leader = message[4] ?? 0;
       if (!host && id === leader) draw = true;
@@ -342,7 +309,6 @@ export function connect(token, canvas, word, game, direct) {
         running = false;
         // The reopened dialog may consume the keyup that follows Escape.
         release();
-        unconfirmed.length = 0;
         sent = probe = 0;
         lastInput = lastMasks = undefined;
         draw = true;
