@@ -224,7 +224,8 @@ fn Game.draw_multiplayer(mut g: Game) {
         g.pen.mid("ONLINE   /   2 TO 8 PLAYERS", WIDE / 2.0, 114.0, 1.5, GOLD, 1.0)
     }
     for i in 0..delta_blade_2701.sim.PLAYERS {
-        let look = i.to_u8()
+        let here = g.roster & (1u64 << i) != 0
+        let look = if here { g.seats[i].look } else { i.to_u8() }
         let color = look_color(look)
         if g.roster == 0 {
             let x = 115.0 + i.to_f32() * 150.0
@@ -232,7 +233,6 @@ fn Game.draw_multiplayer(mut g: Game) {
             g.model(look, false, x, 184.0, 3.4, 1.0)
             g.pen.badge(look, x, 380.0, 22.0, 1.0)
         } else {
-            let here = g.roster & (1u64 << i) != 0
             let mine = i == g.lobby_seat
             let x = 42.0 + (i % 4).to_f32() * 302.0
             let y = 96.0 + (i / 4).to_f32() * 164.0
@@ -242,13 +242,14 @@ fn Game.draw_multiplayer(mut g: Game) {
             g.pen.bold("P${i + 1}  ${look_name(look)}", x + 52.0, y + 16.0, 1.5, color, 1.0)
             if here {
                 g.pen.glow(x + 64.0, y + 93.0, 140.0, color, 0.38)
-                g.model(look, false, x + 64.0, y + 47.0, 1.85, 1.0)
+                g.model(look, g.seats[i].oni, x + 64.0, y + 47.0, 1.85, 1.0)
             }
             if here && i == 0 {
                 g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
                 g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
             }
-            let label = if mine { "YOU" } else if here { "READY" } else { "OPEN" }
+            let label = if !here { "OPEN" } else if g.seats[i].oni { "ONI" } else { "RONIN" }
+            if mine { g.pen.mid("YOU", x + 184.0, y + 54.0, 1.25, GOLD, 1.0) }
             g.pen.mid(label, x + (if here { 184.0 } else { 144.0 }), y + 80.0, 1.5, if mine { GOLD } else if here { INK } else { DIM }, 1.0)
         }
     }

@@ -5,14 +5,17 @@ export function bits(game, base, value) {
   }
 }
 
-export function seats(game, players, id) {
-  for (const player of players) bits(game, 229 + player, 1);
+export function seats(game, players, id, picks = players) {
+  for (const [index, player] of players.entries()) {
+    bits(game, 229 + player, 1);
+    bits(game, 352 + 8 * player, picks[index]);
+  }
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false) {
+export function begin(game, seed, players, id, server = false, picks) {
   bits(game, 251, server || id ? 3 : 1);
-  seats(game, players, id);
+  seats(game, players, id, picks);
   bits(game, 160, seed);
   game.frame(0);
 }

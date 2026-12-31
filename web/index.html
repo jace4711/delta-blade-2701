@@ -31,7 +31,7 @@
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
-  #controls, .hint { color: #b9c3e5; font-size: .9em; }
+  .hint { color: #b9c3e5; font-size: .9em; }
   @media (max-height: 550px), (max-width: 580px) {
     dialog { font-size: 13px; }
     dialog p, #notice, label { margin: 2px 0; }
@@ -68,6 +68,11 @@
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
   <p id="notice" role="status" autofocus tabindex="-1"></p>
+  <div class="row" id="picks" hidden>
+    <button type="button" value="fighter">W/S · Fighter</button>
+    <button type="button" value="previous" aria-label="Previous color">A · ←</button>
+    <button type="button" value="next" aria-label="Next color">D · Color →</button>
+  </div>
   <section id="direct" hidden>
     <p class="hint">Cloudflare STUN helps find your address. Share codes only with trusted players. Peers can see your IP.</p>
     <div class="row" hidden id="outgoing">
@@ -85,8 +90,7 @@
   </div>
   <div class="row">
     <button type="button" class="back">Leave lobby</button>
-    <button id="proceed" class="primary" type="button" disabled>Choose fighters</button>
+    <button id="proceed" class="primary" type="button" disabled>Confirm fighters</button>
   </div>
-  <p id="controls"></p>
 </dialog>
 <script type="module" src="./{{VERSION}}/main.js"></script>

@@ -221,6 +221,13 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         }
     } else if !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
+        if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
+            for i in 0..delta_blade_2701.sim.PLAYERS {
+                let pick = packet(stage.input, 352 + 8 * i.to_u16(), 4).to_u8()
+                g.seats[i].look = pick % LOOKS
+                g.seats[i].oni = pick >= LOOKS
+            }
+        }
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
             g.demo.watch(0.0)

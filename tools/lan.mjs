@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { acceptInput, match, run, seats } from "../web/match.js";
+import { acceptInput, lineup, lobbyPick, match, run, seats } from "../web/match.js";
 import { quickTunnel } from "./cloudflare.mjs";
 import { serve } from "./serve.mjs";
 
@@ -49,7 +49,7 @@ export async function room(host, guest, invites, address, port) {
     }
     sockets.handleUpgrade(req, socket, head, ws => {
       if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
-      const seat = { ws, id, privateLink: role === "host", seq: 0, held: 0, alive: true };
+      const seat = { ws, id, pick: id, privateLink: role === "host", seq: 0, held: 0, alive: true };
       peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
       ws.on("error", () => ws.terminate());
@@ -72,10 +72,13 @@ export async function room(host, guest, invites, address, port) {
       });
       ws.on("message", (data, binary) => {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
-        if (seat.id === 0 && !step && data.toString() === "start") {
+        const command = data.toString();
+        if (lobbyPick(seat, command, step)) return step ? undefined : lobby();
+        if (seat.id === 0 && !step && command === "start") {
           if (peers.size < 2) return lobby();
           const seed = randomInt(1, 2 ** 32);
-          try { step = match(module, seed, seats.filter(i => peers.has(i))); } catch (error) {
+          const { players, picks } = lineup(peers);
+          try { step = match(module, seed, players, picks); } catch (error) {
             console.error(error);
             return ws.close(1011);
           }
@@ -95,8 +98,11 @@ export async function room(host, guest, invites, address, port) {
   });
 
   function lobby() {
-    const players = seats.filter(i => peers.has(i));
-    for (const [id, seat] of peers) seat.ws.send(JSON.stringify({ id, players }));
+    const roster = lineup(peers);
+    for (const [id, seat] of peers) {
+      if (seat.ws.bufferedAmount > 65536) seat.ws.terminate();
+      else seat.ws.send(JSON.stringify({ id, ...roster }));
+    }
   }
 
   function broadcast(message) {

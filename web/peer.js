@@ -1,4 +1,4 @@
-import { acceptInput, match, run, seats } from "./match.js";
+import { acceptInput, lineup, lobbyPick, match, run, seats } from "./match.js";
 
 export function directRoom(role, enableCopy) {
   const host = role === "host";
@@ -31,7 +31,8 @@ export function directRoom(role, enableCopy) {
       panel.hidden = true;
       try {
         const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
-        step = match(module, seed, seats.filter(i => peers.has(i)));
+        const { players, picks } = lineup(peers);
+        step = match(module, seed, players, picks);
         broadcast({ seed });
       } catch {
         fail();
@@ -62,12 +63,13 @@ export function directRoom(role, enableCopy) {
   }
 
   function roster() {
-    const players = seats.filter(i => peers.has(i));
-    for (const seat of peers.values()) send(seat, JSON.stringify({ id: seat.id, players }));
+    const choices = lineup(peers);
+    for (const seat of peers.values()) send(seat, JSON.stringify({ id: seat.id, ...choices }));
     panel.hidden = peers.size === seats.length;
   }
 
   function receive(seat, data) {
+    if (lobbyPick(seat, data, step)) return step ? undefined : roster();
     if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       if (!step && seat !== local) return seat.channel.close();
       return fail("Invalid player input.");

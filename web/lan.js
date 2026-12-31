@@ -26,7 +26,23 @@ export function connect(token, canvas, word, game, direct) {
   const invite = document.querySelector("#invite");
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
-  let id, players, starting, host;
+  const choices = document.querySelector("#picks");
+  let id, players, picks, starting, host;
+  function choose(command) {
+    if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
+  }
+  for (const button of choices.querySelectorAll("button")) button.onclick = () => choose(button.value);
+  const keys = new Map([
+    ["KeyW", "fighter"], ["KeyS", "fighter"], ["ArrowUp", "fighter"], ["ArrowDown", "fighter"],
+    ["KeyA", "previous"], ["ArrowLeft", "previous"], ["KeyD", "next"], ["ArrowRight", "next"],
+  ]);
+  lobby.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input, select")) return;
+    const command = keys.get(event.code);
+    if (!command) return;
+    event.preventDefault();
+    if (!event.repeat) choose(command);
+  });
   notice.textContent = "Joining lobby…";
   proceed.hidden = true;
   lobby.onclose = () => {
@@ -60,23 +76,28 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function roster(message) {
-    clearTimeout(starting);
-    ({ id, players } = message);
+    ({ id, players, picks } = message);
     host = id === 0;
     proceed.hidden = !host;
-    document.querySelector("#controls").textContent = host
-      ? "WASD to move · F to attack · G to throw"
-      : "WASD + F/G · Arrows + K/L · Gamepad X to attack, B to throw";
+    choices.hidden = false;
     bits(game, 249, 1);
-    seats(game, players, id);
+    seats(game, players, id, picks);
     game.frame(0);
-    grid.textContent = names.map((name, i) =>
-      `P${i + 1} ${name}: ${i === id ? "You" : players.includes(i) ? "Connected" : "Open"}${i === 0 ? " (Host)" : ""}`
-    ).join(". ");
+    const roster = new Map(players.map((player, index) => [player, picks[index]]));
+    grid.textContent = names.map((_, i) => {
+      if (!roster.has(i)) return `P${i + 1} Open`;
+      const pick = roster.get(i);
+      const role = i === id ? "You" : "Connected";
+      const fighter = pick >= names.length ? "Oni" : "Ronin";
+      return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}`;
+    }).join(". ");
+    if (starting && players.length >= 2) return;
+    clearTimeout(starting);
+    starting = undefined;
     proceed.disabled = players.length < 2;
     const hint = host
-      ? direct ? "Exchange one code pair per friend." : proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
-      : "Waiting for fighter selection.";
+      ? direct && players.length < 8 ? "Exchange one code pair per friend." : proceed.disabled ? "Pick your fighter while you wait." : "Confirm when everyone is here."
+      : "Pick your fighter while the host waits for players.";
     notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
 
@@ -84,7 +105,7 @@ export function connect(token, canvas, word, game, direct) {
     if (!host) return;
     if (socket.readyState !== WebSocket.OPEN) return stop();
     proceed.disabled = true;
-    notice.textContent = "Opening fighter selection…";
+    notice.textContent = "Opening confirmation…";
     starting = setTimeout(stop, 10000);
     socket.send("start");
   };
@@ -143,14 +164,18 @@ export function connect(token, canvas, word, game, direct) {
       const message = JSON.parse(data);
       if (direct === "join" && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
-      if (message.players) return roster(message);
+      if (message.players) {
+        if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
+            !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
+        return roster(message);
+      }
       if (message.seed) {
         clearTimeout(starting);
         running = true;
         game.pause(true);
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, players, id);
+        begin(game, message.seed, players, id, false, picks);
         watchPads(game.tell);
         game.frame(0);
         sample();
@@ -198,6 +223,7 @@ export function connect(token, canvas, word, game, direct) {
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
+    choices.hidden = true;
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
     notice.textContent = event?.reason || (direct ? "Disconnected. Exchange fresh codes to reconnect." : "Disconnected. Rejoin using the same link.");

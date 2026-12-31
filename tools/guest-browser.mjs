@@ -119,3 +119,24 @@ test("opening an invite in an existing game tab joins the lobby without clearing
   assert.equal(await page.run('localStorage.getItem("saved")'), "keep");
   assert.equal((await fetch(url)).headers.get("cache-control"), "no-store");
 });
+
+test("a solo host can pick a fighter before inviting anyone", async t => {
+  const guest = crypto.randomUUID();
+  const invites = [];
+  const server = await room(crypto.randomUUID(), guest, invites, "127.0.0.1", 0);
+  t.after(() => server.close());
+  const page = await open("chrome", { width: 1024, height: 600 });
+  t.after(() => page.close());
+  invites.push(`http://127.0.0.1:${server.address().port}/#guest=${guest}`);
+  await page.goto(invites[0]);
+  const roster = 'document.querySelector("#players").textContent';
+  await t.waitFor(async () => assert.match(await page.run(roster), /Blue: You \(Host\), Ronin/));
+  for (const code of ["KeyW", "KeyA"]) {
+    await page.key(code, true);
+    await page.key(code, false);
+  }
+  await t.waitFor(async () => assert.match(await page.run(roster), /Violet: You \(Host\), Oni/));
+  assert.equal(await page.run('document.querySelector("#proceed").disabled'), true);
+  mkdirSync("build/pictures", { recursive: true });
+  await page.shot("build/pictures/solo-lobby.png");
+});
