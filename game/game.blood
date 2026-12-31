@@ -1,14 +1,14 @@
 /// The game around the matches: which screen is shown, and what the buttons do there.
 namespace delta_blade_2701.game
 
-@derive(Copy, Eq)
+@derive(Copy, Eq, std.Json)
 pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help }
 
 /// Who plays in a slot.
-@derive(Copy, Eq)
+@derive(Copy, Eq, std.Json)
 pub enum Who { Nobody, Human, Bot }
 
-@derive(Copy)
+@derive(Copy, std.Json)
 pub struct Seat {
     pub who: Who = .Nobody
     pub device: u8 = 0
@@ -76,6 +76,73 @@ pub fn Game.new() -> Game {
         demo: demo_play(5, 0)
         luck: playlet.Rng.new(5)
     }
+}
+
+@derive(std.Json)
+struct Page {
+    screen: Screen
+    line: u64
+    paused: bool
+    seats: Vec<Seat>
+    seat: u64
+    arena: u8
+    spare: bool
+    guessed: bool
+    state: Vec<u8>
+}
+
+fn Game.page(g: Game) -> str {
+    let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Help)
+    let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
+    std.json.encode(Page {
+        screen: g.screen, line: g.line, paused, seats: std.slice.to_vec(g.seats), seat: g.seat, arena: g.arena, spare: g.spare, guessed: g.guessed
+        state: if !live { [] } else if g.play.replay.on { g.play.replay.live.to_bytes() } else { g.play.now.to_bytes() }
+    })
+}
+
+fn Game.restore_page(mut g: Game, text: str) {
+    let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
+    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 10 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
+    let lines = match p.screen {
+        .Title | .Result => 4u64, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
+    }
+    if p.line >= lines { return }
+    let live = p.paused || p.screen == .Fight || p.screen == .Paused || p.screen == .Result
+    if (live || p.screen == .Arenas) && p.seats.filter({ s => s.who != .Nobody }).len() < 2 { return }
+    let saved: Option<delta_blade_2701.sim.State> = if live {
+        .Some(delta_blade_2701.sim.from_bytes(p.state) catch { delta_blade_2701.sim.BadBytes => return })
+    } else { .None }
+    let _ = std.slice.copy_from(mut g.seats, p.seats)
+    if saved is .Some(state) {
+        g.arena = state.arena
+        g.begin()
+        g.play.now = state
+        g.play.was = state
+        g.play.replay = Replay.new(state)
+    }
+    g.seat = p.seat
+    g.arena = p.arena
+    g.spare = p.spare
+    g.guessed = p.guessed
+    g.screen = p.screen
+    g.line = p.line
+    g.back_to = if p.paused { .Paused } else { .Title }
+}
+
+test "refresh restores a paused match through controls" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    g.begin()
+    g.go(.Paused)
+    g.open(.Keys)
+    g.line = 3
+    let next = Game.new()
+    next.restore_page("bad")
+    assert next.screen == .Title
+    next.restore_page(g.page())
+    assert next.screen == .Keys && next.line == 3 && next.back_to == .Paused
+    assert next.live && next.play.now.checksum() == g.play.now.checksum()
 }
 
 fn demo_play(seed: u64, arena: u8) -> Play {
@@ -669,10 +736,21 @@ impl playlet.App for Game {
             app.music = -1
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
         }
+        if !app.lucky && !server {
+            let page = stage.saved.get("page") ?? ""
+            if !page.is_empty() {
+                app.restore_page(page)
+                if app.screen == .Multiplayer { stage.saves.push(("multiplayer", "open")) }
+            }
+        }
         if !app.lucky {
             app.lucky = true
             app.luck = playlet.Rng.new(stage.chance)
             app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8())
+        }
+        if stage.input.pad.just_pressed(247) && !app.online() {
+            stage.saves.push(("page", app.page()))
+            return
         }
         let elapsed = stage.dt.min(0.1)
         let dt = elapsed.to_f32()

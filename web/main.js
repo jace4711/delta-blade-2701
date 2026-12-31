@@ -88,6 +88,15 @@ try {
   }
   watchTouch(canvas, (...words) => game?.tell(...words));
   if (!room) watchPads((...words) => game?.tell(...words));
+  const pageKey = "delta-blade-2701.page." + location.pathname;
+  if (!room && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    try {
+      canvas.page = sessionStorage.getItem(pageKey);
+      sessionStorage.removeItem(pageKey);
+    } catch (error) {
+      console.warn("Could not read the previous screen", error);
+    }
+  }
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
@@ -96,6 +105,15 @@ try {
     connect(direct ? null : room[2], canvas, word, game, direct);
   } else {
     multiplayer(game);
+    addEventListener("pagehide", () => {
+      game.tell(8, 247, 9, 247);
+      game.frame(0);
+      try {
+        if (canvas.page) sessionStorage.setItem(pageKey, canvas.page);
+      } catch (error) {
+        console.warn("Could not save the current screen", error);
+      }
+    });
     word.remove();
   }
 } catch (error) {
