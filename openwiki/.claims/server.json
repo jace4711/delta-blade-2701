@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0d4265d96f5de5e1ea8f958ed9d1976eb3d1ce36dd6590acc1e6f4b8cb0b30e6",
+  "pageVersion": "sha256:d08d52319865878fdb4db71e66b716b582b853aaad17c1c405ce842c4c213d01",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -44,7 +44,7 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:a1da6b39b264512a9bf859761233bb56e197593f1dbb6521ccf6c2b53930d762"
+          "version": "repo-file-v1:sha256:afe322ca070e99529fe38e7b2e87cea6904504d779d049861fb7814ed9cdcb06"
         },
         {
           "resource": "repo://sim/state.blood",
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:1c59031eefa2b5693fb0246bccbba69e159568eeb3a5b542e51ce9d7bd02d1a6"
+          "version": "repo-file-v1:sha256:1a95ee43723fec26a33c81a1aea31b2be97f72581d349a3312a219e0e835f2e0"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -135,6 +135,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T07:09:44.578Z"
+    "at": "2026-12-31T07:23:13.153Z"
   }
 }

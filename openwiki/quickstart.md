@@ -43,10 +43,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:09:44.578Z" }
+generated: { by: "codex", at: "2026-12-31T07:23:13.153Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:09:44.578Z
+    at: 2026-12-31T07:23:13.153Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -85,4 +85,4 @@ Agents run focused checks only. For mouse navigation, run `node tools/test.mjs -
 
 For a full manual verification, run `npm test` for LAN and Blood tests. For simulation changes, `npm run matches` checks headless bot matches for stalls and replay differences. For browser changes, rebuild before running `npm run test:browser` and inspect the screenshots in `build/pictures/`.
 
-To reproduce the guest-link check from CI, run `node tools/guest-browser.mjs` after building. It checks that a guest can join a host in Chrome using only the link.
+To reproduce the guest-link check from pull requests, run `node tools/guest-browser.mjs` after building. It checks that a guest can join a host in Chrome using only the link.
