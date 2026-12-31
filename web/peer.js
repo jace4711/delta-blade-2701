@@ -178,7 +178,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       return fail("Invalid player input.");
     }
-    if (seat.seq === 1) cancel = run(step, peers, broadcast, fail);
+    if (seat.seq === 1) cancel = run(step, peers, broadcast, fail, quick);
   }
 
   function admit(channel) {

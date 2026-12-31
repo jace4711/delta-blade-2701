@@ -4,7 +4,7 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { match } from "../web/match.js";
+import { match, run } from "../web/match.js";
 
 async function pair(t, first = "blue") {
   const server = await room("blue", "orange", ["http://game.test/#guest=orange"], "127.0.0.1", 0);
@@ -228,6 +228,16 @@ test("one link fills seven independent guest seats and rejects overflow and late
   const closed = once(clients[1], "close");
   blue.close();
   assert.equal((await closed)[1].toString(), "Host left");
+});
+
+test("Quick Play releases a dropped guest's controls without activating a CPU", async t => {
+  const peers = new Map([[0, { held: 0 }], [1, { held: 2 }]]);
+  const inputs = [];
+  const cancel = run(masks => inputs.push(masks[1]), peers, () => {}, assert.fail, true);
+  t.after(cancel);
+  peers.delete(1);
+  await t.waitFor(() => assert.ok(inputs.length >= 3));
+  assert.deepEqual(inputs.slice(0, 3), [2, 0, 0]);
 });
 
 test("a CPU takes over a departing guest mid-fight and can win", async () => {

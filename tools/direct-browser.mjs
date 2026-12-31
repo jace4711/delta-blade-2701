@@ -145,6 +145,26 @@ test("Quick Play fills guest seats with CPUs and reserves one for the next match
   }
 });
 
+test("Quick Play keeps the arena open after a guest drops and fills the vacancy next match", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await guest.run(lock);
+  await host.run(lock);
+  await wait(guest, arena);
+  await host.run('document.querySelector("canvas").traffic = { down: 0, up: 0, received: 0, sent: 0 }');
+  await guest.send("Page.navigate", { url: "about:blank" });
+  await wait(host, 'document.querySelector("canvas").traffic?.received >= 30');
+  await host.key("Escape", true);
+  await host.key("Escape", false);
+  await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU")');
+  await host.shot("build/drop.png");
+  await host.run(lock);
+  await wait(host, arena);
+});
+
 test("a direct invite link joins without typing a code", async t => {
   const { host, guest, code, wait } = await lobby(t);
   const link = await host.run('document.querySelector("#invite input").value');
