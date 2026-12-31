@@ -540,7 +540,7 @@ fn Play.words(m: Play, mut p: Pen) {
             p.mid(if n.respawn { "FIRST TO ${n.target()} KILLS" } else { "ROUND ${n.round}" }, WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
             if std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { i => m.match_point(i) }) {
                 p.mid("MATCH POINT", WIDE / 2.0, 78.0, 4.0, 0xffe27a, 1.0)
-                p.mid("WIN THIS ROUND TO WIN THE MATCH", WIDE / 2.0, 146.0, 1.5, 0xffffff, 1.0)
+                p.mid("${n.target()} POINTS AND THIS ROUND WINS THE MATCH", WIDE / 2.0, 146.0, 1.5, 0xffffff, 1.0)
             }
             if m.count > 0 { p.mid("${m.count}", WIDE / 2.0, 252.0 - (1.0 - k) * 20.0, 7.0 + (1.0 - k) * 3.0, 0xffe27a, 0.4 + 0.6 * k) }
             for i in 0..delta_blade_2701.sim.PLAYERS {
