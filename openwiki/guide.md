@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:01:45.558Z
+    at: 2026-12-31T06:02:58.089Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -48,12 +48,12 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:01:45.558Z" }
+generated: { by: "codex", at: "2026-12-31T06:02:58.089Z" }
 ---
 
 # Delta Blade 2701
 
-A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. Two slashes or six shuriken destroy a robot, the last one standing wins
+A sword fight for two to eight robots. Two slashes or six shuriken destroy a robot, the last one standing wins
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 
