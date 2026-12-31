@@ -68,9 +68,6 @@ sources:
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
 generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T22:05:02.562Z
 ---
 
 # Delta Blade 2701
@@ -170,11 +167,13 @@ Co-op is on one computer for now, not online.
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
+Slot 1 is reserved for a human. Click **Disable** to sit out, then click the card to play again with the same fighter. You can also select the disabled card and press Up or Down. Bots can use slots 2–8.
+
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
-Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Ghost or twice for Impossible. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
+Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat in slots 2–8, press Up once for Ghost or twice for Impossible. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
 
 During a match, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. CPU-only fights keep their trained behavior.
 
