@@ -122,9 +122,9 @@ pub fn Robot.blade(r: Robot) -> Rect {
     Rect { x, y: r.y - tune.SLASH_ABOVE * UNIT, w: long, h: (tune.ROBOT_H + tune.SLASH_ABOVE) * UNIT }
 }
 
-/// The blade of a plunge, around and below the feet.
+/// The blade of a plunge, around and below the feet. It is as wide as the robot.
 pub fn Robot.spike(r: Robot) -> Rect {
-    Rect { x: r.x + 2 * UNIT, y: r.y + (tune.ROBOT_H - 8) * UNIT, w: (tune.ROBOT_W - 4) * UNIT, h: (tune.PLUNGE_REACH + 8) * UNIT }
+    Rect { x: r.x, y: r.y + (tune.ROBOT_H - 8) * UNIT, w: tune.ROBOT_W * UNIT, h: (tune.PLUNGE_REACH + 8) * UNIT }
 }
 
 /// The slash can destroy robots in this tick.

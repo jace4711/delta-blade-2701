@@ -462,6 +462,18 @@ test "a plunge kills what is below, and then recovers quickly" {
     assert ticks == tune.PLUNGE_HIT
 }
 
+test "a plunge is as wide as the robot" {
+    // Beside each other: the edge of the robot is enough, and past it is a miss.
+    for (off, dies) in [(13i32, true), (15i32, false)] {
+        let s = fight(2)
+        put(mut s, 0, 400 - off, FLOOR - 40, 1)
+        put(mut s, 1, 400, FLOOR, 1)
+        s.robots[0].grounded = false
+        let _ = play(mut s, first(DOWN | ATTACK), 40)
+        assert s.robots[1].alive != dies
+    }
+}
+
 test "on the ground, down and attack is a slash" {
     let s = fight(2)
     let events = play(mut s, first(DOWN | ATTACK), 1)
