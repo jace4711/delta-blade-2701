@@ -72,10 +72,17 @@ run, link relevant issues, and include a screenshot for visible changes.
 
 ## Maintaining OpenWiki
 
+Keep all project documentation and its supporting assets in `openwiki/`.
+Update an existing wiki page when it covers the topic. Otherwise, add a page
+through the OpenWiki skill. Keep the root `README.md` limited to the project
+title and wiki links. Do not create a separate `docs/` tree or standalone
+guides elsewhere. Keep agent instructions and skills in their required locations.
+
 This repository uses the contributor's current agent for wiki updates. The
 schedule mentioned in the generated block below does not apply here.
-When a change affects documented behavior, use the [OpenWiki skill](.agents/skills/openwiki/SKILL.md)
-in update mode after committing the source changes. Review and commit any
+Use the [OpenWiki skill](.agents/skills/openwiki/SKILL.md) in update mode for
+documentation requests and whenever a change affects documented behavior.
+Commit any source changes before running the update. Review and commit any
 wiki changes on the same branch. If OpenWiki MCP is unavailable, report the
 pending refresh. Do not configure provider keys or run initialization again.
 
