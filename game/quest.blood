@@ -87,7 +87,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         if d.points() < 0 { d.skills = [0; 5] }
     } else {
         // Whoever finished levels before there were points gets them now.
-        d.earned = std.slice.to_vec(d.best).filter({ t => t > 0 }).len().to_i32() * 4
+        d.earned = 4 * std.slice.to_vec(d.best).count({ t => t > 0 }).to_i32()
     }
     if n.len() > at + 6 {
         for i in 0..many { d.got[i] = std.num.clamp(n[at + 6 + i], 0, LEVEL_POINTS) }
@@ -239,12 +239,10 @@ fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
         for i in 0..2u64 { held[i] = g.settings.press(input, g.heroes[i]) }
         return held
     }
-    for d in 0..DEVICES {
-        let now = g.settings.press(input, d)
-        held[0] = held[0] | now
-    }
+    let buttons = std.slice.to_vec([0u8, 1, 2, 3, 4, 5]).map({ d => g.settings.press(input, d) })
+    held[0] = buttons.fold(0u8) { mask, now => mask | now }
     // Two devices at once must not look like the drop button.
-    if held[0] & delta_blade_2701.sim.DROP == delta_blade_2701.sim.DROP && !std.slice.any([0u8, 1, 2, 3, 4, 5], { d => g.settings.press(input, d) & delta_blade_2701.sim.DROP == delta_blade_2701.sim.DROP }) { held[0] = held[0] & ~delta_blade_2701.sim.DROP }
+    if held[0] & delta_blade_2701.sim.DROP == delta_blade_2701.sim.DROP && !buttons.any({ now => now & delta_blade_2701.sim.DROP == delta_blade_2701.sim.DROP }) { held[0] = held[0] & ~delta_blade_2701.sim.DROP }
     held
 }
 

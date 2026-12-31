@@ -352,7 +352,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (returning) {
       const { generation, pick } = channel.metadata;
       if (previousGeneration === undefined || generation !== previousGeneration ||
-          !Number.isInteger(pick) || pick < 0 || pick >= 40) return channel.close();
+          !Number.isInteger(pick) || pick < 0 || pick >= 56) return channel.close();
     } else if (channel.metadata !== version) {
       progress.textContent = mismatch;
       channel.send("mismatch");
