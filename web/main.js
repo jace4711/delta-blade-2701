@@ -38,7 +38,7 @@ canvas.stats = enabled => {
         rate.textContent = `Ping: ${frames ? canvas.ping ?? "—" : "—"} ms     ${fps} FPS`;
         traffic.hidden = false;
         const column = (bytes, messages) =>
-          `${(bytes / ms).toFixed(2)} KB/s\n${Math.round(messages * 1000 / ms)} msgs/s\n— Packet Loss`;
+          `${(bytes / ms).toFixed(2)} KB/s\n${Math.round(messages * 1000 / ms)} msgs/s`;
         traffic.children[0].textContent = column(net.down, net.received);
         traffic.children[1].textContent = column(net.up, net.sent);
         net.down = net.up = net.received = net.sent = 0;
