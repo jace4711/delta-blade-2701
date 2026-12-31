@@ -471,6 +471,24 @@ test "a deflected sword falls down harmlessly and can be picked up" {
     assert s.robots[0].alive && s.robots[1].alive && count(events, .SwordStuck) + count(events, .Pickup) >= 1
 }
 
+test "two thrown swords that meet knock each other out of the air" {
+    // Whatever the distance is, they never slip through each other.
+    for apart in 60..=90i32 {
+        let s = fight(2)
+        put(mut s, 1, 230 + apart, FLOOR, -1)
+        let events = play(mut s, [THROW, THROW, 0, 0, 0, 0, 0, 0], 1)
+        for _ in 0..30 {
+            for e in play(mut s, NOTHING, 1) { events.push(e) }
+            if count(events, .Clash) > 0 { break }
+        }
+        assert count(events, .Throw) == 2 && count(events, .Clash) == 1
+        assert s.swords[0].mode == .Loose && s.swords[1].mode == .Loose && s.swords[0].vx < 0 && s.swords[1].vx > 0
+        let after = play(mut s, NOTHING, 90)
+        assert s.robots[0].health == tune.HEALTH && s.robots[1].health == tune.HEALTH
+        assert count(after, .SwordStuck) + count(after, .Pickup) >= 1
+    }
+}
+
 test "a slash does not stop what comes from behind" {
     let s = fight(2)
     s.robots[0].act = .Slash

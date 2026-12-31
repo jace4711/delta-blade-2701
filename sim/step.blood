@@ -108,6 +108,7 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     for i in 0..PLAYERS { s.release(i, mut out) }
     for i in 0..PLAYERS { s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out) }
     for i in 0..STARS { s.stars[i].fly(s.arena, s.clock, mut out) }
+    s.cross(mut out)
     s.clash(mut out)
     s.deflect(mut out)
     if live { s.hits(mut out) }
@@ -491,6 +492,27 @@ fn State.clash(mut s: State, mut out: Vec<Event>) {
         s.robots[i].vy = -speed(tune.CLASH_LIFT)
         s.robots[i].rising = false
         s.robots[i].jet = false
+    }
+}
+
+/// Two thrown swords that meet knock each other out of the air. Both bounce back and fall down.
+fn State.cross(mut s: State, mut out: Vec<Event>) {
+    let met: [bool; 8] = [false; 8]
+    for i in 0..PLAYERS {
+        for k in i + 1..PLAYERS {
+            let (a, b) = (s.swords[i], s.swords[k])
+            if a.mode != .Flying || b.mode != .Flying || !a.edge().meets(b.edge()) { continue }
+            met[i] = true
+            met[k] = true
+            out.push(Event { what: .Clash, who: a.owner, other: b.owner, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+        }
+    }
+    for i in 0..PLAYERS {
+        if !met[i] { continue }
+        s.swords[i].mode = .Loose
+        s.swords[i].vx = -sign(s.swords[i].vx) * speed(tune.DEFLECT_PUSH)
+        s.swords[i].vy = -speed(tune.DEFLECT_LIFT)
+        s.swords[i].wait = tune.PICKUP_WAIT
     }
 }
 
