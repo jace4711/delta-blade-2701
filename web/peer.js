@@ -184,7 +184,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         form.requestSubmit();
       } else {
         form.hidden = false;
-        progress.textContent = "Enter the host’s six-digit code.";
+        progress.textContent = "";
         input.focus();
       }
     });
