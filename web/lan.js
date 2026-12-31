@@ -230,9 +230,9 @@ export function connect(token, canvas, word, game, direct) {
       }
       pending.splice(0, Math.max(0, pending.length - outstanding));
       confirm(game, masks, goal);
-      for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
       // Catch up on every server tick, but only draw once per display frame.
       if (draw) {
+        for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
         draw = false;
         requestAnimationFrame(() => { draw = true; });
       } else bits(game, 255, 1);
