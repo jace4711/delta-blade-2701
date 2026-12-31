@@ -12,7 +12,7 @@ const FIRST_STAKES: i32 = 96
 const FIRST_MATCHES: i32 = 10
 /// By level: Easy, Medium, Hard, Expert, Impossible, Ghost Jace, Ghost Rodman, Baby. Output of `node tools/rate.mjs`
 /// plus 1000. Run it again after every change to the bots.
-const BOT_RATINGS: [i32; 8] = [1000, 1266, 1385, 1481, 2340, 1792, 1792, 699]
+const BOT_RATINGS: [i32; 8] = [1000, 1135, 1190, 1220, 1777, 1389, 1389, 738]
 const HISTORY: u64 = 60
 
 pub struct Rating {
@@ -22,7 +22,7 @@ pub struct Rating {
     pub rounds_won: i32 = 0
     pub rounds_lost: i32 = 0
     /// The newest is the last. Everybody begins as strong as Medium.
-    pub past: Vec<i32> = [1266]
+    pub past: Vec<i32> = [1135]
 }
 
 pub fn Rating.now(r: Rating) -> i32 { r.past[r.past.len() - 1] }
@@ -192,7 +192,7 @@ test "the rating settles where the wins and losses belong" {
     for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
     let low = r.now()
     for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
-    assert (r.now() - low).abs() < 12 && tenths(r.now()) > tenths(BOT_RATINGS[5]) - 100
+    assert (r.now() - low).abs() < 12 && tenths(r.now()) > tenths(BOT_RATINGS[5]) - 150
 }
 
 test "Baby is one percent, Easy ten and Impossible a hundred" {

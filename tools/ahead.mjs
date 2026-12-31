@@ -7,7 +7,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { root, wasm } from "./common.mjs";
 
 const file = join(root, "build", "ahead.wasm");
-export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 15\] = \[(.*)\]/)[1].split(",").map(Number);
+export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
 if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(file), {});
   const w = instance.exports;

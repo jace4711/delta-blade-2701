@@ -29,16 +29,19 @@ struct Skill {
     attack_interval: i32 = 1
     /// Ticks that it waits after an attack.
     rest: i32
+    /// How often out of 100 it understands that somebody is too close for it to block a throw in time.
+    wary: u32 = 0
 }
 
-// Late by 0.42, 0.27 and 0.18 seconds. People need about a quarter of a second.
-const BABY_SKILL: Skill = Skill { late: 31, think: 30, parry: 0, strike: 10, toss: 2, rest: 100 }
-const EASY: Skill = Skill { late: 25, think: 16, parry: 12, strike: 35, toss: 6, rest: 45 }
-const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22 }
-const HARD: Skill = Skill { late: 11, think: 4, parry: 80, strike: 85, toss: 14, rest: 10 }
+// People need about a quarter of a second to answer what they see, and the fastest about 0.15 seconds. So nobody here is
+// faster than that by much: late by 0.52, 0.37, 0.27, 0.22, 0.17 and 0.13 seconds.
+const BABY_SKILL: Skill = Skill { late: 31, think: 30, parry: 0, strike: 10, toss: 2, rest: 100, wary: 0 }
+const EASY: Skill = Skill { late: 22, think: 16, parry: 12, strike: 35, toss: 6, rest: 45, wary: 20 }
+const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22, wary: 55 }
+const HARD: Skill = Skill { late: 13, think: 4, parry: 80, strike: 85, toss: 14, rest: 10, wary: 75 }
 
-const EXPERT: Skill = Skill { late: 5, think: 2, parry: 92, strike: 94, toss: 16, rest: 5 }
-const IMPOSSIBLE: Skill = Skill { late: 0, think: 1, parry: 100, strike: 100, toss: 0, rest: 0 }
+const EXPERT: Skill = Skill { late: 10, think: 2, parry: 92, strike: 94, toss: 16, rest: 5, wary: 88 }
+const IMPOSSIBLE: Skill = Skill { late: 8, think: 1, parry: 100, strike: 100, toss: 0, rest: 0, wary: 95 }
 
 pub const LEVELS: u8 = 5
 /// With the ghosts of people, which only developers can choose. They begin as strong as Impossible, and aim for 60% of the rounds.
@@ -53,6 +56,16 @@ fn sharp(level: u8) -> bool { level >= TOP && level != BABY }
 fn level_index(level: u8) -> u64 { if level <= BABY { level.to_u64() } else { 2 } }
 pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST JACE", "GHOST RODMAN", "BABY"][level_index(level)].clone() }
 fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD, EXPERT, IMPOSSIBLE, IMPOSSIBLE, IMPOSSIBLE, BABY_SKILL][level_index(level)] }
+
+/// What it does about somebody who is too close to block: get away, go for them, jump at them, or throw first.
+@derive(Copy, Eq)
+enum Plan { None, Flee, Rush, Leap, Throw }
+
+/// Up to this distance a sword arrives before eyes and fingers can answer it.
+fn too_close(late: u64) -> i32 {
+    let flight = late.to_i32() + delta_blade_2701.sim.tune.SLASH_WINDUP
+    flight * delta_blade_2701.sim.tune.SWORD_SPEED / 60 + delta_blade_2701.sim.tune.SWORD_SIZE
+}
 
 /// So many ticks without a hit are too many.
 const BORED: i32 = 900
@@ -71,6 +84,9 @@ struct Brain {
     rest: i32 = 0
     /// An answer to a weapon that comes: whether it was decided already, and what to do.
     alarm: i32 = 0
+    plan: Plan = .None
+    /// Ticks until it thinks about that again.
+    plan_left: i32 = 0
     /// The last buttons.
     was: u8 = 0
     /// Where it was some time ago, to notice when it does not get on.
@@ -81,7 +97,7 @@ struct Brain {
     wander_go: u8 = 0
     /// What it holds until it looks ahead again, or 255 for its usual way.
     idea: u8 = 255
-    ahead: [i32; 15] = AHEAD
+    ahead: [i32; 16] = AHEAD
 }
 
 const MEMORY: u64 = 32
@@ -93,6 +109,8 @@ pub struct Crew {
     brains: [Brain; 8]
     habits: [[Habits; 8]; 8] = [[Habits {}; 8]; 8]
     past: Vec<delta_blade_2701.sim.State>
+    /// What each bot pressed in those ticks.
+    pressed: [[u8; 8]; 32] = [[0; 8]; 32]
     seen: u64
 }
 
@@ -165,8 +183,9 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
-        if c.brains[i].level == TOP { out[i] = c.brains[i].look_ahead(s, i, out[i]) }
+        if c.brains[i].level == TOP { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i]) }
     }
+    c.pressed[at] = out
     out
 }
 
@@ -271,6 +290,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
         }
     }
 
+    // ---- Is somebody too close to block what they throw? ----
+    if b.plan_left > 0 { b.plan_left -= 1 } else {
+        b.plan = .None
+        if me.armed && them.armed && me.act == .Free && dy.abs() < 34 && dx.abs() < too_close(k.late) {
+            b.plan_left = 14 + delta_blade_2701.sim.roll(mut b.luck, 14).to_i32()
+            if chance(mut b.luck, k.wary) { b.plan = b.decide(k, arena, mx, dx, dy, them.vx) }
+        }
+    }
+
     // ---- Where to go ----
     if b.think > 0 { b.think -= 1 } else {
         b.think = k.think - 1
@@ -286,6 +314,15 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
         } else {
             let (gx, gy) = b.goal(me, old, them.armed && them.slash_wait == 0, fx, fy, mx, my)
             b.go = b.path(arena, clock, me, mx, feet, gx, gy)
+        }
+    }
+    if b.wander <= 0 && b.alarm < 10 {
+        let side = if dx >= 0 { RIGHT } else { LEFT }
+        match b.plan {
+            .Flee => { b.go = LEFT + RIGHT - side }
+            .Rush => { b.go = side }
+            .Leap => { b.go = side | JUMP }
+            .None | .Throw => {}
         }
     }
     let out = b.go
@@ -329,6 +366,20 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     }
     b.was = out
     out
+}
+
+/// Standing still and hoping to block does not work this close, so it leaves or it is first.
+fn Brain.decide(mut b: Brain, k: Skill, arena: u8, mx: i32, dx: i32, dy: i32, their_vx: i32) -> Plan {
+    let behind = if dx >= 0 { mx } else { delta_blade_2701.sim.arena_w(arena) - mx }
+    let coming = dx * their_vx < 0
+    let luck = delta_blade_2701.sim.roll(mut b.luck, 100)
+    // With the wall behind it, or almost in reach of a slash, running away is too late.
+    let flee: u32 = if behind < 60 || dx.abs() < 65 { 0 } else if coming { 45 } else { 20 }
+    if luck < flee { return .Flee }
+    if luck < flee + 15 { return .Leap }
+    // The sharp ones wait for a moment in which the other one cannot block, see [[Brain.attack]].
+    if !sharp(b.level) && dy.abs() < 14 && dx.abs() > 60 && chance(mut b.luck, k.toss * 2) { return .Throw }
+    .Rush
 }
 
 /// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
@@ -433,6 +484,10 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
 fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
     let side = if dx >= 0 { RIGHT } else { LEFT }
     if me.armed {
+        if b.plan == .Throw && dy.abs() < 14 {
+            b.plan = .None
+            return side | THROW
+        }
         if !me.grounded && dy >= 24 && dx.abs() < 13 {
             let floor = ground(arena, clock, mx, my + 12)
             if floor >= my + dy && floor < 1000 { return DOWN | ATTACK }
@@ -447,6 +502,35 @@ fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: de
     }
     if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && (sharp(b.level) || chance(mut b.luck, k.strike / 2)) { return side | ATTACK }
     0
+}
+
+test "every level needs a human time to see a throw" {
+    for level in 0..BABY + 1 { assert skill(level).late >= 8 && skill(level).late < MEMORY }
+    assert skill(1).late == 16 && skill(TOP).late == 8
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    // A ghost is as fast as Impossible, and does not play everything out, which takes long in a test.
+    let c = Crew.new([TOP + 1; 8], 17)
+    let bots = [true, false, false, false, false, false, false, false]
+    let late = skill(TOP).late
+    for _ in 0..late + 2 { let _ = c.press(s, bots) }
+    s.swords[1].mode = .Flying
+    s.robots[1].armed = false
+    let _ = c.press(s, bots)
+    assert c.imagine(s, 0, late).swords[1].mode == .Held
+    for _ in 0..late { let _ = c.press(s, bots) }
+    assert c.imagine(s, 0, late).swords[1].mode != .Held
+}
+
+test "somebody too close to block is not answered by standing still" {
+    let b = Brain { level: TOP }
+    let k = skill(TOP)
+    assert too_close(EASY.late) > too_close(MEDIUM.late) && too_close(MEDIUM.late) > too_close(k.late)
+    for _ in 0..50u64 {
+        assert b.decide(k, 0, 300, 90, 0, -UNIT) != .None
+        // With the wall behind it, it cannot run away.
+        assert b.decide(k, 0, 30, 90, 0, -UNIT) != .Flee
+    }
 }
 
 test "incoming weapons arrive five to nine ticks away" {

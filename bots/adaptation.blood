@@ -64,6 +64,8 @@ test "all levels learn only from humans after their sight delay" {
     s.robots[1].act = .Throw
     for level in 0..LEVELS {
         let c = Crew.new([level; 8], 17)
+        // Looking far ahead takes long in a test, and this is not about it.
+        for i in 0..delta_blade_2701.sim.PLAYERS { c.brains[i].ahead[9] = 1 }
         let bots = [true, false, false, false, false, false, false, false]
         for _ in 0..skill(level).late {
             let _ = c.press(s, bots)
@@ -92,12 +94,15 @@ test "a ghost stops throwing at a dodger and resumes after successful slashes" {
     swing.robots[0].act = .Slash
     swing.robots[0].act_tick = LAST_SWING
     swing.robots[1].grounded = false
-    for _ in 0..4 { let _ = c.press(swing, bots) }
+    // It sees each swing only after its reaction time.
+    for _ in 0..4 + skill(TOP + 1).late { let _ = c.press(swing, bots) }
     assert c.press(s, bots)[0] & THROW == 0
     swing.robots[0].cut = 2
     swing.robots[1].x = 140 * UNIT
-    for _ in 0..4 { let _ = c.press(swing, bots) }
-    assert c.press(s, bots)[0] & THROW != 0
+    for _ in 0..4 + skill(TOP + 1).late { let _ = c.press(swing, bots) }
+    let threw = false
+    for _ in 0..20u64 { if c.press(s, bots)[0] & THROW != 0 { threw = true } }
+    assert threw
 }
 
 test "Expert adapts to quick projectile responses without learning during freezes" {

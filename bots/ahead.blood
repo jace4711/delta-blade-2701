@@ -16,8 +16,9 @@ const IDEAS: [(u8, u8); 15] = [
 /// First what things are worth, as [[value]] counts them: an opponent's health, its own, a destroyed opponent, a sword,
 /// a tick of waiting, being close, a pit below, being above, a dive that is not over. Then the ticks that it looks
 /// ahead, those that it keeps to an idea in there, those between two decisions, the bonus of its usual way, and how
-/// much more the worse guess counts, in percent. Last, the ticks that somebody needs to react.
-const AHEAD: [i32; 15] = [100, 110, 500, 60, 2, 6, 80, 12, 50, 36, 14, 3, 20, 0, 0]
+/// much more the worse guess counts, in percent. Then the ticks that somebody needs to react, and how much a throw
+/// counts that could come right now, in percent.
+const AHEAD: [i32; 16] = [100, 110, 500, 60, 2, 6, 80, 12, 50, 36, 14, 3, 20, 0, 0, 100]
 
 fn turned(buttons: u8, right: bool) -> u8 {
     if right { return buttons }
@@ -46,7 +47,7 @@ fn drift(r: delta_blade_2701.sim.Robot) -> u8 {
 }
 
 /// How good a state is for `who`. Only what differs between the ideas matters.
-fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 15]) -> i32 {
+fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 16]) -> i32 {
     let me = s.robots[who]
     let sum: i32 = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
@@ -77,8 +78,8 @@ fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 
 
 /// Another way to look ahead for one bot, two bytes for each number, to compare them.
 pub fn Crew.ahead(mut c: Crew, who: u64, bytes: [u8]) {
-    if bytes.len() < 30 { return }
-    for i in 0..15u64 { c.brains[who].ahead[i] = bytes[i * 2].to_i32() + bytes[i * 2 + 1].to_i32() * 256 }
+    if bytes.len() < 32 { return }
+    for i in 0..16u64 { c.brains[who].ahead[i] = bytes[i * 2].to_i32() + bytes[i * 2 + 1].to_i32() * 256 }
 }
 
 /// The closest opponent, or itself if there is none.
@@ -97,6 +98,46 @@ fn closest(s: delta_blade_2701.sim.State, who: u64) -> u64 {
     foe
 }
 
+/// What a bot believes is going on now. It saw the others `late` ticks ago and guesses that they went on in the same way.
+/// Only itself it feels at once.
+fn Crew.imagine(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> delta_blade_2701.sim.State {
+    if late == 0 { return s }
+    let t = c.past[(c.seen - 1 - late) % MEMORY]
+    let moves: [u8; 8] = [0; 8]
+    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = drift(t.robots[i]) }
+    for n in 0..late {
+        moves[who] = c.pressed[(c.seen - 1 - late + n) % MEMORY][who]
+        t = delta_blade_2701.sim.step(t, moves).state
+    }
+    t.tick = s.tick
+    t.clock = s.clock
+    t.phase = s.phase
+    t.left = s.left
+    t.freeze = s.freeze
+    t.robots[who] = s.robots[who]
+    // The sword in its own hand is where it feels it, whatever it expected.
+    let me = who.to_i32()
+    for k in 0..delta_blade_2701.sim.PLAYERS {
+        let (real, thought) = (s.swords[k], t.swords[k])
+        if !(real.mode == .Held && real.owner == me) && !(thought.mode == .Held && thought.owner == me) { continue }
+        if thought.mode == .Held && thought.owner != me { t.robots[thought.owner.to_u64()].armed = false }
+        if real.mode == .Held && real.owner != me { t.robots[real.owner.to_u64()].armed = true }
+        t.swords[k] = real
+    }
+    t
+}
+
+/// The button side from which a sword comes that a slash would meet if it began now, or 0.
+fn meets_soon(s: delta_blade_2701.sim.State, who: u64) -> u8 {
+    let (mx, my) = s.robots[who].middle()
+    for w in s.swords {
+        if w.mode != .Flying || w.owner == who.to_i32() || s.allied(w.owner, who.to_i32()) { continue }
+        let (dx, dy) = ((w.x - mx) / UNIT, (w.y - my) / UNIT)
+        if dx * w.vx < 0 && dx.abs() < 70 && dy.abs() < 24 { return if dx > 0 { RIGHT } else { LEFT } }
+    }
+    0
+}
+
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
 fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8) -> u8 {
     let w = b.ahead
@@ -110,6 +151,11 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     let right = s.robots[foe].x >= s.robots[who].x
     let moves: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = drift(s.robots[i]) }
+    // Somebody with a sword on the same height could throw it right now. From far away it can still answer that, and
+    // from close up only leaving, jumping or being first helps.
+    let (me, them) = (s.robots[who], s.robots[foe])
+    let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
+    let react = skill(b.level).late.to_i32()
     let best: i32 = -99999999
     let first = usual
     b.idea = 255
@@ -119,8 +165,8 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
         // An attack goes where it looks, so it has to turn to the opponent first.
         let start = if own { usual } else if press != 0 && hold & DOWN == 0 { (hold & ~(LEFT | RIGHT)) | press | turned(RIGHT, right) } else { hold | press }
         let sum: i32 = if own { w[12] } else { 0 }
-        let results: [i32; 2] = [0; 2]
-        for guess in 0..2u64 {
+        let results: [i32; 3] = [0; 3]
+        for guess in 0..(if threat { 3u64 } else { 2u64 }) {
             let t = s
             let left = w[9]
             while left > 0 && t.phase == .Fight {
@@ -128,14 +174,19 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                 let all: [u8; 8] = [0; 8]
                 for i in 0..delta_blade_2701.sim.PLAYERS {
                     if !t.robots[i].alive { continue }
-                    all[i] = if i == who { if done == 0 { start } else if done < w[10] { hold } else { charge(t, who, foe) } } else if guess == 0 || done < w[14] { moves[i] } else { charge(t, i, who) }
+                    all[i] = if i == who { if done == 0 { start } else if done < w[10] { hold } else { charge(t, who, foe) } } else if guess == 0 || done < w[14] || (guess == 2 && i != foe) { moves[i] } else { charge(t, i, who) }
+                }
+                if guess == 2 {
+                    if done == 0 { all[foe] = THROW | turned(LEFT, right) } else if done < 12 { all[foe] = 0 }
+                    let from = if done >= react && t.robots[who].alive { meets_soon(t, who) } else { 0 }
+                    if from != 0 && t.robots[who].act == .Free && t.robots[who].before & ATTACK == 0 { all[who] = from | ATTACK }
                 }
                 t = delta_blade_2701.sim.step(t, all).state
                 left -= 1
             }
             results[guess] = value(t, who, foe, left, w)
         }
-        sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50
+        sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
         if sum > best {
             best = sum
             first = start
