@@ -144,11 +144,17 @@ fn Pen.open(mut p: Pen, mut stage: playlet.Stage, fill: u32) {
     p.frame.target(PICTURE, .Some(fill << 8 | 255))
 }
 
-/// Shows it in the window, moved if everything shakes, and `torn` from 0 to 1.
-fn Pen.close(mut p: Pen, mut stage: playlet.Stage, dx: f32, dy: f32, torn: f32, time: f32) {
+fn viewport(stage: playlet.Stage) -> (f32, f32, f32) {
     let scale = (stage.width / WIDE).min(stage.height / HIGH)
     let (w, h) = (WIDE * scale, HIGH * scale)
     let (x, y) = (((stage.width - w) / 2.0).floor(), ((stage.height - h) / 2.0).floor())
+    (x, y, scale)
+}
+
+/// Shows it in the window, moved if everything shakes, and `torn` from 0 to 1.
+fn Pen.close(mut p: Pen, mut stage: playlet.Stage, dx: f32, dy: f32, torn: f32, time: f32) {
+    let (x, y, scale) = viewport(stage)
+    let (w, h) = (WIDE * scale, HIGH * scale)
     p.frame.target(0, .Some(0x05060cff))
     p.frame.begin(GROW, [PICTURE, 0, 0, 0], .Off)
     p.frame.quad(playlet.Quad { x: x + dx * scale, y: y + dy * scale, w, h, p2: torn, p3: time })
