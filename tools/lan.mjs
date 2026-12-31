@@ -42,23 +42,30 @@ export async function room(host, guest, invites, address, port) {
 
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
-    const id = role === "host" ? 0 : seats.find(i => i > 0 && !peers.has(i));
+    const id = seats.find(i => !peers.has(i));
     const local = req.socket.remoteAddress === "127.0.0.1" && !req.headers["cf-connecting-ip"] &&
       req.headers.host === "127.0.0.1:" + req.socket.localPort;
     const origin = (req.headers["cf-connecting-ip"] ? "https://" : "http://") + req.headers.host;
-    if (!role || peers.has(id) || (role === "host" && !local) || (req.headers.origin && req.headers.origin !== origin)) {
+    if (!role || (role === "host" && (!local || peers.values().some(peer => peer.privateLink))) || (req.headers.origin && req.headers.origin !== origin)) {
       socket.destroy();
       return;
     }
     sockets.handleUpgrade(req, socket, head, ws => {
       if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
-      const seat = { ws, seq: 0, held: 0, alive: true };
+      const seat = { ws, id, privateLink: role === "host", seq: 0, held: 0, alive: true };
       peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
       ws.on("error", () => ws.terminate());
       ws.on("close", () => {
-        if (peers.get(id) !== seat) return;
-        peers.delete(id);
+        if (peers.get(seat.id) !== seat) return;
+        peers.delete(seat.id);
+        if (!step && seat.id === 0 && peers.size) {
+          // P1 carries the menu controls. Map iteration preserves join order across seat reuse.
+          const next = peers.values().next().value;
+          peers.delete(next.id);
+          next.id = 0;
+          peers.set(0, next);
+        }
         if (!step) return lobby();
         clearTimeout(clock);
         step = null;
@@ -66,11 +73,11 @@ export async function room(host, guest, invites, address, port) {
         peers.clear();
       });
       ws.on("message", (data, binary) => {
-        if (peers.get(id) !== seat || binary) return ws.close(1008);
-        if (role === "host" && !step && data.toString() === "start") {
+        if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
+        if (seat.id === 0 && !step && data.toString() === "start") {
           if (peers.size < 2) return lobby();
           const seed = randomInt(1, 2 ** 32);
-          try { step = match(module, seed, [...peers.keys()]); } catch (error) {
+          try { step = match(module, seed, seats.filter(i => peers.has(i))); } catch (error) {
             console.error(error);
             return ws.close(1011);
           }
@@ -84,7 +91,7 @@ export async function room(host, guest, invites, address, port) {
         const input = packet[1];
         const target = input >>> 20;
         const goal = (input >>> 16) & 15;
-        if (role === "host" ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return ws.close(1008);
+        if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return ws.close(1008);
         seat.seq++;
         // A hover must not replace a tap or combine two item numbers in one tick.
         const previous = seat.mask ?? 0;
@@ -92,15 +99,15 @@ export async function room(host, guest, invites, address, port) {
         const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
         seat.mask = (selection << 16) | buttons;
         seat.held = input & 127;
-        if (role === "host" && seat.seq === 1) run(Math.max(1, goal));
+        if (seat.id === 0 && seat.seq === 1) run(Math.max(1, goal));
       });
-      if (role === "host") ws.send(JSON.stringify({ invites }));
+      if (seat.privateLink) ws.send(JSON.stringify({ invites }));
       lobby();
     });
   });
 
   function lobby() {
-    const players = [...peers.keys()];
+    const players = seats.filter(i => peers.has(i));
     for (const [id, seat] of peers) seat.ws.send(JSON.stringify({ id, players }));
   }
 

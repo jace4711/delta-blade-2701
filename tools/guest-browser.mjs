@@ -68,7 +68,7 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   await friend.run('document.querySelector("#link").select()');
   await friend.send("Input.insertText", { text: await player.run(field) });
   await friend.run(join);
-  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected")', true);
+  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected (Host)")', true);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P8 Violet: You")', true);
   await waitFor(player, 'document.querySelector("#proceed").disabled', false);
   mkdirSync("build/pictures", { recursive: true });
@@ -115,7 +115,7 @@ test("opening an invite in an existing game tab joins the lobby without clearing
   const url = `http://127.0.0.1:${server.address().port}/`;
   await page.goto(url);
   await page.run(`localStorage.setItem("saved", "keep"); location.hash = "guest=${guest}"`);
-  await t.waitFor(async () => assert.equal(await page.run('document.querySelector("#players")?.textContent.includes("Orange: You")'), true), { timeout: 6000 });
+  await t.waitFor(async () => assert.equal(await page.run('document.querySelector("#players")?.textContent.includes("Blue: You (Host)")'), true), { timeout: 6000 });
   assert.equal(await page.run('localStorage.getItem("saved")'), "keep");
   assert.equal((await fetch(url)).headers.get("cache-control"), "no-store");
 });

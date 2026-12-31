@@ -94,7 +94,7 @@ try {
   window.game = game;
   canvas.focus();
   if (room) {
-    connect(room[2], canvas, word, game, room[1] === "host");
+    connect(room[2], canvas, word, game);
   } else {
     multiplayer(game);
     word.remove();
