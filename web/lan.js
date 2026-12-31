@@ -1,6 +1,19 @@
 import { watchPads } from "./pads.js";
 import { begin, bits, confirm, seats } from "./rollback.js";
 
+export function enableCopy(field, copy, notice) {
+  field.onclick = () => field.select();
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      copy.textContent = "Copied!";
+    } catch {
+      field.select();
+      notice.textContent = "Copy the selected link using your keyboard.";
+    }
+  };
+}
+
 export function connect(token, canvas, word, game, host) {
   const url = new URL("/match/" + token, location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -45,16 +58,7 @@ export function connect(token, canvas, word, game, host) {
       invite.prepend(network);
     }
     invite.hidden = false;
-    field.onclick = () => field.select();
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        copy.textContent = "Copied!";
-      } catch {
-        field.select();
-        notice.textContent = "Copy the selected link using your keyboard.";
-      }
-    };
+    enableCopy(field, copy, notice);
   }
 
   function roster(message) {

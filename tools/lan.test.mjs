@@ -200,3 +200,18 @@ test("only the local game can request the private host link", async t => {
   assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
   assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
 });
+
+test("Cloudflare invites stay local and reuse the configured guest URL", async t => {
+  const invite = "https://game.example.org/#guest=orange";
+  const server = await room("blue", "orange", [invite], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const request = headers => fetch(origin + "/cloudflare", { method: "POST", headers });
+  assert.equal((await request({ origin: "https://game.example.org" })).status, 403);
+  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
+  for (let i = 0; i < 2; i++) {
+    const response = await request({ origin });
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { host: origin + "/#host=blue", guest: invite });
+  }
+});
