@@ -117,3 +117,35 @@ pub const KILL_FREEZE: i32 = 7
 pub const RESPAWN: i32 = 90
 /// A deathmatch needs so many kills for each point that another match needs.
 pub const KILLS_PER_ROUND: i32 = 4
+
+// ---- The campaign ----
+
+/// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist.
+pub const FOE_HEALTH: [i32; 8] = [3, 3, 1, 2, 2, 12, 6, 6]
+/// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
+pub const FOE_CUE: [i32; 8] = [20, 24, 34, 16, 26, 21, 24, 19]
+/// After a block a foe stands open for so long, and every blow counts twice.
+/// A slash blocks for a little longer than it cuts.
+pub const PARRY_EXTRA: i32 = 7
+pub const STAGGER: i32 = 50
+/// What a thrown sword or a plunge does to somebody who can take more than that.
+pub const HEAVY_HURT: i32 = 6
+/// What a player loses to a foe, or in a pit: a third of the health.
+pub const FOE_HURTS: i32 = 2
+pub const FALL_HURT: i32 = 2
+pub const HEART_HEALS: i32 = 2
+/// One of so many beaten foes leaves a heart, and only for somebody at half health or less.
+pub const HEART_CHANCE: u32 = 6
+/// Ticks in which nothing hurts a player again after a blow.
+pub const HURT_GUARD: i32 = 45
+pub const DROP_CUE: i32 = 20
+pub const ARROW_SPEED: i32 = 210
+/// Of an arrow that was struck back. It beats whoever it hits.
+pub const RETURN_SPEED: i32 = 430
+pub const RETURN_HURT: i32 = 6
+pub const LUNGE_SPEED: i32 = 330
+/// How far the two players can be apart.
+pub const LEASH: i32 = 500
+pub const LEVEL_OVER: i32 = 150
+/// How far somebody reaches to take a sword that they put down.
+pub const DROP_REACH: i32 = 10

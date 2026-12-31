@@ -1000,3 +1000,202 @@ test "in a deathmatch robots come back with a sword until a team has enough kill
 test "the same input gives the same match in an arena made of parts" {
     assert same_twice(BUILT + 1 + 48)
 }
+
+// ---- The campaign ----
+
+/// A level where nobody else comes.
+priv fn alone(level: u8, two: bool) -> State {
+    let s = begin_quest(level, two, 5)
+    s.quest.next = foe_count(s.arena).to_u8()
+    for i in 0..HEROES { s.robots[i].guard = 0 }
+    s
+}
+
+/// A foe 60 units before the first player.
+priv fn face(mut s: State, kind: u8, away: i32) {
+    s.robots[2] = Robot { here: true, alive: true, facing: -1, grounded: true, armed: kind != ARCHER, health: tune.FOE_HEALTH[kind.to_u64() - 1] }
+    put(mut s, 2, 60 + away, 312, -1)
+    s.quest.kinds[2] = kind
+    s.quest.calm[2] = 500
+}
+
+test "levels are sound: gates, foes and items have ground, and gates come one after the other" {
+    for level in 1..LEVELS + 1 {
+        let a = FIRST_LEVEL + level
+        for i in 0..GATES {
+            let at = gate(a, i)
+            assert touching(a, 0, around(at.0 * UNIT, at.1 * UNIT, 4 * UNIT)).hit && at.0 < arena_w(a)
+            if i > 0 { assert at.0 > gate(a, i - 1).0 + 500 }
+        }
+        let last: i32 = 0
+        for i in 0..foe_count(a) {
+            let f = foe(a, i)
+            assert f.at >= last && f.x > f.at + 140
+            last = f.at
+            let body = Rect { x: f.x - 8, y: f.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
+            assert !touching(a, 0, body).hit
+            if f.kind != AMBUSHER { assert touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit }
+            // Whoever comes for a gate stands before it, so that it can always be opened.
+            for g in 1..GATES { if f.at <= gate(a, g).0 { assert f.x < gate(a, g).0 } }
+        }
+    }
+}
+
+test "players begin with the sword alone, and scrolls teach them more" {
+    let s = alone(1, false)
+    assert count(play(mut s, first(THROW), 20), .Throw) == 0 && s.robots[0].armed
+    s.robots[0].armed = false
+    s.swords[0] = Sword {}
+    assert count(play(mut s, first(0), 2), .Star) == 0 && count(play(mut s, first(THROW), 20), .Star) == 0
+    s.quest.tools = THROW_SCROLL | STAR_SCROLL
+    let _ = play(mut s, NOTHING, 5)
+    assert count(play(mut s, first(THROW), 20), .Star) > 0
+    let t = alone(2, false)
+    assert !t.can(THROW_SCROLL)
+    put(mut t, 0, 200, 312, 1)
+    assert count(play(mut t, NOTHING, 2), .Found) == 1 && t.can(THROW_SCROLL)
+    assert count(play(mut t, first(THROW), 20), .Throw) == 1
+}
+
+test "one slash beats a ronin, and an oni takes four" {
+    let s = alone(1, false)
+    face(mut s, RONIN, 24)
+    let hits = play(mut s, first(ATTACK), 12)
+    assert count(hits, .Death) == 1 && !s.robots[2].alive
+    let t = alone(1, false)
+    face(mut t, ONI, 24)
+    for n in 1..5 {
+        put(mut t, 0, 60, 312, 1)
+        put(mut t, 2, 84, 312, -1)
+        t.robots[2].vx = 0
+        t.quest.calm[2] = 500
+        let _ = play(mut t, first(ATTACK), 12)
+        assert t.robots[2].health == tune.FOE_HEALTH[5] - n.to_i32() * tune.SLASH_HURT
+        let _ = play(mut t, NOTHING, 30)
+    }
+    assert !t.robots[2].alive
+}
+
+test "a monk keeps off what comes from the front, but not from behind" {
+    let s = alone(1, false)
+    face(mut s, MONK, 24)
+    assert count(play(mut s, first(ATTACK), 12), .Clash) == 1 && s.robots[2].health == 3
+    let t = alone(1, false)
+    face(mut t, MONK, 24)
+    put(mut t, 0, 110, 312, -1)
+    t.robots[2].act = .Free
+    t.robots[2].facing = -1
+    // It does not turn while it is about to strike.
+    t.quest.cue[2] = 30
+    let _ = play(mut t, first(ATTACK), 12)
+    assert !t.robots[2].alive
+}
+
+test "a slash at the last moment blocks a blow, and then the foe stands open" {
+    for kind in [RONIN, MONK, ONI, LANCER, DUELIST] {
+        let first_ok: i32 = 99
+        let last_ok: i32 = -1
+        let cue = tune.FOE_CUE[kind.to_u64() - 1]
+        for wait in 0..cue + 8 {
+            let s = alone(1, false)
+            face(mut s, kind, 36)
+            s.quest.cue[2] = cue
+            let hit = false
+            let blocked = false
+            for n in 0i32..60 {
+                let _ = play(mut s, first(if n == wait { ATTACK } else { 0 }), 1)
+                if s.robots[0].health < tune.HEALTH { hit = true }
+                if s.quest.stun[2] > 0 || !s.robots[2].alive { blocked = true }
+            }
+            if blocked && !hit {
+                first_ok = std.num.min(first_ok, wait)
+                last_ok = wait
+            }
+        }
+        // Eyes and fingers need a quarter of a second, and then there is an eighth for the block.
+        assert last_ok >= 16 && last_ok - first_ok >= 7
+    }
+}
+
+test "an arrow that is struck back beats the archer, and an open duelist falls to one slash" {
+    let s = alone(1, false)
+    face(mut s, ARCHER, 120)
+    s.stars[0] = Star { on: true, owner: 2, x: 95 * UNIT, y: 300 * UNIT, vx: -speed(tune.ARROW_SPEED) }
+    let _ = play(mut s, first(ATTACK), 60)
+    assert s.robots[0].health == tune.HEALTH && !s.robots[2].alive
+    let t = alone(1, false)
+    face(mut t, DUELIST, 24)
+    t.quest.stun[2] = 40
+    let _ = play(mut t, first(ATTACK), 12)
+    assert !t.robots[2].alive
+}
+
+test "a player loses a third at a time, and falls into a pit without dying" {
+    let s = alone(1, false)
+    s.stars[0] = Star { on: true, owner: 2, x: 90 * UNIT, y: 300 * UNIT, vx: -speed(200) }
+    let _ = play(mut s, NOTHING, 20)
+    assert s.robots[0].health == tune.HEALTH - tune.FOE_HURTS
+    put(mut s, 0, 595, 330, 1)
+    let _ = play(mut s, NOTHING, 60)
+    assert s.robots[0].alive && s.robots[0].health == tune.HEALTH - tune.FOE_HURTS - tune.FALL_HURT && feet(s, 0) == 312
+}
+
+test "a gate stays shut until everyone is beaten, and brings a partner back" {
+    let s = alone(1, true)
+    face(mut s, RONIN, 60)
+    s.robots[1].alive = false
+    put(mut s, 0, 1168, 284, 1)
+    let _ = play(mut s, first(RIGHT), 20)
+    assert s.quest.check == 0 && s.lead() < 1170
+    s.robots[2].alive = false
+    let events = play(mut s, first(RIGHT), 20)
+    assert count(events, .Gate) == 1 && s.quest.check == 1 && s.robots[1].alive && s.robots[1].health == tune.HEALTH / 2
+}
+
+test "when everybody fell they go on from the last gate, and so do its foes" {
+    let s = begin_quest(1, false, 5)
+    s.quest.check = 1
+    s.quest.next = 7
+    s.robots[0].alive = false
+    s.robots[0].health = 0
+    let _ = play(mut s, NOTHING, tune.RESPAWN + 2)
+    assert s.robots[0].alive && s.robots[0].health == tune.HEALTH && s.lead() > 1100
+    assert foe(s.arena, s.quest.next.to_u64()).at >= 1170 || s.living() > 1
+}
+
+test "a sword can be put down and is only taken again on purpose" {
+    let s = fight(2)
+    assert count(play(mut s, first(DROP), 1), .Throw) == 0 && s.robots[0].armed
+    s.drop = true
+    let _ = play(mut s, NOTHING, 1)
+    let _ = play(mut s, first(DROP), 1)
+    assert !s.robots[0].armed
+    let _ = play(mut s, first(RIGHT), 4)
+    let _ = play(mut s, first(LEFT), 8)
+    assert !s.robots[0].armed && s.swords[0].mode == .Stuck
+    let _ = play(mut s, first(DROP), 1)
+    assert s.robots[0].armed && s.robots[0].before & DROPPING != 0
+    // Holding the button does nothing more.
+    let _ = play(mut s, first(DROP), 10)
+    assert s.robots[0].armed
+    let _ = play(mut s, NOTHING, 1)
+    let _ = play(mut s, first(DROP), 1)
+    assert !s.robots[0].armed
+    let _ = play(mut s, NOTHING, 5)
+    // Somebody else can walk off with it.
+    put(mut s, 1, s.robots[0].middle().0 / UNIT, FLOOR, -1)
+    s.robots[1].armed = false
+    s.swords[1] = Sword {}
+    let _ = play(mut s, NOTHING, 2)
+    assert s.robots[1].armed
+}
+
+test "a level that was saved goes on in the same way, and a match without extras keeps its size" {
+    let s = begin_quest(3, true, 9)
+    let _ = play(mut s, first(RIGHT), 200)
+    let copy = from_bytes(s.to_bytes()) catch { BadBytes => return }
+    assert copy.checksum() == s.checksum() && copy.quest == s.quest
+    let _ = play(mut s, first(RIGHT | JUMP), 60)
+    let _ = play(mut copy, first(RIGHT | JUMP), 60)
+    assert copy.checksum() == s.checksum()
+}

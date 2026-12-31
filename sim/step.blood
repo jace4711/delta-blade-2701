@@ -30,6 +30,7 @@ pub fn begin(setup: Setup) -> State {
     // A team alone would have nobody to fight.
     if s.second == everyone { s.second = 0 }
     s.respawn = setup.respawn
+    s.drop = setup.drop
     s.new_round()
     s
 }
@@ -75,7 +76,37 @@ fn State.new_round(mut s: State) {
     for i in 0..STARS { s.stars[i] = Star {} }
 }
 
-fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
+/// Everyone who pressed [[DROP]] puts the sword down or takes one. Returns what is left for the other rules.
+fn State.let_go(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) -> [u8; 8] {
+    let all = inputs
+    for i in 0..PLAYERS {
+        if inputs[i] & DROP != DROP { continue }
+        let r = s.robots[i]
+        // They still go where they were going.
+        all[i] = (inputs[i] & ~DROP) | (r.before & DROP) | DROPPING
+        let may = if s.quest.level > 0 { i < HEROES && s.can(DROP_SCROLL) } else { s.drop }
+        if !may || !r.alive || r.act != .Free || r.before & DROPPING != 0 || s.phase == .Countdown || s.phase == .MatchOver || s.freeze > 0 { continue }
+        let (x, y) = r.middle()
+        for k in 0..PLAYERS {
+            let w = s.swords[k]
+            if r.armed {
+                if w.mode != .Held || w.owner != i.to_i32() { continue }
+                s.robots[i].armed = false
+                s.swords[k] = Sword { mode: .Loose, owner: i.to_i32(), x, y: y + 4 * UNIT, wait: -1 }
+                break
+            }
+            if w.mode != .Stuck && w.mode != .Loose || !r.body().wider(tune.DROP_REACH * UNIT).meets(w.edge()) { continue }
+            s.robots[i].armed = true
+            s.swords[k] = Sword { mode: .Held, owner: i.to_i32() }
+            out.push(Event { what: .Pickup, who: i.to_i32(), x: w.x, y: w.y })
+            break
+        }
+    }
+    all
+}
+
+fn State.advance(mut s: State, pressed: [u8; 8], mut out: Vec<Event>) {
+    let inputs = s.let_go(pressed, mut out)
     s.tick += 1
     if s.freeze > 0 {
         s.freeze -= 1
@@ -84,6 +115,10 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             s.robots[i].queued = s.robots[i].queued | (inputs[i] & ~s.robots[i].before)
             s.robots[i].before = inputs[i]
         }
+        return
+    }
+    if s.quest.level > 0 {
+        s.quest_tick(inputs, mut out)
         return
     }
     if s.phase == .Countdown || s.phase == .MatchOver {
@@ -510,7 +545,7 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
             }
         }
         .Loose => {
-            w.wait = std.num.max(w.wait - 1, 0)
+            if w.wait > 0 { w.wait -= 1 }
             w.vy = std.num.min(w.vy + gain(tune.GRAVITY), speed(tune.FALL_MAX))
             w.x += w.vx
             let side = blocked(arena, clock, around(w.x, w.y, TIP * UNIT), 0, sign(w.vx))
@@ -629,6 +664,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
 
 /// Finds everyone who is hit in this tick, and then hurts or destroys them all at once.
 fn State.hits(mut s: State, mut out: Vec<Event>) {
+    let quest = s.quest.level > 0
     let dead: [bool; 8] = [false; 8]
     let by: [i32; 8] = [-1; 8]
     let struck: [bool; 8] = [false; 8]
@@ -649,14 +685,18 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         for k in 0..STARS {
             let w = s.stars[k]
             if w.on && w.owner != v.to_i32() && !s.allied(w.owner, v.to_i32()) && w.edge().meets(hurt) {
-                pain[v] += tune.STAR_HURT
+                pain[v] += if quest && v < HEROES { tune.FOE_HURTS } else if quest && w.vx.abs() == speed(tune.RETURN_SPEED) { tune.RETURN_HURT } else { tune.STAR_HURT }
                 by[v] = w.owner
                 used[k] = true
             }
         }
-        for w in s.swords {
+        for k in 0..PLAYERS {
+            let w = s.swords[k]
             if w.mode == .Flying && w.owner != v.to_i32() && !s.allied(w.owner, v.to_i32()) && w.edge().meets(hurt) {
-                dead[v] = true
+                if quest && r.health > tune.HEAVY_HURT {
+                    pain[v] += tune.HEAVY_HURT
+                    s.bounce(k)
+                } else { dead[v] = true }
                 by[v] = w.owner
             }
         }
@@ -666,7 +706,13 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             let plunged = a.plunge_deadly() && a.spike().meets(hurt)
             if plunged { struck[k] = true }
             if plunged {
-                dead[v] = true
+                if quest && v < HEROES { pain[v] += tune.FOE_HURTS } else if quest && r.health > tune.HEAVY_HURT {
+                    // Off again, so that it does not cut all the way through.
+                    pain[v] += tune.HEAVY_HURT
+                    s.robots[k].act = .Recoil
+                    s.robots[k].act_tick = 0
+                    s.robots[k].vy = -speed(tune.CLASH_PUSH)
+                } else { dead[v] = true }
                 by[v] = k.to_i32()
             }
             let bit = 1u8 << v.to_u8()
@@ -683,6 +729,12 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
     for v in 0..PLAYERS {
         let (x, y) = s.robots[v].middle()
         if !dead[v] && pain[v] == 0 { continue }
+        if quest && v >= HEROES && s.quest.stun[v] > 0 { pain[v] *= 2 }
+        // Several blows at once count as one for a player of the campaign.
+        if quest && v < HEROES && !dead[v] {
+            pain[v] = tune.FOE_HURTS
+            s.robots[v].guard = tune.HURT_GUARD
+        }
         s.robots[v].health = if dead[v] { 0 } else { std.num.max(s.robots[v].health - pain[v], 0) }
         if s.robots[v].health > 0 {
             if push[v] != 0 {
@@ -698,13 +750,15 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         s.robots[v].act = .Free
         s.robots[v].jet = false
         if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 }
-        s.freeze = tune.KILL_FREEZE
+        s.freeze = if quest { tune.KILL_FREEZE / 2 } else { tune.KILL_FREEZE }
+        if quest { if v < HEROES { s.quest.deaths += 1 } else { s.leave(x, y) } }
         out.push(Event { what: .Death, who: v.to_i32(), other: by[v], x, y })
         if !s.robots[v].armed { continue }
         s.robots[v].armed = false
         for k in 0..PLAYERS {
             if s.swords[k].mode == .Held && s.swords[k].owner == v.to_i32() {
-                s.swords[k] = Sword { mode: .Loose, x, y, vx: s.robots[v].vx / 2, vy: -speed(tune.DEFLECT_LIFT) / 2, wait: tune.PICKUP_WAIT }
+                // Those of foes are gone with them.
+                s.swords[k] = if quest && v >= HEROES { Sword {} } else { Sword { mode: .Loose, x, y, vx: s.robots[v].vx / 2, vy: -speed(tune.DEFLECT_LIFT) / 2, wait: tune.PICKUP_WAIT } }
             }
         }
     }
@@ -714,11 +768,12 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
 fn State.pick_up(mut s: State, mut out: Vec<Event>) {
     for k in 0..PLAYERS {
         let w = s.swords[k]
-        if w.mode != .Stuck && !(w.mode == .Loose && w.wait == 0) { continue }
+        if w.mode != .Stuck && !(w.mode == .Loose && w.wait <= 0) { continue }
         let best: i32 = -1
         let least: i32 = 0
         for i in 0..PLAYERS {
             let r = s.robots[i]
+            if s.quest.level > 0 && i >= HEROES || w.wait < 0 && w.owner == i.to_i32() { continue }
             if !r.alive || r.armed || !r.body().wider(tune.PICKUP_REACH * UNIT).meets(w.edge()) { continue }
             let far = (r.middle().0 - w.x).abs() + (r.middle().1 - w.y).abs()
             if best < 0 || far < least {

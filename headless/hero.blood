@@ -1,0 +1,94 @@
+/// Plays a level of the campaign, to see whether it can be finished and how hard it is.
+namespace delta_blade_2701.headless
+
+const DIRS: [u8; 3] = [delta_blade_2701.sim.RIGHT, 0, delta_blade_2701.sim.LEFT]
+const PLANS: u64 = 18
+const STEP: u32 = 6
+const AHEAD: u32 = 42
+
+/// What plan `n` presses `t` ticks after its start.
+fn plan(n: u64, t: u32) -> u8 {
+    let dir = DIRS[n % 3]
+    dir | match n / 3 {
+        1 => if t < 22 { delta_blade_2701.sim.JUMP } else { 0 },
+        2 => if t == 1 { delta_blade_2701.sim.ATTACK } else { 0 },
+        3 => if t == 1 { delta_blade_2701.sim.THROW } else { 0 },
+        4 => if t < 14 { delta_blade_2701.sim.JUMP } else if t == 20 { delta_blade_2701.sim.DOWN | delta_blade_2701.sim.ATTACK } else { 0 },
+        5 => if t < 10 { delta_blade_2701.sim.JUMP } else if t == 12 { delta_blade_2701.sim.ATTACK } else { 0 },
+        _ => 0,
+    }
+}
+
+fn worth(s: delta_blade_2701.sim.State, i: u64) -> i32 {
+    let r = s.robots[i]
+    if !r.alive { return -5000 }
+    let x = r.middle().0 / delta_blade_2701.sim.UNIT
+    let v = s.quest.check.to_i32() * 500 + s.quest.tools.to_i32() * 200 + r.health * 90 + (if r.armed { 40 } else { 0 })
+    if s.phase == .MatchOver { v += 3000 }
+    let near: i32 = 700
+    for k in 2..8u64 {
+        let f = s.robots[k]
+        if !f.alive { continue }
+        v -= 60 + f.health * 25 - (if s.quest.stun[k] > 0 { 130 } else { 0 })
+        near = std.num.min(near, (f.x / delta_blade_2701.sim.UNIT - x).abs() + (f.y - r.y).abs() / delta_blade_2701.sim.UNIT)
+    }
+    // Meeting somebody is good, and so is getting close to them.
+    v + x + s.quest.next.to_i32() * 700 - (if s.living() > 1 { near * 5 / 4 } else { 0 })
+}
+
+/// `clumsy` of 100 decisions are random, like those of somebody who does not see everything in time. Writes how
+/// many ticks it took, deaths, health lost, health found, gates, and the farthest place.
+fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
+    let s = delta_blade_2701.sim.begin_quest(level, two, seed)
+    let luck = seed + 77
+    let chosen: [u64; 2] = [0; 2]
+    let since: [u32; 2] = [STEP; 2]
+    let lost: i32 = 0
+    let found: i32 = 0
+    let far: i32 = 0
+    while s.phase != .MatchOver && s.tick < 28800 {
+        for i in 0..2u64 {
+            if since[i] < STEP || !s.robots[i].alive { continue }
+            since[i] = 0
+            if delta_blade_2701.sim.roll(mut luck, 100) < clumsy {
+                chosen[i] = delta_blade_2701.sim.roll(mut luck, PLANS.to_u32()).to_u64()
+                continue
+            }
+            let best: i32 = -100000
+            for n in 0..PLANS {
+                let t = s
+                for k in 0..AHEAD {
+                    let press: [u8; 8] = [0; 8]
+                    press[i] = plan(n, k)
+                    t = delta_blade_2701.sim.step(t, press).state
+                }
+                let v = worth(t, i) * 8 + delta_blade_2701.sim.roll(mut luck, 60).to_i32()
+                if v > best {
+                    best = v
+                    chosen[i] = n
+                }
+            }
+        }
+        let press: [u8; 8] = [0; 8]
+        for i in 0..2u64 {
+            press[i] = plan(chosen[i], since[i])
+            since[i] += 1
+        }
+        let was = s
+        s = delta_blade_2701.sim.step(s, press).state
+        for i in 0..2u64 {
+            let by = s.robots[i].health - was.robots[i].health
+            if by < 0 { lost -= by } else if was.robots[i].alive && was.quest.wait == 0 { found += by }
+        }
+        far = std.num.max(far, s.lead())
+    }
+    let numbers: [i32; 6] = [s.tick.to_i32(), s.quest.deaths, lost, found, s.quest.check.to_i32(), far]
+    for i in 0..6u64 { for b in 0..4u64 { out[i * 4 + b] = (numbers[i] >> (b * 8).to_i32() & 255).to_u8() } }
+    // Who is where at the end, to see what stopped it.
+    for i in 0..8u64 {
+        let q = s.robots[i]
+        let who: [i32; 4] = [if q.alive { s.quest.kinds[i].to_i32() } else { -1 }, q.middle().0 / delta_blade_2701.sim.UNIT, q.y / delta_blade_2701.sim.UNIT + 24, s.quest.cue[i]]
+        for k in 0..4u64 { for b in 0..4u64 { out[24 + i * 16 + k * 4 + b] = (who[k] >> (b * 8).to_i32() & 255).to_u8() } }
+    }
+    if s.phase == .MatchOver { 0 } else { 1 }
+}

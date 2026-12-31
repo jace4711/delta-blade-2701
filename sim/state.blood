@@ -23,6 +23,10 @@ pub const DOWN: u8 = 8
 pub const JUMP: u8 = 16
 pub const ATTACK: u8 = 32
 pub const THROW: u8 = 64
+/// Puts the sword down, or takes it again. Nobody can press all four directions, so this needs no button of its own.
+pub const DROP: u8 = LEFT | RIGHT | UP | DOWN
+/// The highest bit of `Robot.before`: it was pressed in the last tick as well.
+const DROPPING: u8 = 128
 
 // ---- Shapes ----
 
@@ -162,6 +166,7 @@ pub struct Sword {
     pub aim_y: i32 = 1
     /// The moving platform it sticks in, or -1.
     pub ride: i32 = -1
+    /// Below 0 the owner has put it down, and only takes it again on purpose.
     pub wait: i32 = 0
 }
 
@@ -207,6 +212,9 @@ pub struct State {
     pub second: u8 = 0
     /// Robots come back, there is only one round, and kills win it.
     pub respawn: bool = false
+    /// Everyone can put the sword down, and take it again. See [[DROP]].
+    pub drop: bool = false
+    pub quest: Quest = Quest {}
     pub rng: u64 = 0
     pub robots: [Robot; 8]
     pub swords: [Sword; 8]
@@ -225,6 +233,7 @@ pub struct Setup {
     /// As in [[State]]. It counts only if there is somebody in both teams.
     pub second: u8 = 0
     pub respawn: bool = false
+    pub drop: bool = false
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1
 }
@@ -252,6 +261,8 @@ pub enum What {
     Count
     /// `who` won, or nobody if it is -1.
     RoundOver, MatchOver
+    /// In the campaign: `who` found a heart, or the scroll `other`, and gate `other` opened.
+    Found, Gate
 }
 
 @derive(Copy, Eq)

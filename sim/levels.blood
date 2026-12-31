@@ -1,0 +1,109 @@
+/// The levels of the campaign, as lists of numbers like the arenas. A level is an arena that is much wider
+/// than the picture. Its rules are in `quest.blood`.
+namespace delta_blade_2701.sim
+
+pub const LEVELS: u8 = 3
+/// Level 1 is arena 8, level 2 is arena 9, and so on.
+pub const FIRST_LEVEL: u8 = 7
+
+pub const RONIN: u8 = 1
+pub const MONK: u8 = 2
+pub const ARCHER: u8 = 3
+pub const AMBUSHER: u8 = 4
+pub const THROWER: u8 = 5
+pub const ONI: u8 = 6
+/// Runs somebody through from far away.
+pub const LANCER: u8 = 7
+/// Parries, so that only a block opens it.
+pub const DUELIST: u8 = 8
+
+/// Someone to fight: what kind, where the feet are, and how far a player has to get until it comes.
+/// Ambushers hang there, and wait for somebody below.
+@derive(Copy)
+pub struct Foe { pub kind: u8, pub x: i32, pub y: i32, pub at: i32 }
+
+// What players find.
+pub const HEART: u8 = 0
+pub const DIVE_SCROLL: u8 = 1
+pub const THROW_SCROLL: u8 = 2
+pub const STAR_SCROLL: u8 = 4
+pub const DROP_SCROLL: u8 = 8
+pub const JET_SCROLL: u8 = 16
+/// `kind` is a heart or the tools of a scroll. `x` and `y` are its middle.
+@derive(Copy)
+pub struct Item { pub kind: u8, pub x: i32, pub y: i32 }
+
+
+// ---- 1: Sakura valley. The sword, and later the plunge. -------------------------------------------
+
+const VALLEY: [(i32, i32, i32, i32); 19] = [
+    (0, 312, 560, 48), (630, 312, 420, 48), (1050, 284, 260, 76), (1310, 312, 330, 48), (1710, 312, 250, 48), (2030, 296, 200, 64), (2300, 312, 1100, 48),
+    (300, 256, 90, 12), (420, 204, 110, 12), (760, 254, 100, 12), (890, 202, 120, 12), (1120, 230, 90, 12), (1400, 256, 90, 12), (1500, 204, 110, 12),
+    (1770, 256, 90, 12), (2420, 256, 100, 12), (2540, 204, 120, 12), (2700, 256, 90, 12), (2960, 254, 120, 12),
+]
+const VALLEY_FOES: [Foe; 21] = [
+    Foe { kind: 1, x: 520, y: 312, at: 170 }, Foe { kind: 1, x: 840, y: 312, at: 470 }, Foe { kind: 1, x: 950, y: 202, at: 600 }, Foe { kind: 1, x: 1000, y: 312, at: 640 },
+    Foe { kind: 1, x: 1540, y: 312, at: 1200 }, Foe { kind: 1, x: 1545, y: 204, at: 1230 }, Foe { kind: 8, x: 1600, y: 312, at: 1330 },
+    Foe { kind: 4, x: 1810, y: 130, at: 1480 }, Foe { kind: 1, x: 1900, y: 312, at: 1560 }, Foe { kind: 1, x: 1930, y: 312, at: 1700 },
+    Foe { kind: 1, x: 2480, y: 312, at: 2140 }, Foe { kind: 1, x: 2590, y: 204, at: 2220 }, Foe { kind: 4, x: 2475, y: 110, at: 2230 }, Foe { kind: 1, x: 2700, y: 312, at: 2360 },
+    Foe { kind: 7, x: 2860, y: 312, at: 2500 }, Foe { kind: 4, x: 2880, y: 120, at: 2560 }, Foe { kind: 1, x: 3000, y: 254, at: 2640 }, Foe { kind: 1, x: 3100, y: 312, at: 2760 },
+    Foe { kind: 4, x: 3160, y: 110, at: 2820 }, Foe { kind: 1, x: 3260, y: 312, at: 2900 }, Foe { kind: 8, x: 3290, y: 312, at: 2960 },
+]
+const VALLEY_ITEMS: [Item; 4] = [Item { kind: 1, x: 1350, y: 296 }, Item { kind: 0, x: 1545, y: 190 }, Item { kind: 0, x: 2595, y: 190 }, Item { kind: 0, x: 3020, y: 240 }]
+/// Where a level begins, its checkpoints, and its end: the place of the feet.
+const VALLEY_GATES: [(i32, i32); 4] = [(60, 312), (1170, 284), (2130, 296), (3345, 312)]
+
+// ---- 2: Lantern rooftops. The sword can be thrown. ------------------------------------------------
+
+const ROOFS: [(i32, i32, i32, i32); 24] = [
+    (0, 312, 420, 48), (490, 290, 260, 70), (820, 266, 240, 94), (1130, 300, 300, 60), (1500, 276, 220, 84), (1790, 312, 380, 48), (2240, 284, 220, 76), (2530, 262, 240, 98), (2840, 300, 260, 60), (3170, 312, 630, 48),
+    (260, 256, 90, 12), (560, 236, 90, 12), (900, 212, 90, 12), (1200, 246, 110, 12), (1310, 194, 100, 12), (1560, 222, 90, 12), (1860, 256, 90, 12), (1960, 204, 120, 12),
+    (2290, 230, 90, 12), (2590, 208, 100, 12), (2900, 246, 100, 12), (3260, 256, 100, 12), (3400, 204, 130, 12), (3560, 256, 90, 12),
+]
+const ROOFS_FOES: [Foe; 23] = [
+    Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 1, x: 640, y: 290, at: 290 }, Foe { kind: 3, x: 945, y: 212, at: 590 }, Foe { kind: 2, x: 1000, y: 266, at: 650 }, Foe { kind: 7, x: 1250, y: 300, at: 900 }, Foe { kind: 3, x: 1360, y: 194, at: 980 },
+    Foe { kind: 2, x: 1960, y: 312, at: 1610 }, Foe { kind: 4, x: 1905, y: 130, at: 1620 }, Foe { kind: 3, x: 2020, y: 204, at: 1660 }, Foe { kind: 8, x: 2130, y: 312, at: 1780 },
+    Foe { kind: 1, x: 2340, y: 284, at: 1980 }, Foe { kind: 1, x: 2420, y: 284, at: 2030 }, Foe { kind: 4, x: 2560, y: 90, at: 2230 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 2, x: 2720, y: 262, at: 2360 },
+    Foe { kind: 7, x: 3310, y: 312, at: 2980 }, Foe { kind: 2, x: 3420, y: 312, at: 3060 }, Foe { kind: 3, x: 3460, y: 204, at: 3090 }, Foe { kind: 4, x: 3370, y: 90, at: 3095 },
+    Foe { kind: 1, x: 3600, y: 312, at: 3250 }, Foe { kind: 8, x: 3650, y: 312, at: 3260 }, Foe { kind: 2, x: 3700, y: 312, at: 3330 }, Foe { kind: 4, x: 3560, y: 90, at: 3335 },
+]
+const ROOFS_ITEMS: [Item; 4] = [Item { kind: 2, x: 200, y: 296 }, Item { kind: 0, x: 1360, y: 180 }, Item { kind: 0, x: 2020, y: 190 }, Item { kind: 0, x: 2950, y: 232 }]
+const ROOFS_GATES: [(i32, i32); 4] = [(60, 312), (1590, 276), (2960, 300), (3740, 312)]
+
+// ---- 3: Moonlit shrine. Shuriken, and a sword that can be put down. -------------------------------
+
+const SHRINE: [(i32, i32, i32, i32); 23] = [
+    (0, 312, 520, 48), (590, 312, 300, 48), (890, 282, 200, 78), (1160, 312, 250, 48), (1720, 312, 430, 48), (2220, 290, 220, 70), (2510, 266, 220, 94), (2800, 312, 360, 48), (3230, 312, 970, 48),
+    (330, 256, 100, 12), (650, 258, 90, 12), (760, 206, 100, 12), (940, 228, 90, 12), (1220, 256, 90, 12), (1800, 256, 100, 12), (1930, 204, 120, 12), (2270, 236, 90, 12), (2560, 212, 100, 12), (2880, 256, 90, 12), (3000, 204, 110, 12),
+    (3450, 254, 110, 12), (3640, 202, 130, 12), (3840, 254, 110, 12),
+]
+const SHRINE_MOVERS: [Mover; 1] = [Mover { w: 80, h: 12, x0: 1420, y0: 304, x1: 1630, y1: 304, ticks: 120, rest: 40 }]
+const SHRINE_FOES: [Foe; 25] = [
+    Foe { kind: 1, x: 640, y: 312, at: 300 }, Foe { kind: 5, x: 810, y: 206, at: 440 }, Foe { kind: 4, x: 870, y: 100, at: 570 }, Foe { kind: 2, x: 1010, y: 282, at: 650 }, Foe { kind: 3, x: 1265, y: 256, at: 890 },
+    Foe { kind: 5, x: 1850, y: 256, at: 1480 }, Foe { kind: 8, x: 1900, y: 312, at: 1540 }, Foe { kind: 3, x: 1990, y: 204, at: 1600 }, Foe { kind: 4, x: 1960, y: 90, at: 1680 }, Foe { kind: 2, x: 2080, y: 312, at: 1730 },
+    Foe { kind: 7, x: 2320, y: 290, at: 1960 }, Foe { kind: 5, x: 2315, y: 236, at: 1980 }, Foe { kind: 2, x: 2620, y: 266, at: 2250 }, Foe { kind: 5, x: 2610, y: 212, at: 2280 }, Foe { kind: 4, x: 2680, y: 90, at: 2370 },
+    Foe { kind: 1, x: 3300, y: 312, at: 2980 }, Foe { kind: 5, x: 3500, y: 254, at: 3140 }, Foe { kind: 4, x: 3400, y: 90, at: 3145 }, Foe { kind: 6, x: 3680, y: 312, at: 3330 }, Foe { kind: 8, x: 3800, y: 312, at: 3440 },
+    Foe { kind: 3, x: 3700, y: 202, at: 3480 }, Foe { kind: 4, x: 3830, y: 80, at: 3540 }, Foe { kind: 5, x: 3890, y: 254, at: 3600 }, Foe { kind: 7, x: 4000, y: 312, at: 3660 }, Foe { kind: 2, x: 4040, y: 312, at: 3700 },
+]
+const SHRINE_ITEMS: [Item; 5] = [Item { kind: 12, x: 200, y: 296 }, Item { kind: 0, x: 985, y: 214 }, Item { kind: 0, x: 1990, y: 190 }, Item { kind: 0, x: 3055, y: 190 }, Item { kind: 0, x: 3700, y: 188 }]
+const SHRINE_GATES: [(i32, i32); 4] = [(60, 312), (1375, 312), (2830, 312), (4130, 312)]
+
+// ---- Which list belongs to which level ------------------------------------------------------------
+
+pub fn is_level(arena: u8) -> bool { arena > FIRST_LEVEL && arena <= FIRST_LEVEL + LEVELS }
+fn level_w(id: u8) -> i32 { match id - FIRST_LEVEL { 1 => 3400, 2 => 3800, _ => 4200 } }
+fn level_solids(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY.len(), 2 => ROOFS.len(), _ => SHRINE.len() } }
+fn level_solid(id: u8, i: u64) -> Rect {
+    let b = match id - FIRST_LEVEL { 1 => VALLEY[i], 2 => ROOFS[i], _ => SHRINE[i] }
+    Rect { x: b.0, y: b.1, w: b.2, h: b.3 }
+}
+pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), _ => SHRINE_FOES.len() } }
+pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], _ => SHRINE_FOES[i] } }
+pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), _ => SHRINE_ITEMS.len() } }
+pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], _ => SHRINE_ITEMS[i] } }
+/// The last of them is the end.
+pub const GATES: u64 = 4
+pub fn gate(id: u8, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], _ => SHRINE_GATES[i] } }
+/// What players can do at the start of a level, before its scrolls.
+fn level_tools(level: u8) -> u8 { match level { 1 => 0, 2 => DIVE_SCROLL, _ => DIVE_SCROLL | THROW_SCROLL } }
+pub fn level_name(level: u8) -> str { match level { 1 => "SAKURA VALLEY", 2 => "LANTERN ROOFTOPS", _ => "MOONLIT SHRINE" } }
