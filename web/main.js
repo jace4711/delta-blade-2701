@@ -91,9 +91,9 @@ try {
   watchFull(canvas);
   if (!room) watchPads((...words) => game?.tell(...words));
   const pageKey = "delta-blade-2701.page." + location.pathname;
-  if (!room && performance.getEntriesByType("navigation")[0]?.type === "reload") {
+  if (room || performance.getEntriesByType("navigation")[0]?.type === "reload") {
     try {
-      canvas.page = sessionStorage.getItem(pageKey);
+      if (!room) canvas.page = sessionStorage.getItem(pageKey);
       sessionStorage.removeItem(pageKey);
     } catch (error) {
       console.warn("Could not read the previous screen", error);

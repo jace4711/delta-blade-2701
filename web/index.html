@@ -60,6 +60,7 @@
   #touch .attack { right: calc(env(safe-area-inset-right) + 3vw + var(--s) * 1.2); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--s) * .35); }
   #touch .throw { right: calc(env(safe-area-inset-right) + 3vw + var(--s) * .3); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--s) * 1.12); }
   #touch .small, #full { position: fixed; top: calc(env(safe-area-inset-top) + 8px); padding: 0; min-height: 0; width: 44px; height: 44px; background: #10162a90; border: 2px solid #ffffff40; font-size: 20px; }
+  #leave { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px); }
   #touch .menu { left: calc(env(safe-area-inset-left) + 8px); }
   #full { right: calc(env(safe-area-inset-right) + 8px); width: auto; min-width: 44px; padding: 0 10px; font-size: 16px; }
   #full.quiet:not(:hover) { opacity: .45; }
@@ -78,6 +79,7 @@
   <button type="button" tabindex="-1" class="round throw fighting" data-pad="1">Throw</button>
   <button type="button" tabindex="-1" class="small menu" aria-label="Pause or go back">☰</button>
 </div>
+<button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc</button>
 <button type="button" tabindex="-1" id="full" aria-label="Full screen" title="Full screen" hidden>⛶</button>
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>

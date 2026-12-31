@@ -54,11 +54,19 @@ export function connect(token, canvas, word, game, direct) {
   });
   notice.textContent = "Joining lobby…";
   rejoin.onclick = () => location.reload();
-  lobby.onclose = () => {
-    if (running) return;
+  const leave = document.querySelector("#leave");
+  function leaveRoom() {
     history.replaceState(null, "", location.pathname + location.search);
     location.reload();
-  };
+  }
+  lobby.onclose = () => { if (!running) leaveRoom(); };
+  leave.onclick = leaveRoom;
+  addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.repeat && !leave.hidden) {
+      event.preventDefault();
+      leaveRoom();
+    }
+  });
   bits(game, 249, 1);
   game.frame(0);
   game.pause(false);
@@ -274,6 +282,7 @@ export function connect(token, canvas, word, game, direct) {
       } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
+      leave.hidden = !state.startsWith("pick,");
       if (direct === "quick" && state === "quick-end") {
         running = false;
         pending.length = 0;
@@ -302,6 +311,7 @@ export function connect(token, canvas, word, game, direct) {
   function stop(event) {
     if (lobby.classList.contains("offline")) return;
     clearTimeout(starting);
+    leave.hidden = true;
     running = false;
     socket.close();
     lobby.classList.add("offline");

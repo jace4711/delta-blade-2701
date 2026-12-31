@@ -171,3 +171,41 @@ test("host kicks highlighted fighters by K or click during confirmation", { time
   await t.waitFor(async () => assert.equal(await host.run('document.querySelector("canvas").netState'), "arena,7,01,11", host.errors.join(" ")), { timeout: 5000 });
   assert.deepEqual(host.errors, []);
 });
+
+test("host and guest can leave fighter selection for the main menu", async t => {
+  const host = crypto.randomUUID(), guest = crypto.randomUUID();
+  const server = await room(host, guest, [], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const player = await open("chrome");
+  t.after(() => player.close());
+  const friend = await open("chrome");
+  t.after(() => friend.close());
+  const wait = (page, expression) => t.waitFor(async () => assert.ok(await page.run(expression), expression + page.errors.join()), { timeout: 10000 });
+  async function press(page, key) {
+    await page.key(key, true);
+    await page.key(key, false);
+  }
+  for (const leaving of [friend, player]) {
+    await player.goto(url + "#host=" + host);
+    await wait(player, "!document.querySelector('#picks').hidden");
+    await friend.goto(url + "#guest=" + guest);
+    await wait(friend, "!document.querySelector('#picks').hidden");
+    await press(friend, "KeyK");
+    await wait(player, "document.querySelector('#notice').textContent.startsWith('1/2')");
+    await press(player, "Enter");
+    await wait(player, "document.querySelector('canvas').netState?.startsWith('arena,')");
+    await press(player, "Escape");
+    await wait(leaving, "document.querySelector('canvas').netState?.startsWith('pick,')");
+    assert.equal(await leaving.run("document.querySelector('#leave')?.hidden"), false);
+    await leaving.shot("build/leave-fighters.png");
+    if (leaving === player) await press(player, "Escape");
+    else await friend.run("document.querySelector('#leave').click()");
+    await wait(leaving, "!location.hash && window.game && !document.querySelector('canvas').netState");
+    await press(leaving, "ArrowDown");
+    await leaving.run("game.frame(1 / 60)");
+    await press(leaving, "Enter");
+    await wait(leaving, "document.querySelector('#multiplayer').open");
+    if (leaving === friend) await player.goto(url + "?reset");
+  }
+});
