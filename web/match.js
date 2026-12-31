@@ -37,27 +37,6 @@ export function match(module, seed, players, picks, guests, quick, cpus, next) {
   };
 }
 
-// Direct guests repeat unconfirmed changes. Only the unseen contiguous suffix may affect play.
-export function acceptGuestInputs(seat, data, unordered = false) {
-  if (!seat.id || typeof data !== "string" || data.length > 64) return false;
-  let packet;
-  try { packet = JSON.parse(data); } catch { return false; }
-  if (!Array.isArray(packet)) return false;
-  // A delayed unordered input from an earlier Quick Play match must never enter a rematch.
-  if (seat.round) {
-    const round = packet.shift();
-    if (!Number.isInteger(round) || round < 1 || round > seat.round) return false;
-    if (round < seat.round) return true;
-  }
-  if (packet.length < 2 || packet.length > 11) return false;
-  const [first, ...inputs] = packet;
-  if (!Number.isInteger(first) || first < 1 || first + inputs.length > 2 ** 32 ||
-      !inputs.every(n => Number.isInteger(n) && n >= 0 && n <= 255)) return false;
-  if (first > seat.seq + 1) return unordered; // An earlier reliable batch is still in flight.
-  for (const input of inputs.slice(seat.seq + 1 - first)) applyInput(seat, input);
-  return true;
-}
-
 export function acceptInput(seat, data, host = 0) {
   let packet;
   try { packet = JSON.parse(data); } catch { return false; }
@@ -67,11 +46,6 @@ export function acceptInput(seat, data, host = 0) {
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
   if (seat.id === host ? goal > 9 || (target && (target < 8 || target > 58 || (target > 48 && target < 56))) : input > 255) return false;
-  applyInput(seat, input, target, goal);
-  return true;
-}
-
-function applyInput(seat, input, target = 0, goal = 0) {
   if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.
@@ -80,6 +54,7 @@ function applyInput(seat, input, target = 0, goal = 0) {
   const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
   seat.mask = (selection << 16) | buttons;
   seat.held = input & 127;
+  return true;
 }
 
 export const seats = Array.from({ length: 8 }, (_, i) => i);

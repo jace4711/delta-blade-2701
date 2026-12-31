@@ -18,7 +18,7 @@
   dialog p { margin: .5em 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #notice, label:not([hidden]) { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
-  .row:not([hidden]) { display: flex; justify-content: center; --row-gap: 10px; gap: var(--row-gap); margin: 6px; }
+  .row:not([hidden]) { display: flex; justify-content: center; gap: 10px; margin: 6px; }
   button, input, select { font: inherit; box-sizing: border-box; min-height: 44px; border: 2px solid #405078; padding: 6px 12px; color: #e6ecff; background: #10162a; }
   button { text-transform: uppercase; font-weight: bold; letter-spacing: .06em; cursor: pointer; }
   input { flex: 1; min-width: 0; background: #090e20; font-size: .9em; }
@@ -41,10 +41,14 @@
   #kicks span { position: absolute; right: 2%; top: 32%; background: #981638; padding: .25em .6em; }
   #kicks button:not(:hover, :focus) span { visibility: hidden; }
   #direct input { flex: 0 1 9em; min-width: 8em; text-align: center; }
-  #lobby:has(#direct:not([hidden]) #join-room:not([hidden])) { inset: 0; margin: auto; box-sizing: border-box; padding-block: .75em; }
+  #lobby[open]:has(#direct:not([hidden]) #join-room:not([hidden])) {
+    inset: 0; margin: auto; box-sizing: border-box; padding-block: .75em;
+    display: grid; justify-content: center; grid-template-columns: minmax(0, max-content);
+    & :is(#notice, #progress) { contain: inline-size; overflow-wrap: anywhere; }
+    & .back { font-size: .9em; flex: 1; }
+  }
   #join-room.row { margin-block: .75em; }
-  #join-room input { flex-basis: 19ch; }
-  #direct:not([hidden]):has(#join-room:not([hidden])) ~ .row .back { font-size: .9em; width: calc(38ch + var(--row-gap)); }
+  #join-room input { flex-basis: auto; width: 19ch; }
   #room-code { color: #ffe27a; font-weight: bold; letter-spacing: .2em; }
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
@@ -74,7 +78,7 @@
     dialog { font-size: 13px; }
     dialog p, #notice, label { margin: 2px 0; }
     button, input, select { padding: 4px 6px; min-height: 32px; }
-    .row:not([hidden]) { --row-gap: 6px; margin: 4px; }
+    .row:not([hidden]) { gap: 6px; margin: 4px; }
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
