@@ -557,7 +557,8 @@ fn Game.draw_picks(mut g: Game) {
         let (x, y) = place_of(i)
         g.card(x, y, i == g.player, s.who != .Nobody, s.look, i)
         if s.who != .Nobody {
-            g.pen.mid(if s.who == .Bot { "CPU" } else { "P${i + 1}${if i == g.player { " / YOU" } else { "" }}" }, x + 206.0, y + 86.0, 1.5, INK, 1.0)
+            let label = if s.who == .Bot { "CPU" } else if i == g.host { if i == g.player { "HOST / YOU" } else { "P${i + 1} / HOST" } } else if i == g.player { "P${i + 1} / YOU" } else { "P${i + 1}" }
+            g.pen.mid(label, x + 206.0, y + 86.0, 1.5, INK, 1.0)
             g.pen.mid(if s.locked { "READY" } else { "CHOOSING" }, x + 206.0, y + 132.0, 1.5, if s.locked { 0x7fe39a } else { GOLD }, 1.0)
         } else { g.pen.mid("EMPTY", x + 148.0, y + 86.0, 1.5, DIM, 1.0) }
     }

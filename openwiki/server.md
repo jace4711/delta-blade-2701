@@ -37,10 +37,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
+generated: { by: "codex", at: "2026-12-31T08:34:41.507Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:26:06.230Z
+    at: 2026-12-31T08:34:41.507Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -55,16 +55,12 @@ In Quick Play, the host sends neutral input (`0`) from the first confirmed tick 
 **Quick Play** tries up to eight public PeerJS IDs per build. The first browser to claim an ID hosts. If the ID is taken, the browser connects as a guest and moves to the next ID if joining fails. Public rooms hide private invite controls.
 
 In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
+**Quick Play** probes eight public PeerJS IDs for the same build in parallel without reserving seats. It times one ping per open WebRTC channel. At 500, 1,000 and 1,500 ms it accepts the fastest reply below 50, 100 and 150 ms respectively. At 2,000 ms it accepts any reply. It tries responding hosts in order of increasing round-trip time. If none work, it tries each ID in order, hosting an available ID or joining its owner. Public rooms hide private invite controls.
+Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Each waiting connection reserves one CPU seat without receiving frames or controlling a fighter. When the match ends or the host backs out of arena selection, the lobby reopens with those guests seated. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. The new host restores capacity and players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
 
-Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Each waiting connection reserves one CPU seat without receiving frames or controlling a fighter. When the match ends or the host backs out of arena selection, the lobby reopens with those guests seated. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. The new host restores capacity and players restore their fighter picks with readiness cleared. Host loss after arena selection begins or in a private room ends the session.
+During a match, the new host keeps their seat and the old host’s fighter switches to CPU control, including in Quick Play. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
 
-### How direct matches recover lost updates
-
-[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The reliable channel carries lobby messages and recovery batches. Once the host receives a guest input on the unordered channel, it also sends live updates back on that channel with retransmissions disabled.
-
-Each live update includes the current tick and up to two previous ticks. Every 12 ticks (200 ms at 60 Hz), the host sends a reliable copy of the ticks since the previous batch. It also flushes pending ticks when the unordered channel is unavailable or congested and when Quick Play returns to the lobby.
-
-The [guest](../web/lan.js) buffers early arrivals for up to 12 ticks, ignores duplicates and applies ticks in order. It checks the simulation state after each tick and disconnects on a mismatch.
+[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests can send inputs over a separate unordered channel with retransmissions disabled. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.

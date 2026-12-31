@@ -31,8 +31,8 @@ export function match(module, seed, players, picks, guests, quick, cpus, next) {
     },
   };
   begin(game, seed, players, 0, true, picks, guests, quick, cpus, next);
-  return (masks, goal) => {
-    confirm(game, masks, goal);
+  return (masks, goal, host = 0) => {
+    confirm(game, masks, goal, host);
     return game.frame(1 / 60);
   };
 }
@@ -58,7 +58,7 @@ export function acceptGuestInputs(seat, data, unordered = false) {
   return true;
 }
 
-export function acceptInput(seat, data) {
+export function acceptInput(seat, data, host = 0) {
   let packet;
   try { packet = JSON.parse(data); } catch { return false; }
   if (!Array.isArray(packet) || packet.length !== 2 || packet[0] !== seat.seq + 1 ||
@@ -66,7 +66,7 @@ export function acceptInput(seat, data) {
   const input = packet[1];
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
-  if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 58 || (target > 48 && target < 56))) : input > 255) return false;
+  if (seat.id === host ? goal > 9 || (target && (target < 8 || target > 58 || (target > 48 && target < 56))) : input > 255) return false;
   applyInput(seat, input, target, goal);
   return true;
 }
@@ -119,16 +119,19 @@ export function lobbyPick(peers, seat, command, started) {
 }
 
 
-export function run(step, peers, broadcast, fail, quick = false, news) {
-  let clock, goal = peers.get(0).goal;
+export function run(step, peers, broadcast, fail, quick = false, leader = 0, goal = peers.get(leader)?.goal ?? 1, news) {
+  let clock;
   let next = performance.now();
   function tick() {
     try {
       const players = seats.map(i => peers.get(i));
       const masks = players.map(p => p?.mask ?? p?.held ?? (quick ? 0 : null));
       if (!goal && news?.()) goal = NEWS;
-      const state = step(masks, goal);
-      broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
+      if (!peers.has(leader)) leader = players.findIndex(Boolean);
+      const state = step(masks, goal, leader);
+      const frame = [masks, goal, players.map(p => p?.seq ?? 0), state];
+      if (leader) frame.push(leader);
+      broadcast(frame);
     } catch (error) {
       console.error(error);
       fail();

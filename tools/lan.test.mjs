@@ -225,9 +225,30 @@ test("one link fills seven independent guest seats and rejects overflow and late
   clients.splice(3, 1)[0].close();
   do { tick = await frame(); } while (tick[0][3] !== null);
   assert.equal(tick[0][7], 64);
-  const closed = once(clients[1], "close");
+  clients.shift().close();
+  let next;
+  do {
+    next = await clients[0].read();
+    for (const other of clients.slice(1)) assert.deepEqual(await other.read(), next);
+  } while (next[4] !== 1);
+  assert.equal(next[0][0], null);
+  assert.equal(next[0][1], 1);
+});
+
+test("a host leaving before the first input gives the guest control and leaves a CPU", { timeout: 5000 }, async t => {
+  const { blue, orange } = await pair(t);
+  await lockAll(blue, orange);
+  assert.ok((await orange.read()).seed);
   blue.close();
-  assert.equal((await closed)[1].toString(), "Host left");
+  const first = await orange.read();
+  assert.equal(first[4], 1);
+  assert.equal(first[3], "arena,7,11");
+  orange.send("[1,8192]");
+  while ((await orange.read())[3] !== "pick,10") {}
+  orange.send("[2,4096]");
+  while ((await orange.read())[3] !== "arena,7,11") {}
+  orange.send("[3,4096]");
+  while (!Number((await orange.read())[3].split(",")[0])) {}
 });
 
 test("Quick Play releases a dropped guest's controls without activating a CPU", async t => {

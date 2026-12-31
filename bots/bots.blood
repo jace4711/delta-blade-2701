@@ -43,7 +43,7 @@ const BORED: i32 = 900
 
 @derive(Copy)
 struct Brain {
-    weights: [i8; 5] = [0; 5]
+    weights: [i8; 9] = [0; 9]
     level: u8 = 1
     luck: u64 = 1
     /// Where it is going, as buttons.
@@ -82,21 +82,38 @@ pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
 }
 
 // Output of node tools/train.mjs, in difficulty order.
-const MODELS: [[i8; 5]; 3] = [[30, 9, 2, 2, 0], [42, 19, 2, 2, 5], [30, 14, 2, 2, 0]]
+const MODELS: [[i8; 9]; 3] = [
+    [30, 9, 2, 2, 0, 8, 13, 0, 0],
+    [42, 19, 2, 2, 5, 2, 11, -8, -1],
+    [30, 14, 2, 2, 0, -4, 7, -8, 0],
+]
 
 /// Headless self-play supplies two candidate networks in place of the shipped ones.
 pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
-    if bytes.len() != 10 { return }
+    if bytes.len() != 10 && bytes.len() != 18 { return }
+    let width = bytes.len() / 2
     for i in 0..2u64 {
-        for j in 0..5u64 { c.brains[i].weights[j] = (bytes[i * 5 + j].to_i32() - 128).to_i8() }
+        for j in 0..width { c.brains[i].weights[j] = (bytes[i * width + j].to_i32() - 128).to_i8() }
     }
 }
 
 // Two ReLU neurons penalize horizontal and vertical separation beyond learned margins.
-fn slash(w: [i8; 5], base: u32, x: i32, y: i32) -> u32 {
+fn slash(w: [i8; 9], base: u32, x: i32, y: i32) -> u32 {
     let a = std.num.max(0, x - w[0].to_i32())
     let b = std.num.max(0, y - w[1].to_i32())
     std.num.clamp(base.to_i32() + w[4].to_i32() - a * w[2].to_i32() - b * w[3].to_i32(), 0, 100).to_u32()
+}
+
+// A short recovery ramp controls how far to back off before closing again.
+fn spacing(w: [i8; 9], rest: i32) -> i32 {
+    let recovering = std.num.clamp(rest - 6, 0, 10)
+    std.num.clamp(w[5].to_i32() + recovering * w[6].to_i32(), 0, 96)
+}
+
+// Nearby opponents affect both projectile reactions and melee retreats.
+fn defense(w: [i8; 9], base: u32, distance: i32) -> u32 {
+    let close = std.num.max(0, 60 - distance) / 5
+    std.num.clamp(base.to_i32() + w[7].to_i32() + close * w[8].to_i32(), 0, 100).to_u32()
 }
 
 /// What every bot presses now. Slots that `bot` says no to get nothing. Call it once before each step.
@@ -198,7 +215,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
         let danger = b.incoming(who, me, old, late)
         if danger != 0 {
             b.alarm = 24
-            if chance(mut b.luck, k.parry) {
+            if chance(mut b.luck, defense(b.weights, k.parry, dx.abs())) {
                 let turn = if danger > 0 { RIGHT } else { LEFT }
                 if me.armed && me.act == .Free {
                     b.was = turn | ATTACK
@@ -225,7 +242,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
             b.wander -= k.think
             b.go = b.wander_go
         } else {
-            let (gx, gy) = b.goal(who, me, old, fx, fy, mx, my)
+            let (gx, gy) = b.goal(me, old, them.armed && them.slash_wait == 0, fx, fy, mx, my)
             b.go = b.path(arena, clock, me, mx, feet, gx, gy)
         }
     }
@@ -310,7 +327,7 @@ fn Brain.notice(mut b: Brain, mx: i32, my: i32, passed: i32) {
 }
 
 /// The place it wants to be at: a sword if it has none, or a good distance from the closest robot.
-fn Brain.goal(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, fx: i32, fy: i32, mx: i32, my: i32) -> (i32, i32) {
+fn Brain.goal(mut b: Brain, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, threatened: bool, fx: i32, fy: i32, mx: i32, my: i32) -> (i32, i32) {
     if !me.armed {
         let best: Option<(i32, i32)> = .None
         // It cannot get the closest one, so it tries the others in turn.
@@ -332,15 +349,15 @@ fn Brain.goal(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta
         let away = if mx < fx { fx - 170 } else { fx + 170 }
         return (std.num.clamp(away, 30, delta_blade_2701.sim.arena_w(old.arena) - 30), fy)
     }
-    let them = old.robots
-    // It waits a moment out of reach before it goes in again.
-    if b.rest > 6 {
-        let side = if mx < fx { -1 } else { 1 }
-        return (std.num.clamp(fx + side * 74, 24, delta_blade_2701.sim.arena_w(old.arena) - 24), fy)
+    let gap = spacing(b.weights, b.rest)
+    let distance = (mx - fx).abs()
+    if threatened && me.slash_wait > 0 && distance < 60 && (my - fy).abs() < 32 &&
+        chance(mut b.luck, defense(b.weights, skill(b.level).parry, distance)) {
+        gap = std.num.max(gap, 74)
     }
-    let _ = them
-    let _ = who
-    (fx, fy)
+    if gap == 0 { return (fx, fy) }
+    let side = if mx < fx { -1 } else { 1 }
+    (std.num.clamp(fx + side * gap, 24, delta_blade_2701.sim.arena_w(old.arena) - 24), fy)
 }
 
 /// The buttons that lead to a place from here.
@@ -402,4 +419,17 @@ test "CPU slash confidence falls outside learned reach" {
         assert close <= 100
     }
     assert level_name(255) == "HARD"
+}
+
+test "CPU spacing closes after recovery and defensive retreats stay in bounds" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true; 8] })
+    let me = delta_blade_2701.sim.Robot { armed: true, slash_wait: 5 }
+    let right = delta_blade_2701.sim.arena_w(s.arena) - 24
+    let b = Brain { weights: [0, 0, 0, 0, 0, 8, 7, 0, 10] }
+    assert b.goal(me, s, false, 100, 50, 80, 50).0 == 92
+    assert b.goal(me, s, true, 100, 50, 80, 50).0 == 26
+    assert b.goal(me, s, true, 50, 50, 30, 50).0 == 24
+    assert b.goal(me, s, true, right - 26, 50, right - 6, 50).0 == right
+    b.rest = 16
+    assert b.goal(me, s, false, 200, 50, 150, 50).0 == 122
 }

@@ -45,6 +45,7 @@ pub struct Game {
     guest: bool = false
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
+    host: u64 = 0
     previous: [u8; 8] = [0; 8]
     guest_limit: u64 = 0
     quick_play: bool = false
@@ -335,6 +336,7 @@ fn Game.begin(mut g: Game) {
 
 fn Game.network_match(mut g: Game, players: u64, player: u64) {
     g.player = player
+    g.host = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if players & (1u64 << i) != 0 {
             g.seats[i].who = .Human
@@ -363,8 +365,11 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
     if g.online() {
-        for i in 1..delta_blade_2701.sim.PLAYERS {
-            if g.seats[i].who == .Human && stage.input.pad.just_pressed(359 + 8 * i.to_u16()) {
+        let old_host = g.host
+        g.host = packet(stage.input, 237, 3)
+        if g.player == g.host && g.host != 0 { g.guest = false }
+        for i in 0..delta_blade_2701.sim.PLAYERS {
+            if g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
                 g.seats[i].who = .Bot
                 g.seats[i].locked = true
                 g.play.bots[i] = true
@@ -914,6 +919,22 @@ impl playlet.App for Game {
         if !app.settings.shake { shake = 0.0 }
         app.pen.close(mut stage, sin(app.time * 91.0) * shake, cos(app.time * 77.0) * shake * 0.7, if app.settings.flash && app.screen == .Fight { app.play.fx.torn } else if app.screen == .Title && app.settings.flash && app.time % 5.3 < 0.16 { 0.5 } else { 0.0 }, app.time)
     }
+}
+
+test "host transfer keeps every fighter in place and gives the old host to a CPU" {
+    let g = Game.new()
+    g.network_match(7, 2)
+    g.guest = true
+    g.begin()
+    g.play.confirm([0; 8])
+    let before = g.play.now
+    let stage = playlet.Stage.new()
+    stage.input.pad.press(238)
+    g.press(mut stage)
+    assert g.host == 2 && g.player == 2 && !g.guest
+    assert g.seats[0].who == .Bot && g.seats[0].locked && g.play.bots[0]
+    assert !g.play.bots[1] && !g.play.bots[2]
+    assert g.play.now == before && g.screen == .Fight
 }
 
 test "the guest fighter ignores the host keyboard and accepts only remote controls" {

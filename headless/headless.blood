@@ -4,7 +4,7 @@
 /// |----|-------------------------------------------------------------------------------------------------|
 /// | 1  | plays a whole match between bots, checks it at every tick, and writes a [[Report]] into `out`   |
 /// | 2  | records a match, plays it twice more from its inputs, and saves and restores it in the middle   |
-/// | 3  | checks a duel with two five-byte networks appended to the setup (signed weights offset by 128) |
+/// | 3  | checks a duel with two nine-byte networks (legacy five) appended to the setup (signed weights offset by 128) |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -18,7 +18,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     match op {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
-        3 if n == 2 && data.len() == 21 && out.len() >= 116 => watch(setup, levels, data[11..21], mut out),
+        3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
         _ => 99,
     }
 }

@@ -9,6 +9,8 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-9594c7c34ccbf1b197f2711d
+    resource: repo://bots/bots.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-0025c26293a652a03c445a94
@@ -23,6 +25,8 @@ sources:
     resource: repo://game/screens.blood
   - id: openwiki-source-41de62fb6b1b80dfbb4aae62
     resource: repo://game/settings.blood
+  - id: openwiki-source-ac47629f1087a6d02f6576be
+    resource: repo://headless/headless.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
@@ -41,14 +45,12 @@ sources:
     resource: repo://tools/build.mjs
   - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
     resource: repo://tools/direct-browser.mjs
-  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
-    resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
+  - id: openwiki-source-feee9bf33b125a7ac86ddb0c
+    resource: repo://tools/train.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -61,10 +63,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
+generated: { by: "codex", at: "2026-12-31T08:34:41.507Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:26:06.230Z
+    at: 2026-12-31T08:34:41.507Z
 ---
 
 # Delta Blade 2701
@@ -108,6 +110,10 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
+
+Easy, Medium and Hard each use nine signed bytes of weights to decide when to slash, how far to back off after attacking and how to respond to threats. Hard reacts sooner than Easy. All three keep the same rules for avoiding pits and beams.
+
+Run `node tools/train.mjs` locally to train movement and defense against other CPUs while keeping the slash weights fixed. The trainer swaps starting positions and checks the winners against the embedded models on separate seeds.
 
 Refresh the same tab to return to the current screen with your selection intact.
 Local fights resume with the same positions and score. During a replay, refresh skips
@@ -164,13 +170,13 @@ With at least two players, the lobby closes automatically when everyone locks in
 
 Use the same game version and keep the game tabs visible. A static copy works.
 
-Choose **Multiplayer → Quick Play** to join a public room or host one automatically. You start against one bot. The host can add and remove bots and click a bot to change how good it is. When someone joins during a match against bots, the screen says **Player joining next round**. After the round the bots leave, and a new match between the real players begins in the same arena. If only real players are in the match, newcomers wait for the next one. In the pause menu, the host can choose **Change the map**, or **Players and bots** to return to the lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Quick Play checks public hosts for up to two seconds and tries the fastest reply first. Hosts you check may see your IP address even if you join another room. You start against one bot. The host can add and remove bots and click a bot to change how good it is. When someone joins during a match against bots, the screen says **Player joining next round**. After the round the bots leave, and a new match between the real players begins in the same arena. If only real players are in the match, newcomers wait for the next one. In the pause menu, the host can choose **Change the map**, or **Players and bots** to return to the lobby. Leaving releases your reservation. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
-PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. Private rooms and matches already underway still require the original host. Restrictive networks may prevent direct connections.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. If a private lobby host leaves, a remaining player takes over and gets a new invite code. Restrictive networks may prevent direct connections.
 
 The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
@@ -188,7 +194,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a guest leaves during a match, everyone else keeps playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, the match ends.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a guest leaves during a match, everyone else keeps playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves during a match, a CPU takes over their fighter immediately in every mode. Another player becomes host and keeps their own fighter. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.

@@ -196,6 +196,60 @@ test("direct rooms reject a different build before seating the guest", async t =
   await wait(guest, '!document.querySelector("#picks").hidden');
 });
 
+test("Quick Play promotes the last guest in an active match and replaces the host with a CPU", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  for (const page of [guest, host]) await page.run('document.querySelector("[value=lock]").click()');
+  const state = 'document.querySelector("canvas").netState';
+  await wait(guest, state + ' === "arena,7,01,11"');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, state + ' === "arena,7,11"');
+  await guest.key("Escape", true);
+  await guest.key("Escape", false);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host)") && !document.querySelector("#picks").hidden');
+});
+
+test("direct lobby host departure keeps the guest pick and opens a new invite", async t => {
+  const { host, guest, code, wait, player } = await lobby(t);
+  await guest.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("P1 Orange: You (Host)")');
+  await wait(guest, '!document.querySelector("#outgoing").hidden');
+  const next = await guest.run('document.querySelector("#room-code").value');
+  assert.match(next, /^[0-9]{6}$/);
+  const friend = await player("join");
+  await wait(friend, '!document.querySelector("#join-room").hidden');
+  await friend.run('document.querySelector("#incoming").value = "' + next + '"; document.querySelector("#join-room").requestSubmit()');
+  await wait(guest, '!!document.querySelector("#kicks button")');
+});
+
+test("direct host departure keeps both guests playing through a second handoff", async t => {
+  const { host, player, guest, code, wait } = await lobby(t);
+  const other = await player("join");
+  const state = 'document.querySelector("canvas").netState';
+  for (const page of [guest, other]) {
+    await wait(page, '!document.querySelector("#join-room").hidden');
+    await page.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+    await wait(page, '!document.querySelector("#picks").hidden');
+    await page.run('document.querySelector("[value=lock]").click()');
+  }
+  await wait(host, 'document.querySelector("#notice").textContent.startsWith("2/3")');
+  await host.run('document.querySelector("[value=lock]").click()');
+  for (const page of [guest, other]) await wait(page, state + '?.startsWith("arena,")');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  for (const page of [guest, other]) await wait(page, state + ' === "arena,7,11,21"');
+  for (const page of [guest, other]) {
+    await page.key("Enter", true);
+    await page.key("Enter", false);
+  }
+  for (const page of [guest, other]) await wait(page, 'Number(' + state + '?.split(",")[0]) >= 60');
+  await guest.run('dispatchEvent(new Event("pagehide"))');
+  await wait(other, 'Number(' + state + '?.split(",")[0]) >= 240');
+  assert.equal(await other.run('document.querySelector("#lobby").open'), false);
+});
+
 test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
   const { host, code, player, wait, guest: firstGuest } = await lobby(t);
   let guest = firstGuest;

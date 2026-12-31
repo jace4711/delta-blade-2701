@@ -151,14 +151,14 @@ fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
         if g.seats[i].who != .Human { continue }
         let pressed = masks[i] & (g.previous[i] ^ masks[i])
         g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
-        let change = if i == 0 { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
+        let change = if i == g.host { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
         if change && !g.seats[i].locked {
             g.seats[i].oni = !g.seats[i].oni
             g.say(MOVE_SOUND)
         }
-        let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
-        let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
-        let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
+        let lock = if i == g.host { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
+        let left = if i == g.host { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
+        let right = if i == g.host { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
         if !g.seats[i].locked && left != right {
             g.seats[i].look = g.available(g.seats[i].look, if left { LOOKS - 1 } else { 1 })
             g.say(MOVE_SOUND)
