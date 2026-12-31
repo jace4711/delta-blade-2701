@@ -251,6 +251,18 @@ test("a host leaving before the first input gives the guest control and leaves a
   while (!Number((await orange.read())[3].split(",")[0])) {}
 });
 
+test("a promoted host moves only their own fighter and keeps menu controls", () => {
+  const peers = new Map([[2, { mask: 4096 | 2, seq: 7, goal: 5 }], [3, { held: 1, seq: 4 }]]);
+  let frame;
+  const cancel = run(() => "arena", peers, update => { frame = update; }, assert.fail, true, 2, 0);
+  cancel();
+  const [masks, goal, sequences, , leader] = frame;
+  assert.equal(leader, 2);
+  assert.deepEqual(masks.slice(0, 4), [0, 0, 4096 | 2, 1]);
+  assert.equal(goal, 0);
+  assert.equal(sequences[2], 7);
+});
+
 test("Quick Play releases a dropped guest's controls without activating a CPU", async t => {
   const peers = new Map([[0, { held: 0 }], [1, { held: 2 }]]);
   const inputs = [];

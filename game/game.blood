@@ -364,7 +364,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         g.host = packet(stage.input, 237, 3)
         if g.player == g.host && g.host != 0 { g.guest = false }
         for i in 0..delta_blade_2701.sim.PLAYERS {
-            if g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
+            if !g.quick_play && g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
                 g.seats[i].who = .Bot
                 g.seats[i].locked = true
                 g.play.bots[i] = true
@@ -888,6 +888,23 @@ impl playlet.App for Game {
         if !app.settings.shake { shake = 0.0 }
         app.pen.close(mut stage, sin(app.time * 91.0) * shake, cos(app.time * 77.0) * shake * 0.7, if app.settings.flash && app.screen == .Fight { app.play.fx.torn } else if app.screen == .Title && app.settings.flash && app.time % 5.3 < 0.16 { 0.5 } else { 0.0 }, app.time)
     }
+}
+
+test "Quick Play host transfer leaves the old fighter idle through repeated handoffs" {
+    let g = Game.new()
+    g.network_match(7, 2)
+    g.quick_play = true
+    g.guest = true
+    g.begin()
+    for button in 237..=238u16 {
+        let stage = playlet.Stage.new()
+        stage.input.pad.press(button)
+        g.press(mut stage)
+    }
+    assert g.host == 2 && g.player == 2 && !g.guest
+    assert g.seats[0].who == .Human && !g.play.bots[0]
+    assert g.seats[1].who == .Human && !g.play.bots[1]
+    assert g.screen == .Fight
 }
 
 test "host transfer keeps every fighter in place and gives the old host to a CPU" {
