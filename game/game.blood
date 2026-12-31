@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq, std.Json)
-pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Music }
 
 /// Who plays in a slot.
 @derive(Copy, Eq, std.Json)
@@ -85,7 +85,7 @@ pub struct Game {
     nudge_line: u64 = 0
     nudge_time: f32 = 0.0
     noises: Vec<u32> = []
-    jukebox: Jukebox = Jukebox {}
+    jukebox: Jukebox
     /// Whether everyone can put the sword down in the next match.
     pub drop: bool = false
     /// The level of the campaign that is played, or 0. Then one or two devices, and how far they got.
@@ -104,6 +104,7 @@ pub fn Game.new() -> Game {
         play: demo_play(5, 0)
         demo: demo_play(5, 0)
         luck: playlet.Rng.new(5)
+        jukebox: Jukebox { luck: playlet.Rng.new(5) }
     }
 }
 
@@ -125,7 +126,7 @@ struct Page {
 fn Game.page(g: Game) -> str {
     // A level begins again from the title.
     if g.quest > 0 || g.screen == .Levels { return Game.new().page() }
-    let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Help)
+    let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Music || g.screen == .Help)
     let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
     std.json.encode(Page {
         screen: g.screen, line: g.line, paused, seats: std.slice.to_vec(g.seats), seat: g.seat, arena: g.arena, spare: g.spare, guessed: g.guessed, mode: g.mode, second: g.second
@@ -137,7 +138,7 @@ fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
     if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
     let lines = match p.screen {
-        .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, _ => 1,
+        .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, .Music => MUSIC_LINES, _ => 1,
     }
     if p.line >= lines { return }
     let live = p.paused || p.screen == .Fight || p.screen == .Paused || p.screen == .Result
@@ -670,6 +671,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
         }
         .Options => g.press_options(mut stage, n),
+        .Music => g.press_music(mut stage, n),
         .Keys => {
             if !g.online() { g.press_keys(mut stage, n) }
             else if g.guest && stage.input.pad.just_pressed(48) {
@@ -791,6 +793,20 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     let turn = n.ok || by != 0
     let changed = true
     if g.guest && (g.line < 4 || g.line == 6) && turn { return }
+    if g.line == 0 && n.ok {
+        // Online, both browsers follow the same menu, but each has its own music.
+        if g.online() {
+            g.note = "CHOOSE YOUR TRACKS BEFORE YOU GO ONLINE"
+            g.say(NO_SOUND)
+            return
+        }
+        g.say(OK_SOUND)
+        // The way back from the options must not get lost.
+        g.screen = .Music
+        g.age = 0.0
+        g.note = ""
+        return
+    }
     match g.line {
         0 => g.settings.music = std.num.clamp(g.settings.music + by, 0, 100),
         1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 100),
@@ -836,6 +852,47 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         }
         if !g.guest { stage.save("settings", g.settings.to_text()) }
     }
+}
+
+/// For fights and then for menus: how the music is chosen, and a line for each track. The last line goes back.
+const MUSIC_LINES: u64 = 3 + FIGHT_TUNES.len() + MENU_TUNES.len()
+
+/// The place that a line of the music screen belongs to, and which of its lines it is.
+fn music_line(line: u64) -> (u64, u64) { if line <= FIGHT_TUNES.len() { (FIGHT_PLACE, line) } else { (MENU_PLACE, line - FIGHT_TUNES.len() - 1) } }
+
+fn Game.press_music(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    if n.up || n.down { g.note = "" }
+    g.choose(n, MUSIC_LINES)
+    if n.back || n.start || (n.ok && g.line == MUSIC_LINES - 1) {
+        g.say(NO_SOUND)
+        g.screen = .Options
+        g.line = 0
+        g.age = 0.0
+        g.note = ""
+        return
+    }
+    if g.line == MUSIC_LINES - 1 || !(n.ok || n.left || n.right) { return }
+    let (place, i) = music_line(g.line)
+    g.note = ""
+    if i == 0 {
+        let many = tunes(place).to_i32() + 2
+        g.settings.songs[place] = (g.settings.songs[place] + (if n.left { many - 1 } else { 1 })) % many
+    } else if !g.settings.mute(place, i - 1) {
+        g.note = "ONE TRACK HAS TO STAY. FOR SILENCE, TURN THE MUSIC DOWN TO 0%."
+        g.say(NO_SOUND)
+        return
+    }
+    g.say(MOVE_SOUND)
+    stage.save("settings", g.settings.to_text())
+}
+
+/// The track under the cursor, which plays while the players choose.
+fn Game.preview(g: Game) -> Option<(u32, f32)> {
+    if g.screen != .Music || g.line == MUSIC_LINES - 1 { return .None }
+    let (place, i) = music_line(g.line)
+    if i > 0 { return .Some(tune_of(place, i - 1)) }
+    if g.settings.songs[place] >= 2 { return .Some(tune_of(place, (g.settings.songs[place] - 2).to_u64())) }
+    .None
 }
 
 /// `line` counts the slots of all three sets, column by column; the last line goes back.
@@ -957,6 +1014,7 @@ impl playlet.App for Game {
         if !app.lucky {
             app.lucky = true
             app.luck = playlet.Rng.new(stage.chance)
+            app.jukebox.luck = playlet.Rng.new(stage.chance)
             app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8())
         }
         if stage.input.pad.just_pressed(247) && !app.online() {
@@ -1057,7 +1115,11 @@ impl playlet.App for Game {
 
         // The fight has music of its own, which is quieter in a pause.
         let fighting = app.screen == .Fight || app.screen == .Paused
-        let (tune, loud) = app.jukebox.choose(fighting, if app.quest > 0 { app.quest.to_i32() } else { app.play.now.round }, dt)
+        let (tune, loud) = app.jukebox.choose(app.settings, fighting, if app.quest > 0 { app.quest.to_i32() } else { app.play.now.round }, dt)
+        if app.preview() is .Some(x) {
+            tune = x.0
+            loud = x.1
+        }
         app.jukebox.play(mut stage.frame, tune, app.settings.music.to_f32() / 100.0 * 0.6 * loud * (if app.screen == .Paused { 0.3 } else { 1.0 }))
 
         if app.online() && stage.input.pad.just_pressed(255) { return }

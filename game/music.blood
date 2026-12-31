@@ -9,30 +9,73 @@ const MENU_TUNES: [(u32, f32); 3] = [(46, 0.94), (47, 0.66), (40, 1.0)]
 /// After this many seconds the next piece comes, even in the same round or menu.
 const TUNE_SECONDS: f32 = 90.0
 
+// The two places that have music of their own.
+const FIGHT_PLACE: u64 = 0
+const MENU_PLACE: u64 = 1
+// What a place can play: its tracks in order, any of them, or, from 2 on, always the same one.
+const IN_ORDER: i32 = 0
+const AT_RANDOM: i32 = 1
+
+fn tunes(place: u64) -> u64 { if place == FIGHT_PLACE { FIGHT_TUNES.len() } else { MENU_TUNES.len() } }
+fn tune_of(place: u64, i: u64) -> (u32, f32) { if place == FIGHT_PLACE { FIGHT_TUNES[i] } else { MENU_TUNES[i] } }
+fn tune_name(id: u32) -> str {
+    match id { 40 => "COLD HEARTBEAT", 41 => "HALF TIME", 42 => "NEON RONIN", 43 => "RAZOR RUSH", 44 => "IRON SHOGUN", 45 => "COIN-OP KATANA", 46 => "RAIN OVER NEO EDO", _ => "CHROME DAWN" }
+}
+
+/// Whether a track takes part when they play in order or at random.
+fn Settings.hears(s: Settings, place: u64, i: u64) -> bool { s.mutes[place] & (1i32 << i.to_i32()) == 0 }
+/// Switches a track on or off. The last one has to stay, and then this is false.
+fn Settings.mute(mut s: Settings, place: u64, i: u64) -> bool {
+    let next = s.mutes[place] ^ (1i32 << i.to_i32())
+    if next == (1i32 << tunes(place).to_i32()) - 1 { return false }
+    s.mutes[place] = next
+    true
+}
+fn Settings.song_name(s: Settings, place: u64) -> str {
+    match s.songs[place] { IN_ORDER => "IN ORDER", AT_RANDOM => "RANDOM", _ => tune_name(tune_of(place, (s.songs[place] - 2).to_u64()).0) }
+}
+
 /// Which music plays. Every round has the next piece for fights, and every way back to the menus the
-/// next one for menus.
+/// next one for menus, unless the players chose a single one.
 struct Jukebox {
-    fight: u64 = 4
-    menu: u64 = 0
+    luck: playlet.Rng
+    /// The track of each place.
+    at: [u64; 2] = [4, 0]
     fighting: bool = false
     round: i32 = 0
     /// Seconds that this piece has been playing.
     age: f32 = 0.0
+    /// Nothing was chosen yet.
+    first: bool = true
     /// What the loudspeakers do now, or 0 for nothing yet.
     playing: u32 = 0
     volume: f32 = 0.0
 }
 
+fn Jukebox.advance(mut j: Jukebox, s: Settings, place: u64) {
+    let many = tunes(place)
+    let others: Vec<u64> = []
+    for k in 1..many {
+        let i = (j.at[place] + k) % many
+        if s.hears(place, i) { others.push(i) }
+    }
+    if others.len() == 0 { return }
+    j.at[place] = others[if s.songs[place] == AT_RANDOM { j.luck.below(others.len()) } else { 0 }]
+}
+
 /// Goes on to the next piece when it is time, and gives the number and loudness of the right one.
-fn Jukebox.choose(mut j: Jukebox, fighting: bool, round: i32, dt: f32) -> (u32, f32) {
+fn Jukebox.choose(mut j: Jukebox, s: Settings, fighting: bool, round: i32, dt: f32) -> (u32, f32) {
+    let place = if fighting { FIGHT_PLACE } else { MENU_PLACE }
     j.age += dt
-    if fighting != j.fighting || (fighting && round != j.round) || j.age >= TUNE_SECONDS {
-        if fighting { j.fight = (j.fight + 1) % FIGHT_TUNES.len() } else { j.menu = (j.menu + 1) % MENU_TUNES.len() }
+    let due = fighting != j.fighting || (fighting && round != j.round) || j.age >= TUNE_SECONDS || (j.first && s.songs[place] == AT_RANDOM)
+    if due || !s.hears(place, j.at[place]) {
+        j.advance(s, place)
         j.age = 0.0
     }
+    j.first = false
     j.fighting = fighting
     j.round = round
-    if fighting { FIGHT_TUNES[j.fight] } else { MENU_TUNES[j.menu] }
+    tune_of(place, if s.songs[place] >= 2 { (s.songs[place] - 2).to_u64() } else { j.at[place] })
 }
 
 fn Jukebox.play(mut j: Jukebox, mut f: playlet.Frame, id: u32, volume: f32) {
@@ -358,14 +401,37 @@ fn chrome_dawn() -> Vec<f32> {
 }
 
 test "every round and every way back to the menus has the next music" {
-    let j = Jukebox {}
-    assert j.choose(false, 1, 0.1).0 == 46
-    assert j.choose(true, 1, 0.1).0 == 42
-    assert j.choose(true, 1, 0.1).0 == 42
-    assert j.choose(true, 2, 0.1).0 == 43
-    assert j.choose(false, 2, 0.1).0 == 47
-    assert j.choose(true, 1, 0.1).0 == 44
-    assert j.choose(true, 1, TUNE_SECONDS).0 == 45
-    assert j.choose(true, 2, 0.1).0 == 41
-    assert j.choose(true, 3, 0.1).0 == 42
+    let j = Jukebox { luck: playlet.Rng.new(5) }
+    let s = Settings.new()
+    assert j.choose(s, false, 1, 0.1).0 == 46
+    assert j.choose(s, true, 1, 0.1).0 == 42
+    assert j.choose(s, true, 1, 0.1).0 == 42
+    assert j.choose(s, true, 2, 0.1).0 == 43
+    assert j.choose(s, false, 2, 0.1).0 == 47
+    assert j.choose(s, true, 1, 0.1).0 == 44
+    assert j.choose(s, true, 1, TUNE_SECONDS).0 == 45
+    assert j.choose(s, true, 2, 0.1).0 == 41
+    assert j.choose(s, true, 3, 0.1).0 == 42
+}
+
+test "the music follows the choices of the players" {
+    let j = Jukebox { luck: playlet.Rng.new(5) }
+    let s = Settings.new()
+    // Only the second and the fourth are left, and the last one cannot be switched off.
+    assert s.mute(FIGHT_PLACE, 0) && s.mute(FIGHT_PLACE, 2) && s.mute(FIGHT_PLACE, 4)
+    assert j.choose(s, true, 1, 0.1).0 == 43 && j.choose(s, true, 2, 0.1).0 == 45 && j.choose(s, true, 3, 0.1).0 == 43
+    s.songs[FIGHT_PLACE] = AT_RANDOM
+    let before: u32 = 43
+    for round in 4..20i32 {
+        let now = j.choose(s, true, round, 0.1).0
+        assert now != before && (now == 43 || now == 45)
+        before = now
+    }
+    assert s.mute(FIGHT_PLACE, 1) && !s.mute(FIGHT_PLACE, 3)
+    assert j.choose(s, true, 20, 0.1).0 == 45 && j.choose(s, true, 21, 0.1).0 == 45
+    // One that was chosen plays always, even if it is switched off for the others.
+    s.songs[FIGHT_PLACE] = 4
+    assert j.choose(s, true, 22, 0.1).0 == 44 && j.choose(s, true, 23, 0.1).0 == 44
+    let back = Settings.from_text(s.to_text())
+    assert back.songs == s.songs && back.mutes == s.mutes
 }

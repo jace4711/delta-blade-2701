@@ -36,6 +36,7 @@ fn Game.draw(mut g: Game) {
         .Result => g.draw_result(),
         .Options => g.draw_options(),
         .Keys => g.draw_keys(),
+        .Music => g.draw_music(),
         .Help => g.draw_help(),
         .Levels => (),
     }
@@ -115,6 +116,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
         .Paused if x >= 440.0 && x < 840.0 => PAUSE_LAYOUT.hit(y, g.pause_lines()),
         .Result if g.age >= 1.0 && x >= 620.0 && x < 1210.0 => RESULT_LAYOUT.hit(y, if g.online() { 2 } else { 4 }),
         .Options if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, g.options()),
+        .Music if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, MUSIC_LINES),
         .Keys => {
             if x >= 540.0 && x < 740.0 && y >= 524.0 && y < 566.0 { .Some(SLOTS * 3) }
             else {
@@ -201,7 +203,12 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
         g.line = i
     }
     if !click { return }
-    if g.screen == .Options && (i < 2 || i == 4) {
+    if g.screen == .Music {
+        // The arrow on the left goes back, and the rest of the line goes on.
+        if x >= 590.0 && x < 680.0 && i < MUSIC_LINES - 1 && music_line(i).1 == 0 { n.left = true } else { n.ok = true }
+    } else if g.screen == .Options && i == 0 && x >= TRACKS_LEFT && x < TRACKS_LEFT + TRACKS_WIDE {
+        n.ok = true
+    } else if g.screen == .Options && (i < 2 || i == 4) {
         if x < 730.0 { n.left = true } else { n.right = true }
     } else { n.ok = true }
 }
@@ -488,6 +495,10 @@ fn Game.draw_result(mut g: Game) {
     g.foot("UP / DOWN TO CHOOSE     ENTER, SPACE OR A TO GO ON")
 }
 
+/// The button for the tracks, in the line of the music volume.
+const TRACKS_LEFT: f32 = 480.0
+const TRACKS_WIDE: f32 = 200.0
+
 fn Game.draw_options(mut g: Game) {
     g.heading("SETTINGS")
     let s = g.settings
@@ -498,6 +509,10 @@ fn Game.draw_options(mut g: Game) {
         if on { g.pen.rect(240.0, y, 6.0, 43.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
         g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", USER_LINE if s.dev => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        if i == 0 {
+            g.pen.rect(TRACKS_LEFT, y + 6.0, TRACKS_WIDE, 31.0, if on { GOLD } else { 0x2a3558 }, 1.0)
+            g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 14.0, 1.0, if on { 0x12141f } else { INK }, 1.0)
+        }
         if i < 2 {
             let v = if i == 0 { s.music } else { s.effects }
             g.pen.rect(700.0, y + 9.0, 234.0, 24.0, 0x2a3558, 1.0)
@@ -516,6 +531,40 @@ fn Game.draw_options(mut g: Game) {
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 643.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 643.0, 1.0, GOLD, 1.0) }
     g.foot("UP / DOWN TO CHOOSE     LEFT / RIGHT TO CHANGE     ESCAPE: BACK     EVERYTHING IS SAVED")
+}
+
+fn Game.draw_music(mut g: Game) {
+    g.heading("MUSIC")
+    let s = g.settings
+    for line in 0..MUSIC_LINES {
+        let on = line == g.line
+        let y = OPTION_LAYOUT.at(line)
+        let ink: u32 = if on { 0xffffff } else { INK }
+        let (place, i) = music_line(line)
+        let done = line == MUSIC_LINES - 1
+        let left: f32 = if done || i == 0 { 240.0 } else { 290.0 }
+        g.pen.rect(left, y, 1040.0 - left, 43.0, if on { 0x7a1430 } else if done || i == 0 { 0x1c2340 } else { 0x12141f }, 0.96)
+        if on { g.pen.rect(left, y, 6.0, 43.0, GOLD, 1.0) }
+        if done {
+            g.pen.bold("DONE", 270.0, y + 5.0, 2.0, ink, 1.0)
+        } else if i == 0 {
+            g.pen.bold(if place == FIGHT_PLACE { "FIGHT MUSIC" } else { "MENU MUSIC" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+            g.pen.bold("< ${s.song_name(place)} >", 620.0, y + 5.0, 2.0, if on { GOLD } else { ink }, 1.0)
+        } else {
+            // With a single track chosen, the ticks do nothing for now.
+            let quiet = s.songs[place] >= 2
+            let hears = s.hears(place, i - 1)
+            let id = tune_of(place, i - 1).0
+            g.pen.rect(312.0, y + 10.0, 24.0, 24.0, 0x8f9cc4, if quiet { 0.4 } else { 1.0 })
+            g.pen.rect(315.0, y + 13.0, 18.0, 18.0, 0x12141f, 1.0)
+            if hears { g.pen.rect(318.0, y + 16.0, 12.0, 12.0, 0x5fd68c, if quiet { 0.4 } else { 1.0 }) }
+            g.pen.bold(tune_name(id), 356.0, y + 5.0, 2.0, if hears && !quiet || on { ink } else { DIM }, 1.0)
+            if g.jukebox.playing == id { g.pen.bold("PLAYING", 900.0, y + 13.0, 1.0, GOLD, 1.0) }
+        }
+    }
+    let tip = if g.line == MUSIC_LINES - 1 { "" } else if music_line(g.line).1 == 0 { "IN ORDER AND RANDOM PLAY THE TRACKS WITH A TICK. OR CHOOSE ONE TRACK FOR ALWAYS." } else if s.songs[music_line(g.line).0] >= 2 { "THE TICKS COUNT AGAIN WITH IN ORDER OR RANDOM" } else { "WITHOUT A TICK, THIS TRACK IS LEFT OUT" }
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 648.0, 1.0, 0xffb0a0, 1.0) } else { g.pen.mid(tip, WIDE / 2.0, 648.0, 1.0, GOLD, 1.0) }
+    g.foot("UP / DOWN TO LISTEN     LEFT / RIGHT, ENTER OR CLICK TO CHANGE     ESCAPE: BACK     EVERYTHING IS SAVED")
 }
 
 fn Game.draw_keys(mut g: Game) {
