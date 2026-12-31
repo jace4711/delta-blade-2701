@@ -127,9 +127,11 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   const guest = await player("quick");
   await wait(guest, 'document.querySelector("#notice").textContent.includes("Joining next round")');
   await host.shot("build/joining.png");
-  // Nobody fights for the host, so the bots win the round, which can take them a while.
-  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60', 100000);
+  // The host walks into a pit, and still holds the button, which skips the fight between the bots.
+  await host.key("KeyD", true);
+  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  await host.key("KeyD", false);
   for (const page of [host, guest]) assert.ok(!(await page.run(grid)).includes("CPU"));
   await host.shot("build/people.png");
   await press("Escape");
@@ -144,6 +146,43 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   assert.ok(await guest.run('document.querySelector("#bots").hidden'));
   await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
   await wait(guest, grid + '.includes("P3 CPU Medium")');
+});
+
+test("Quick Play survives host loss during a fight and a second migration", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  await host.run(`const guests = document.querySelector("#guests");
+    guests.value = "2";
+    guests.dispatchEvent(new Event("change"))`);
+  const first = await player("quick");
+  await wait(first, '!document.querySelector("#picks").hidden');
+  const second = await player("quick");
+  await wait(second, 'document.querySelector("#players").textContent.includes("P3 Green: You")');
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const state = 'document.querySelector("canvas").netState';
+  for (const page of [first, second, host]) await page.run(lock);
+  await wait(host, state + '?.startsWith("arena,")');
+  await host.key("Enter", true);
+  await host.key("Enter", false);
+  const tick = 'Number(' + state + '?.split(",")[0])';
+  await wait(second, tick + " >= 60");
+  await host.send("Page.navigate", { url: "about:blank" });
+  for (const page of [first, second]) {
+    await wait(page, '!document.querySelector("#lobby").open && ' + tick + " >= 240");
+  }
+  await second.shot("build/mid-match.png");
+  await first.send("Page.navigate", { url: "about:blank" });
+  await wait(second, tick + " >= 360");
+  for (const code of ["Escape", "ArrowUp", "Enter"]) {
+    await second.key(code, true);
+    await second.key(code, false);
+    await second.sleep(100);
+  }
+  await wait(second, state + '?.startsWith("arena,")');
+  await second.key("Escape", true);
+  await second.key("Escape", false);
+  await wait(second, 'document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU. P3 CPU")');
+  await second.run(lock);
+  await wait(second, state + '?.startsWith("arena,")');
 });
 
 test("Quick Play keeps the arena open after a guest drops and fills the vacancy next match", async t => {
@@ -196,7 +235,7 @@ test("direct rooms reject a different build before seating the guest", async t =
   await wait(guest, '!document.querySelector("#picks").hidden');
 });
 
-test("Quick Play promotes the last guest in an active match and replaces the host with a CPU", async t => {
+test("Quick Play keeps both fighters through arena handoff and adds a CPU next match", async t => {
   const { host, player, wait } = await lobby(t, true);
   const guest = await player("quick");
   await wait(guest, '!document.querySelector("#picks").hidden');
@@ -204,10 +243,33 @@ test("Quick Play promotes the last guest in an active match and replaces the hos
   const state = 'document.querySelector("canvas").netState';
   await wait(guest, state + ' === "arena,7,01,11"');
   await host.run('dispatchEvent(new Event("pagehide"))');
-  await wait(guest, state + ' === "arena,7,11"');
+  await guest.run('document.querySelector("canvas").traffic = { down: 0, up: 0, received: 0, sent: 0 }');
+  await wait(guest, 'document.querySelector("canvas").traffic.received >= 30');
+  assert.equal(await guest.run(state), "arena,7,01,11");
   await guest.key("Escape", true);
   await guest.key("Escape", false);
-  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host)") && !document.querySelector("#picks").hidden');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host), Ronin. P2 CPU") && !document.querySelector("#picks").hidden');
+});
+
+test("a guest hears that the host paused and then left, and can go on", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  for (const page of [guest, host]) await page.run('document.querySelector("[value=lock]").click()');
+  const state = 'document.querySelector("canvas").netState', news = 'document.querySelector("#news").textContent';
+  await wait(guest, state + '?.startsWith("arena,")');
+  const press = async (page, key) => { await page.key(key, true); await new Promise(done => setTimeout(done, 100)); await page.key(key, false); };
+  await press(host, "Enter");
+  await wait(guest, 'Number(' + state + '?.split(",")[0]) >= 200');
+  await press(host, "Escape");
+  await wait(guest, news + '.includes("host paused") && !document.querySelector("#leave").hidden');
+  await guest.shot("build/host-paused.png");
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, news + '.includes("You are the host now") && document.querySelector("#leave").hidden');
+  await guest.shot("build/host-left.png");
+  const before = Number((await guest.run(state)).split(",")[0]);
+  await press(guest, "Enter");
+  await wait(guest, 'Number(' + state + '?.split(",")[0]) > ' + (before + 60));
 });
 
 test("direct lobby host departure keeps the guest pick and opens a new invite", async t => {

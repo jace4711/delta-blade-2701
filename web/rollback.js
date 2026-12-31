@@ -8,7 +8,7 @@ export function bits(game, base, value) {
   }
 }
 
-// `cpus` has a number for each seat: 0 for no bot, or 1 to 3 for how good it is.
+// `cpus` has a number for each seat: 0 for no bot, or 1 to 5 for how good it is.
 export function seats(game, players, id, picks = players, guests = 0, cpus = []) {
   bits(game, 241, guests);
   for (const [i, level] of cpus.entries()) if (i) bits(game, 357 + 8 * i, level);

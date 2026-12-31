@@ -16,7 +16,7 @@ export function inputChannel(channel) {
   }
 }
 
-export const LEVELS = ["", "Easy", "Medium", "Hard"];
+export const LEVELS = ["", "Easy", "Medium", "Hard", "Expert", "Impossible"];
 
 const rooms = Array.from({ length: 8 }, (_, i) => i);
 
@@ -53,7 +53,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const generation = quick ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
   let resume, previousGeneration, migrationTimer, retries = 0;
   const waiting = new Map();
-  // The bots of Quick Play by seat: 0 for none, or 1 to 3 for easy, medium and hard.
+  // The bots of Quick Play by seat: 0 for none, or a place in `LEVELS`.
   const cpus = Array(seats.length).fill(0);
   let news = false;
   const capacity = document.querySelector("#capacity");
@@ -152,7 +152,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     for (const i of seats.slice(1)) {
       const level = document.createElement("button");
       level.type = "button";
-      level.onclick = () => { cpus[i] = cpus[i] % 3 + 1; change(); };
+      level.onclick = () => { cpus[i] = cpus[i] % (LEVELS.length - 1) + 1; change(); };
       document.querySelector("#bots").append(level);
     }
   }
@@ -394,6 +394,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (quick && !backup) return migrate();
     if (!rosterInfo || !local.seated) return fail();
     transferring = true;
+    socket.onhost?.();
     joining = local.channel = socket.inputs = null;
     socket.readyState = WebSocket.CONNECTING;
     for (const id of survivors()) {
@@ -414,6 +415,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     transferring = false;
     socket.readyState = WebSocket.OPEN;
     socket.onresume();
+    socket.onhost?.(socket.leader);
   }
 
   function elect(expired = false) {
@@ -441,10 +443,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     peers.clear();
     step = backup;
     backup = undefined;
-    if (!step) {
-      for (const seat of [local, ...others]) seat.pick = rosterInfo.picks[rosterInfo.players.indexOf(seat.id)];
-      local.id = 0;
-    }
+    for (const seat of [local, ...others]) seat.pick = rosterInfo.picks[rosterInfo.players.indexOf(seat.id)];
+    if (!step) local.id = 0;
     local.seq = local.held = 0;
     local.mask = undefined;
     peers.set(local.id, local);

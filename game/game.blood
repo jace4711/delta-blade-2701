@@ -369,7 +369,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         g.host = packet(stage.input, 237, 3)
         if g.player == g.host && g.host != 0 { g.guest = false }
         for i in 0..delta_blade_2701.sim.PLAYERS {
-            if g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
+            if !g.quick_play && g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
                 g.seats[i].who = .Bot
                 g.seats[i].locked = true
                 g.play.bots[i] = true
@@ -415,7 +415,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
             // In Quick Play the host chooses each bot, and how good it is.
             for i in 1..delta_blade_2701.sim.PLAYERS {
-                let cpu = packet(stage.input, 357 + 8 * i.to_u16(), 2).to_u8()
+                let cpu = packet(stage.input, 357 + 8 * i.to_u16(), 3).to_u8()
                 if cpu == 0 || g.seats[i].who != .Nobody { continue }
                 let color = 0u8
                 while std.slice.any(g.seats, { s => s.who != .Nobody && s.look == color }) { color += 1 }
@@ -598,7 +598,6 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
-            // Nobody, easy, medium, hard, and round again.
             let many = delta_blade_2701.bots.LEVELS + 1
             g.spare = false
             let at: u8 = if s.who == .Nobody { 0 } else { s.level + 1 }
@@ -921,6 +920,23 @@ impl playlet.App for Game {
     }
 }
 
+test "Quick Play host transfer leaves the old fighter idle through repeated handoffs" {
+    let g = Game.new()
+    g.network_match(7, 2)
+    g.quick_play = true
+    g.guest = true
+    g.begin()
+    for button in 237..=238u16 {
+        let stage = playlet.Stage.new()
+        stage.input.pad.press(button)
+        g.press(mut stage)
+    }
+    assert g.host == 2 && g.player == 2 && !g.guest
+    assert g.seats[0].who == .Human && !g.play.bots[0]
+    assert g.seats[1].who == .Human && !g.play.bots[1]
+    assert g.screen == .Fight
+}
+
 test "host transfer keeps every fighter in place and gives the old host to a CPU" {
     let g = Game.new()
     g.network_match(7, 2)
@@ -1092,4 +1108,21 @@ test "hitboxes toggle once per F2 press" {
     input.keys.press(playlet.key.F2)
     p.debug_keys(input)
     assert !p.hitboxes
+}
+
+test "empty seats cycle through Impossible and Expert and back" {
+    let g = Game.new()
+    g.seat = 7
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.UP)
+    let up = nav(input)
+    g.press_join(input, up)
+    assert g.seats[7].who == .Bot && delta_blade_2701.bots.level_name(g.seats[7].level) == "IMPOSSIBLE"
+    g.press_join(input, up)
+    assert delta_blade_2701.bots.level_name(g.seats[7].level) == "EXPERT"
+    input.keys.release(playlet.key.UP)
+    input.keys.press(playlet.key.DOWN)
+    g.press_join(input, nav(input))
+    g.press_join(input, nav(input))
+    assert g.seats[7].who == .Nobody
 }

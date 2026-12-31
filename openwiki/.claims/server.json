@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4d3dd9e9164bba498498b8781e79444749c383e98bb5e741d65fd6c61b93e6c6",
+  "pageVersion": "sha256:2478291b9ed217529e092fd9d89d366eb1b564870ed2b9c0072b6d0374815b00",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:70e53cdd9f69c7d7a9cb1849bcfeea8b16ab3d186fe2b7e6398bc2e9f0daa8c2"
+          "version": "repo-file-v1:sha256:8607b0bcc76e767ae4e154b06f5c5f7084c27852d3bdc638c9efbce8b342019a"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -178,7 +178,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:c570c9f0885600e6582b07188e08ecd4f1e440caa177018cdc2f5551944efed8"
+          "version": "repo-file-v1:sha256:a0a27d67f6193b22dc6042578c3fcf8204b77e4710c33975ff4377c23416d181"
         },
         {
           "resource": "repo://web/index.html",
@@ -200,11 +200,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:c570c9f0885600e6582b07188e08ecd4f1e440caa177018cdc2f5551944efed8"
+          "version": "repo-file-v1:sha256:a0a27d67f6193b22dc6042578c3fcf8204b77e4710c33975ff4377c23416d181"
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:70e53cdd9f69c7d7a9cb1849bcfeea8b16ab3d186fe2b7e6398bc2e9f0daa8c2"
+          "version": "repo-file-v1:sha256:8607b0bcc76e767ae4e154b06f5c5f7084c27852d3bdc638c9efbce8b342019a"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -212,7 +212,7 @@
         },
         {
           "resource": "repo://tools/lan.test.mjs",
-          "version": "repo-file-v1:sha256:9d4094bfb310a288357394538edbd99fe74563fa2568c2b5d976b924843d6af3"
+          "version": "repo-file-v1:sha256:bd60a7cf20a08bfe9a564b0452f50bac5eb8a7198b568d89da83e0738fcdfa7d"
         },
         {
           "resource": "repo://web/lan.js",
@@ -238,7 +238,7 @@
       "evidence": [
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:70e53cdd9f69c7d7a9cb1849bcfeea8b16ab3d186fe2b7e6398bc2e9f0daa8c2"
+          "version": "repo-file-v1:sha256:8607b0bcc76e767ae4e154b06f5c5f7084c27852d3bdc638c9efbce8b342019a"
         },
         {
           "resource": "repo://web/lan.js",
@@ -284,19 +284,27 @@
     },
     {
       "id": "claim_2356511878124a3fb96c421171e65308",
-      "statement": "The departing host becomes a CPU. LAN promotes the lowest remaining seat. Direct survivors elect the most advanced peer, breaking ties by lowest seat, and can recover 300 confirmed frames when connectivity allows.",
+      "statement": "The former Quick Play host stays idle until next match. In private and LAN games a CPU takes over immediately. LAN promotes the lowest connected seat. Direct guests run backup simulations and elect the most advanced reachable guest, breaking ties by lowest seat. They can recover up to 300 frames.",
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:c570c9f0885600e6582b07188e08ecd4f1e440caa177018cdc2f5551944efed8"
+          "version": "repo-file-v1:sha256:a0a27d67f6193b22dc6042578c3fcf8204b77e4710c33975ff4377c23416d181"
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:70e53cdd9f69c7d7a9cb1849bcfeea8b16ab3d186fe2b7e6398bc2e9f0daa8c2"
+          "version": "repo-file-v1:sha256:8607b0bcc76e767ae4e154b06f5c5f7084c27852d3bdc638c9efbce8b342019a"
         },
         {
           "resource": "repo://tools/lan.mjs",
           "version": "repo-file-v1:sha256:f24cdead0ae08dab42c4dc4b8e64366bfe0c2116e492e40aa9e594523502e3b9"
+        },
+        {
+          "resource": "repo://tools/lan.test.mjs",
+          "version": "repo-file-v1:sha256:bd60a7cf20a08bfe9a564b0452f50bac5eb8a7198b568d89da83e0738fcdfa7d"
+        },
+        {
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:88a140f94f8adb3816e4609917a60c47a5f593e62f0a5e3d926e71eaa4235074"
         },
         {
           "resource": "repo://web/match.js",
@@ -315,6 +323,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:34:41.507Z"
+    "at": "2026-12-31T08:39:02.629Z"
   }
 }

@@ -276,8 +276,8 @@ fn Game.model(mut g: Game, look: u8, oni: bool, x: f32, y: f32, scale: f32, shad
 
 fn place_of(i: u64) -> (f32, f32) { (COLUMNS_LAYOUT.at(i % 4), SEATS_LAYOUT.at(i / 4)) }
 fn level_color(level: u8) -> u32 {
-    let colors: [u32; 3] = [0x7fe39a, GOLD, 0xff7a6a]
-    colors[std.num.min(level, 2).to_u64()]
+    let colors: [u32; 5] = [0x7fe39a, GOLD, 0xff7a6a, 0xd495ff, 0xff487a]
+    colors[std.num.min(level, delta_blade_2701.bots.LEVELS - 1).to_u64()]
 }
 
 /// The frame for one robot, with the robot in it if someone is there.

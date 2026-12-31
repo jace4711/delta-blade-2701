@@ -250,6 +250,42 @@ export function connect(token, canvas, word, game, direct) {
     draw = true;
     round = running && direct === "quick" && !socket.isHost ? 1 : 0;
   };
+  // Says what is wrong with the host, and lets a guest leave instead of waiting.
+  const news = document.querySelector("#news");
+  let newsTimer, seenAt = 0, movedAt = 0, lastTick, stuck = false;
+  function say(text, seconds) {
+    clearTimeout(newsTimer);
+    news.textContent = text;
+    news.hidden = !text;
+    if (seconds) newsTimer = setTimeout(() => say(""), seconds * 1000);
+  }
+  socket.onhost = leader => {
+    if (!running) return;
+    seenAt = movedAt = performance.now();
+    if (leader === undefined) {
+      leave.hidden = false;
+      return say("The host left. Finding a new host…");
+    }
+    leave.hidden = true;
+    say(socket.isHost ? "The host left. You are the host now. If the game is paused, press Enter to go on."
+      : `The host left. P${leader + 1} is the host now.`, 8);
+  };
+  setInterval(() => {
+    if (!running || host || socket.isHost || socket.readyState !== WebSocket.OPEN) return;
+    const now = performance.now();
+    const silent = now - seenAt > 2000;
+    // Longer than a replay, in which the match stands still too.
+    if (silent || now - movedAt > 4000) {
+      stuck = true;
+      leave.hidden = false;
+      say(silent ? "The host does not answer. Waiting… You can leave with Escape." : "The host paused the game. You can leave with Escape.");
+    } else if (stuck) {
+      stuck = false;
+      leave.hidden = true;
+      say("");
+    }
+  }, 500);
+
   const padCommands = new Map([
     [0, "lock"], [2, "lock"], [9, "lock"],
     [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
@@ -269,7 +305,7 @@ export function connect(token, canvas, word, game, direct) {
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
           (message.guests === undefined ||
             (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
-          (direct !== "quick" || (Array.isArray(message.cpus) && message.cpus.length === 8 && message.cpus.every(n => uint(n) && n <= 3) && uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
+          (direct !== "quick" || (Array.isArray(message.cpus) && message.cpus.length === 8 && message.cpus.every(n => uint(n) && n < LEVELS.length) && uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       const next = message.next;
@@ -304,6 +340,9 @@ export function connect(token, canvas, word, game, direct) {
         if (direct === "quick" && !host) round++;
         leader = 0;
         running = true;
+        stuck = false;
+        seenAt = movedAt = performance.now();
+        say("");
         game.pause(true);
         lobby.close();
         canvas.focus();
@@ -346,9 +385,16 @@ export function connect(token, canvas, word, game, direct) {
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
       socket.confirmed?.(message);
-      leave.hidden = !state.startsWith("pick,");
+      // Only a fight has a tick. In the menus of the host nothing is stuck.
+      const tick = Number(state.split(",")[0]);
+      seenAt = performance.now();
+      if (tick !== lastTick || Number.isNaN(tick)) movedAt = seenAt;
+      lastTick = tick;
+      if (!stuck) leave.hidden = !state.startsWith("pick,");
       if (direct === "quick" && state.startsWith("quick-")) {
-        running = false;
+        running = stuck = false;
+        say("");
+        leave.hidden = true;
         // The reopened dialog may consume the keyup that follows Escape.
         release();
         unconfirmed.length = 0;
@@ -381,6 +427,7 @@ export function connect(token, canvas, word, game, direct) {
     if (lobby.classList.contains("offline")) return;
     clearTimeout(starting);
     leave.hidden = true;
+    say("");
     running = false;
     socket.close();
     lobby.classList.add("offline");
