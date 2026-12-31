@@ -4,9 +4,6 @@ title: "Delta Blade 2701"
 description: "Install, play, host and test the game."
 tags: [game, guide]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T06:16:21.409Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -59,6 +56,9 @@ sources:
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
 generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T06:19:25.767Z
 ---
 
 # Delta Blade 2701

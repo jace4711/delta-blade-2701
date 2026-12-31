@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a769d5e238d501ccf18ab5f218ccb50c9e4da338eaae581a3f9e3124583efd32",
+  "pageVersion": "sha256:6c5cd9cb0e5ac035b2a702cafc6172629324152965af0d9575534ec3b5c70ca4",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
       "statement": "The server runs at 60 ticks per second and clients predict up to 12 ticks.",
       "evidence": [
         {
-          "resource": "repo://tools/lan.mjs#L118-L135",
-          "version": "repo-lines-v1:sha256:97ee9bbf1c5f3eb673e7257965ac47a692193dff6064b4fe432ce0377e4ff6c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZmIxZDYwOWUwNmU5M2UwN2M5ZTg0OTJiZTcyZDkwNDM1MGZjNzJmNTM4NWY5Zjk3ZDc2ZDgyODlkMTE5MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTYyNjc0MWY2ODBlZjFjYjBlMmJmZmEzYzMwN2ZjMDYxYTYyNTYxNThlODlkZjZhZGIyNjQyMmY4OTg1NDMifQ"
+          "resource": "repo://tools/lan.mjs",
+          "version": "repo-file-v1:sha256:dfe8d7f8e48be49a994c8379d1a98ca0aeac3070c935ed963680f8c3652f93c8"
         },
         {
-          "resource": "repo://web/lan.js#L92-L98",
-          "version": "repo-lines-v1:sha256:c4b83d0cb47953d049cf87eb925a0c066ed3a41b224b6e8044c345ad8ae0c73f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2MzNhNzI4ZTFhZmM0NGMyMDI1ZTE4YjE4OWI1YzljOTcwN2MxM2UwM2QxNDhmNTgxMzdmMTE5YTU2MTEzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0OTUxNzkzOWI4MDNiYmJjYzljZDAzOWZmMmYwMDY3MTMyNjkyNDJmYjZjM2YwYjUwMjdkY2NjMmQ2NjIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjNmZlNTEwYTE0ZWZkNTY2NzQ0NzczOGNkMjhlMmZmZWUwOWFkOTE5Y2UzODBhZWIyN2FkMzE1ODJhNmUyYiJ9"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:41619e9e230e0a92a6926f5dbd09a3ba2c3ff3b9efc6a54b7937c5867a3bb18a"
         }
       ]
     },
@@ -26,7 +26,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:a319f1a0444c3deebf28aa34106b3a9007cb1fc8513cccc51f93372f500cc820"
+          "version": "repo-file-v1:sha256:41619e9e230e0a92a6926f5dbd09a3ba2c3ff3b9efc6a54b7937c5867a3bb18a"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -72,7 +72,7 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:ec039a6b2640e6fdf41dac490e95f385cafcb9662c9fd9f795db88284210170a"
+          "version": "repo-file-v1:sha256:631dcfb0c6046f10434fb811a5240894d71cdb9cdfcfd80ea9875d8a53f5c6a4"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -85,12 +85,12 @@
       "statement": "The build passes net-input to the browser client via canvas.netInput.",
       "evidence": [
         {
-          "resource": "repo://tools/build.mjs#L22-L28",
-          "version": "repo-lines-v1:sha256:182986b9c963b5e5101f64ddada2b3ed5e53a414803be71106b79abf0af32e74:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY4ZTM2YTgyMjViZjgzNGNiZGY0MDhjYWY2YjFjODQ1MjE1YzgxMzAxYjVjYzAxNWU2YjlhZDM3YWRkZjhjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFjZTFmOTY2YTc1NmM1ZDVhZDlkYjM3N2Q0MGYyNmEyMjhlMWYzOGU4Yzc3ZWIxNzdhYWFkZDliNTI0OTU5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE2NDU3MDgwZTRmNzI1YzdiYTczMGUwZDNkNjFlNDExZDE1MTAxYTRkY2FhNWQwNmUzODE2YzA3MDY3YTM5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUzNDAwZjc3N2M1Yzk5ZTBjNmZlNzI2MTQ3MzllNjU5Yjg1ODIzMDlhMzU3MjBhZjcyOWQ2ZmNjYzVmODNmNiJ9"
+          "resource": "repo://tools/build.mjs",
+          "version": "repo-file-v1:sha256:f2032b5a1499c12eddcd7b964f394fffcd67d364da7bd869fe3129a93f828407"
         },
         {
-          "resource": "repo://web/lan.js#L92-L98",
-          "version": "repo-lines-v1:sha256:c4b83d0cb47953d049cf87eb925a0c066ed3a41b224b6e8044c345ad8ae0c73f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2MzNhNzI4ZTFhZmM0NGMyMDI1ZTE4YjE4OWI1YzljOTcwN2MxM2UwM2QxNDhmNTgxMzdmMTE5YTU2MTEzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0OTUxNzkzOWI4MDNiYmJjYzljZDAzOWZmMmYwMDY3MTMyNjkyNDJmYjZjM2YwYjUwMjdkY2NjMmQ2NjIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjNmZlNTEwYTE0ZWZkNTY2NzQ0NzczOGNkMjhlMmZmZWUwOWFkOTE5Y2UzODBhZWIyN2FkMzE1ODJhNmUyYiJ9"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:41619e9e230e0a92a6926f5dbd09a3ba2c3ff3b9efc6a54b7937c5867a3bb18a"
         }
       ]
     },
@@ -117,6 +117,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:16:21.409Z"
+    "at": "2026-12-31T06:19:25.767Z"
   }
 }

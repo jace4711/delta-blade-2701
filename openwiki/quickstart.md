@@ -52,7 +52,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:16:21.409Z
+    at: 2026-12-31T06:19:25.767Z
 ---
 
 # Build, play and test Delta Blade 2701
