@@ -16,7 +16,7 @@ async function pair(t, first = "blue") {
     server.close();
   });
   function connect(token, options) {
-    const ws = new WebSocket(url + token, options);
+    const ws = new WebSocket(url + token, { origin: `http://127.0.0.1:${server.address().port}`, ...options });
     clients.push(ws);
     const queue = [];
     let next;
@@ -168,6 +168,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
 
 test("invalid links, duplicates and guest start requests are rejected", { timeout: 3000 }, async t => {
   const { orange, connect } = await pair(t);
+  for (const origin of [undefined, "https://other.example"]) await once(connect("orange", { origin }), "error");
   for (const token of ["invalid", "blue"]) await once(connect(token), "error");
   const closed = once(orange, "close");
   orange.send("start");
@@ -371,7 +372,7 @@ test("LAN rejects forwarded hosts and exposes no tunnel endpoint", async t => {
   const server = await room("blue", "orange", [], "127.0.0.1", 0);
   t.after(() => server.close());
   const origin = "http://127.0.0.1:" + server.address().port;
-  const forwarded = new WebSocket(origin + "/match/blue", { headers: { "cf-connecting-ip": "" } });
+  const forwarded = new WebSocket(origin + "/match/blue", { origin, headers: { "cf-connecting-ip": "" } });
   t.after(() => forwarded.terminate());
   await assert.rejects(once(forwarded, "open"), { code: "ECONNRESET" });
   assert.equal((await fetch(origin + "/host", { method: "POST", headers: { origin } })).status, 404);
@@ -427,4 +428,18 @@ test("every fighter and color reaches the game of the others", async () => {
     const state = step(Array(8).fill(0), 0);
     assert.match(state, new RegExp(`^(pick|arena,\\d+),${picks[0]}\\d,${picks[1]}\\d`), state);
   }
+});
+
+test("LAN closes a flooding guest without closing the lobby", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  const closed = once(orange, "close");
+  for (let i = 0; i < 80; i++) orange.send("next");
+  const [code, reason] = await closed;
+  assert.equal(code, 1008);
+  assert.equal(reason.toString(), "Message rate exceeded");
+  let roster;
+  do { roster = await blue.read(); } while (roster.players.length > 1);
+  assert.equal(blue.readyState, WebSocket.OPEN);
+  const replacement = connect("orange");
+  assert.equal((await replacement.read()).id, 1);
 });

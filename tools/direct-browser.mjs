@@ -3,6 +3,17 @@ import test from "node:test";
 import { open } from "./drive.mjs";
 import { serve } from "./serve.mjs";
 
+async function approve(host, wait) {
+  await wait(host, '!document.querySelector("#approval").hidden');
+  await host.run('document.querySelector("#approval [value=accept]").click()');
+}
+
+async function consent(page, wait) {
+  await wait(page, 'document.querySelector("#consent")?.open');
+  assert.equal(await page.run('typeof window.Peer'), "undefined");
+  await page.run('document.querySelector("#consent [value=connect]").click()');
+}
+
 async function lobby(t, quick = false) {
   const server = await serve("build/web", 0);
   t.after(() => server.close());
@@ -13,6 +24,7 @@ async function lobby(t, quick = false) {
     await page.goto(url);
     await page.run(`document.querySelector("canvas").dispatchEvent(new Event("multiplayer"));
       document.querySelector('[data-direct="${role}"]').click()`);
+    if (role !== "join") await consent(page, wait);
     await wait(page, 'document.querySelector("#lobby")?.open');
     return page;
   }
@@ -47,6 +59,7 @@ test("private hosts can fill empty seats with CPUs", async t => {
   await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU. P3 CPU. P4 Closed")');
   await guest.run(`document.querySelector("#incoming").value = "${code}";
     document.querySelector("#join-room").requestSubmit()`);
+  await approve(host, wait);
   await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Ronin. P3 CPU")');
   assert.equal(await guest.run('document.querySelector("#capacity").hidden'), true);
   await host.run(`const cpu = document.querySelector("#cpu");
@@ -230,10 +243,11 @@ test("Quick Play keeps the arena open after a guest drops and fills the vacancy 
 test("a direct invite link joins without typing a code", async t => {
   const { host, guest, code, wait } = await lobby(t);
   const link = await host.run('document.querySelector("#invite input").value');
-  assert.equal(new URL(link).hash, "#direct-join=" + code);
+  assert.match(new URL(link).hash, new RegExp("^#direct-join=" + code + "-[a-f0-9]{32}$"));
   await host.shot("build/invite.png");
   await guest.goto("about:blank");
   await guest.goto(link);
+  await consent(guest, wait);
   await wait(guest, '!document.querySelector("#picks").hidden');
   await wait(host, '!!document.querySelector("#kicks button")');
 });
@@ -253,6 +267,7 @@ test("direct rooms reject a different build before seating the guest", async t =
   await wait(guest, 'document.querySelector("#progress").textContent.includes("Refresh")');
   await guest.shot("build/version.png");
   await guest.run('document.querySelector("#join-room").requestSubmit()');
+  await approve(host, wait);
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
 });
@@ -297,6 +312,7 @@ test("a guest hears that the host paused and then left, and can go on", async t 
 test("direct lobby host departure keeps the guest pick and opens a new invite", async t => {
   const { host, guest, code, wait, player } = await lobby(t);
   await guest.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+  await approve(host, wait);
   await wait(guest, '!document.querySelector("#picks").hidden');
   await host.run('dispatchEvent(new Event("pagehide"))');
   await wait(guest, 'document.querySelector("#players").textContent.includes("P1 Orange: You (Host)")');
@@ -306,6 +322,7 @@ test("direct lobby host departure keeps the guest pick and opens a new invite", 
   const friend = await player("join");
   await wait(friend, '!document.querySelector("#join-room").hidden');
   await friend.run('document.querySelector("#incoming").value = "' + next + '"; document.querySelector("#join-room").requestSubmit()');
+  await approve(guest, wait);
   await wait(guest, '!!document.querySelector("#kicks button")');
 });
 
@@ -316,6 +333,7 @@ test("direct host departure keeps both guests playing through a second handoff",
   for (const page of [guest, other]) {
     await wait(page, '!document.querySelector("#join-room").hidden');
     await page.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+    await approve(host, wait);
     await wait(page, '!document.querySelector("#picks").hidden');
     await page.run('document.querySelector("[value=lock]").click()');
   }
@@ -334,7 +352,7 @@ test("direct host departure keeps both guests playing through a second handoff",
   assert.equal(await other.run('document.querySelector("#lobby").open'), false);
 });
 
-test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
+test("direct guests join by six-digit code with approval and receive confirmed frames on a static site", async t => {
   const { host, code, player, wait, guest: firstGuest } = await lobby(t);
   let guest = firstGuest;
   await host.run('document.querySelector("#room-code").select()');
@@ -346,6 +364,7 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
   await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await approve(host, wait);
   const kick = 'document.querySelector("#kicks button")';
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
@@ -358,6 +377,7 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   guest = await player("join");
   await wait(guest, '!document.querySelector("#join-room").hidden');
   await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await approve(host, wait);
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
   async function press(page, key) {
@@ -379,4 +399,37 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   await guest.run('dispatchEvent(new Event("pagehide"))');
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 240');
   assert.equal(await host.run('document.querySelector("#lobby").open'), false);
+});
+
+test("external Quick Play links wait for consent and cancel without signaling", async t => {
+  const server = await serve("build/web", 0);
+  t.after(() => server.close());
+  const page = await open("chrome", { width: 960, height: 640 });
+  t.after(() => page.close());
+  await page.goto(`http://127.0.0.1:${server.address().port}/#direct-quick`);
+  assert.ok(await page.run('document.querySelector("#consent").open'));
+  assert.equal(await page.run("typeof window.Peer"), "undefined");
+  await page.shot("build/consent.png");
+  await page.run('document.querySelector("#consent .back").click()');
+  await t.waitFor(async () => assert.ok(await page.run('!location.hash && !!window.game && !document.querySelector("#consent").open')));
+  assert.equal(await page.run("typeof window.Peer"), "undefined");
+});
+
+test("declining a code and closing a private room revoke pending access", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  const submit = `document.querySelector("#incoming").value = "${code}";
+    document.querySelector("#join-room").requestSubmit()`;
+  const invite = 'document.querySelector("#invite input").value';
+  const first = await host.run(invite);
+  await guest.run(submit);
+  await wait(host, '!document.querySelector("#approval").hidden');
+  await host.run('document.querySelector("#approval [value=deny]").click()');
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  await guest.run(submit);
+  await wait(host, '!document.querySelector("#approval").hidden');
+  await host.run('document.querySelector("#access").click()');
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  assert.ok(await host.run('document.querySelector("#invite").hidden && !document.querySelector("#kicks button")'));
+  await host.run('document.querySelector("#access").click()');
+  assert.notEqual(await host.run(invite), first);
 });

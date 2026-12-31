@@ -11,7 +11,7 @@ const asked = new URLSearchParams(location.search);
 // Tests look at the picture after it was drawn.
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
-const inviteCode = /^#direct-join=([0-9]{6})$/.exec(location.hash)?.[1];
+const inviteCode = /^#direct-join=([0-9]{6}(?:-[a-f0-9]{32})?)$/.exec(location.hash)?.[1];
 const direct = inviteCode ? "join" : /^#direct-(host|join|quick)$/.exec(location.hash)?.[1];
 const room = direct || (location.protocol === "http:" && roomHash.exec(location.hash));
 const stats = document.querySelector("#stats");
@@ -109,7 +109,18 @@ try {
   watchRecord(canvas, () => game.tell(8, 420, 9, 420), down => game.tell(down ? 1 : 2, 61));
   canvas.focus();
   if (room) {
-    connect(direct ? inviteCode : room[2], canvas, word, game, direct);
+    let controls;
+    watchPads((...event) => controls?.(...event));
+    const join = () => { controls = connect(direct ? inviteCode : room[2], canvas, word, game, direct); };
+    if (direct && (direct !== "join" || inviteCode)) {
+      const consent = document.querySelector("#consent");
+      word.textContent = "";
+      consent.onclose = () => {
+        if (consent.returnValue === "connect") join();
+        else location.replace(location.pathname + location.search);
+      };
+      consent.showModal();
+    } else join();
   } else {
     multiplayer(game);
     addEventListener("pagehide", () => {

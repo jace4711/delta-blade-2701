@@ -1,4 +1,4 @@
-import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
+import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
 
 // The build puts every release in its own UUID directory.
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
@@ -34,7 +34,37 @@ export function probeRooms(client, prefix, select, now = () => performance.now()
   return () => clearInterval(timer);
 }
 
+function randomId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return bytes.toHex?.() ?? Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
+}
+
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
+  const [roomCode, secret] = inviteCode?.split("-") ?? [];
+  const approval = document.querySelector("#approval");
+  const allowConnection = budget(12, 24);
+  const pending = new Set();
+  const access = document.querySelector("#access");
+  let key, expires, locked = false;
+  access.onclick = () => {
+    locked = !locked;
+    access.textContent = locked ? "Reopen room" : "Close room";
+    copy.disabled = locked;
+    if (locked) {
+      for (const channel of pending) channel.close();
+      invite.hidden = true;
+      progress.textContent = "Closed to new players. Reopening creates a new link.";
+    } else refreshInvite();
+  };
+  function refreshInvite() {
+    key = randomId();
+    expires = Date.now() + 15 * 60 * 1000;
+    progress.textContent = "Links last 15 minutes. Approve only expected code requests.";
+    const url = new URL(location.href);
+    url.search = "";
+    url.hash = "direct-join=" + code.value + "-" + key;
+    showInvites([url.href]);
+  }
   const quick = role === "quick";
   let host = quick || role === "host";
   let slot = 0, stopScan, candidates;
@@ -117,6 +147,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         const target = peers.values().find(seat => seat.kick === data);
         if (target) {
           peers.delete(target.id);
+          if (!quick && !locked) refreshInvite();
           target.channel.send("removed");
           setTimeout(() => target.channel.close(), 3000);
           roster();
@@ -246,7 +277,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         seat.mask = undefined;
       }
       step = match(module, seed, choices.players, choices.picks, choices.guests, quick, choices.cpu, choices.cpus, next);
-      if (!quick) peer.disconnect();
+      if (!quick) {
+        for (const channel of pending) channel.close();
+        peer.disconnect();
+      }
       broadcast({ seed, next });
     } catch {
       fail();
@@ -266,10 +300,45 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     }
   }
 
+  function requestEntry(channel) {
+    if (quick || channel.metadata !== version) return admit(channel);
+    if (!guestIdPattern.test(channel.peer)) return channel.close();
+    const timeout = setTimeout(() => channel.close(), 25000);
+    function finish() {
+      clearTimeout(timeout);
+      pending.delete(channel);
+      if (approval.channel === channel) {
+        approval.onclick = null;
+        approval.channel = null;
+        approval.hidden = true;
+      }
+    }
+    channel.once("close", finish);
+    channel.once("data", data => {
+      if (data === key && Date.now() < expires) {
+        finish();
+        return admit(channel);
+      }
+      if (data === key) {
+        refreshInvite();
+        return channel.close();
+      }
+      if (data !== "code" || !approval.hidden || step) return channel.close();
+      approval.channel = channel;
+      approval.hidden = false;
+      approval.onclick = event => {
+        if (approval.channel !== channel || !event.target.matches("button")) return;
+        finish();
+        if (event.target.value === "accept") admit(channel);
+        else channel.close();
+      };
+    });
+  }
+
   function admit(channel) {
     const limit = Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
-    if (closed || (step && !quick) || !channel.open || id === undefined) return channel.close();
+    if (closed || locked || (step && !quick) || !channel.open || id === undefined) return channel.close();
     if (quick && channel.metadata === "probe") {
       const timeout = setTimeout(() => channel.close(), 3000);
       channel.once("close", () => clearTimeout(timeout));
@@ -291,7 +360,9 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       setTimeout(() => channel.close(), 3000);
       return;
     }
-    if (!guestIdPattern.test(channel.peer)) return channel.close();
+    if ((quick && !guestIdPattern.test(channel.peer)) || peers.values().some(p => p.channel?.peer === channel.peer) ||
+        waiting.values().some(p => p.channel.peer === channel.peer)) return channel.close();
+    pending.delete(channel);
     channel.send(version);
     const seat = { id, channel, seq: 0, held: 0, kick: "kick " + ++serial };
     if (returning) seat.pick = channel.metadata.pick;
@@ -309,6 +380,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function bind(seat) {
     const { channel, id } = seat;
+    const inputs = budget(180, 600), actions = budget(15, 30);
     channel.on("close", () => {
       if (closed) return;
       if (waiting.get(id) === seat) {
@@ -320,7 +392,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (!step) roster();
     });
     channel.on("data", data => {
-      if (peers.get(id) === seat) receive(seat, data);
+      if (peers.get(id) === seat && (step ? inputs : actions)()) receive(seat, data);
       else channel.close();
     });
   }
@@ -330,6 +402,15 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const last = history[(frame - 1) % history.length];
     const masks = last?.[0];
     return rosterInfo.players.filter(i => i !== socket.leader && i > 0 && (!masks || masks[i] !== null));
+  }
+
+  // Compare the last frame both survivors can reproduce before trusting either progress report.
+  function checkpoint(seat) {
+    if (seat.frame === undefined || seat.check !== undefined) return;
+    const common = Math.min(seat.frame, frame);
+    if (Math.abs(seat.frame - frame) >= history.length) return seat.channel.close();
+    seat.check = "check " + (common ? JSON.stringify(history[(common - 1) % history.length]) : "start");
+    seat.channel.send(seat.check);
   }
 
   function link(channel) {
@@ -349,13 +430,17 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     });
     channel.on("data", data => {
       if (standby.get(id) === seat) {
-        if (data === "follow" && seat.frame !== undefined) seat.following = true;
-        else if (seat.frame === undefined && typeof data === "string" && /^\d{1,10}$/.test(data)) seat.frame = Number(data);
+        if (data === "follow" && seat.verified && !seat.following) seat.following = true;
+        else if (seat.frame === undefined && typeof data === "string" && /^\d{1,10}$/.test(data)) {
+          seat.frame = Number(data);
+          if (transferring) checkpoint(seat);
+        } else if (seat.check !== undefined && data === seat.check && !seat.verified) seat.verified = true;
         else return channel.close();
         if (transferring && !local.channel) elect();
       } else if (local.channel === channel) {
         if (data === "removed") return fail("Removed by the host.");
         if (data === "resume" && transferring) {
+          if (frame !== seat.frame) return fail("Incomplete host transfer.");
           for (const other of standby.values()) other.channel.close();
           standby.clear();
           socket.leader = id;
@@ -375,8 +460,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     socket.readyState = WebSocket.CONNECTING;
     for (const id of survivors()) {
       const channel = standby.get(id)?.channel;
-      if (channel?.open) channel.send(String(frame));
-      else if (!channel && id > local.id && peer.open) {
+      if (channel?.open) {
+        channel.send(String(frame));
+        checkpoint(standby.get(id));
+      } else if (!channel && id > local.id && peer.open) {
         const remote = rosterInfo.links[rosterInfo.players.indexOf(id)];
         link(peer.connect(remote, { serialization: "raw", reliable: true, metadata: version }));
       }
@@ -396,7 +483,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function elect(expired = false) {
     const ids = survivors();
-    const others = ids.filter(id => id !== local.id).map(id => standby.get(id)).filter(s => s?.frame !== undefined);
+    const others = ids.filter(id => id !== local.id).map(id => standby.get(id)).filter(s => s?.verified);
     if (!expired && others.length !== ids.length - 1) return;
     // The most advanced survivor can replay missing confirmations to the others.
     const leader = [...others, { id: local.id, frame }].sort((a, b) => b.frame - a.frame || a.id - b.id)[0];
@@ -412,7 +499,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (!expired && others.some(seat => !seat.following)) return;
     host = true;
     for (const seat of standby.values()) {
-      if (!seat.following || frame - seat.frame > history.length) seat.channel.close();
+      if (!seat.following) seat.channel.close();
     }
     standby.clear();
     peers.clear();
@@ -425,7 +512,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     peers.set(local.id, local);
     for (const seat of others) {
       if (!seat.channel.open || !seat.following) continue;
-      for (let n = seat.frame; n < frame; n++) seat.channel.send(JSON.stringify(history[n % history.length]));
+      for (let n = seat.frame; n < frame && seat.channel.open; n++) send(seat, JSON.stringify(history[n % history.length]));
+      if (!seat.channel.open) continue;
       seat.channel.send("resume");
       peers.set(seat.id, seat);
       bind(seat);
@@ -481,7 +569,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     input.select();
   }
 
-  function join(id) {
+  function join(id, proof = "code") {
     if (joining || !peer.open) return;
     form.hidden = true;
     progress.textContent = "Connecting…";
@@ -493,10 +581,13 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       if (joining === channel && !closed) retry("Connection timed out. Check your network and try again.");
     }, 30000);
     channel.on("open", () => {
-      if (joining === channel && !closed) progress.textContent = "Joining room…";
+      if (joining !== channel || closed) return;
+      if (!quick) channel.send(proof);
+      progress.textContent = !quick && proof === "code" ? "Waiting for host approval…" : "Joining room…";
     });
     channel.on("data", data => {
       if (joining !== channel || closed) return;
+      if (typeof data !== "string" || data.length > 4096) return fail("Invalid host message.");
       if (!verified) {
         if (data !== version) return retry(mismatch);
         verified = true;
@@ -532,7 +623,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const room = quick ? undefined
       : String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
     const id = quick ? publicPrefix + slot : prefix + room;
-    const guestId = "delta-guest-" + Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+    const guestId = "delta-guest-" + randomId();
     const client = new window.Peer(host && !scan ? id : guestId, {
       config: { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] },
     });
@@ -559,28 +650,34 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       }
       if (host) {
         code.value = room;
-        const url = new URL(location.href);
-        url.search = "";
-        url.hash = "direct-join=" + room;
-        showInvites([url.href]);
+        refreshInvite();
         outgoing.hidden = false;
-        progress.textContent = "Share privately. Anyone with the code joins automatically.";
         roster();
       } else if (inviteCode) {
-        input.value = inviteCode;
-        form.requestSubmit();
+        input.value = roomCode;
+        join(prefix + roomCode, secret);
       } else {
         form.hidden = false;
-        progress.textContent = "";
+        progress.textContent = "Joining can reveal your IP address to the host.";
         input.focus();
       }
     });
     client.on("connection", channel => {
-      if (peer !== client || scan || channel.serialization !== "raw") return channel.close();
+      if (peer !== client || scan || channel.serialization !== "raw" || !allowConnection()) return channel.close();
       if (!host) return link(channel);
-      if ((step && !quick) || local.id !== 0) return channel.close();
+      if (locked || (step && !quick) || local.id !== 0) return channel.close();
       channel.on("error", () => channel.close());
-      channel.on("open", () => admit(channel));
+      if (pending.size >= 12) return channel.close();
+      pending.add(channel);
+      const deadline = setTimeout(() => channel.close(), 10000);
+      channel.once("close", () => {
+        clearTimeout(deadline);
+        pending.delete(channel);
+      });
+      channel.once("open", () => {
+        clearTimeout(deadline);
+        requestEntry(channel);
+      });
     });
     client.on("call", call => call.close());
     client.on("disconnected", () => {

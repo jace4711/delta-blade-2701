@@ -1,5 +1,5 @@
 import { directRoom, LEVELS } from "./peer.js";
-import { watchPads } from "./pads.js";
+import { budget, validTarget } from "./match.js";
 import { begin, bits, confirm, controls, NEWS, seats } from "./rollback.js";
 
 export function enableCopy(field, copy, notice) {
@@ -17,8 +17,31 @@ export function enableCopy(field, copy, notice) {
   };
 }
 
+// The host folds all samples since the last tick with OR, then holds only movement bits.
+export function inputHistory() {
+  const samples = [];
+  let acknowledged = 0, held = 0;
+  return {
+    add(input) {
+      if (samples.length >= 600) throw new Error("Host stopped acknowledging inputs");
+      samples.push(input);
+    },
+    verify(sequence, mask) {
+      const count = sequence - acknowledged;
+      if (count < 0 || count > samples.length) return false;
+      if (!count) return mask === held;
+      const batch = samples.splice(0, count);
+      acknowledged = sequence;
+      held = batch.at(-1) & 127;
+      return mask === batch.reduce((buttons, sample) => buttons | sample, 0);
+    },
+  };
+}
+
 export function connect(token, canvas, word, game, direct) {
   const pending = [];
+  let submitted = inputHistory();
+  const frames = budget(180, 600), rosters = budget(150, 250);
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
@@ -174,6 +197,7 @@ export function connect(token, canvas, word, game, direct) {
   function sendInput(input) {
     lastInput = input;
     lastSent = performance.now();
+    if (direct && !socket.isHost) submitted.add(input);
     const data = JSON.stringify([++sent, input]);
     socket.send(data);
     if (canvas.traffic) {
@@ -210,8 +234,8 @@ export function connect(token, canvas, word, game, direct) {
       }
       draw = true;
       requestAnimationFrame(guestFrame);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      console.error("Multiplayer stopped");
       stop();
     }
   }
@@ -237,6 +261,7 @@ export function connect(token, canvas, word, game, direct) {
     pending.length = 0;
     lastInput = lastMasks = undefined;
     sent = probe = 0;
+    submitted = inputHistory();
     draw = true;
   };
   // Says what is wrong with the host, and lets a guest leave instead of waiting.
@@ -277,35 +302,40 @@ export function connect(token, canvas, word, game, direct) {
   // The tests run without a page, and should not wait for this.
   watch.unref?.();
 
-  // In the lobby a gamepad moves through the buttons of the page.
-  watchPads((type, code) => { if (running) game.tell(type, code); });
   function validHostMessage(message) {
     const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
     if (!running) {
       if (message.players) {
-        const list = message.players;
+        const { players: list, cpus: bots } = message;
+        if (message.kicks !== undefined || message.seed !== undefined) return false;
+        if (direct === "quick") {
+          if (!Array.isArray(bots) || bots.length !== 8 || !uint(message.generation) ||
+              !bots.every(n => uint(n) && n < LEVELS.length) || message.guests !== undefined) return false;
+        } else if (bots !== undefined) return false;
         return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
           (message.guests === undefined ||
             (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
-          (direct !== "quick" || (Array.isArray(message.cpus) && message.cpus.length === 8 && message.cpus.every(n => uint(n) && n < LEVELS.length) && uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
+          (!bots || (list.every(i => !bots[i]) && message.successor > 0 && list.includes(message.successor))) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       const next = message.next;
       return players && uint(message.seed) && message.seed && !message.invites &&
-        (next === undefined || (uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
+        (next === undefined || (direct === "quick" && uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
     }
     if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
     const [masks, goal, sequences, state, owner = 0] = message;
     return owner === (socket.leader ?? 0) && Array.isArray(masks) && masks.length === 8 &&
-      masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && n < (i === owner ? 2 ** 26 : 256)) &&
-      uint(goal) && (goal <= 10 || goal === NEWS) && Array.isArray(sequences) && sequences.length === 8 &&
-      sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
+      masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && (i === owner ? validTarget(n >>> 16) : n < 256)) &&
+      uint(goal) && (goal <= 10 || (direct === "quick" && goal === NEWS)) && Array.isArray(sequences) && sequences.length === 8 &&
+      sequences.every(uint) && sequences[id] <= sent && typeof state === "string" &&
+      submitted.verify(sequences[id], masks[id]);
   }
 
   socket.onmessage = ({ data }) => {
     try {
-      if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
+      if (direct && !socket.isHost && !(running ? frames : rosters)()) throw new Error("Host message limit exceeded");
+      if (typeof data !== "string" || data.length > (direct ? 4096 : 65536)) throw new Error("Invalid packet");
       const message = JSON.parse(data);
       if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
@@ -315,7 +345,7 @@ export function connect(token, canvas, word, game, direct) {
         if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
             !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 40)) throw new Error("Invalid picks");
         if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
-            !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
+            new Set(message.ready).size !== message.ready.length || !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
         socket.roster?.(message);
         return roster(message);
       }
@@ -377,6 +407,7 @@ export function connect(token, canvas, word, game, direct) {
         // The reopened dialog may consume the keyup that follows Escape.
         release();
         sent = probe = 0;
+        submitted = inputHistory();
         lastInput = lastMasks = undefined;
         draw = true;
         players = undefined;
@@ -388,8 +419,8 @@ export function connect(token, canvas, word, game, direct) {
         return;
       }
       if (host || drawn || canvas.netInput !== lastInput) sample();
-    } catch (error) {
-      console.error(error);
+    } catch {
+      console.error("Multiplayer stopped");
       stop();
     }
   };
@@ -424,4 +455,5 @@ export function connect(token, canvas, word, game, direct) {
   addEventListener("pageshow", event => {
     if (event.persisted) location.reload();
   });
+  return (type, code) => { if (running) game.tell(type, code); };
 }
