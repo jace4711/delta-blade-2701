@@ -254,8 +254,10 @@ pub fn Pen.panel(mut p: Pen, x: f32, y: f32, w: f32, h: f32, edge: u32, a: f32) 
 
 /// The shape that belongs to a look, for everyone who does not see the colours.
 pub fn Pen.badge(mut p: Pen, look: u8, x: f32, y: f32, size: f32, a: f32) {
-    let kind = match look { 0 => RING, 1 => TRIANGLE, 2 => RECT, 3 => CROSS, 4 => DIAMOND, 5 => TRIANGLE, 6 => GEAR, _ => DISK }
-    let small = if look == 2 { size * 0.84 } else if look == 7 { size * 0.8 } else { size }
+    let shapes = [RING, TRIANGLE, RECT, CROSS, DIAMOND, TRIANGLE, GEAR, DISK]
+    let scales: [f32; 9] = [1.0, 1.0, 0.84, 1.0, 1.0, 1.0, 1.0, 0.8, 1.0]
+    let kind = shapes[std.num.min(look, LOOKS - 1).to_u64()]
+    let small = size * scales[std.num.min(look, LOOKS).to_u64()]
     let turn: f32 = if look == 5 { std.f32.PI } else { 0.0 }
     p.spot(kind, x + 1.0, y + 2.0, small + 3.0, 0x05060c, a * 0.8, turn, if look == 6 { 7.0 } else { 0.36 })
     p.spot(kind, x, y, small, look_color(look), a, turn, if look == 6 { 7.0 } else { 0.5 })

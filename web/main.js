@@ -43,7 +43,7 @@ function multiplayer(game) {
 try {
   let game = null;
   if (!room) watchPads((...words) => game?.tell(...words));
-  game = await start(canvas, "./game.wasm", { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
+  game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
   canvas.focus();

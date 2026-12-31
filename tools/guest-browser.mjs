@@ -31,6 +31,12 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   await player.goto(url + "#host=" + host);
   const field = 'document.querySelector("#invite input").value';
   await waitFor(player, field, invites[0]);
+  const paths = await player.run('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
+  const folder = paths.find(path => path.endsWith("/main.js")).split("/")[1];
+  assert.match(folder, /^[a-f0-9-]{36}$/);
+  for (const file of ["main.js", "playlet.js", "pads.js", "lan.js", "rollback.js", "game.wasm"]) {
+    assert.ok(paths.includes(`/${folder}/${file}`), file);
+  }
   for (let i = 1; i < 7; i++) {
     const guestSocket = new WebSocket(url.replace("http:", "ws:") + "match/" + guest);
     t.after(() => guestSocket.close());

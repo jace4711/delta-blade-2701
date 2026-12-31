@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:91c2e52fcbe118903df75ddb2292921cce07a93f9cd3327de791efe06fab3e4c",
+  "pageVersion": "sha256:62744497ccdda9d7f43ca88aac65b2a50348406b159926c09682182688de1cc2",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -21,11 +21,11 @@
       "statement": "npm run lan serves HTTP on all IPv4 interfaces. Keep tabs visible, share only the guest link on a trusted network and restart to rotate both links.",
       "evidence": [
         {
-          "resource": "repo://README.md#L64-L72",
+          "resource": "repo://README.md#L65-L73",
           "version": "repo-lines-v1:sha256:69bdf0e68aeda5ff641db223ee27e8cffafc3232a9c5bd7f7691f5899cc33c47:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGY5Yjk0YTk5MTYwMTAxZThhZTk1NDEwMDM3NGYyYTJhZTlhNjFkYTYwYzRlNzIwNDQ1MWY1MjU2MmM5ZmZmMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRhOTNmM2RhOWM0NThkNmJmNDk1NTUyNTk4YjI2ZmEyODkxZTEwMzQ2OTYyMzA5ZTZjNjU3NzI0ZDFlMGZjNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTU4MzU2NjM3NWJkY2QwOTg1Y2FlY2QzYWVkODAxNzNkOTdlNDY4NzNkMjlmMDA4NGJhYTkzMjA3YWZkYmNjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjk5ZDExMjgwOThlYTU3YTkxZWY2MTMxYjdlNTVhMTk0MjA1OTMzYzE2MzQ3NTg1NzhmZWY0MGMzYzRlYjE1NCJ9"
         },
         {
-          "resource": "repo://README.md#L87-L89",
+          "resource": "repo://README.md#L88-L90",
           "version": "repo-lines-v1:sha256:5abbe2d54213a94ad07e9de7167ad48263888bcc39f6aedea92e62849f614343:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2VhNDg3Njc2NWE2NWJlYzY0YWQ2MTgwNTJmNTRhYTFhMGQ2MWE1M2MwY2I3Mzc1OTkxOTIxM2Y1NWNhNGY2NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmQ0ZDljZTI1MjAxM2I0ODU4YWRkMzAwYTlhMDgxZjFmOGMxNmYxMTBkZjhlODViNWMwMmMyMDRlODA0Y2ZiMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVkYmVlZTg5ZTFiYjgxMWY0NTVmZWMxYWM1YTUzODEwOGZjYWI4ZTEzYmM0YmIwMGI1MmRiNTUwYjQ5ZTY2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjVmYjA3MGE2YmEyYTc5MGFkZTk2NTNiMjUwMjI3ZTY1ZDY5OWFiYzM0ODIxNjU4YThmZTNiNmNiMzBjYWMxNSJ9"
         }
       ]
@@ -39,11 +39,11 @@
           "version": "repo-lines-v1:sha256:9986673ec3e97c1dcb785c1e1b79a42d9a569b7d226717ca5fe47ccb38a771aa:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ0Y2ZkMTRjMTMzNjBjNDU1ZDAwODBlOWJhNzJjZDNiNjM1YWU1ZWE1MDNkYTkxNjc5MzAzNTcwNDZkMWNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTRlYWFiOTFjYTM4NTNhYmRhY2FmYWYxYmRmNTI0ZjI2YzAxOThjMDk0OTQxM2M3M2IyMzgzNTJiMzYwMzRmMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNiNzUxMWQ1NTNhMmE5OTM3NDYyNzhiODhmNWFlNjk5MWRiOThlOGJiMTNkOTNjMDBiOTZhZGU1MDMyYWRmOSJ9"
         },
         {
-          "resource": "repo://README.md#L109-L113",
+          "resource": "repo://README.md#L110-L114",
           "version": "repo-lines-v1:sha256:5f29ce87367105685124363e805611181898b4c81723c02043a071ce29bc7a64:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDIwNTg0YjIxNGQ5NzIyMTFiYTRhZmJmZjIzODhlY2IyMjk1MjYzYWFjMTYzZjEzNDAxMTdkYjcwMzQwNGM3OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNGE4MWU2Mzc4NWEwNGE0MGFmNzNjMDc0YjIwYTA0YmFjOGUwYzMzZTA1ZGI5NjYzYmVmNTA1NTFiM2M1OWY4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjI4ZjZiMjVkN2Y0NWQzYjEwMjBhNTU4NDU4MjExNzllMGE2YzYwOThmZDAyMWExOTdkZDI4NzgyMTI0NzhkMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhjNzU4MTA2OTJkYTM1NDRhNjY5Y2VhZjU5Y2E3NGM1YWM3N2M5YmY3NzdlODE5MDJkYTMwMmMzZjI0ODBlMCJ9"
         },
         {
-          "resource": "repo://README.md#L136-L145",
+          "resource": "repo://README.md#L137-L146",
           "version": "repo-lines-v1:sha256:f8833bc57c7ef1d7dfd427be242dcae0e0553e72285af19b8e965ab4eeade12f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRjZjgwZGQ2N2Q4Y2Q1NzUyMGQ3Y2UzOTc2YjkxNGU0MmQ4MDlmODFmNzNjOGZlODVhZDNkZTQyYzVkNjY0NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3NmNmY2QwYzRjNGU3ZDJjYjliNDlhNDlmMGNmMTIyMzRkOWVjNGMyYWNhMmVjMDM5MDQ4YTJjZWFkYTRlZWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY4MDQxZDIzNDg0ZWM2MmNkOTFjMWQxNWQyODUwNDEzMmY0NTk2MWUyM2YyOTBmMGUzNGFhYTg3YjJmMjM1MDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzNjYTdlZDM1N2EyNzVjZjg1YjJmOTFjZTY3ZjMyMmVkNWRjYTgwZDk1YThkMzMxZWRhMWI5ZWE2YzM4OWEifQ"
         }
       ]
@@ -53,7 +53,7 @@
       "statement": "npm test covers LAN and Blood tests. npm run matches checks headless matches and npm run test:browser captures screenshots after a build.",
       "evidence": [
         {
-          "resource": "repo://README.md#L118-L134",
+          "resource": "repo://README.md#L119-L135",
           "version": "repo-lines-v1:sha256:473c36301923195135fbfd1ed9ad72a105f8e060330c12b0d74159e313016743:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYxMzVmOWZhNGYzOGZkMGM5MjU2MzIyMTExNmUyZjc5ZGYwODM4ZjVmZjg2NDQwYWU0NGQ0YjQyODU3NmZjNjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjM2JkYTg2OTFmMzVjZDUwZjZkNDVlYzQxMmJmYmJiN2EyYTk3ZTBmMGQzMTgwYTVhYTFkYzk5YmRlMjE4MWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEwZWNkZTY3OGM1Y2VlMzk0MDU4NDFlODQxZDYzOGYzNmRkYzAyYmI1NThhMDk4OGRjZTMwYTVlZjZhODdlNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkYTY5ZDQ5MTU2ZjZlN2U4Mzk5YzYzZDhhNTc4ZWM4OTlkZWQzY2M3NjhlZmNiMGQ1YzE1YjEwNjMyNDFhOTYifQ"
         },
         {
@@ -85,44 +85,24 @@
       "statement": "One invite admits up to seven guests. You identifies the local fighter and choosing an arena locks the roster.",
       "evidence": [
         {
-          "resource": "repo://README.md#L70-L79",
+          "resource": "repo://README.md#L71-L80",
           "version": "repo-lines-v1:sha256:b7c334e0fcb3701d689679933e07ad16b6c6c01ef3ef52a608509c895e809fb3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU4MDBhN2RiNDEzM2MzYjY4ZDI2YjZlOTZhZGFlZWFjMDE1M2Q0NTU1ZjE3ZTMxYWYxMTMyMDgyOGY3M2FlNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1Mjg0Y2YwMzE0N2M0YjI2OWM0Njk5ZTg2ZGMwYjQ1MDEyMWIzYzViMTY3ZjdjNWY4ZGY5NzdlOTUwNjAxZmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhMGY0YTc3M2UyYzFhZGQ5YWVjMWRiYmE2MDI3OTM0YjE2N2U5NWY2YmU4OWFjNGM4Njk0ZTFmY2NjNzNlYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0ODViOTA0NjQ4MTlmMDhmMzE2ZTg1YmU0ZGI1Yjg2ZGJmYWY1YTg4YzEzYmE1N2YxMjEyZmVhMmUzNjI0NDQifQ"
         }
       ]
     },
     {
-      "id": "claim_fb723b18a33f4f3a9d3c286c126285f3",
-      "statement": "Guests load the game from the host without installation.",
+      "id": "claim_a76ff2ba12ff46dda8ac9cb9e19efd48",
+      "statement": "Space or gamepad Y switches the selected local player or bot between Ronin and Oni. Online, Attack changes the player's own fighter on the arena screen.",
       "evidence": [
         {
-          "resource": "repo://README.md#L72-L73",
-          "version": "repo-lines-v1:sha256:2fad1bbca9afdd7ea11511ff6044a8745398430137cc96097ac21739ca21d5a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRhOTNmM2RhOWM0NThkNmJmNDk1NTUyNTk4YjI2ZmEyODkxZTEwMzQ2OTYyMzA5ZTZjNjU3NzI0ZDFlMGZjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjQ0NDY5MjM4YWI5ODAzYzFlMzMyOWRjNTkzZjFjMTg4Yzc5NmZiM2ZjNDI1YjRjZWM3YTk1N2JjNDY1MThhOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2E2MzAxYjU0NDg5NmExOGQ5M2NhNmE2MWRhMjFmNzZjY2RiOWVkZmI2MDM0MDFiNTUzZTYwYmMxNTQyY2Q4MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmEzMjhkNzIxZGU5MGJkZWM4MmZiMGY3MjhhYTRhYjc0YTc4YTQwM2U0MDUxZGM5N2NmNjdmN2YzZWJlMTc2YyJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_7eac80e535b94ca5a905be79a8b945b2",
-      "statement": "Switching tabs pauses play.",
-      "evidence": [
-        {
-          "resource": "repo://README.md#L81-L85",
-          "version": "repo-lines-v1:sha256:58a9d548f4d16c31f0b0cc2d53dfccbd28af7903a23a114bdfe8a6cfc597643a:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjUyMzNjNzIxY2U3ZTBkZjc2N2Y1MjllNDY2ZDE0MDMzMWNmZDE1ZGY0YzE4ZjhkZTRmZWI0MDZiOTE4YjBjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjkzZjJiZjg5YzI1ZmE1MzMzZThmYjcxYmQ3NTA1MzA4YzE0MDQxZjk0MjMwMDAzOTIxMjUyOGE0YTYzNDdiZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGE1YjQzNjIzOGUyNTRmNmQzYzI3MTc1M2QyM2Q2MmJjMDEyNTQwNWI5OWMwZTJjMTQ2MmJlNDlhYjJiOWNhOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFiYmExZTA1NzI5NTc4ZTg5MDgzZjIzNjYyY2I1MTJkMThhMGVjNzU5N2ZiMjZlNDY1OTkzNzZmYTdjYWI2MSJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_3d35e6ca352a418b8a95aaccecd82417",
-      "statement": "CI runs node tools/guest-browser.mjs after building to test joining by link in Chrome.",
-      "evidence": [
-        {
-          "resource": "repo://.github/workflows/game.yml#L24-L29",
-          "version": "repo-lines-v1:sha256:740ca9fe749ae812c4190f201cd50d0ff0850546fe9b8fb3fed9e5a25bf8c842:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQyMTlhODdlNDAwM2ViYjZjMGU1OTRjNjk4MGI2MjZjZTQ3MTg0MmIxMzI0NGNmZjJmNGU5M2JhNDdjZTRiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYwYTZmMzViMzBiYjk1ZTA5NGJkNjM1MzE3M2ExMjEzN2QyYmEzMzM2ODI3MTA5ODk0NjY2Mjg3ZDAzYzM1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQ2M2VhYzFmNzllMDQ2MWI1NDJjYzMzODYwY2ViOWQ2MWY3N2UxZmY1ZGFhODIzM2EyYTg1MWJmNzM0NWViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODVkY2UzN2EyOTI1ZjgyMzBjMjkzYzMwODI2NWJkNDkyMWMzMTZhYzE5MGMwNzkxMGFhMDIxYTA1ZTZiYTVhMiJ9"
+          "resource": "repo://README.md#L36-L40",
+          "version": "repo-lines-v1:sha256:d228e9138ad050432730cd02071a45866f28f3c37c5863dfc35581088bf8fe43:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRjMDY0ODBkZGEzNmVkNWU2Mjk3YTJhYjQ1YzMxNjRiM2E3YjNmZjc5NTE3NjYyMjNjNmEzMTAxMzM5ZmY5NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjgwNGQ2MTQwNWE3YTc1MzZhZjdhMzU1NDgzMmUyZTZiYThiZjRjNjgwYTQ5MGRjYWY5ZWE4NDRlOGQ0N2U5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDY3OGQyZjFhYTBmYThiNzNjMDRiYmFhMWYwYmQxMjFiZGFkZGRhMjEzM2NjMTA2ZTM0NjdmOTBiNDk4ZDc1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWFhM2RhODkwNzhhNmI1NDE0NDc4NjA4ZjEzNjZlOWJkMmZiNzlkZmEyNzI2ZmU5OWZhYjYwZTdjZjJiZDc1NSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T05:40:33.151Z"
+    "at": "2026-12-31T05:40:39.305Z"
   }
 }

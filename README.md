@@ -36,6 +36,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, each player presses Attack on the arena screen to switch their own fighter.
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
@@ -55,7 +56,7 @@ only the three big ones can be chosen, and the camera follows the fight.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 1.2 seconds.
+- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
