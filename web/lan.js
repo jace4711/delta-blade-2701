@@ -3,7 +3,8 @@ const keys = new Map(Object.entries({ ArrowLeft: 80, ArrowRight: 79, ArrowUp: 82
 
 export function connect(token, canvas, word, game) {
   const url = "/signal/" + token;
-  const peer = new RTCPeerConnection();
+  const relay = new URLSearchParams(location.search).has("relay");
+  const peer = new RTCPeerConnection({ iceTransportPolicy: relay ? "relay" : "all" });
   const events = new EventSource(url);
   const held = new Set();
   let channel;
@@ -76,6 +77,14 @@ export function connect(token, canvas, word, game) {
 
   addEventListener("pagehide", stop);
   events.onerror = stop;
+  events.addEventListener("ice", ({ data }) => {
+    try {
+      peer.setConfiguration({ iceServers: JSON.parse(data), iceTransportPolicy: relay ? "relay" : "all" });
+    } catch (error) {
+      console.error(error);
+      stop();
+    }
+  });
   peer.onconnectionstatechange = () => {
     if (peer.connectionState === "disconnected") release();
     if (peer.connectionState === "failed") stop();
@@ -96,6 +105,11 @@ export function connect(token, canvas, word, game) {
             if (peer.iceGatheringState === "complete") resolve();
           };
         });
+      }
+      if (relay && !peer.localDescription.sdp.includes(" typ relay ")) {
+        stop();
+        word.textContent = "No TURN relay available";
+        return;
       }
       const response = await fetch(url, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(peer.localDescription),

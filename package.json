@@ -7,9 +7,10 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "build": "node tools/build.mjs",
+    "internet": "node tools/internet.mjs",
     "lan": "node tools/lan.mjs",
     "start": "node tools/serve.mjs",
-    "test": "node tools/test.mjs",
+    "test": "node --test tools/lan.test.mjs && node tools/test.mjs",
     "test:browser": "node tools/browser-test.mjs",
     "matches": "node tools/matches.mjs"
   }
