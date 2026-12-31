@@ -86,7 +86,7 @@ The host uses A/D for color, W/S to change fighters and Enter to lock in. Guests
 
 ## Choose a fighter
 
-On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin, Oni, Kitsune, Kage and Shogun. Online, choose your fighter before arena selection.
+On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before arena selection.
 
 ## Find the right code
 

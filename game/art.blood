@@ -6,7 +6,7 @@ namespace delta_blade_2701.game
 /// What tells the looks apart: a colour, and always a shape too.
 pub const LOOKS: u8 = 8
 /// How many fighters there are to choose from, in the order of [[build_name]].
-pub const BUILDS: u8 = 5
+pub const BUILDS: u8 = 7
 fn build_name(build: u8) -> str { (match build { 0 => "RONIN", 1 => "ONI", 2 => "KITSUNE", 3 => "KAGE", 4 => "SHOGUN", 5 => "RAIJIN", _ => "DOKURO" }).clone() }
 /// The pictures of a fighter: head, body, near thigh, near arm, sash, far arm, far thigh with its knee, shin, boot, and
 /// two loose pieces for [[Loose]].

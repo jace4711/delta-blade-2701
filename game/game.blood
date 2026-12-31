@@ -194,7 +194,7 @@ fn demo_play(seed: u64, arena: u8) -> Play {
     let all = arena >= delta_blade_2701.sim.SMALL_ARENAS
     let who: [bool; 8] = [true, true, true, true, all, all, all, all]
     let demo = Play.new(delta_blade_2701.sim.Setup { arena, here: who, goal: 9, seed }, who, [2, 1, 2, 1, 2, 1, 2, 1], [0, 1, 2, 3, 4, 5, 6, 7])
-    demo.builds = [0, 1, 3, 4, 2, 1, 4, 3]
+    demo.builds = [0, 1, 5, 4, 2, 6, 3, 1]
     demo
 }
 

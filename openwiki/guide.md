@@ -171,7 +171,7 @@ Co-op is on one computer for now, not online.
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage and Shogun. Online, choose your fighter before the host selects an arena.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Ghost or twice for Impossible. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
@@ -245,7 +245,7 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 ## Two to eight players online
 
 You can pick a fighter as soon as you enter either lobby, even if you’re alone.
-Press W/S to switch between Ronin, Oni, Kitsune, Kage and Shogun and A/D to change color, or use
+Press W/S to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro and A/D to change color, or use
 the buttons below the player cards. Friends can still join while you choose.
 With at least two players, the lobby closes automatically when everyone locks in.
 
