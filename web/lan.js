@@ -8,6 +8,7 @@ export function enableCopy(field, copy, notice) {
       await navigator.clipboard.writeText(field.value);
       copy.textContent = "Copied!";
     } catch {
+      copy.textContent = "Copy link";
       field.select();
       notice.textContent = "Copy the selected link using your keyboard.";
     }

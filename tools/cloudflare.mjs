@@ -8,6 +8,9 @@ export function quickTunnel(server, origin, onClose) {
       env: { HOME: process.env.HOME, PATH: process.env.PATH },
     });
     const stop = () => child.kill();
+    const exit = () => process.exit();
+    process.once("SIGTERM", exit);
+    process.once("SIGINT", exit);
     server.once("close", stop);
     process.once("exit", stop);
     const timeout = setTimeout(() => {
@@ -17,6 +20,8 @@ export function quickTunnel(server, origin, onClose) {
     child.once("error", reject);
     child.once("close", () => {
       clearTimeout(timeout);
+      process.off("SIGTERM", exit);
+      process.off("SIGINT", exit);
       process.off("exit", stop);
       server.off("close", stop);
       onClose();

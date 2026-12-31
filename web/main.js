@@ -57,7 +57,7 @@ function multiplayer(game) {
         copy.textContent = "Copy link";
         share.querySelector("#open-lobby").onclick = () => location.assign(url);
         share.hidden = false;
-        hint.textContent = "Share this guest link, then open your lobby. Ctrl+C stops sharing.";
+        hint.textContent = "Open your lobby after sharing. New links may take a minute to work.";
       } catch {
         hint.textContent = online ? "Couldn’t connect. Check that cloudflared is installed and try again."
           : "Couldn’t host. Check your network and run npm start.";
