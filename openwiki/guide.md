@@ -132,7 +132,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 25% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.

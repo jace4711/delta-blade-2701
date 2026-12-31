@@ -114,7 +114,8 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     for i in 0..PLAYERS {
         if !s.robots[i].alive { continue }
         s.robots[i].carry(s.arena, s.clock)
-        s.robots[i].drive(if live { inputs[i] } else { inputs[i] & (LEFT | RIGHT | UP | DOWN | JUMP) }, s.arena, s.clock, i.to_i32(), live, mut out)
+        // The winner can do everything after the round too, but nobody can be hurt any more.
+        s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, mut out)
     }
     for i in 0..PLAYERS { s.release(i, mut out) }
     for i in 0..PLAYERS { s.swords[i].fly(s.arena, s.clock, mut s.rng, i.to_i32(), mut out) }

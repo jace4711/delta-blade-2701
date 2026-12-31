@@ -369,7 +369,7 @@ test "a slash and three shuriken add up, and a new round heals" {
 
 // ---- Plunge ----
 
-test "down alone falls a quarter faster, and only down with attack and a sword dives" {
+test "down alone falls one and a half times as fast, and only down with attack and a sword dives" {
     for armed in [true, false] {
         let fell: [i32; 2] = [0; 2]
         for i in 0..2 {
@@ -384,7 +384,7 @@ test "down alone falls a quarter faster, and only down with attack and a sword d
             fell[i] = s.robots[0].y - from
         }
         let percent = fell[1] * 100 / fell[0]
-        assert percent >= 124 && percent <= 126
+        assert percent >= 148 && percent <= 152
         let s = fight(2)
         put(mut s, 0, 230, 150, 1)
         s.robots[0].grounded = false
@@ -581,6 +581,20 @@ test "a plunge and a slash that hit each other in the same tick destroy both" {
     weaken(mut s, 0)
     let events = play(mut s, NOTHING, 1)
     assert count(events, .Death) == 2 && s.winner == -1 && s.phase == .RoundOver
+}
+
+test "the winner can still attack and throw when the round is over" {
+    let s = fight(2)
+    weaken(mut s, 1)
+    s.robots[1].health = 0
+    s.robots[1].alive = false
+    let _ = play(mut s, NOTHING, tune.KILL_FREEZE + 1)
+    assert s.phase == .RoundOver && s.robots[0].armed
+    let slash = play(mut s, first(ATTACK), 1)
+    assert count(slash, .Slash) == 1
+    let _ = play(mut s, NOTHING, tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.SLASH_RECOVERY)
+    let events = play(mut s, first(THROW), tune.THROW_WINDUP + 1)
+    assert count(events, .Throw) == 1 && !s.robots[0].armed && s.phase == .RoundOver && s.robots[0].wins == 1
 }
 
 // ---- Lost swords ----
