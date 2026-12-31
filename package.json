@@ -7,6 +7,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "build": "node tools/build.mjs",
+    "lan": "node tools/lan.mjs",
     "start": "node tools/serve.mjs",
     "test": "node tools/test.mjs",
     "test:browser": "node tools/browser-test.mjs",
