@@ -6,6 +6,7 @@
 /// | 2  | records a match, plays it twice more from its inputs, and saves and restores it in the middle   |
 /// | 3  | checks a duel with two nine-byte networks (legacy five) appended to the setup (signed weights offset by 128) |
 /// | 4  | goes on from the state in the first `handle` bytes of `data` with the presses after it, eight bytes a tick, and writes the state into `out` |
+/// | 5  | like 1 for two robots, with two ways to look ahead after the setup, 30 bytes each               |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -21,6 +22,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
         3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
+        5 if n == 2 && data.len() == 71 && out.len() >= 116 => watch(setup, levels, data[11..71], mut out),
         _ => 99,
     }
 }
@@ -50,6 +52,10 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
     crew.candidates(candidates)
+    if candidates.len() == 60 {
+        crew.ahead(0, candidates[0..30])
+        crew.ahead(1, candidates[30..60])
+    }
     let players: i32 = 0
     for h in setup.here { if h { players += 1 } }
     let counts: [u32; 24] = [0; 24]

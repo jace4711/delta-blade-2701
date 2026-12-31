@@ -79,6 +79,9 @@ struct Brain {
     mark: i32 = 0
     wander: i32 = 0
     wander_go: u8 = 0
+    /// What it holds until it looks ahead again, or 255 for its usual way.
+    idea: u8 = 255
+    ahead: [i32; 15] = AHEAD
 }
 
 const MEMORY: u64 = 32
@@ -162,6 +165,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
+        if c.brains[i].level == TOP { out[i] = c.brains[i].look_ahead(s, i, out[i]) }
     }
     out
 }

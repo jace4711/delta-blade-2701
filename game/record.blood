@@ -78,7 +78,7 @@ test "a part that ends during a replay has the state of the match, not of the re
 
 test "a recorded part plays again to the same state" {
     let who = [true, true, false, false, false, false, false, false]
-    let m = Play.new(delta_blade_2701.sim.Setup { here: who, seed: 9 }, [false, true, false, false, false, false, false, false], [4; 8], [0; 8])
+    let m = Play.new(delta_blade_2701.sim.Setup { here: who, seed: 9 }, [false, true, false, false, false, false, false, false], [3; 8], [0; 8])
     for _ in 0..30u64 { m.tick([0; 8]) }
     assert m.log.moves.len() == 0
     m.log.on = true
@@ -88,7 +88,7 @@ test "a recorded part plays again to the same state" {
     for all in m.log.moves { s = delta_blade_2701.sim.step(s, all).state }
     assert s == m.now
     m.tick([0; 8])
-    assert m.log.done.len() == 1 && m.log.moves.len() == 0 && m.log.done[0].starts_with("1;2;0404040404040404;")
+    assert m.log.done.len() == 1 && m.log.moves.len() == 0 && m.log.done[0].starts_with("1;2;0303030303030303;")
 }
 
 test "an online match is recorded as it was confirmed, not as it was guessed" {

@@ -61,7 +61,7 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   await friend.run("new Promise(resolve => requestAnimationFrame(() => resolve(true)))");
   await tap("Enter");
   await waitFor(friend, menu, true);
-  assert.deepEqual(await friend.run('Array.from(document.querySelectorAll("#multiplayer button"), b => b.textContent)'), ["Quick Play", "Host game", "Join with code", "Back"]);
+  assert.deepEqual(await friend.run('Array.from(document.querySelectorAll("#multiplayer button:not(#menu, #full)"), b => b.textContent)'), ["Quick Play", "Host game", "Join with code", "Back"]);
   await friend.shot("build/multiplayer.png");
   await friend.run(`location.assign(${JSON.stringify(await player.run(field))})`);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected (Host)")', true);

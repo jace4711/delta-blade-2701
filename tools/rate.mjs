@@ -24,9 +24,9 @@ if (!isMainThread) {
     parentPort.postMessage([a, b, wins, played]);
   }
 } else {
-  const many = Number(process.argv[2] ?? 200), jobs = [], cores = 6;
+  const many = Number(process.argv[2] ?? 200), jobs = [], cores = 10;
   wasm("delta_blade_2701.headless", join("build", "headless.wasm"));
-  for (const a of levels) for (const b of levels) if (levels.indexOf(a) < levels.indexOf(b)) for (let i = 0; i < many; i += 50) jobs.push([a, b, i, Math.min(i + 50, many)]);
+  for (const a of levels) for (const b of levels) if (levels.indexOf(a) < levels.indexOf(b)) for (let i = 0; i < many; i += 10) jobs.push([a, b, i, Math.min(i + 10, many)]);
   const won = {}, met = {};
   await Promise.all(Array.from({ length: cores }, (_, n) => new Promise((done, failed) => {
     const worker = new Worker(new URL(import.meta.url), { workerData: jobs.filter((_, i) => i % cores === n) });

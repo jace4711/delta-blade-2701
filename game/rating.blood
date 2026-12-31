@@ -12,7 +12,7 @@ const FIRST_STAKES: i32 = 96
 const FIRST_MATCHES: i32 = 10
 /// By level: Easy, Medium, Hard, Expert, Impossible, Ghost Jace, Ghost Rodman, Baby. Output of `node tools/rate.mjs`
 /// plus 1000. Run it again after every change to the bots.
-const BOT_RATINGS: [i32; 8] = [1000, 1266, 1385, 1481, 1792, 1792, 1792, 699]
+const BOT_RATINGS: [i32; 8] = [1000, 1266, 1385, 1481, 2340, 1792, 1792, 699]
 const HISTORY: u64 = 60
 
 pub struct Rating {
@@ -120,13 +120,15 @@ fn Game.strength(g: Game, i: u64) -> i32 {
     BOT_RATINGS[g.play.crew.brains[i].level.to_u64()]
 }
 
+fn Game.whose(g: Game) -> str { if g.settings.dev { "${g.settings.user()}'S" } else { "YOUR" } }
+
 fn Game.draw_rating(mut g: Game) {
     if g.rated == 0 { return }
     let r = g.rating
     let now = tenths(r.now())
     let by = now - tenths(r.past[r.past.len() - 2])
     let change = if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
-    g.pen.mid("YOUR SKILL ${percent(now)} ($change)", 330.0, 622.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
+    g.pen.mid("${g.whose()} SKILL ${percent(now)} ($change)", 330.0, 622.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
     let least = r.past.fold(r.now()) { a, b => std.num.min(a, b) }
     let most = r.past.fold(r.now()) { a, b => std.num.max(a, b) }
     let high = std.num.max(most - least, 40).to_f32()
@@ -166,7 +168,7 @@ test "the rating settles where the wins and losses belong" {
     for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
     let low = r.now()
     for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
-    assert (r.now() - low).abs() < 12 && tenths(r.now()) > 850
+    assert (r.now() - low).abs() < 12 && tenths(r.now()) > tenths(BOT_RATINGS[5]) - 100
 }
 
 test "Baby is one percent, Easy ten and Impossible a hundred" {

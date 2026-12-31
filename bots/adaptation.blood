@@ -78,14 +78,15 @@ test "all levels learn only from humans after their sight delay" {
     }
 }
 
-test "Impossible stops throwing at a dodger and resumes after successful slashes" {
+test "a ghost stops throwing at a dodger and resumes after successful slashes" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[0] = delta_blade_2701.sim.Robot { x: 110 * UNIT, y: 304 * UNIT, armed: true, alive: true, here: true, grounded: true }
     s.robots[1] = delta_blade_2701.sim.Robot { x: 183 * UNIT, y: 304 * UNIT, armed: true, alive: true, here: true, grounded: true }
     let bots = [true, false, false, false, false, false, false, false]
-    let c = Crew.new([TOP; 8], 17)
-    let fresh = Crew.new([TOP; 8], 17)
+    // Impossible looks ahead instead, so this is about the bots that began as copies of the older one.
+    let c = Crew.new([TOP + 1; 8], 17)
+    let fresh = Crew.new([TOP + 1; 8], 17)
     assert fresh.press(s, bots)[0] & THROW != 0
     let swing = s
     swing.robots[0].act = .Slash
@@ -175,7 +176,7 @@ test "steady bots neither learn nor hold back" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
-    let c = Crew.new([TOP; 8], 17)
+    let c = Crew.new([TOP + 1; 8], 17)
     c.steady = true
     for _ in 0..40u64 { let _ = c.press(s, [true, false, false, false, false, false, false, false]) }
     assert c.habits[0][1].ranged == 0

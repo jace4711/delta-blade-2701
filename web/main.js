@@ -3,6 +3,7 @@ import { connect } from "./lan.js";
 import { start } from "./playlet.js";
 import { watchPads } from "./pads.js";
 import { watchRecord } from "./record.js";
+import { watchSkill } from "./skill.js";
 import { watchFull, watchTouch } from "./touch.js";
 
 const word = document.getElementById("word"), canvas = document.querySelector("canvas");
@@ -105,6 +106,7 @@ try {
   if (room) game.pause(true);
   window.game = game;
   // 420 is the switch for recording, and 61 the key code of F4.
+  watchSkill(canvas, () => game.tell(12));
   watchRecord(canvas, () => game.tell(8, 420, 9, 420), down => game.tell(down ? 1 : 2, 61));
   canvas.focus();
   if (room) {

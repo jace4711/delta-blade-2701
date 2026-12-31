@@ -61,6 +61,8 @@ pub struct Game {
     /// The fighter that a gamepad switches to the other team, or 0 for none.
     mark: u64 = 0
     pub rating: Rating = Rating {}
+    /// That of the other one, Jace or Rodman.
+    idle: Rating = Rating {}
     /// What the last match did to it.
     rated: i32 = 0
     /// How often the settings were put back to normal in a row while F4 was held.
@@ -125,7 +127,7 @@ fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
     if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
     let lines = match p.screen {
-        .Title => 5u64, .Result => 4, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
+        .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, _ => 1,
     }
     if p.line >= lines { return }
     let live = p.paused || p.screen == .Fight || p.screen == .Paused || p.screen == .Result
@@ -710,7 +712,10 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
 }
 
-const OPTIONS: u64 = 9
+/// Developers can also choose who plays, right above the last line.
+fn Game.options(g: Game) -> u64 { if g.settings.dev { 11 } else { 10 } }
+const MOVE_LINE: u64 = 8
+const USER_LINE: u64 = 9
 /// A volume keeps changing after the button was held for so many seconds, and then takes this long for each percent.
 const NUDGE_AFTER: f32 = 0.35
 const NUDGE_EACH: f32 = 0.04
@@ -740,8 +745,17 @@ fn Game.volume_steps(mut g: Game, stage: playlet.Stage, by: i32) -> i32 {
     steps
 }
 
+fn Game.change_user(mut g: Game) {
+    g.settings.rodman = !g.settings.rodman
+    let now = g.idle.to_text()
+    g.idle = Rating.from_text(g.rating.to_text())
+    g.rating = Rating.from_text(now)
+    g.rated = 0
+}
+
 fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
-    g.choose(n, OPTIONS)
+    let last = g.options() - 1
+    g.choose(n, last + 1)
     let by: i32 = if n.right { 1 } else if n.left { -1 } else { 0 }
     if g.line < 2 && !g.online() { by = g.volume_steps(stage, by) } else { g.nudge = 0 }
     let turn = n.ok || by != 0
@@ -754,6 +768,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         3 => if turn { g.settings.flash = !g.settings.flash },
         4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 10),
         6 => if turn { g.settings.stats = !g.settings.stats },
+        USER_LINE if last > USER_LINE => if turn && !g.guest { g.change_user() },
         _ => changed = false,
     }
     if changed && turn {
@@ -761,7 +776,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if !g.guest { stage.save("settings", g.settings.to_text()) }
         return
     }
-    if n.back || (g.line == 8 && n.ok) || n.start {
+    if n.back || (g.line == last && n.ok) || n.start {
         g.say(NO_SOUND)
         let to = g.back_to
         g.go(to)
@@ -771,18 +786,23 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.screen = .Keys
         g.line = 0
         g.age = 0.0
+    } else if g.line == MOVE_LINE && n.ok {
+        // The page shows it, and takes one from another browser.
+        g.say(OK_SOUND)
+        if !g.guest { stage.saves.push(("skill", "${g.settings.rating_key()},${g.rating.wins},${g.rating.losses},${g.rating.now()}")) }
     } else if g.line == 7 && n.ok {
         g.say(OK_SOUND)
-        let dev = g.settings.dev
+        let (dev, rodman) = (g.settings.dev, g.settings.rodman)
         if g.guest { g.settings.goal = Settings.new().goal } else { g.settings = Settings.new() }
         g.settings.dev = dev
+        g.settings.rodman = rodman
         g.note = "EVERYTHING IS BACK TO NORMAL"
         // Ten times while F4 is held: 61 is its key code.
         g.resets = if stage.input.keys.is_down(61) { g.resets + 1 } else { 0 }
         if g.resets == 10 && !g.guest {
             g.resets = 0
             g.settings.dev = !dev
-            g.note = if dev { "DEVELOPER OPTIONS ARE OFF" } else { "DEVELOPER OPTIONS ARE ON: THE GHOSTS ARE AMONG THE BOTS" }
+            g.note = if dev { "DEVELOPER OPTIONS ARE OFF" } else { "DEVELOPER OPTIONS ARE ON: GHOST BOTS, AND SELECT USER BELOW" }
         }
         if !g.guest { stage.save("settings", g.settings.to_text()) }
     }
@@ -892,7 +912,8 @@ impl playlet.App for Game {
             load_sounds(mut stage.frame)
             app.music = -1
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
-            app.rating = Rating.from_text(stage.saved.get("rating") ?? "")
+            app.rating = Rating.from_text(stage.saved.get(app.settings.rating_key()) ?? "")
+            app.idle = Rating.from_text(stage.saved.get(if app.settings.rodman { "rating" } else { "rating-rodman" }) ?? "")
         }
         if !app.lucky && !server {
             let page = stage.saved.get("page") ?? ""
@@ -961,7 +982,7 @@ impl playlet.App for Game {
             if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 100.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
             if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
-                if !server && app.rate() { stage.save("rating", app.rating.to_text()) }
+                if !server && app.rate() { stage.save(app.settings.rating_key(), app.rating.to_text()) }
                 app.go(.Result)
             }
         }
@@ -1292,4 +1313,12 @@ test "ten resets in a row with F4 held show the ghosts, and only then" {
         g.press_options(mut stage, n)
     }
     assert g.settings.dev && Settings.from_text(g.settings.to_text()).dev
+    g.rating.count(true, 1500, 1)
+    let jace = g.rating.now()
+    g.line = USER_LINE
+    g.press_options(mut stage, n)
+    assert g.settings.user() == "RODMAN" && g.rating.now() != jace && g.rating.wins == 0
+    assert Settings.from_text(g.settings.to_text()).rodman
+    g.press_options(mut stage, n)
+    assert g.settings.user() == "JACE" && g.rating.now() == jace
 }
