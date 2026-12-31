@@ -25,7 +25,7 @@ const player = readFileSync(host, "utf8");
 const save = "try { localStorage.setItem(";
 if (!player.includes(save)) throw new Error("Playlet save hook changed");
 writeFileSync(join(assets, "playlet.js"), player.replace(save,
-  'if (both[0] === "multiplayer") { canvas.dispatchEvent(new Event("multiplayer")); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
+  'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new Event("multiplayer")); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
 const safe = title().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));

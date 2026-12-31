@@ -9,6 +9,33 @@ const asked = new URLSearchParams(location.search);
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
 const room = roomHash.exec(location.hash);
+const stats = document.querySelector("#stats");
+let frames = 0, since = 0, refresh;
+canvas.stats = enabled => {
+  if (!enabled) {
+    if (!stats.hidden) {
+      stats.hidden = true;
+      clearInterval(refresh);
+    }
+    return;
+  }
+  if (stats.hidden) {
+    stats.hidden = false;
+    stats.textContent = "FPS …";
+    since = performance.now();
+    frames = 0;
+    refresh = setInterval(() => {
+      const now = performance.now();
+      const fps = Math.round(frames * 1000 / (now - since));
+      const network = room ? frames ? `PING ${canvas.ping ?? "…"} ms · ${canvas.outstanding ?? 0} pending` : "WAITING" : "LOCAL";
+      stats.textContent = `${fps} FPS · ${network}`;
+      frames = 0;
+      since = now;
+    }, 500);
+  }
+  frames++;
+};
+
 // Fragment-only navigation keeps the old document and its socket alive.
 addEventListener("hashchange", () => {
   if (room || roomHash.test(location.hash)) location.reload();

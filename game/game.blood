@@ -405,20 +405,21 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
 }
 
-const OPTIONS: u64 = 8
+const OPTIONS: u64 = 9
 
 fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     g.choose(n, OPTIONS)
     let by: i32 = if n.right { 1 } else if n.left { -1 } else { 0 }
     let turn = n.ok || by != 0
     let changed = true
-    if g.guest && g.line < 4 && turn { return }
+    if g.guest && (g.line < 4 || g.line == 6) && turn { return }
     match g.line {
         0 => g.settings.music = std.num.clamp(g.settings.music + by, 0, 10),
         1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 10),
         2 => if turn { g.settings.shake = !g.settings.shake },
         3 => if turn { g.settings.flash = !g.settings.flash },
         4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 9),
+        6 => if turn { g.settings.stats = !g.settings.stats },
         _ => changed = false,
     }
     if changed && turn {
@@ -426,7 +427,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if !g.guest { stage.save("settings", g.settings.to_text()) }
         return
     }
-    if n.back || (g.line == 7 && n.ok) || n.start {
+    if n.back || (g.line == 8 && n.ok) || n.start {
         g.say(NO_SOUND)
         let to = g.back_to
         g.go(to)
@@ -436,7 +437,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.screen = .Keys
         g.line = 0
         g.age = 0.0
-    } else if g.line == 6 && n.ok {
+    } else if g.line == 7 && n.ok {
         g.say(OK_SOUND)
         if g.guest { g.settings.goal = Settings.new().goal } else { g.settings = Settings.new() }
         g.note = "EVERYTHING IS BACK TO NORMAL"
@@ -596,6 +597,7 @@ impl playlet.App for Game {
         }
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
+        stage.saves.push(("stats", if app.settings.stats { "1" } else { "0" }))
         app.pen.open(mut stage, 0x0a0e1c)
         if app.online() && app.screen == .Fight && !app.play.replay.on {
             let confirmed = app.play.now

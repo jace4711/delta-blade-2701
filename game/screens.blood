@@ -36,7 +36,7 @@ struct Rows { top: f32, step: f32, height: f32 }
 const TITLE_LAYOUT: Rows = Rows { top: 375.0, step: 54.0, height: 38.0 }
 const PAUSE_LAYOUT: Rows = Rows { top: 277.0, step: 48.0, height: 38.0 }
 const RESULT_LAYOUT: Rows = Rows { top: 412.0, step: 52.0, height: 44.0 }
-const OPTION_LAYOUT: Rows = Rows { top: 116.0, step: 64.0, height: 52.0 }
+const OPTION_LAYOUT: Rows = Rows { top: 116.0, step: 58.0, height: 52.0 }
 const SETS_LAYOUT: Rows = Rows { top: 330.0, step: 306.0, height: 282.0 }
 const BINDINGS_LAYOUT: Rows = Rows { top: 130.0, step: 48.0, height: 40.0 }
 const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
@@ -133,6 +133,11 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     }
     let .Some(i) = line else { return }
     if g.online() && g.screen != .Keys {
+        // Online targets have three row bits. Done is the same action as Back.
+        if g.screen == .Options && i == 8 {
+            n.back = n.back || click
+            return
+        }
         n.target = menu_id(g.screen) * 8 + i
     } else {
         if g.line != i { g.say(MOVE_SOUND) }
@@ -391,14 +396,14 @@ fn Game.draw_options(mut g: Game) {
         g.pen.rect(240.0, y, 800.0, 52.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
         if on { g.pen.rect(240.0, y, 6.0, 52.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
-        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "ROUNDS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "BACK TO NORMAL SETTINGS", _ => "DONE" }, 270.0, y + 10.0, 2.0, ink, 1.0)
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "ROUNDS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", _ => "DONE" }, 270.0, y + 10.0, 2.0, ink, 1.0)
         if i < 2 {
             let v = if i == 0 { s.music } else { s.effects }
             for k in 0..10i32 { g.pen.rect(700.0 + k.to_f32() * 24.0, y + 14.0, 18.0, 24.0, if k < v { look_color(i.to_u8()) } else { 0x2a3558 }, 1.0) }
             g.pen.bold("$v", 960.0, y + 10.0, 2.0, ink, 1.0)
         }
-        if i == 2 || i == 3 {
-            let v = if i == 2 { s.shake } else { s.flash }
+        if i == 2 || i == 3 || i == 6 {
+            let v = match i { 2 => s.shake, 3 => s.flash, _ => s.stats }
             g.pen.rect(700.0, y + 12.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
             g.pen.rect(if v { 734.0 } else { 704.0 }, y + 16.0, 22.0, 20.0, 0xffffff, 1.0)
             g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 10.0, 2.0, ink, 1.0)

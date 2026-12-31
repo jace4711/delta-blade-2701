@@ -89,12 +89,18 @@ export function connect(token, canvas, word, game) {
     socket.send("start");
   };
 
+  // Time one input until the server confirms it, including the wait for its tick.
+  let probe = 0, sentAt = 0;
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
     const input = canvas.netInput;
     pending.push(input);
     if (pending.length > 12) pending.shift();
     socket.send(JSON.stringify([++sent, input]));
+    if (!probe) {
+      probe = sent;
+      sentAt = performance.now();
+    }
   }
 
   const socket = new WebSocket(url);
@@ -117,6 +123,11 @@ export function connect(token, canvas, word, game) {
       }
       const [masks, goal, sequences, state] = message;
       const outstanding = sent - sequences[id];
+      canvas.outstanding = outstanding;
+      if (probe && sequences[id] >= probe) {
+        canvas.ping = Math.round(performance.now() - sentAt);
+        probe = 0;
+      }
       pending.splice(0, Math.max(0, pending.length - outstanding));
       confirm(game, masks, goal);
       for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
