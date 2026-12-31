@@ -16,6 +16,9 @@ in `package.blood`.
 
 ## Build and Run
 
+Always use the project’s Nix dev shell for builds and tests when one is
+available for your platform.
+
 On Apple Silicon Macs, run `nix develop` for Node.js 24, Blood, and the
 WebAssembly tools. Elsewhere, use Node.js 24 or newer. On Linux, put the `blood`
 executable on your PATH. Run commands from the repository root.
