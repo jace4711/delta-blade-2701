@@ -101,7 +101,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 |-------|------|
 | 1 | Version of the format, now 5 |
 | 39 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `rng` u64 |
-| 8 × 91 | The robots |
+| 8 × 87 | The robots |
 | 8 × 37 | The swords |
 | 72 × 21 | The shuriken |
 
