@@ -1,5 +1,9 @@
 import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
 
+// The build puts every release in its own UUID directory.
+const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
+const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
+
 export function directRoom(role, enableCopy) {
   const host = role === "host";
   const panel = document.querySelector("#direct");
@@ -84,6 +88,14 @@ export function directRoom(role, enableCopy) {
   function admit(channel) {
     const id = seats.find(i => !peers.has(i));
     if (closed || step || !channel.open || id === undefined) return channel.close();
+    if (channel.metadata !== version) {
+      progress.textContent = mismatch;
+      channel.send("mismatch");
+      // Allow the guest to read the rejection before closing.
+      setTimeout(() => channel.close(), 3000);
+      return;
+    }
+    channel.send(version);
     const seat = { id, channel, seq: 0, held: 0, kick: "kick " + ++serial };
     peers.set(id, seat);
     channel.on("close", () => {
@@ -112,18 +124,24 @@ export function directRoom(role, enableCopy) {
     if (joining || !peer.open) return;
     form.hidden = true;
     progress.textContent = "Connecting…";
-    const channel = peer.connect(prefix + input.value, { serialization: "raw", reliable: true });
+    const channel = peer.connect(prefix + input.value, { serialization: "raw", reliable: true, metadata: version });
     joining = channel;
+    let verified = false;
     const timeout = setTimeout(() => {
-      if (joining === channel && !channel.open) retry("Connection timed out. Check your network and try again.");
+      if (joining === channel && !closed) retry("Connection timed out. Check your network and try again.");
     }, 30000);
     channel.on("open", () => {
-      clearTimeout(timeout);
-      progress.textContent = "Joining room…";
+      if (joining === channel && !closed) progress.textContent = "Joining room…";
     });
     channel.on("data", data => {
-      if (joining !== channel) return;
+      if (joining !== channel || closed) return;
+      if (!verified) {
+        if (data !== version) return retry(mismatch);
+        verified = true;
+        return;
+      }
       if (!local.channel) {
+        clearTimeout(timeout);
         local.channel = channel;
         panel.hidden = true;
         peer.disconnect();
@@ -137,7 +155,7 @@ export function directRoom(role, enableCopy) {
       else retry("Room full or closed. Check the code and try again.");
     });
     channel.on("error", () => {
-      if (joining !== channel) return;
+      if (joining !== channel || closed) return;
       if (local.channel) fail();
       else retry("Couldn’t connect. Check the code and try again.");
     });

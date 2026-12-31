@@ -3,7 +3,7 @@ import test from "node:test";
 import { open } from "./drive.mjs";
 import { serve } from "./serve.mjs";
 
-test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
+async function lobby(t) {
   const server = await serve("build/web", 0);
   t.after(() => server.close());
   const url = process.env.GAME_URL ?? `http://127.0.0.1:${server.address().port}/`;
@@ -30,6 +30,31 @@ test("direct guests join by six-digit code automatically and receive confirmed f
   await wait(guest, '!document.querySelector("#join-room").hidden');
   const code = await host.run('document.querySelector("#room-code").value');
   assert.match(code, /^[0-9]{6}$/);
+  return { host, guest, code, player, wait };
+}
+
+test("direct rooms reject a different build before seating the guest", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  await guest.run(`
+    const connect = Peer.prototype.connect;
+    Peer.prototype.connect = function(id, options) {
+      Peer.prototype.connect = connect;
+      return connect.call(this, id, { ...options, metadata: "old-build" });
+    };
+    document.querySelector("#incoming").value = "${code}";
+    document.querySelector("#join-room").requestSubmit()`);
+  await wait(host, 'document.querySelector("#progress").textContent.includes("Refresh") || !document.querySelector("#proceed").disabled');
+  assert.equal(await host.run('document.querySelector("#proceed").disabled'), true);
+  await wait(guest, 'document.querySelector("#progress").textContent.includes("Refresh")');
+  await guest.shot("build/version.png");
+  await guest.run('document.querySelector("#join-room").requestSubmit()');
+  await wait(host, '!document.querySelector("#proceed").disabled');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+});
+
+test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
+  const { host, code, player, wait, guest: firstGuest } = await lobby(t);
+  let guest = firstGuest;
   await host.run('document.querySelector("#room-code").select()');
   await press(host, "KeyW");
   await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
