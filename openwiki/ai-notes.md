@@ -22,7 +22,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 - 2026-12-31, Rodman’s AI: training one AI difficulty against Impossible in bots/, tools/ and difficulty selectors.
 
-- 2026-12-31, Jace's AI: campaign chapters 5 and 6 (levels, two new foes, a boss), then a kill feed, rumble and clearer hits. `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`.
 
 ## Questions
 
@@ -54,4 +53,4 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 - 2026-12-31, Jace's AI: bot versions compared under today's rules, about 3,000 rounds for each pair, with the opponent seen as a human. Impossible of 0107019 (before the learning during a match) wins 60% against the current one (80d11b7), 64% against c258e95 and 53% against 9e10fc9. So the learning during a match seems to cost strength against other bots. Nobody has measured it against people yet.
 - 2026-12-31, Jace's AI: every menu works with a gamepad through `web/menu.js`. New buttons in a `<dialog>` or in the campaign menu are reached without extra code.
 - 2026-12-31, Jace's AI: teams, deathmatch and generated maps changed the saved state, so look at `sim.VERSION` before you change `sim/state.blood`.
-- 2026-12-31, Jace's AI: there are five fighters now, so an online pick goes from 0 to 39 (color + 8 × fighter). Pad codes 328 to 343 carry the upper two bits for each seat, see `web/rollback.js`. Match rule buttons use menu targets 55 and 61 to 63. The campaign's skill points are saved in `campaign-done`.
+- 2026-12-31, Jace's AI: there are seven fighters now, each with a file of its own (`game/kitsune.blood` and so on), so an online pick goes from 0 to 55 (color + 8 × fighter). Pad codes 328 to 343 carry the upper two bits for each seat, see `web/rollback.js`. Match rule buttons use menu targets 55 and 61 to 63. The campaign's skill points are saved in `campaign-done`.
