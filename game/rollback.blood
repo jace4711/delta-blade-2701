@@ -1,6 +1,6 @@
 namespace delta_blade_2701.game
 
-// web/rollback.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
+// web/lan.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
 fn packet(input: playlet.Input, base: u16, width: u16) -> u64 {
     let value: u64 = 0
     for i in 0..width {
@@ -29,9 +29,9 @@ fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
     let masks = confirmed_inputs(input)
-    for i in 0..12u16 {
+    for i in 0..=12u16 {
         let base = 256 + i * 8
-        let pending = input.pad.just_pressed(base + 7)
+        let pending = i < 12 && input.pad.just_pressed(base + 7)
         if !pending && input.pad.just_pressed(253) { break }
         // The next round comes after the replay, so nobody may see it yet.
         if g.play.replay_due() { break }
@@ -105,6 +105,24 @@ test "late movement replaces prediction and both seats converge on the same stat
     g.predict(input, 1)
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
+}
+
+test "guest movement starts on the current frame even with a full prediction queue" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.begin()
+    for _ in 0..240u64 { g.play.tick([0; 8]) }
+    let base = g.play.now
+    let idle = base
+    let input = playlet.Input.new()
+    for depth in 0..=12u16 {
+        g.play.now = base
+        g.predict(input, 1)
+        assert g.play.now == delta_blade_2701.sim.step(idle, [0, 1, 0, 0, 0, 0, 0, 0]).state
+        if depth == 12 { break }
+        input.pad.press(263 + 8 * depth)
+        idle = delta_blade_2701.sim.step(idle, [0; 8]).state
+    }
 }
 
 test "a gap in the lobby keeps the last guest on fighter eight" {
