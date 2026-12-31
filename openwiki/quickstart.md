@@ -9,6 +9,8 @@ sources:
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-708c6480a89ef81fab53a2c5
+    resource: repo://game/art.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -47,10 +49,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
+generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T09:17:06.914Z
+    at: 2026-12-31T22:05:02.562Z
 ---
 
 
@@ -72,19 +74,19 @@ Run `node tools/quest.mjs` to let the computer play them all, for example after 
 
 ## Play online
 
-Choose **Multiplayer → Quick Play** to find or host a public room on the same build. No code is required. Hosts start against one bot and can change the bots in the lobby. If a guest or host drops, their fighter stops receiving input for the rest of the match. Late arrivals replace the bots after the current round, or join the next match if there are no bots. Strangers may see your IP address.
+Choose **Multiplayer → Quick Play** to find or host a public room on the same build. Choose **Connect** to continue or **Cancel** to leave before contacting other players. No code is required. Hosts start against one bot and can change the bots in the lobby. If a guest or host drops, their fighter stops receiving input for the rest of the match. Late arrivals replace the bots after the current round, or join the next match if there are no bots. Strangers may see your IP address.
 
-**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link to join automatically. You can also share the six-digit code for guests to enter under **Join with code**. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Removed guests can rejoin while the lobby is open. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. If the host leaves a match, another player takes over hosting. In Quick Play the old fighter stays idle until the next match. In private rooms a CPU takes over immediately. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link and choose **Connect**. A valid link admits them for 15 minutes after creation. If you share the six-digit code instead, guests choose **Join with code** and the host must approve the request. Choose **Close room** to stop new arrivals and **Reopen room** to create a fresh link. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Kicking a guest invalidates the old private link. They can request admission again by code. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. If the host leaves a match, another player takes over hosting. In Quick Play the old fighter stays idle until the next match. In private rooms a CPU takes over immediately. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
 
 Private and LAN hosts choose a shared CPU difficulty. Quick Play hosts can change each bot separately. Switching tabs during an arena match requests a pause for everyone. The lobby marks your seat with **You**.
 
 In the lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Click **Lock in** when ready or **Unlock** to change your pick. With at least two players, the last lock opens arena selection automatically. The host can hover over an arena and click to start.
 
-The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests can use WASD, arrows or a gamepad to choose and F, K or gamepad A or X to lock in. Both roles support gamepads. Guests attack and throw with F/G, K/L or gamepad X/B. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
+The host uses A/D for color, W/S to change fighters and Enter to lock in. Guests can use WASD, arrows or a gamepad to choose and F, K or gamepad A or X to lock in. Both roles support gamepads. Guests attack and throw with F/G, K/L or gamepad X/B. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
 ## Choose a fighter
 
-On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin and Oni. Online, choose your fighter before arena selection.
+On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between Ronin, Oni, Kitsune, Kage and Shogun. Online, choose your fighter before arena selection.
 
 ## Find the right code
 

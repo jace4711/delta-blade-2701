@@ -4,9 +4,6 @@ title: "Work by others"
 description: "Identify third-party software and licensing."
 tags: [game, credits]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T09:17:06.914Z
 sources:
   - id: openwiki-source-74c5f351439e7180259b5fb5
     resource: repo://game/package.blood
@@ -19,6 +16,9 @@ sources:
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
 generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T22:05:02.562Z
 ---
 
 # Work by others

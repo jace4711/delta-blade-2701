@@ -1,6 +1,8 @@
 ---
 title: Campaign feedback from Jace
 description: Jace's verdict on the first version of The Bell Thief, and what the campaign should be instead.
+type: "Reference"
+openwiki_generated: true
 ---
 
 # Campaign: make it the same game

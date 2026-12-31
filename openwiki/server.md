@@ -19,28 +19,26 @@ sources:
     resource: repo://sim/state.blood
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
-    resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
+  - id: openwiki-source-6bd55789d9525d96ad868f5f
+    resource: repo://web/main.js
   - id: openwiki-source-dc4c807ba047d15bd25d3b0a
     resource: repo://web/match.js
   - id: openwiki-source-21f38f2a50210722e59074f7
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
+generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T09:17:06.914Z
+    at: 2026-12-31T22:05:02.562Z
 ---
 # The rules on a server, or on every player's computer
 
@@ -53,11 +51,22 @@ and replay confirmed inputs. The designs below discuss other ways to synchronize
 
 In Quick Play, the host sends neutral input (`0`) from the first confirmed tick after a guest leaves. The fighter stays idle until the match ends. The seat is empty at the next start. In private and LAN matches, a missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
 
-In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
+In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. Entering that code requests host approval. **Copy link** adds a random 128-bit secret to the code in the URL fragment. The guest sends the secret over the data channel. A matching secret bypasses the prompt for 15 minutes after creation. The host can close the room to new arrivals, then reopen it with a fresh link. Kicking a guest invalidates the old link.
+
+Hosting, Quick Play and invitation links ask for consent before PeerJS starts. Direct connections can reveal network addresses during negotiation, before admission.
+
 **Quick Play** probes eight public PeerJS IDs for the same build in parallel without reserving seats. It times one ping per open WebRTC channel. At 500, 1,000 and 1,500 ms it accepts the fastest reply below 50, 100 and 150 ms respectively. At 2,000 ms it accepts any reply. It tries responding hosts in order of increasing round-trip time. If none work, it tries each ID in order, hosting an available ID or joining its owner. Public rooms hide private invite controls.
 Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Waiting guests receive no match frames. When bots are playing, waiting humans replace them after the round. In a human-only match they wait for the next match. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. Players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
 
-During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
+During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The history holds 5 × 60 = 300 frames. Peers compare their last common confirmation or the start marker. A gap of 300 or more is rejected, leaving at most 299 frames to replay. The follower checks that replay reached the announced frame before resuming. Players who cannot establish a new connection may lose contact with the group.
+
+### Connection and input checks
+
+The [LAN server](../tools/lan.mjs) requires a matching HTTP Origin and limits incoming WebSocket messages to 64 bytes. LAN traffic remains unencrypted. Use a trusted network.
+
+Both hosts limit each remote player to 15 lobby actions per second with a burst of 30, and 180 match messages per second with a burst of 600. Direct hosts allow up to 12 pending connections. These limits help with bursts of traffic inside the game. They cannot protect a home internet connection from a network flood.
+
+Direct guests check their own input against each host confirmation. They combine newly acknowledged samples with bitwise OR. With no new samples, only the low seven bits stay held. A mismatched mask or an acknowledgement that goes backwards or beyond the submitted samples ends the session. The host still controls timing and which inputs other players see.
 
 [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests send each input sample on that same channel. The host checks the sequence number and button mask. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 

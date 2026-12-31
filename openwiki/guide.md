@@ -67,10 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
+generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T09:17:06.914Z
+    at: 2026-12-31T22:05:02.562Z
 ---
 
 # Delta Blade 2701
@@ -242,13 +242,16 @@ With at least two players, the lobby closes automatically when everyone locks in
 
 ### Direct play with WebRTC
 
-Use the same game version and keep the game tabs visible. A static copy works.
+Use the same game version and keep the game tabs visible. A static copy works. Before hosting, opening an invitation or starting Quick Play, choose **Connect** to continue or **Cancel** to return without contacting peers. A direct connection can reveal your IP address even before the host admits you.
 
 Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Quick Play checks public hosts for up to two seconds and tries the fastest reply first. Hosts you check may see your IP address even if you join another room. You start against one bot. The host can add and remove bots and click a bot to change how good it is. When someone joins during a match against bots, the screen says **Player joining next round**. After the round the bots leave, and a new match between the real players begins in the same arena. If only real players are in the match, newcomers wait for the next one. In the pause menu, the host can choose **Change the map**, or **Players and bots** to return to the lobby. Leaving releases your reservation. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
-2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
-3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
+2. **With a link**, open it and choose **Connect**. Anyone with a valid link can enter without a host prompt for 15 minutes after the host creates it. Keep the link private.
+3. **With a code**, the host chooses **Copy code**. Guests choose **Join with code**, enter the six digits and click **Join**. The host chooses **Admit** or **Decline**. Only admit someone you expect. A code does not identify the person.
+4. Choose **Close room** to stop new arrivals and cancel pending requests. **Reopen room** creates a fresh link. Use this to replace an expired or shared link.
+
+If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Kicking a guest invalidates the private link. A removed guest can still request admission by code or use a fresh link while the room is open.
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. If a private lobby host leaves, a remaining player takes over and gets a new invite code. Restrictive networks may prevent direct connections.
 

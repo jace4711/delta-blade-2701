@@ -4,13 +4,13 @@ title: "Straw-hat Ronin"
 description: "Find Ronin character artwork, pose timing and moves."
 tags: [game, art]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
 generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T22:05:02.562Z
 ---
 
 # Straw-hat Ronin
