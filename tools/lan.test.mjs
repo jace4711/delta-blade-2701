@@ -224,9 +224,9 @@ test("the server shows the last kill again, and two of three players can skip it
   }
   untilReplay();
   frame(0, 0, 0);
-  // One of three is not enough, so it takes its 5 seconds.
+  // One of three is not enough, so the full 2.5 seconds play at 60 fps.
   const whole = untilOver(attack, 0, 0);
-  assert.ok(whole > 285 && whole < 315, `${whole} frames`);
+  assert.ok(Math.abs(whole - 150) < 7.5, `${whole} frames`);
   untilReplay();
   frame(0, 0, 0);
   const skipped = untilOver(attack, 0, attack);
