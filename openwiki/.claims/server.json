@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:32a386be846f31d4defa3d9fcf702897a83772a0b9607ca3208f3729283920c3",
+  "pageVersion": "sha256:2e6ff9ccc113672c41ae403a1bc1806c4de1b73b3ee01c38a5938c762bece583",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -22,7 +22,7 @@
       "evidence": [
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:e574027544a6aa81154cbcbb76b3587ea4a282425522bb0e7257e521673d0472"
+          "version": "repo-file-v1:sha256:46d225c35c88f144b51f2eb797dd848c3cc89431c9b694841bfbbab23719c426"
         },
         {
           "resource": "repo://web/lan.js",
@@ -44,11 +44,11 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:b93935cbeecd5637ab5ccf70fbd328dab135e823d079c905be2625b116bd1c6e"
+          "version": "repo-file-v1:sha256:6016b7416061aaa2ecb6afd1ef6af9dd4c85251c66f013b850b8fa441d8f6aa1"
         },
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:e574027544a6aa81154cbcbb76b3587ea4a282425522bb0e7257e521673d0472"
+          "version": "repo-file-v1:sha256:46d225c35c88f144b51f2eb797dd848c3cc89431c9b694841bfbbab23719c426"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:1a95ee43723fec26a33c81a1aea31b2be97f72581d349a3312a219e0e835f2e0"
+          "version": "repo-file-v1:sha256:a191493de84d817f10cc10aed362e5322f319d4e2c155382586cc528fcf48c31"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -82,7 +82,7 @@
       "evidence": [
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:410d39fc7de4963b7cbb439d53ba47764c637832b5252c1723963216e0738b71"
+          "version": "repo-file-v1:sha256:1396948778dc173b0e02cec655c599c9f2b2a1f9f5c823a6f59de097c9b01a1b"
         },
         {
           "resource": "repo://web/lan.js",
@@ -105,15 +105,23 @@
       "statement": "Setup uses an unsigned 64-bit seed.",
       "evidence": [
         {
-          "resource": "repo://sim/state.blood#L204-L213",
+          "resource": "repo://sim/state.blood#L211-L220",
           "version": "repo-lines-v1:sha256:96d558b82355edcf92b6b75cc2640e3fea7668e6348bd2a7a021bea8e14f2f8b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ2NWRlY2RhYWFiMGJhMmI4NTk2MDg4MGI0ZmY3ZTk0MjRiZGY0NmQzNjRmNjE2NDdlNjUzZmQ2ZWRlNWNmMTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNzIyMDIyNjBmMzEwN2ZkYTQ5MTRhYjJhMzViNjE3ZDNjM2JlZmYwOWYzZmFiMGVjOTRmZDY5NTQ3OGEwMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MzMxZTAzNjQzYjE2OWY4ODNkNTg0NWFkNDM2YjljMWM3NWFlNGM0M2ZjNjU4YmI5ZDZhMDZhZTM3OTA4NjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNjMxNjg0Nzk3ODIxOTgwNDE2ZDk4Y2JhNDY5ZWU5ZjZhNGVhN2YxMTBmOTc0NDZmZWZiYTRmZjg1OTU4MWIifQ"
         }
       ]
     },
     {
       "id": "claim_bf3f33b6eec44c0b8ee05fc7c0e221ee",
-      "statement": "Direct rooms automatically admit up to seven guests by six-digit code through PeerJS Cloud using WebRTC and Cloudflare STUN. The host runs the match. Direct and LAN lobby hosts can kick guests before confirmation, and removed guests can rejoin.",
+      "statement": "Direct rooms automatically admit up to seven guests on the same build by six-digit code through PeerJS Cloud using WebRTC and Cloudflare STUN. The host runs the match. Direct and LAN lobby hosts can kick guests before confirmation, and removed guests can rejoin. A mismatch prompts both sides to refresh and share a new code before admission.",
       "evidence": [
+        {
+          "resource": "repo://tools/build.mjs",
+          "version": "repo-file-v1:sha256:1396948778dc173b0e02cec655c599c9f2b2a1f9f5c823a6f59de097c9b01a1b"
+        },
+        {
+          "resource": "repo://tools/direct-browser.mjs",
+          "version": "repo-file-v1:sha256:1909ad0d205d6aa2bd1aeda3d8e1db33c4fc5b508d7262c0fd26bed0e48026a3"
+        },
         {
           "resource": "repo://tools/lan.mjs",
           "version": "repo-file-v1:sha256:805ed078e7eb50097ca11b6e0f125f2033fd0d061b90f51e9b3dad1de731e1a6"
@@ -124,13 +132,13 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:04df317c250cd12ad69d472f7dea210d497dbab0b0a155fd42d70f6ee7d98a7c"
+          "version": "repo-file-v1:sha256:215f0fad41d3f0047fc8c4fc016211d0f51928b3b9bc958f06c9dea2a6a8a697"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T07:30:46.748Z"
+    "at": "2026-12-31T07:37:48.943Z"
   }
 }
