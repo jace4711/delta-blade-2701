@@ -543,8 +543,10 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         if n.ok && g.set_up(target) { return }
         if target != 0 {
             let i = target % 8
-            // The choices below the arenas have a number of their own.
-            if g.screen == .Arenas && target / 8 == MENU_ROTATE { i += 8 } else if target / 8 != menu_id(g.screen) { return }
+            // Two screens have more choices than the eight numbers of a screen. The arenas have some of their own for the
+            // others, and the settings use those of the join screen, which is never open at the same time.
+            let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), _ => 0 }
+            if more != 0 && target / 8 == more { i += 8 } else if target / 8 != menu_id(g.screen) { return }
             match g.screen {
                 .Arenas => {
                     if !g.can_pick(i.to_u8()) { return }
@@ -553,7 +555,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 },
                 .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
-                .Options => g.line = i,
+                .Options if i < g.options() => g.line = i,
                 .Help | .Join => (),
                 _ => return,
             }
@@ -829,8 +831,9 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
 }
 
-/// Developers can also choose who plays, right above the last line.
-fn Game.options(g: Game) -> u64 { if g.settings.dev { 12 } else { 11 } }
+/// Developers can also choose who plays, right above the last line. Not online, where every computer follows the same
+/// menu: with one line more on one of them, they would no longer be on the same screen.
+fn Game.options(g: Game) -> u64 { if g.settings.dev && !g.online() { 12 } else { 11 } }
 const MOVE_LINE: u64 = 8
 const PADS_LINE: u64 = 9
 const USER_LINE: u64 = 10
@@ -878,7 +881,8 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     if g.line < 2 && !g.online() { by = g.volume_steps(stage, by) } else { g.nudge = 0 }
     let turn = n.ok || by != 0
     let changed = true
-    if g.guest && (g.line < 4 || g.line == 6) && turn { return }
+    // Online everyone keeps what is only about their own screen, sound and gamepad.
+    if g.guest && (g.line < 4 || g.line == 6 || g.line == PADS_LINE) && turn { return }
     if g.line == 0 && n.ok {
         // Online, both browsers follow the same menu, but each has its own music.
         if g.online() {
@@ -1496,6 +1500,41 @@ test "people are a team against the bots until somebody changes sides" {
     g.go(.Arenas)
     assert g.second == 2
     assert g.set_up(1) && g.second == 2
+}
+
+test "online, the mouse reaches every line of the settings, and Done goes back for everyone" {
+    let g = Game.new()
+    g.network_match(3, 0)
+    // Another computer, which only follows.
+    let other = Game.new()
+    other.network_match(3, 1)
+    other.guest = true
+    // The developer options of one of them do not make its menu longer.
+    g.settings.dev = true
+    let last = g.options() - 1
+    assert last == other.options() - 1
+    g.go(.Paused)
+    g.open(.Options)
+    other.go(.Paused)
+    other.open(.Options)
+    for i in 0..=last {
+        let stage = playlet.Stage.new()
+        stage.width = WIDE
+        stage.height = HIGH
+        stage.input.mouse_x = 300.0
+        stage.input.mouse_y = OPTION_LAYOUT.at(i) + 10.0
+        stage.input.mouse_moved = true
+        if i == last { stage.input.mouse.press(0) }
+        let mask = g.sample(stage)
+        // Everybody gets the same back: which line it is, and whether it was clicked.
+        let sent = playlet.Stage.new()
+        for b in 0..6u16 { if (mask >> (20 + b.to_u64())) & 1 == 1 { sent.input.pad.press(49 + b) } }
+        if mask & 4096 != 0 { sent.input.pad.press(45) }
+        g.press(mut sent)
+        other.press(mut sent)
+        if i < last { assert g.line == i && other.line == i && g.screen == .Options && other.screen == .Options }
+    }
+    assert g.screen == .Paused && other.screen == .Paused
 }
 
 test "generated maps are different from match to match" {

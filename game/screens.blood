@@ -215,11 +215,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     }
     let .Some(i) = line else { return }
     if g.online() && g.screen != .Keys {
-        // Online targets have three row bits. Done is the same action as Back.
-        if g.screen == .Options && i == 8 {
-            n.back = n.back || click
-            return
-        }
+        // The lines of the settings go on into the numbers of the join screen, see [[Game.press]].
         n.target = menu_id(g.screen) * 8 + i
     } else {
         if g.line != i { g.say(MOVE_SOUND) }
@@ -534,13 +530,14 @@ const TRACKS_WIDE: f32 = 200.0
 fn Game.draw_options(mut g: Game) {
     g.heading("SETTINGS")
     let s = g.settings
-    for i in 0..g.options() {
+    let last = g.options() - 1
+    for i in 0..=last {
         let on = i == g.line
         let y = OPTION_LAYOUT.at(i)
         g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
         if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
-        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", USER_LINE if s.dev => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", USER_LINE if i < last => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
         if i == 0 {
             g.pen.rect(TRACKS_LEFT, y + 5.0, TRACKS_WIDE, 30.0, if on { GOLD } else { 0x2a3558 }, 1.0)
             g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 12.0, 1.0, if on { 0x12141f } else { INK }, 1.0)
@@ -559,7 +556,7 @@ fn Game.draw_options(mut g: Game) {
         }
         if i == 4 { g.pen.bold("< ${s.goal} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
         if i == PADS_LINE { g.pen.bold(if s.shapes { "< PLAYSTATION >" } else { "< XBOX >" }, 700.0, y + 4.0, 2.0, ink, 1.0) }
-        if i == USER_LINE && s.dev { g.pen.bold("< ${s.user()} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
+        if i == USER_LINE && i < last { g.pen.bold("< ${s.user()} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
         if i == 5 { g.pen.bold(">", 960.0, y + 5.0, 2.0, ink, 1.0) }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 643.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 643.0, 1.0, GOLD, 1.0) }
