@@ -63,6 +63,8 @@ pub struct Game {
     /// What was touched last: a gamepad, or the right half of the keyboard. The hints on the screen follow it.
     pad: bool = false
     half: bool = false
+    /// The gamepad that was touched last, as a device.
+    pad_used: u8 = 2
     /// The fighter that a gamepad switches to the other team, or 0 for none.
     mark: u64 = 0
     pub rating: Rating = Rating {}
@@ -214,6 +216,7 @@ const PADS: [u8; 4] = [2, 3, 4, 5]
 fn Game.notice(mut g: Game, input: playlet.Input) {
     for d in PADS { for k in 0..24u16 { if button(input, d, k, true) {
         g.pad = true
+        g.pad_used = d
         return
     } } }
     if input.keys.any_pressed() {
@@ -526,7 +529,8 @@ fn Game.press_bar(mut g: Game, n: Nav) -> bool {
 }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
-    if !g.online() { g.notice(stage.input) }
+    // An online match begins with a number that comes where the fourth gamepad has its buttons.
+    if !g.online() && !stage.input.pad.just_pressed(251) { g.notice(stage.input) }
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
     if g.online() {
         let old_host = g.host
@@ -833,10 +837,11 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
 
 /// Developers can also choose who plays, right above the last line. Not online, where every computer follows the same
 /// menu: with one line more on one of them, they would no longer be on the same screen.
-fn Game.options(g: Game) -> u64 { if g.settings.dev && !g.online() { 12 } else { 11 } }
+fn Game.options(g: Game) -> u64 { if g.settings.dev && !g.online() { 13 } else { 12 } }
 const MOVE_LINE: u64 = 8
 const PADS_LINE: u64 = 9
-const USER_LINE: u64 = 10
+const RUMBLE_LINE: u64 = 10
+const USER_LINE: u64 = 11
 /// A volume keeps changing after the button was held for so many seconds, and then takes this long for each percent.
 const NUDGE_AFTER: f32 = 0.35
 const NUDGE_EACH: f32 = 0.04
@@ -882,7 +887,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     let turn = n.ok || by != 0
     let changed = true
     // Online everyone keeps what is only about their own screen, sound and gamepad.
-    if g.guest && (g.line < 4 || g.line == 6 || g.line == PADS_LINE) && turn { return }
+    if g.guest && (g.line < 4 || g.line == 6 || g.line == PADS_LINE || g.line == RUMBLE_LINE) && turn { return }
     if g.line == 0 && n.ok {
         // Online, both browsers follow the same menu, but each has its own music.
         if g.online() {
@@ -905,6 +910,11 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 10),
         6 => if turn { g.settings.stats = !g.settings.stats },
         PADS_LINE => if turn { g.settings.shapes = !g.settings.shapes },
+        RUMBLE_LINE => if turn {
+            g.settings.rumble = !g.settings.rumble
+            // Whoever switches it on with a gamepad feels at once what it is like.
+            if g.pad { shake_pad(mut stage, g.settings, g.pad_used - 2, FEEL_HIT) }
+        },
         USER_LINE if last > USER_LINE => if turn && !g.guest { g.change_user() },
         _ => changed = false,
     }
@@ -1166,6 +1176,7 @@ impl playlet.App for Game {
                 app.play.run(elapsed, held)
             }
             shake = app.play.fx.shake
+            if !server { app.shake_pads(mut stage) }
             if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 100.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
             if app.quest > 0 {

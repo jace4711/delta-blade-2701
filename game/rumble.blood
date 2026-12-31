@@ -1,0 +1,155 @@
+/// Gamepads that shake: when their player is hit, falls, beats somebody or blocks. Here it says when, how hard and for
+/// how long, and `web/pads.js` does it.
+namespace delta_blade_2701.game
+
+// What a player can feel, from the lightest to the strongest. 0 is nothing.
+const FEEL_BLOCK: u8 = 1
+const FEEL_KILL: u8 = 2
+const FEEL_HIT: u8 = 3
+const FEEL_FALL: u8 = 4
+
+/// How hard the heavy and the light motor of a gamepad turn, in percent, and for how many ticks. There are 60 in a second.
+fn motors(feel: u8) -> (i32, i32, i32) {
+    match feel { FEEL_BLOCK => (0, 60, 6), FEEL_KILL => (45, 90, 8), FEEL_HIT => (75, 40, 12), _ => (100, 75, 26) }
+}
+/// After that the hands rest for so many ticks. Without it, several in a row would become one long buzz.
+const FEEL_REST: i32 = 5
+
+/// No gamepad.
+const NO_PAD: u8 = 9
+
+@derive(Copy)
+struct Rumble {
+    /// What each player felt last, and for how many more ticks only something stronger may come.
+    feel: [u8; 8] = [0; 8]
+    left: [i32; 8] = [0; 8]
+    /// What began since the gamepads were told, see [[Game.shake_pads]].
+    fresh: [u8; 8] = [0; 8]
+}
+
+/// One tick of the fight, with everything that happened in it.
+fn Rumble.hear(mut r: Rumble, events: [delta_blade_2701.sim.Event]) {
+    for i in 0..delta_blade_2701.sim.PLAYERS { if r.left[i] > 0 { r.left[i] -= 1 } }
+    for e in events {
+        match e.what {
+            .Hit => r.begin(e.who, FEEL_HIT),
+            .Death => {
+                r.begin(e.who, FEEL_FALL)
+                r.begin(e.other, FEEL_KILL)
+            }
+            .Clash => {
+                r.begin(e.who, FEEL_BLOCK)
+                r.begin(e.other, FEEL_BLOCK)
+            }
+            // Whose sword or star it was feels nothing: that is far away.
+            .Deflect | .StarBroken => r.begin(e.who, FEEL_BLOCK),
+            _ => (),
+        }
+    }
+}
+
+/// Something stronger takes over from what is weaker, and never the other way round.
+fn Rumble.begin(mut r: Rumble, who: i32, feel: u8) {
+    if who < 0 { return }
+    let i = who.to_u64()
+    if r.left[i] > 0 && feel <= r.feel[i] { return }
+    r.feel[i] = feel
+    r.left[i] = motors(feel).2 + FEEL_REST
+    r.fresh[i] = feel
+}
+
+/// The gamepad in the hands of each player at this computer, with the number that the browser gives it.
+fn Game.pads_here(g: Game) -> [u8; 8] {
+    // Online, and alone in the campaign, every device works. Then it is the one that was touched last.
+    let any: u8 = if g.pad { g.pad_used } else { 0 }
+    let out: [u8; 8] = [NO_PAD; 8]
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let d: u8 = 0
+        if g.online() { if i == g.player { d = any } } else if g.quest > 0 {
+            if i < 2 && g.pair { d = g.heroes[i] } else if i == 0 { d = any }
+        } else if g.seats[i].who == .Human { d = g.seats[i].device }
+        if d >= 2 && d < REMOTE { out[i] = d - 2 }
+    }
+    out
+}
+
+/// Tells the page which gamepads shake, for what happened since the last time.
+fn Game.shake_pads(mut g: Game, mut stage: playlet.Stage) {
+    let pads = g.pads_here()
+    for i in 0..delta_blade_2701.sim.PLAYERS { shake_pad(mut stage, g.settings, pads[i], g.play.rumble.fresh[i]) }
+    g.play.rumble.fresh = [0; 8]
+}
+
+/// It goes to the page like something to save, but `tools/build.mjs` takes it out there: nobody keeps it or sends it on.
+fn shake_pad(mut stage: playlet.Stage, s: Settings, pad: u8, feel: u8) {
+    if !s.rumble || pad == NO_PAD || feel == 0 { return }
+    let (heavy, light, ticks) = motors(feel)
+    stage.saves.push(("rumble", "$pad,$heavy,$light,${ticks * 50 / 3}"))
+}
+
+test "something stronger takes over from what is weaker, and never the other way round" {
+    let block = delta_blade_2701.sim.Event { what: .Clash, who: 0, other: 1 }
+    let hit = delta_blade_2701.sim.Event { what: .Hit, who: 0, other: 1 }
+    let quiet: Vec<delta_blade_2701.sim.Event> = []
+    let r = Rumble {}
+    r.hear([block])
+    assert r.fresh[0] == FEEL_BLOCK && r.fresh[1] == FEEL_BLOCK
+    r.hear([hit])
+    assert r.fresh[0] == FEEL_HIT && r.fresh[1] == FEEL_BLOCK
+    // While that goes on, neither a block nor another hit begins.
+    r.fresh = [0; 8]
+    r.hear([block, hit])
+    assert r.fresh[0] == 0
+    for _ in 0..motors(FEEL_HIT).2 + FEEL_REST { r.hear(quiet) }
+    r.hear([block])
+    assert r.fresh[0] == FEEL_BLOCK
+}
+
+/// What two robots feel when the first one beats the other.
+priv fn blow(again: bool) -> Rumble {
+    let here = [true, true, false, false, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here, goal: 5, seed: 5 }, [false; 8], [1; 8], [0; 8])
+    m.now.phase = .Fight
+    for i in 0..2u64 {
+        m.now.robots[i].x = (300 + i.to_i32() * 24) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 304 * delta_blade_2701.sim.UNIT
+        m.now.robots[i].guard = 0
+    }
+    m.now.robots[0].facing = 1
+    m.now.robots[1].health = 1
+    for _ in 0..30 { m.advance([0; 8], again) }
+    m.advance([delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0], again)
+    for _ in 0..30 { m.advance([0; 8], again) }
+    assert !m.now.robots[1].alive
+    m.rumble
+}
+
+test "both feel the last blow, and nobody does when it is shown again" {
+    let r = blow(false)
+    assert r.fresh[0] == FEEL_KILL && r.fresh[1] == FEEL_FALL
+    assert blow(true).fresh == [0; 8]
+}
+
+test "only gamepads at this computer shake, and only if they may" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    let _ = g.sit(3)
+    g.seats[2].who = .Bot
+    let want: [u8; 8] = [NO_PAD; 8]
+    want[1] = 1
+    assert g.pads_here() == want
+    for on in [true, false] {
+        g.settings.rumble = on
+        g.play.rumble.fresh = [FEEL_HIT; 8]
+        let stage = playlet.Stage.new()
+        g.shake_pads(mut stage)
+        assert stage.saves.len() == (if on { 1u64 } else { 0 }) && g.play.rumble.fresh == [0; 8]
+    }
+    // Online it is only the own seat, with whatever was touched last.
+    g.network_match(3, 1)
+    assert g.pads_here() == [NO_PAD; 8]
+    g.pad = true
+    g.pad_used = 4
+    want[1] = 2
+    assert g.pads_here() == want
+}

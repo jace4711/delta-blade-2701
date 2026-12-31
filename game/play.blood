@@ -27,6 +27,7 @@ pub struct Play {
     steered: bool = false
     replay: Replay
     log: Record = Record {}
+    rumble: Rumble = Rumble {}
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
     settle: [i32; 8] = [0; 8]
@@ -193,6 +194,7 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     m.was = m.now
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
+    if !again { m.rumble.hear(next.events) }
     if m.now.arena != m.was.arena {
         // The next round is somewhere else.
         m.was = m.now

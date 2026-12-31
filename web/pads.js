@@ -1,5 +1,5 @@
-// Tells the game about up to four gamepads. Playlet only knows one, so each pad gets button numbers of
-// its own: 64 for the first pad, 96 for the second and so on. The sticks become the buttons 20 to 23.
+// Tells the game about up to four gamepads, and shakes them for it. Playlet only knows one, so each pad gets button
+// numbers of its own: 64 for the first pad, 96 for the second and so on. The sticks become the buttons 20 to 23.
 import { padMenu } from "./menu.js";
 import { realPad, touchPad } from "./touch.js";
 
@@ -22,7 +22,19 @@ function goBack(place) {
   else button.focus();
 }
 
+/// Shakes a gamepad: which one, how hard its heavy and its light motor turn in percent, and for how many milliseconds.
+/// `game/rumble.blood` decides that. A new one takes the place of one that still goes on.
+async function shake(text) {
+  const [pad, heavy, light, duration] = text.split(",").map(Number);
+  try {
+    await navigator.getGamepads?.()[pad]?.vibrationActuator?.playEffect?.("dual-rumble", {
+      duration, strongMagnitude: heavy / 100, weakMagnitude: light / 100,
+    });
+  } catch { /* This gamepad cannot do it. */ }
+}
+
 export function watchPads(tell) {
+  document.querySelector("canvas").addEventListener("rumble", event => shake(event.detail));
   let drive, fullHeld = true;
   const stale = new Set();
   const down = new Map();

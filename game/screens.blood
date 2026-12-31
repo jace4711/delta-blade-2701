@@ -53,7 +53,7 @@ struct Rows { top: f32, step: f32, height: f32 }
 const TITLE_LAYOUT: Rows = Rows { top: 375.0, step: 54.0, height: 38.0 }
 const PAUSE_LAYOUT: Rows = Rows { top: 277.0, step: 48.0, height: 38.0 }
 const RESULT_LAYOUT: Rows = Rows { top: 412.0, step: 52.0, height: 44.0 }
-const OPTION_LAYOUT: Rows = Rows { top: 100.0, step: 44.0, height: 40.0 }
+const OPTION_LAYOUT: Rows = Rows { top: 104.0, step: 42.0, height: 40.0 }
 const SETS_LAYOUT: Rows = Rows { top: 330.0, step: 306.0, height: 282.0 }
 const BINDINGS_LAYOUT: Rows = Rows { top: 130.0, step: 48.0, height: 40.0 }
 const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
@@ -537,7 +537,7 @@ fn Game.draw_options(mut g: Game) {
         g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
         if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
-        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", USER_LINE if i < last => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", RUMBLE_LINE => "CONTROLLER RUMBLE", USER_LINE if i < last => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
         if i == 0 {
             g.pen.rect(TRACKS_LEFT, y + 5.0, TRACKS_WIDE, 30.0, if on { GOLD } else { 0x2a3558 }, 1.0)
             g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 12.0, 1.0, if on { 0x12141f } else { INK }, 1.0)
@@ -548,8 +548,8 @@ fn Game.draw_options(mut g: Game) {
             g.pen.rect(700.0, y + 9.0, 2.34 * v.to_f32(), 24.0, look_color(i.to_u8()), 1.0)
             g.pen.bold("$v%", 943.0, y + 5.0, 2.0, ink, 1.0)
         }
-        if i == 2 || i == 3 || i == 6 {
-            let v = match i { 2 => s.shake, 3 => s.flash, _ => s.stats }
+        if i == 2 || i == 3 || i == 6 || i == RUMBLE_LINE {
+            let v = match i { 2 => s.shake, 3 => s.flash, RUMBLE_LINE => s.rumble, _ => s.stats }
             g.pen.rect(700.0, y + 7.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
             g.pen.rect(if v { 734.0 } else { 704.0 }, y + 11.0, 22.0, 20.0, 0xffffff, 1.0)
             g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 5.0, 2.0, ink, 1.0)
@@ -559,7 +559,7 @@ fn Game.draw_options(mut g: Game) {
         if i == USER_LINE && i < last { g.pen.bold("< ${s.user()} >", 700.0, y + 5.0, 2.0, ink, 1.0) }
         if i == 5 { g.pen.bold(">", 960.0, y + 5.0, 2.0, ink, 1.0) }
     }
-    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 643.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 643.0, 1.0, GOLD, 1.0) }
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 656.0, 1.0, 0xa8e8b8, 1.0) } else if g.line == 4 && g.back_to == .Paused { g.pen.mid("THIS COUNTS FROM THE NEXT MATCH ON", WIDE / 2.0, 656.0, 1.0, GOLD, 1.0) }
     g.foot(g.tip("UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ESC: BACK     EVERYTHING IS SAVED", "UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ${g.settings.pad(1)}: BACK     EVERYTHING IS SAVED"))
 }
 

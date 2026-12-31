@@ -202,6 +202,8 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 
 A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. While the arena is chosen, **X** (or H on the keyboard) turns *Sword drop* on, and then everyone can put the sword down in that match. It is off at first, and always off online.
 
+Your gamepad shakes when you are hit, fall, beat somebody or block. That needs a browser that can do it, such as Chrome or Edge. Turn it off with **Settings → Controller rumble**.
+
 On a phone or tablet, tap the menus. In a fight, buttons appear on the screen: a stick to move and crouch, and JUMP (hold for the jetpack), ATTACK and THROW. ☰ pauses or goes back. The buttons fade after 10 seconds without a touch, or after 1 second once somebody plays with a gamepad. The next touch brings them back. Turn the phone sideways for a larger picture.
 
 Click **⛶ Fullscreen** in the top right corner to fill the screen, where the browser allows it. In a fight and on phones it is only the sign ⛶. In Chrome and Edge, hold Escape to leave. **F11** works too.
