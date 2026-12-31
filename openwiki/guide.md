@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
+    at: 2026-12-31T06:01:45.558Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -48,7 +48,7 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T06:01:45.558Z" }
 ---
 
 # Delta Blade 2701
@@ -129,11 +129,15 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
 3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+   On your **You** card, click the portrait to switch fighters, the color name to
+   cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
    Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
-4. When everyone is ready, the host chooses an arena and presses Enter to fight
-   or Escape to return to fighter selection.
+4. When everyone is ready, the host can hover over an arena to highlight it
+   for everyone and click to fight. Enter starts the highlighted arena.
+   Click **Go back** or press Escape to return to fighter selection.
+   Each player can also click their fighter name above the arenas to switch fighters.
 
 The host plays with WASD and F/G by default. Each guest uses the
 arrows and K/L on their own device. The lobby marks your seat with **You**.
@@ -141,7 +145,7 @@ Groups of five or more play on large arenas. Spawn positions can switch sides be
 
 The server runs the match at 60 ticks per second. Browsers render locally
 and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
-The host chooses the arena and controls menus. Switching tabs pauses play.
+The host controls the shared menus with the mouse, keyboard or gamepad. Switching tabs pauses play.
 Leaving the lobby frees your seat. Disconnecting during a match ends it for
 everyone. Click **Rejoin lobby** to start over.
 
