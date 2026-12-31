@@ -24,7 +24,7 @@ async function test(name) {
   const tap = async (...codes) => { for (const c of codes) { await page.key(c, true); await frames(); await page.key(c, false); await frames(2); } };
   const start = async (chance) => { await page.goto(url + chance); await page.run("game.pause(true)"); await frames(5); };
   // The colour of a place in the picture, which says what screen this is.
-  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(${x} * s, c.height - 1 - ${y} * s, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
+  const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(Math.floor(${x} * s), c.height - 1 - Math.floor(${y} * s), 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
   const near = (a, b) => [0, 2, 4].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 10);
   const result = async () => (await color(200, 606)) === "1a2344" && (await color(1205, 200)) === "10162a";
 
