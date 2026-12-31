@@ -121,7 +121,8 @@ fn Play.skipped(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
         if !m.now.robots[i].here || m.bots[i] { continue }
         if press[i] & SKIP_BUTTONS == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
     }
-    m.replay.held = if m.replay.votes >= votes_needed(m.people()) { m.replay.held + dt } else { 0.0 }
+    let need = if m.replay.on { votes_needed(m.people()) } else { 1 }
+    m.replay.held = if m.replay.votes >= need { m.replay.held + dt } else { 0.0 }
     // Adding 24 confirmed ticks falls just short of 0.4 in floating point.
     if m.replay.held < SKIP_SECONDS - 0.000000001 { return false }
     m.replay.held = SKIP_SECONDS
@@ -170,7 +171,7 @@ fn Play.skip_words(m: Play, mut p: Pen, hint: str) {
     let people = m.people()
     if people == 0 { return }
     let need = votes_needed(people)
-    let text = if people == 1 { hint } else { "$hint  ${std.num.min(m.replay.votes, need)}/$need" }
+    let text = if !m.replay.on || people == 1 { hint } else { "$hint  ${std.num.min(m.replay.votes, need)}/$need" }
     let w = wide(text, 1.5) + 32.0
     p.rect(WIDE / 2.0 - w / 2.0, HIGH - 42.0, w, 36.0, 0x05060c, 0.8)
     p.mid(text, WIDE / 2.0, HIGH - 36.0, 1.5, if m.replay.votes > 0 { 0xffe27a } else { 0xb8c4e8 }, 1.0)
@@ -310,17 +311,17 @@ priv fn online_cpu_battle() -> delta_blade_2701.sim.State {
     assert m.replay.votes == 0
     m.now.robots[1].alive = false
     m.confirm([0; 8])
-    for _ in 0..25 { m.confirm([hit, 0, 0, 0, 0, 0, 0, 0]) }
-    assert m.replay.votes == 1 && m.replay.held == 0.0
-    for _ in 0..23 { m.confirm(both) }
+    let guest: [u8; 8] = [0, delta_blade_2701.sim.THROW, 0, 0, 0, 0, 0, 0]
+    for _ in 0..23 { m.confirm(guest) }
+    assert m.replay.votes == 1 && m.replay.held < SKIP_SECONDS
     let before = m.now.tick
-    m.confirm(both)
+    m.confirm(guest)
     assert m.now.tick > before + 1
     for _ in 0..120 { if m.now.phase == .Fight { m.confirm([0; 8]) } }
     assert m.now.phase == .RoundOver && m.replay.kill == 0 && m.replay.held == 0.0
     m.now
 }
 
-test "online CPU battle skips on both clients after all humans die and a majority votes" {
+test "online CPU battle skips on both clients after all humans die and one guest holds throw" {
     assert online_cpu_battle() == online_cpu_battle()
 }
