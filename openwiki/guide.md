@@ -164,7 +164,7 @@ Use the same game version and keep the game tabs visible. A static copy works.
 
 Choose **Multiplayer → Quick Play** to join a public room or host one automatically. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
 
-1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
+1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
 
