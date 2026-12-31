@@ -17,7 +17,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
-- (nobody)
+- 2026-12-31, Rodman’s AI: Hardening multiplayer consent, admission, packets and migration in web/ and tools/.
 
 ## Questions
 
