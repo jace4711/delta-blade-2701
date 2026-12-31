@@ -40,7 +40,7 @@ One byte for each player and tick, with these added up:
 | 1 | Left  | 16 | Jump (hold in the air for the jetpack) |
 | 2 | Right | 32 | Attack |
 | 4 | Up    | 64 | Throw |
-| 8 | Down  | 128 | Not used, always 0 |
+| 8 | Down  | 128 | Shurikens |
 
 It says what is **held** in this tick. The rules find out themselves what was pressed anew. Keyboards,
 gamepads and bots all give this byte. Empty slots give 0.

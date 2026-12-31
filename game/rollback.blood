@@ -19,12 +19,12 @@ fn network_nav(input: playlet.Input) -> Nav {
 
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
-    let other = packet(input, 57, 7).to_u8()
+    let other = packet(input, 232, 8).to_u8()
     for i in 0..12u16 {
-        let base = 256 + i * 8
-        let pending = input.pad.just_pressed(base + 7)
+        let base = 256 + i * 9
+        let pending = input.pad.just_pressed(base + 8)
         if !pending && input.pad.just_pressed(253) { break }
-        let own = if pending { packet(input, base, 7).to_u8() } else { current }
+        let own = if pending { packet(input, base, 8).to_u8() } else { current }
         let pair: [u8; 8] = [0; 8]
         pair[0] = if g.guest { other } else { own }
         pair[1] = if g.guest { own } else { other }
@@ -35,7 +35,7 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 
 fn Game.sample(g: Game, input: playlet.Input) -> u64 {
     let mask = g.settings.press(input, if g.guest { REMOTE } else { 0 }).to_u64()
-    if input.pad.just_pressed(AWAY) { mask = 128 }
+    if input.pad.just_pressed(AWAY) { mask = if g.guest { 128 } else { 1u64 << 20 } }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16
     if g.screen == .Keys { return mask }
@@ -57,7 +57,7 @@ test "late movement replaces prediction and both seats converge on the same stat
     for i in 0..240u64 { g.play.tick([0; 8]) }
     let base = g.play.now
     let input = playlet.Input.new()
-    input.pad.press(263)
+    input.pad.press(264)
     input.pad.press(257)
     g.predict(input, 2)
     let predicted = g.play.now
@@ -65,14 +65,14 @@ test "late movement replaces prediction and both seats converge on the same stat
     g.play.tick([2, 1, 0, 0, 0, 0, 0, 0])
     let confirmed = g.play.now
     input = playlet.Input.new()
-    input.pad.press(57)
+    input.pad.press(232)
     g.predict(input, 2)
     let corrected = g.play.now
     assert corrected != predicted
     g.play.now = confirmed
     g.guest = true
     input = playlet.Input.new()
-    input.pad.press(58)
+    input.pad.press(233)
     g.predict(input, 1)
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state

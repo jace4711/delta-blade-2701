@@ -6,12 +6,12 @@ pub const DEVICES: u8 = 6
 
 // The slots of a set of controls, in the order of the controls screen.
 const SLOTS: u64 = 9
-const SLOT_ATTACK_TOO: u64 = 8
+const SLOT_STAR: u64 = 8
 const SLOT_JUMP: u64 = 4
 const SLOT_JUMP_TOO: u64 = 5
 const SLOT_ATTACK: u64 = 6
 const SLOT_THROW: u64 = 7
-fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", 7 => "THROW SWORD", _ => "ATTACK, 2ND KEY" } }
+fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", 7 => "THROW SWORD", _ => "SHURIKEN" } }
 /// No key at all.
 const NOTHING: u16 = 999
 
@@ -37,15 +37,15 @@ pub struct Settings {
 
 pub fn Settings.new() -> Settings {
     Settings { binds: [
-        [playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S, playlet.key.W, NOTHING, playlet.key.F, playlet.key.G, playlet.key.SPACE],
-        [playlet.key.LEFT, playlet.key.RIGHT, playlet.key.UP, playlet.key.DOWN, playlet.key.UP, NOTHING, playlet.key.K, playlet.key.L, NOTHING],
+        [playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S, playlet.key.W, playlet.key.SPACE, playlet.key.L, playlet.key.G, playlet.key.K],
+        [playlet.key.LEFT, playlet.key.RIGHT, playlet.key.UP, playlet.key.DOWN, playlet.key.UP, NOTHING, playlet.key.J, playlet.key.H, NOTHING],
         [14, 15, 12, 13, 0, NOTHING, 2, 1, NOTHING],
     ] }
 }
 
 /// Everything as numbers with commas between them.
 fn Settings.to_text(s: Settings) -> str {
-    let out: Vec<str> = ["2,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
+    let out: Vec<str> = ["3,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
     for set in s.binds { for k in set { out.push("$k") } }
     std.text.join(out, ",")
 }
@@ -55,7 +55,7 @@ fn Settings.from_text(text: str) -> Settings {
     let n = text.split(",").map(number)
     let s = Settings.new()
     let legacy = n.len() == 30 && n[0] == 1
-    if !legacy && (n.len() != 6 + 3 * SLOTS || n[0] != 2) { return s }
+    if !legacy && (n.len() != 6 + 3 * SLOTS || (n[0] != 2 && n[0] != 3)) { return s }
     if n.any({ v => v < 0 || v > 999 }) { return s }
     s.music = std.num.min(n[1], 10)
     s.effects = std.num.min(n[2], 10)
@@ -64,11 +64,17 @@ fn Settings.from_text(text: str) -> Settings {
     s.goal = std.num.clamp(n[5], 1, 9)
     let width = if legacy { 8u64 } else { SLOTS }
     for i in 0..3u64 { for k in 0..width { s.binds[i][k] = n[6 + i * width + k].to_u16() } }
-    if legacy {
-        if s.binds[0][SLOT_JUMP_TOO] == playlet.key.SPACE {
-            s.binds[0][SLOT_JUMP_TOO] = NOTHING
-        } else {
-            s.binds[0][SLOT_ATTACK_TOO] = NOTHING
+    if n[0] < 3 {
+        if !legacy && s.binds[0][SLOT_STAR] == playlet.key.SPACE && s.binds[0][SLOT_JUMP_TOO] == NOTHING {
+            s.binds[0][SLOT_JUMP_TOO] = playlet.key.SPACE
+        }
+        for i in 0..3u64 { s.binds[i][SLOT_STAR] = NOTHING }
+        if s.binds[0][SLOT_ATTACK] == playlet.key.F && s.binds[1][SLOT_ATTACK] == playlet.key.K && s.binds[1][SLOT_THROW] == playlet.key.L &&
+            s.taken(1, SLOT_ATTACK, playlet.key.J).is_none() && s.taken(1, SLOT_THROW, playlet.key.H).is_none() {
+            s.binds[1][SLOT_ATTACK] = playlet.key.J
+            s.binds[1][SLOT_THROW] = playlet.key.H
+            s.binds[0][SLOT_ATTACK] = playlet.key.L
+            s.binds[0][SLOT_STAR] = playlet.key.K
         }
     }
     s
@@ -117,7 +123,7 @@ fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
     }
     out
 }
-fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 | 8 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
+fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, 8 => delta_blade_2701.sim.SHURIKEN, _ => delta_blade_2701.sim.THROW } }
 
 fn key_name(set: u64, k: u16) -> str {
     if k == NOTHING { return "-" }
@@ -166,9 +172,9 @@ test "damaged settings are ignored" {
 
 test "one key can't do two things" {
     let s = Settings.new()
-    assert s.taken(0, SLOT_THROW, playlet.key.F).is_some()
+    assert s.taken(0, SLOT_THROW, playlet.key.L).is_some()
     assert s.taken(0, SLOT_THROW, playlet.key.K).is_some()
-    assert s.taken(0, SLOT_THROW, playlet.key.H).is_none()
+    assert s.taken(0, SLOT_THROW, playlet.key.F).is_none()
     // W looks up and jumps.
     assert s.taken(0, 2, playlet.key.W).is_none()
     // Button 2 of a gamepad is not a key.
@@ -180,7 +186,7 @@ test "keys and gamepads give the same input" {
     let input = playlet.Input.new()
     input.keys.press(playlet.key.A)
     input.keys.press(playlet.key.W)
-    input.keys.press(playlet.key.K)
+    input.keys.press(playlet.key.J)
     assert s.press(input, 0) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.UP | delta_blade_2701.sim.JUMP
     assert s.press(input, 1) == delta_blade_2701.sim.ATTACK
     // The stick of the second gamepad to the left, and A.
@@ -196,14 +202,20 @@ test "settings accept only one to three decimal digits" {
     assert(number("1234") == -1)
 }
 
-test "space attacks without jumping and respects saved controls" {
-    let input = playlet.Input.new()
-    input.keys.press(playlet.key.SPACE)
-    assert Settings.new().press(input, 0) == delta_blade_2701.sim.ATTACK
-    let old = "1,6,8,1,1,5,65,68,87,83,87,${playlet.key.SPACE},70,71,37,39,38,40,38,999,75,76,14,15,12,13,0,999,2,1"
+test "WASD has separate jetpack, shuriken, slash and sword throw keys" {
+    let s = Settings.new()
+    for pair in [(playlet.key.SPACE, delta_blade_2701.sim.JUMP), (playlet.key.K, delta_blade_2701.sim.SHURIKEN), (playlet.key.L, delta_blade_2701.sim.ATTACK), (playlet.key.G, delta_blade_2701.sim.THROW)] {
+        let input = playlet.Input.new()
+        input.keys.press(pair.0)
+        assert s.press(input, 0) == pair.1 && s.press(input, 1) == 0
+    }
+}
+
+test "previous keyboard defaults migrate without overwriting a custom key" {
+    let old = "1,4,8,1,1,5,${playlet.key.A},${playlet.key.D},${playlet.key.W},${playlet.key.S},${playlet.key.W},${playlet.key.SPACE},${playlet.key.F},${playlet.key.G},80,79,82,81,82,999,${playlet.key.K},${playlet.key.L},14,15,12,13,0,999,2,1"
     let s = Settings.from_text(old)
-    assert s.press(input, 0) == delta_blade_2701.sim.ATTACK
-    s.binds[0][5] = playlet.key.SPACE
-    s.binds[0][SLOT_ATTACK_TOO] = NOTHING
-    assert Settings.from_text(s.to_text()).press(input, 0) == delta_blade_2701.sim.JUMP
+    assert s.music == 4 && s.binds[0][SLOT_STAR] == playlet.key.K && s.binds[0][SLOT_ATTACK] == playlet.key.L
+    let custom = Settings.from_text(old.replace(",${playlet.key.F},", ",${playlet.key.M},"))
+    assert custom.binds[0][SLOT_ATTACK] == playlet.key.M && custom.binds[1][SLOT_ATTACK] == playlet.key.K
+    assert custom.binds[0][SLOT_STAR] == NOTHING
 }

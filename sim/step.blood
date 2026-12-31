@@ -211,13 +211,14 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if pressed & THROW != 0 { r.want_throw = tune.EARLY_ATTACK + 1 }
     if r.act == .Free {
         if dir != 0 { r.facing = dir }
-        if r.want_attack > 0 && (r.armed || r.star_wait == 0) {
+        let stars = pressed & SHURIKEN != 0 && r.star_wait == 0
+        if stars || (r.want_attack > 0 && (r.armed || r.star_wait == 0)) {
             r.want_attack = 0
             r.guard = 0
             r.act_tick = 0
             r.spent = false
             r.cut = 0
-            if !r.armed {
+            if stars || !r.armed {
                 r.act = .Star
                 r.star_wait = tune.STAR_WAIT
                 r.aim_x = r.facing

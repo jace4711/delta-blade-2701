@@ -16,7 +16,7 @@ export function connect(token, canvas, word, game, host) {
   const other = document.querySelector(host ? "#guest-state" : "#host-state");
   document.querySelector(host ? "#host-state" : "#guest-state").textContent = "You";
   document.querySelector("#controls").textContent = host
-    ? "WASD to move · F or Space to attack · G to throw"
+    ? "WASD to move · K for shurikens · L to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
   other.textContent = "Waiting";
   other.parentElement.classList.add("waiting");
@@ -148,9 +148,9 @@ export function connect(token, canvas, word, game, host) {
     };
   }
 
-  if (host) controls(peer.createDataChannel("rollback-v1"));
+  if (host) controls(peer.createDataChannel("rollback-v2"));
   else peer.ondatachannel = ({ channel: link }) => {
-    if (link.label !== "rollback-v1" || channel) return stop();
+    if (link.label !== "rollback-v2" || channel) return stop();
     controls(link);
   };
 

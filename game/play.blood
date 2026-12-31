@@ -213,7 +213,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         p.rect(bx - 1.0, y + 5.0, 8.0, 36.0, 0x05060c, 0.8)
         p.rect(bx + 1.0, y + 7.0 + 32.0 * (1.0 - k), 4.0, 32.0 * k, if k < 0.25 { 0xff5a4a } else { 0xffc94a }, 1.0)
     }
-    if !r.armed {
+    if !r.armed || r.star_wait > 0 {
         // Three shuriken: pale until the next throw is ready.
         let ready = r.star_wait == 0
         for k in 0..3u64 { p.sprite(p.art.star, mx + (k.to_f32() - 1.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, if ready { 1.0 } else { 0.25 }, 1.0) }

@@ -225,7 +225,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             }
         }
         .Fight => {
-            let pause = if g.online() { n.back || stage.input.pad.just_pressed(40) || stage.input.pad.just_pressed(56) } else { stage.input.keys.just_pressed(playlet.key.ESCAPE) || stage.input.pad.just_pressed(AWAY) }
+            let pause = if g.online() { n.back || stage.input.pad.just_pressed(229) || stage.input.pad.just_pressed(56) } else { stage.input.keys.just_pressed(playlet.key.ESCAPE) || stage.input.pad.just_pressed(AWAY) }
             if pause || n.start {
                 g.say(NO_SOUND)
                 g.go(.Paused)
@@ -475,7 +475,7 @@ impl playlet.App for Game {
             let held: [u8; 8] = [0; 8]
             if app.online() {
                 if advance {
-                    held[0] = packet(stage.input, 33, 7).to_u8()
+                    held[0] = packet(stage.input, 33, 8).to_u8()
                     held[1] = packet(stage.input, 49, 7).to_u8()
                     app.play.tick(held)
                     app.play.time += 1.0 / 60.0
@@ -511,7 +511,7 @@ impl playlet.App for Game {
         app.pen.open(mut stage, 0x0a0e1c)
         if app.online() && app.screen == .Fight {
             let confirmed = app.play.now
-            app.predict(stage.input, (mask & 127).to_u8())
+            app.predict(stage.input, (mask & (if app.guest { 127u64 } else { 255u64 })).to_u8())
             app.play.watch(dt)
             app.play.rest = 1.0
             app.play.draw(mut app.pen, app.settings, true)
@@ -532,7 +532,7 @@ test "the guest fighter ignores the host keyboard and accepts only remote contro
     assert g.seats[0].look != g.seats[1].look
     let local = playlet.Input.new()
     local.keys.press(playlet.key.D)
-    local.keys.press(playlet.key.K)
+    local.keys.press(playlet.key.J)
     local.keys.press(playlet.key.LEFT)
     assert g.settings.press(local, g.seats[0].device) == delta_blade_2701.sim.RIGHT
     assert g.settings.press(local, g.seats[1].device) == 0

@@ -40,7 +40,7 @@ async function test(name) {
 
   await start(values.match ? 31 : 11);
   await tap("Space"); await frames(60); await shot("duel-countdown");
-  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "Space", "KeyG"]], shot, "duel");
+  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyL", "KeyG"]], shot, "duel");
   check(await result(), "Space starts a duel against a bot that runs to completion");
   await shot("duel-result");
 
@@ -58,21 +58,21 @@ async function test(name) {
   // Another volume, no shaking, no flashes, and three rounds; then another key.
   await tap("ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowDown", "Enter", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowDown", "Enter");
   await shot("controls");
-  await tap("ArrowUp", "ArrowUp", "ArrowUp", "Enter", "KeyF"); await shot("controls-key-taken");
-  await tap("KeyH"); await frames(2); await shot("controls-changed");
+  await tap("ArrowUp", "ArrowUp", "ArrowUp", "Enter", "KeyL"); await shot("controls-key-taken");
+  await tap("KeyF"); await frames(2); await shot("controls-changed");
   const saved = await page.run("Object.entries(localStorage).map(String).join()");
   await page.goto(url + 7); await page.run("game.pause(true)"); await frames(3);
   await tap("ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
-  check(/2,5,8,0,0,3/.test(saved), "settings are saved");
+  check(/3,5,8,0,0,3/.test(saved), "settings are saved");
   check((await near(712, 270, "ffffff")) && (await near(712, 334, "ffffff")), "settings are still there after loading the page again");
   await page.run("localStorage.clear()");
 
   // Two people on one keyboard play a whole match. Both press things like people who are in a hurry.
   await start(21);
-  await tap("Enter", "KeyK"); await shot("join-two-players");
+  await tap("Enter", "KeyJ"); await shot("join-two-players");
   await tap("Enter"); await shot("arenas"); await tap("ArrowRight", "Enter");
   await frames(60); await shot("countdown");
-  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"], ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyK", "KeyL"]], shot, "two-players");
+  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyL", "KeyG"], ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "KeyJ", "KeyH"]], shot, "two-players");
   check(await result(), "two people on one keyboard finish a match");
   await frames(60); await shot("match-result");
   await tap("Enter"); await frames(50); check(!(await result()), "a rematch starts"); await tap("Escape"); await shot("pause");
@@ -86,7 +86,7 @@ async function test(name) {
     await tap("Enter", "ArrowRight", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
     for (let i = 0; i <= arena; i++) await tap("ArrowRight");
     await tap("Enter"); await frames(110);
-    await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, `three-bots-arena-${arena + 1}`);
+    await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyL", "KeyG"]], shot, `three-bots-arena-${arena + 1}`);
     check(await result(), `one person and three bots finish a match in arena ${arena + 1}`);
   }
 
@@ -97,7 +97,7 @@ async function test(name) {
     await tap("Enter"); if (arena === 5) await shot("arenas-eight");
     for (let i = 5; i <= arena; i++) await tap("ArrowRight");
     await tap("Enter"); await frames(110);
-    await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, `seven-bots-arena-${arena}`);
+    await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyL", "KeyG"]], shot, `seven-bots-arena-${arena}`);
     check(await result(), `one person and seven bots finish a match in arena ${arena}`);
     if (arena === 5) { await frames(60); await shot("match-result-eight"); }
   }

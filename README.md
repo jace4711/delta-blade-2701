@@ -44,9 +44,10 @@ only the three big ones can be chosen, and the camera follows the fight.
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
 | Move and aim    | W A S D       | Arrow keys     | Left stick or D-pad |
-| Jump, jetpack   | W             | Up             | A                  |
-| Attack          | F or Space    | K              | X                  |
-| Throw the sword | G             | L              | B                  |
+| Jump, jetpack   | W or Space    | Up             | A                  |
+| Attack          | L             | J              | X                  |
+| Shurikens       | K             | Unbound        | Unbound            |
+| Throw the sword | G             | H              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
@@ -54,7 +55,7 @@ only the three big ones can be chosen, and the camera follows the fight.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 1.2 seconds.
+- **K** works even while holding a sword. It fires the same burst as an unarmed attack, which throws three shuriken in a row, to the left or to the right, every 1.2 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
@@ -72,7 +73,7 @@ visible. Both browsers need WebRTC, WebGL 2 and WebAssembly. The guest needs a k
 3. When both players are connected, click **Choose arena**. Use the arrow keys
    to pick an arena and press Enter to fight.
 
-The host controls blue with WASD and F/G by default. The guest controls orange
+The host controls blue with WASD, K for shurikens, L to attack and G to throw by default. The guest controls orange
 with the arrows and K/L. Spawn positions can switch sides between rounds.
 
 Both browsers render and play audio locally. Each sends its own inputs at 60 ticks

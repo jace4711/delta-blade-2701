@@ -74,7 +74,7 @@ test("both seats confirm identical inputs after a full prediction window and a b
             assert.equal(read(224, 5), 21);
             assert.equal(read(192, 32), 0);
           }
-          confirmed.push([read(33, 7), read(49, 7)]);
+          confirmed.push([read(33, 8), read(49, 7)]);
         }
         buttons.clear();
       },
@@ -87,9 +87,9 @@ test("both seats confirm identical inputs after a full prediction window and a b
   assert(!orange.match.receive([1, 0, 0]));
   const expected = [];
   for (let i = 0; i < 12; i++) {
-    blue.tick((5 << 16) | i);
+    blue.tick((5 << 16) | 128 | i);
     orange.tick(64 - i);
-    expected.push([i, 64 - i]);
+    expected.push([128 | i, 64 - i]);
   }
   for (const [a, b] of [[blue, orange], [orange, blue]]) {
     assert(a.match.blocked);

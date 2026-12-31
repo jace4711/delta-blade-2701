@@ -23,6 +23,7 @@ pub const DOWN: u8 = 8
 pub const JUMP: u8 = 16
 pub const ATTACK: u8 = 32
 pub const THROW: u8 = 64
+pub const SHURIKEN: u8 = 128
 
 // ---- Shapes ----
 

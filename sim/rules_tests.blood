@@ -283,7 +283,7 @@ test "any unarmed robot can take any loose sword, and an armed one cannot" {
 
 // ---- Shuriken ----
 
-test "shuriken fly only from unarmed robots, three in a row at the same height" {
+test "regular attacks fire shuriken only from unarmed robots, three in a row at the same height" {
     let armed = fight(2)
     let events = play(mut armed, first(ATTACK), 20)
     assert count(events, .Star) == 0 && count(events, .Slash) == 1
@@ -796,4 +796,13 @@ priv fn same_twice_big() -> bool {
         if t % 20 == 0 && a.checksum() != b.checksum() { return false }
     }
     a.checksum() == b.checksum()
+}
+
+test "shurikens keep the sword and respect cooldown" {
+    let s = fight(2)
+    let burst = play(mut s, first(SHURIKEN), 20)
+    assert count(burst, .Star) == 3 && s.robots[0].armed
+    let _ = play(mut s, first(0), 2)
+    assert count(play(mut s, first(SHURIKEN), 20), .Star) == 0
+    assert count(play(mut s, first(ATTACK), 10), .Slash) == 1
 }
