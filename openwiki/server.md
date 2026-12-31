@@ -32,7 +32,7 @@ sources:
 generated: { by: "codex", at: "2026-12-31T07:09:44.578Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:09:44.578Z
+    at: 2026-12-31T07:23:13.153Z
 ---
 
 # The rules on a server, or on every player's computer

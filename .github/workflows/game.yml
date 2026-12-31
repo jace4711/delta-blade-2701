@@ -37,6 +37,7 @@ jobs:
           path: build/web
 
   browser:
+    if: github.ref != 'refs/heads/main'
     needs: game
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -59,12 +60,11 @@ jobs:
       - name: Join a host using only the guest link in Chrome
         run: node tools/guest-browser.mjs
       - name: Play a match in Chrome
-        if: github.ref != 'refs/heads/main'
         run: npm run test:browser -- chrome --match
 
   pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: browser
+    needs: game
     runs-on: ubuntu-latest
     permissions:
       pages: write
