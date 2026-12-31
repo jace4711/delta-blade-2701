@@ -362,6 +362,21 @@ test "a slash and three shuriken add up, and a new round heals" {
 
 // ---- Plunge ----
 
+test "down alone dives and only a sword hits the player below" {
+    for armed in [false, true] {
+        let s = fight(2)
+        put(mut s, 0, 400, 200, 1)
+        s.robots[0].grounded = false
+        s.robots[0].armed = armed
+        let _ = play(mut s, first(DOWN), 1)
+        let _ = play(mut s, NOTHING, tune.PLUNGE_WINDUP)
+        assert s.robots[0].vy == speed(tune.PLUNGE_SPEED)
+        let _ = play(mut s, NOTHING, 34)
+        assert s.robots[1].alive == !armed
+        if !armed { assert s.robots[1].health == tune.HEALTH }
+    }
+}
+
 test "a plunge drops fast after a short warning, and a miss takes longer to recover from" {
     let s = fight(2)
     put(mut s, 0, 230, 180, 1)

@@ -213,19 +213,20 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
         if dir != 0 { r.facing = dir }
         // Without a sword, both buttons throw shuriken.
         let strike = if r.armed { r.want_attack > 0 } else { r.star_wait == 0 && (r.want_attack > 0 || r.want_throw > 0) }
-        if strike {
+        let dive = live && !r.grounded && pressed & DOWN != 0 && r.want_throw == 0
+        if strike || dive {
             r.want_attack = 0
             if !r.armed { r.want_throw = 0 }
             r.guard = 0
             r.act_tick = 0
             r.spent = false
             r.cut = 0
-            if !r.armed {
+            if strike && !r.armed {
                 r.act = .Star
                 r.star_wait = tune.STAR_WAIT
                 r.aim_x = r.facing
                 r.aim_y = 0
-            } else if !r.grounded && held(input, DOWN) {
+            } else if dive || (!r.grounded && held(input, DOWN)) {
                 r.act = .Plunge
                 r.jet = false
                 r.rising = false

@@ -122,7 +122,7 @@ pub fn Robot.slash_deadly(r: Robot) -> bool {
 pub fn Robot.slash_deflects(r: Robot) -> bool {
     r.alive && r.act == .Slash && r.act_tick >= tune.SLASH_WINDUP && r.act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.DEFLECT_EXTRA
 }
-pub fn Robot.plunge_deadly(r: Robot) -> bool { r.alive && r.act == .Plunge && r.act_tick >= tune.PLUNGE_WINDUP }
+pub fn Robot.plunge_deadly(r: Robot) -> bool { r.alive && r.armed && r.act == .Plunge && r.act_tick >= tune.PLUNGE_WINDUP }
 
 // ---- Weapons ----
 
