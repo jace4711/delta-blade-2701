@@ -138,7 +138,16 @@ pub const HEART_HEALS: i32 = 2
 pub const HEART_CHANCE: u32 = 6
 /// Ticks in which nothing hurts a player again after a blow.
 pub const HURT_GUARD: i32 = 45
+/// A hiding place shakes for so long before somebody comes out of it.
 pub const DROP_CUE: i32 = 20
+/// Of 100 hiding places, how many are taken, and how many foes hide at the same time at most.
+pub const NEST_CHANCE: u32 = 55
+pub const NEST_MOST: u64 = 3
+/// How far a guard sees, and how much it has to see until it is sure.
+pub const SIGHT: i32 = 170
+pub const NOTICE: i32 = 36
+/// Whoever is this close to a guard that is sure hears of it.
+pub const ALARM: i32 = 280
 pub const ARROW_SPEED: i32 = 210
 /// Of an arrow that was struck back. It beats whoever it hits.
 pub const RETURN_SPEED: i32 = 430

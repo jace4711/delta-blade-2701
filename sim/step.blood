@@ -729,6 +729,8 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
     for v in 0..PLAYERS {
         let (x, y) = s.robots[v].middle()
         if !dead[v] && pain[v] == 0 { continue }
+        // Whoever does not expect it falls at once.
+        if quest && s.unaware(v) { dead[v] = true }
         if quest && v >= HEROES && s.quest.stun[v] > 0 { pain[v] *= 2 }
         // Several blows at once count as one for a player of the campaign.
         if quest && v < HEROES && !dead[v] {

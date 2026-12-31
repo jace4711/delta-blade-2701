@@ -18,9 +18,20 @@ pub const LANCER: u8 = 7
 pub const DUELIST: u8 = 8
 
 /// Someone to fight: what kind, where the feet are, and how far a player has to get until it comes.
-/// Ambushers hang there, and wait for somebody below.
+/// One with a `guard` has not seen anybody yet, and walks up and down that far to both sides.
 @derive(Copy)
-pub struct Foe { pub kind: u8, pub x: i32, pub y: i32, pub at: i32 }
+pub struct Foe { pub kind: u8, pub x: i32, pub y: i32, pub at: i32, pub guard: i32 = 0 }
+
+// Where somebody may hide. Which of them are taken is different every time.
+pub const THICKET: u8 = 1
+pub const CANOPY: u8 = 2
+pub const HEAP: u8 = 3
+pub const POST: u8 = 4
+/// Tall grass, where nobody waits. Players hide in it and in thickets.
+pub const GRASS: u8 = 5
+/// `x` and `y` are the feet of whoever is in it.
+@derive(Copy)
+pub struct Nest { pub what: u8, pub x: i32, pub y: i32 }
 
 // What players find.
 pub const HEART: u8 = 0
@@ -41,13 +52,18 @@ const VALLEY: [(i32, i32, i32, i32); 19] = [
     (300, 256, 90, 12), (420, 204, 110, 12), (760, 254, 100, 12), (890, 202, 120, 12), (1120, 230, 90, 12), (1400, 256, 90, 12), (1500, 204, 110, 12),
     (1770, 256, 90, 12), (2420, 256, 100, 12), (2540, 204, 120, 12), (2700, 256, 90, 12), (2960, 254, 120, 12),
 ]
-const VALLEY_FOES: [Foe; 21] = [
-    Foe { kind: 1, x: 520, y: 312, at: 170 }, Foe { kind: 1, x: 840, y: 312, at: 470 }, Foe { kind: 1, x: 950, y: 202, at: 600 }, Foe { kind: 1, x: 1000, y: 312, at: 640 },
-    Foe { kind: 1, x: 1540, y: 312, at: 1200 }, Foe { kind: 1, x: 1545, y: 204, at: 1230 }, Foe { kind: 8, x: 1600, y: 312, at: 1330 },
-    Foe { kind: 4, x: 1810, y: 130, at: 1480 }, Foe { kind: 1, x: 1900, y: 312, at: 1560 }, Foe { kind: 1, x: 1930, y: 312, at: 1700 },
-    Foe { kind: 1, x: 2480, y: 312, at: 2140 }, Foe { kind: 1, x: 2590, y: 204, at: 2220 }, Foe { kind: 4, x: 2475, y: 110, at: 2230 }, Foe { kind: 1, x: 2700, y: 312, at: 2360 },
-    Foe { kind: 7, x: 2860, y: 312, at: 2500 }, Foe { kind: 4, x: 2880, y: 120, at: 2560 }, Foe { kind: 1, x: 3000, y: 254, at: 2640 }, Foe { kind: 1, x: 3100, y: 312, at: 2760 },
-    Foe { kind: 4, x: 3160, y: 110, at: 2820 }, Foe { kind: 1, x: 3260, y: 312, at: 2900 }, Foe { kind: 8, x: 3290, y: 312, at: 2960 },
+const VALLEY_FOES: [Foe; 16] = [
+    Foe { kind: 1, x: 520, y: 312, at: 170 }, Foe { kind: 1, x: 840, y: 312, at: 470 }, Foe { kind: 1, x: 950, y: 202, at: 600 }, Foe { kind: 1, x: 1000, y: 312, at: 640 }, Foe { kind: 1, x: 1530, y: 312, at: 1175, guard: 70 },
+    Foe { kind: 1, x: 1550, y: 204, at: 1190, guard: 35 }, Foe { kind: 1, x: 1840, y: 312, at: 1450, guard: 60 }, Foe { kind: 8, x: 2085, y: 296, at: 1700 }, Foe { kind: 1, x: 2480, y: 312, at: 2140 }, Foe { kind: 1, x: 2590, y: 204, at: 2220 },
+    Foe { kind: 1, x: 2700, y: 312, at: 2360 }, Foe { kind: 7, x: 2860, y: 312, at: 2500 }, Foe { kind: 1, x: 3000, y: 254, at: 2640 }, Foe { kind: 1, x: 3100, y: 312, at: 2760 }, Foe { kind: 1, x: 3260, y: 312, at: 2900 },
+    Foe { kind: 8, x: 3290, y: 312, at: 2960 },
+]
+const VALLEY_NESTS: [Nest; 25] = [
+    Nest { what: 4, x: 250, y: 312 }, Nest { what: 1, x: 360, y: 312 }, Nest { what: 2, x: 470, y: 110 }, Nest { what: 3, x: 700, y: 312 }, Nest { what: 2, x: 790, y: 130 },
+    Nest { what: 1, x: 900, y: 312 }, Nest { what: 4, x: 1010, y: 312 }, Nest { what: 2, x: 1165, y: 110 }, Nest { what: 5, x: 1345, y: 312 }, Nest { what: 5, x: 1435, y: 312 },
+    Nest { what: 5, x: 1610, y: 312 }, Nest { what: 5, x: 1745, y: 312 }, Nest { what: 5, x: 1925, y: 312 }, Nest { what: 4, x: 2070, y: 296 }, Nest { what: 3, x: 2190, y: 296 },
+    Nest { what: 1, x: 2370, y: 312 }, Nest { what: 2, x: 2475, y: 110 }, Nest { what: 3, x: 2560, y: 312 }, Nest { what: 1, x: 2650, y: 312 }, Nest { what: 4, x: 2790, y: 312 },
+    Nest { what: 2, x: 2880, y: 120 }, Nest { what: 3, x: 2930, y: 312 }, Nest { what: 1, x: 3050, y: 312 }, Nest { what: 2, x: 3160, y: 110 }, Nest { what: 4, x: 3220, y: 312 },
 ]
 const VALLEY_ITEMS: [Item; 4] = [Item { kind: 1, x: 1350, y: 296 }, Item { kind: 0, x: 1545, y: 190 }, Item { kind: 0, x: 2595, y: 190 }, Item { kind: 0, x: 3020, y: 240 }]
 /// Where a level begins, its checkpoints, and its end: the place of the feet.
@@ -60,12 +76,19 @@ const ROOFS: [(i32, i32, i32, i32); 24] = [
     (260, 256, 90, 12), (560, 236, 90, 12), (900, 212, 90, 12), (1200, 246, 110, 12), (1310, 194, 100, 12), (1560, 222, 90, 12), (1860, 256, 90, 12), (1960, 204, 120, 12),
     (2290, 230, 90, 12), (2590, 208, 100, 12), (2900, 246, 100, 12), (3260, 256, 100, 12), (3400, 204, 130, 12), (3560, 256, 90, 12),
 ]
-const ROOFS_FOES: [Foe; 23] = [
-    Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 1, x: 640, y: 290, at: 290 }, Foe { kind: 3, x: 945, y: 212, at: 590 }, Foe { kind: 2, x: 1000, y: 266, at: 650 }, Foe { kind: 7, x: 1250, y: 300, at: 900 }, Foe { kind: 3, x: 1360, y: 194, at: 980 },
-    Foe { kind: 2, x: 1960, y: 312, at: 1610 }, Foe { kind: 4, x: 1905, y: 130, at: 1620 }, Foe { kind: 3, x: 2020, y: 204, at: 1660 }, Foe { kind: 8, x: 2130, y: 312, at: 1780 },
-    Foe { kind: 1, x: 2340, y: 284, at: 1980 }, Foe { kind: 1, x: 2420, y: 284, at: 2030 }, Foe { kind: 4, x: 2560, y: 90, at: 2230 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 1, x: 2720, y: 262, at: 2400 },
-    Foe { kind: 7, x: 3310, y: 312, at: 2980 }, Foe { kind: 2, x: 3420, y: 312, at: 3060 }, Foe { kind: 3, x: 3460, y: 204, at: 3090 }, Foe { kind: 4, x: 3370, y: 90, at: 3095 },
-    Foe { kind: 1, x: 3600, y: 312, at: 3250 }, Foe { kind: 8, x: 3650, y: 312, at: 3260 }, Foe { kind: 2, x: 3700, y: 312, at: 3330 }, Foe { kind: 4, x: 3560, y: 90, at: 3335 },
+const ROOFS_FOES: [Foe; 19] = [
+    Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 1, x: 640, y: 290, at: 290 }, Foe { kind: 3, x: 945, y: 212, at: 590 }, Foe { kind: 2, x: 1000, y: 266, at: 650 }, Foe { kind: 7, x: 1250, y: 300, at: 900 },
+    Foe { kind: 3, x: 1360, y: 194, at: 980 }, Foe { kind: 2, x: 1900, y: 312, at: 1595, guard: 60 }, Foe { kind: 3, x: 2020, y: 204, at: 1660, guard: 30 }, Foe { kind: 1, x: 2085, y: 312, at: 1700, guard: 45 }, Foe { kind: 1, x: 2340, y: 284, at: 1980 },
+    Foe { kind: 8, x: 2420, y: 284, at: 2030 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 1, x: 2720, y: 262, at: 2400 }, Foe { kind: 7, x: 3310, y: 312, at: 2980 }, Foe { kind: 2, x: 3420, y: 312, at: 3060 },
+    Foe { kind: 3, x: 3460, y: 204, at: 3090 }, Foe { kind: 1, x: 3600, y: 312, at: 3250 }, Foe { kind: 8, x: 3650, y: 312, at: 3260 }, Foe { kind: 2, x: 3700, y: 312, at: 3330 },
+]
+const ROOFS_NESTS: [Nest; 26] = [
+    Nest { what: 4, x: 300, y: 312 }, Nest { what: 1, x: 380, y: 312 }, Nest { what: 2, x: 600, y: 120 }, Nest { what: 3, x: 700, y: 290 }, Nest { what: 4, x: 860, y: 266 },
+    Nest { what: 2, x: 980, y: 100 }, Nest { what: 3, x: 1030, y: 266 }, Nest { what: 4, x: 1180, y: 300 }, Nest { what: 2, x: 1360, y: 80 }, Nest { what: 1, x: 1395, y: 300 },
+    Nest { what: 4, x: 1530, y: 276 }, Nest { what: 3, x: 1680, y: 276 }, Nest { what: 5, x: 1820, y: 312 }, Nest { what: 5, x: 1960, y: 312 }, Nest { what: 5, x: 2145, y: 312 },
+    Nest { what: 4, x: 2270, y: 284 }, Nest { what: 1, x: 2430, y: 284 }, Nest { what: 2, x: 2560, y: 90 }, Nest { what: 3, x: 2740, y: 262 }, Nest { what: 4, x: 2870, y: 300 },
+    Nest { what: 1, x: 3070, y: 300 }, Nest { what: 4, x: 3210, y: 312 }, Nest { what: 2, x: 3370, y: 90 }, Nest { what: 3, x: 3490, y: 312 }, Nest { what: 2, x: 3560, y: 90 },
+    Nest { what: 1, x: 3640, y: 312 },
 ]
 const ROOFS_ITEMS: [Item; 4] = [Item { kind: 2, x: 200, y: 296 }, Item { kind: 0, x: 1360, y: 180 }, Item { kind: 0, x: 2020, y: 190 }, Item { kind: 0, x: 2950, y: 232 }]
 const ROOFS_GATES: [(i32, i32); 4] = [(60, 312), (1590, 276), (2960, 300), (3740, 312)]
@@ -78,12 +101,19 @@ const SHRINE: [(i32, i32, i32, i32); 23] = [
     (3450, 254, 110, 12), (3640, 202, 130, 12), (3840, 254, 110, 12),
 ]
 const SHRINE_MOVERS: [Mover; 1] = [Mover { w: 80, h: 12, x0: 1420, y0: 304, x1: 1630, y1: 304, ticks: 120, rest: 40 }]
-const SHRINE_FOES: [Foe; 25] = [
-    Foe { kind: 1, x: 640, y: 312, at: 300 }, Foe { kind: 5, x: 810, y: 206, at: 440 }, Foe { kind: 4, x: 870, y: 100, at: 570 }, Foe { kind: 2, x: 1010, y: 282, at: 650 }, Foe { kind: 3, x: 1265, y: 256, at: 890 },
-    Foe { kind: 5, x: 1850, y: 256, at: 1480 }, Foe { kind: 8, x: 1900, y: 312, at: 1540 }, Foe { kind: 3, x: 1990, y: 204, at: 1600 }, Foe { kind: 4, x: 1960, y: 90, at: 1680 }, Foe { kind: 2, x: 2080, y: 312, at: 1730 },
-    Foe { kind: 7, x: 2320, y: 290, at: 1960 }, Foe { kind: 5, x: 2315, y: 236, at: 1980 }, Foe { kind: 2, x: 2620, y: 266, at: 2250 }, Foe { kind: 5, x: 2610, y: 212, at: 2280 }, Foe { kind: 4, x: 2680, y: 90, at: 2370 },
-    Foe { kind: 1, x: 3300, y: 312, at: 2980 }, Foe { kind: 5, x: 3500, y: 254, at: 3140 }, Foe { kind: 4, x: 3400, y: 90, at: 3145 }, Foe { kind: 6, x: 3680, y: 312, at: 3330 }, Foe { kind: 8, x: 3800, y: 312, at: 3440 },
-    Foe { kind: 3, x: 3700, y: 202, at: 3480 }, Foe { kind: 4, x: 3830, y: 80, at: 3540 }, Foe { kind: 5, x: 3890, y: 254, at: 3600 }, Foe { kind: 7, x: 4000, y: 312, at: 3660 }, Foe { kind: 2, x: 4040, y: 312, at: 3700 },
+const SHRINE_FOES: [Foe; 20] = [
+    Foe { kind: 1, x: 640, y: 312, at: 300 }, Foe { kind: 5, x: 810, y: 206, at: 440 }, Foe { kind: 2, x: 1010, y: 282, at: 650 }, Foe { kind: 3, x: 1265, y: 256, at: 890 }, Foe { kind: 5, x: 1850, y: 256, at: 1480, guard: 25 },
+    Foe { kind: 8, x: 1840, y: 312, at: 1490, guard: 60 }, Foe { kind: 3, x: 1990, y: 204, at: 1600, guard: 35 }, Foe { kind: 2, x: 2060, y: 312, at: 1690, guard: 50 }, Foe { kind: 7, x: 2320, y: 290, at: 1960 }, Foe { kind: 5, x: 2315, y: 236, at: 1980 },
+    Foe { kind: 2, x: 2620, y: 266, at: 2250 }, Foe { kind: 5, x: 2610, y: 212, at: 2280 }, Foe { kind: 1, x: 3300, y: 312, at: 2980 }, Foe { kind: 5, x: 3500, y: 254, at: 3140 }, Foe { kind: 6, x: 3680, y: 312, at: 3330 },
+    Foe { kind: 8, x: 3800, y: 312, at: 3440 }, Foe { kind: 3, x: 3700, y: 202, at: 3480 }, Foe { kind: 5, x: 3890, y: 254, at: 3600 }, Foe { kind: 7, x: 4000, y: 312, at: 3660 }, Foe { kind: 2, x: 4040, y: 312, at: 3700 },
+]
+const SHRINE_NESTS: [Nest; 26] = [
+    Nest { what: 3, x: 280, y: 312 }, Nest { what: 1, x: 470, y: 312 }, Nest { what: 4, x: 620, y: 312 }, Nest { what: 3, x: 840, y: 312 }, Nest { what: 2, x: 870, y: 100 },
+    Nest { what: 1, x: 1060, y: 282 }, Nest { what: 4, x: 1190, y: 312 }, Nest { what: 3, x: 1350, y: 312 }, Nest { what: 5, x: 1750, y: 312 }, Nest { what: 5, x: 1900, y: 312 },
+    Nest { what: 5, x: 2010, y: 312 }, Nest { what: 5, x: 2125, y: 312 }, Nest { what: 4, x: 2250, y: 290 }, Nest { what: 3, x: 2410, y: 290 }, Nest { what: 1, x: 2540, y: 266 },
+    Nest { what: 2, x: 2680, y: 90 }, Nest { what: 3, x: 2900, y: 312 }, Nest { what: 2, x: 3040, y: 90 }, Nest { what: 1, x: 3130, y: 312 }, Nest { what: 4, x: 3260, y: 312 },
+    Nest { what: 2, x: 3400, y: 90 }, Nest { what: 3, x: 3440, y: 312 }, Nest { what: 1, x: 3600, y: 312 }, Nest { what: 2, x: 3830, y: 80 }, Nest { what: 3, x: 3900, y: 312 },
+    Nest { what: 4, x: 3980, y: 312 },
 ]
 const SHRINE_ITEMS: [Item; 5] = [Item { kind: 12, x: 200, y: 296 }, Item { kind: 0, x: 985, y: 214 }, Item { kind: 0, x: 1990, y: 190 }, Item { kind: 0, x: 3055, y: 190 }, Item { kind: 0, x: 3700, y: 188 }]
 const SHRINE_GATES: [(i32, i32); 4] = [(60, 312), (1375, 312), (2830, 312), (4130, 312)]
@@ -99,6 +129,12 @@ fn level_solid(id: u8, i: u64) -> Rect {
 }
 pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), _ => SHRINE_FOES.len() } }
 pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], _ => SHRINE_FOES[i] } }
+pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), _ => SHRINE_NESTS.len() } }
+pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], _ => SHRINE_NESTS[i] } }
+/// Now and then one of these comes instead of a ronin.
+fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else { THROWER } } }
+/// Who waits in a thicket, in a heap or behind a post.
+fn lurker(level: u8, n: u32) -> u8 { match n { 0 => RONIN, 1 => if level == 3 { DUELIST } else { RONIN }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
 pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), _ => SHRINE_ITEMS.len() } }
 pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], _ => SHRINE_ITEMS[i] } }
 /// The last of them is the end.

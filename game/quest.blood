@@ -175,7 +175,7 @@ fn foe_words(kind: u8) -> (str, str) {
     match kind {
         delta_blade_2701.sim.MONK => ("SHIELD MONK", "STOP ITS BLOW, THEN CUT. OR COME FROM ABOVE"),
         delta_blade_2701.sim.ARCHER => ("ARCHER", "STRIKE THE ARROW BACK"),
-        delta_blade_2701.sim.AMBUSHER => ("AMBUSHER", "LOOK FOR EYES ABOVE YOU"),
+        delta_blade_2701.sim.AMBUSHER => ("AMBUSHER", "QUICK, AND SELDOM ALONE"),
         delta_blade_2701.sim.THROWER => ("STAR THROWER", "CUT THE STARS, OR GO BELOW THEM"),
         delta_blade_2701.sim.ONI => ("ONI CAPTAIN", "STOP ITS CLUB, AND EVERY CUT COUNTS TWICE"),
         delta_blade_2701.sim.LANCER => ("LANCER", "IT RUNS YOU THROUGH FROM FAR AWAY. MEET THE SPEAR"),
@@ -233,8 +233,8 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
     } else if n.lead() < 260 && q.level == 1 {
         p.mid("RUN ${s.keys(0)}   ${s.keys(1)}", WIDE / 2.0, 100.0, 1.0, INK, 0.9)
         p.mid("JUMP ${s.keys(SLOT_JUMP)}     SWORD ${s.keys(SLOT_ATTACK)}", WIDE / 2.0, 122.0, 1.0, INK, 0.9)
-        p.mid("STRIKE WHEN THE RING AROUND A FOE CLOSES, AND ITS BLOW IS STOPPED", WIDE / 2.0, 146.0, 1.5, GOLD, 1.0)
-    } else if n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid("THE GATE OPENS WHEN EVERYONE IS BEATEN", WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
+        p.mid("STRIKE JUST BEFORE A FOE DOES, AND ITS BLOW IS STOPPED", WIDE / 2.0, 146.0, 1.5, GOLD, 1.0)
+    } else if n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid("THE GATE OPENS WHEN NOBODY IS AFTER YOU", WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
 }
 
 /// Looks, words and smoke for whoever just came, and what was found.
@@ -242,17 +242,27 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
     m.said_age += 1.0
     for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
         let r = m.now.robots[i]
+        if r.alive && m.was.robots[i].alive && m.was.quest.cue[i] < 0 && m.now.quest.cue[i] >= 0 {
+            // Out of the leaves.
+            m.fx.smoke(r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, 10, 26.0, match m.now.quest.level { 1 => 0xffb4d0, 2 => 0xb09080, _ => 0xf0f8ff })
+        }
         if !r.alive || m.was.robots[i].alive { continue }
         let kind = m.now.quest.kinds[i]
         m.looks[i] = foe_look(kind).0
         m.oni[i] = foe_look(kind).1
         m.was.robots[i] = r
         let bit = 1u32 << kind.to_u32()
-        if kind == delta_blade_2701.sim.AMBUSHER { continue }
+        if m.now.quest.cue[i] < 0 { continue }
+        if m.now.quest.watch[i] {
+            if m.met & 1 == 0 {
+                m.met |= 1
+                m.say_new("GUARDS", "${s.keys(3)} IN TALL GRASS HIDES YOU. SNEAK PAST, OR CUT THEM DOWN FROM BEHIND", 0xd8f0d8)
+            }
+            continue
+        }
         // They come out of a cloud of smoke.
         let (x, y) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
         m.fx.smoke(x, y + 10.0, 12, 18.0, 0xc8c0d8)
-        m.fx.ring(x, y, 80.0, 12.0, 0xffffff)
         if m.met & bit == 0 && kind != delta_blade_2701.sim.RONIN {
             m.met |= bit
             let (name, how) = foe_words(kind)

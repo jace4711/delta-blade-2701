@@ -263,6 +263,8 @@ pub enum What {
     RoundOver, MatchOver
     /// In the campaign: `who` found a heart, or the scroll `other`, and gate `other` opened.
     Found, Gate
+    /// A guard, `who`, has seen somebody.
+    Alarm
 }
 
 @derive(Copy, Eq)

@@ -141,6 +141,10 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
         .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, f.wide / 2.0),
         .RoundOver => f.noise(if e.who < 0 { DRAW_SOUND } else { ROUND_SOUND }, 0.7, f.wide / 2.0),
         .MatchOver => f.noise(MATCH_SOUND, 0.8, f.wide / 2.0),
+        .Alarm => {
+            f.ring(x, y - 34.0, 70.0, 14.0, 0xff4a5a)
+            f.noise(COUNT_SOUND, 0.8, x)
+        }
         .Found | .Gate => {
             let light: u32 = if e.what == .Gate { 0xffb03a } else if e.other == 0 { 0xff5a7a } else { 0xffe27a }
             f.sparks(x, y, 24, 8.0, light)

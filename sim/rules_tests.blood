@@ -1007,6 +1007,7 @@ test "the same input gives the same match in an arena made of parts" {
 priv fn alone(level: u8, two: bool) -> State {
     let s = begin_quest(level, two, 5)
     s.quest.next = foe_count(s.arena).to_u8()
+    s.quest.nest = nest_count(s.arena).to_u8()
     for i in 0..HEROES { s.robots[i].guard = 0 }
     s
 }
@@ -1034,9 +1035,16 @@ test "levels are sound: gates, foes and items have ground, and gates come one af
             last = f.at
             let body = Rect { x: f.x - 8, y: f.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
             assert !touching(a, 0, body).hit
-            if f.kind != AMBUSHER { assert touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit }
+            assert touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit
             // Whoever comes for a gate stands before it, so that it can always be opened.
             for g in 1..GATES { if f.at <= gate(a, g).0 { assert f.x < gate(a, g).0 } }
+        }
+        assert nest_count(a) <= 32
+        for i in 0..nest_count(a) {
+            let n = nest(a, i)
+            if i > 0 { assert n.x > nest(a, i - 1).x }
+            let body = Rect { x: n.x - 8, y: n.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
+            assert !touching(a, 0, body).hit && touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit == (n.what != CANOPY)
         }
     }
 }
@@ -1157,6 +1165,60 @@ test "a gate stays shut until everyone is beaten, and brings a partner back" {
     s.robots[2].alive = false
     let events = play(mut s, first(RIGHT), 20)
     assert count(events, .Gate) == 1 && s.quest.check == 1 && s.robots[1].alive && s.robots[1].health == tune.HEALTH / 2
+}
+
+/// A guard on the right that looks at the player, who is 100 units away.
+priv fn guarded(away: i32) -> State {
+    let s = alone(1, false)
+    face(mut s, RONIN, away)
+    s.quest.watch[2] = true
+    s.quest.post[2] = 60 + away
+    s.quest.span[2] = -40
+    s
+}
+
+test "a guard sees whoever stands before it, and calls the others" {
+    let s = guarded(100)
+    let events = play(mut s, NOTHING, 30)
+    assert count(events, .Alarm) == 1 && !s.quest.watch[2]
+}
+
+test "nobody sees a player who crouches in the grass, and the gate opens for them" {
+    let s = guarded(100)
+    let n = nest(s.arena, 8)
+    assert n.what == GRASS
+    put(mut s, 0, n.x, n.y, 1)
+    put(mut s, 2, n.x + 80, n.y, -1)
+    s.robots[0].before = DOWN
+    let events = play(mut s, first(DOWN), 40)
+    assert count(events, .Alarm) == 0 && s.covered(0) && s.quest.watch[2] && !s.shut()
+    let _ = play(mut s, NOTHING, 40)
+    assert !s.quest.watch[2] && s.shut()
+}
+
+test "one blow from behind beats a guard that takes four otherwise" {
+    let s = guarded(24)
+    s.robots[2].facing = 1
+    s.robots[2].health = 12
+    let _ = play(mut s, first(ATTACK), 12)
+    assert !s.robots[2].alive
+}
+
+test "somebody comes out of a thicket, and other thickets are taken the next time" {
+    let s = alone(1, false)
+    let n = nest(s.arena, 1)
+    s.quest.nest = 1
+    s.quest.nests = 0b10
+    put(mut s, 0, n.x - 200, n.y, 1)
+    let _ = play(mut s, NOTHING, 2)
+    assert s.living() == 2 && !s.shut()
+    for i in HEROES..PLAYERS { if s.robots[i].alive { s.quest.calm[i] = 0 } }
+    put(mut s, 0, n.x - 40, n.y, 1)
+    let _ = play(mut s, NOTHING, tune.DROP_CUE + 4)
+    assert s.shut()
+    let other = false
+    for seed in 1..6u64 { if begin_quest(1, false, seed).quest.nests != begin_quest(1, false, seed + 1).quest.nests { other = true } }
+    assert other
 }
 
 test "when everybody fell they go on from the last gate, and so do its foes" {

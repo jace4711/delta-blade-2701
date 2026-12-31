@@ -34,6 +34,16 @@ pub struct Quest {
     pub calm: [i32; 8] = [0; 8]
     /// Ticks for which a foe stands open after a block.
     pub stun: [i32; 8] = [0; 8]
+    /// The hiding place of a foe, from 1, or 0.
+    pub hid: [u8; 8] = [0; 8]
+    /// Guards that have not seen anybody yet: how sure they are, the middle of their way, and how far they go. Below 0 they stand.
+    pub watch: [bool; 8] = [false; 8]
+    pub seen: [i32; 8] = [0; 8]
+    pub post: [i32; 8] = [0; 8]
+    pub span: [i32; 8] = [0; 8]
+    /// Which hiding places are taken this time, one bit for each, and the one that comes next.
+    pub nests: u32 = 0
+    pub nest: u8 = 0
     /// Where each player stood safely.
     pub safe_x: [i32; 2] = [0; 2]
     pub safe_y: [i32; 2] = [0; 2]
@@ -80,11 +90,21 @@ fn State.bring_back(mut s: State) {
     for i in 0..HEROES { if s.robots[i].here { s.enter(i, tune.HEALTH) } }
     s.quest.kinds = [0; 8]
     s.quest.cue = [0; 8]
+    s.quest.hid = [0; 8]
+    s.quest.watch = [false; 8]
     s.quest.hearts = [Heart {}; 4]
     let from = gate(s.arena, s.quest.check.to_u64()).0
     let next: u64 = 0
     for i in 0..foe_count(s.arena) { if foe(s.arena, i).at < from { next = i + 1 } }
     s.quest.next = if s.quest.check == 0 { 0 } else { next.to_u8() }
+    // Others hide elsewhere this time.
+    s.quest.nests = 0
+    s.quest.nest = 0
+    for i in 0..nest_count(s.arena) {
+        let n = nest(s.arena, i)
+        if n.x < from + 120 { s.quest.nest = (i + 1).to_u8() }
+        if roll(mut s.rng, 100) < tune.NEST_CHANCE && n.what != GRASS { s.quest.nests |= 1u32 << i.to_u32() }
+    }
 }
 
 /// How far the first of the players is, in units.
@@ -94,11 +114,31 @@ pub fn State.lead(s: State) -> i32 {
     x
 }
 
-/// Whether the next gate is still shut: someone who belongs before it is alive or on the way.
+/// Whether the next gate is still shut: someone who belongs before it is after the players, or on the way. Whoever has
+/// not seen them does not matter, so a way past the guards is as good as a fight.
 pub fn State.shut(s: State) -> bool {
-    for i in HEROES..PLAYERS { if s.robots[i].alive { return true } }
-    let next = s.quest.next.to_u64()
-    next < foe_count(s.arena) && foe(s.arena, next).at <= gate(s.arena, s.quest.check.to_u64() + 1).0
+    for i in HEROES..PLAYERS { if s.robots[i].alive && !s.unaware(i) { return true } }
+    let end = gate(s.arena, s.quest.check.to_u64() + 1).0
+    for k in s.quest.next.to_u64()..foe_count(s.arena) {
+        let f = foe(s.arena, k)
+        if f.at <= end && f.guard == 0 { return true }
+    }
+    false
+}
+
+/// A foe that hides, or a guard that has seen nobody.
+pub fn State.unaware(s: State, i: u64) -> bool { i >= HEROES && (s.quest.watch[i] || s.quest.cue[i] < 0) }
+
+/// Whether a player crouches in grass or in a thicket, where no guard sees them.
+pub fn State.covered(s: State, i: u64) -> bool {
+    let r = s.robots[i]
+    if !r.crouching() { return false }
+    let (x, feet) = (r.middle().0 / UNIT, r.y / UNIT + tune.ROBOT_H)
+    for k in 0..nest_count(s.arena) {
+        let n = nest(s.arena, k)
+        if (n.what == GRASS || n.what == THICKET) && (n.x - x).abs() < 26 && (n.y - feet).abs() < 8 { return true }
+    }
+    false
 }
 
 fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
@@ -112,16 +152,17 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         if s.quest.wait == 0 { s.bring_back() }
     }
     s.summon()
+    s.fill_nests()
     for i in 0..PLAYERS {
         if !s.robots[i].alive { continue }
         let foe = i >= HEROES
-        if foe && s.quest.cue[i] < 0 && s.hang(i, mut out) { continue }
-        let press = if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
+        if foe && s.quest.cue[i] < 0 && (if s.quest.kinds[i] == AMBUSHER && !s.robots[i].grounded { s.hang(i, mut out) } else { s.lie(i) }) { continue }
+        let press = if foe && s.quest.watch[i] { s.keep_watch(i, mut out) } else if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
         if !s.can(JET_SCROLL) || foe { s.robots[i].fuel = 0 }
         s.robots[i].carry(s.arena, s.clock)
         s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, mut out)
         if foe {
-            let most = speed(match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, _ => 55 })
+            let most = speed(if s.quest.watch[i] { 32 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, _ => 55 } })
             if s.quest.kinds[i] == LANCER && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.LUNGE_SPEED) }
             } else if s.robots[i].grounded && s.quest.stun[i] == 0 { s.robots[i].vx = std.num.clamp(s.robots[i].vx, -most, most) }
@@ -145,6 +186,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
 fn State.summon(mut s: State) {
     if s.quest.wait > 0 { return }
     let lead = s.lead()
+    s.make_room(lead)
     for i in HEROES..PLAYERS {
         // Whoever was left far behind gives up, or the next gate would stay shut.
         if s.robots[i].alive && s.robots[i].middle().0 / UNIT < lead - 560 { s.robots[i].alive = false }
@@ -155,16 +197,84 @@ fn State.summon(mut s: State) {
         let f = foe(s.arena, next)
         if lead < f.at { continue }
         s.quest.next += 1
+        // The players got past this guard before it came.
+        if f.guard > 0 && f.x < lead + 60 { continue }
+        if f.kind == RONIN && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
         let armed = f.kind != ARCHER && f.kind != THROWER
+        // Now and then somebody comes from behind.
+        let back = false
+        if f.guard == 0 && armed && f.kind != ONI && next > 1 && roll(mut s.rng, 5) == 0 {
+            let there = Rect { x: lead - 310, y: f.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
+            if there.x > 0 && !touching(s.arena, s.clock, there).hit && touching(s.arena, s.clock, Rect { y: there.y + UNIT, ..there }).hit {
+                back = true
+                f.x = lead - 302
+            }
+        }
         s.robots[i] = Robot {
-            here: true, alive: true, x: (f.x - tune.ROBOT_W / 2) * UNIT, y: (f.y - tune.ROBOT_H) * UNIT, facing: -1, grounded: f.kind != AMBUSHER,
+            here: true, alive: true, x: (f.x - tune.ROBOT_W / 2) * UNIT, y: (f.y - tune.ROBOT_H) * UNIT, facing: if back { 1 } else { -1 }, grounded: true,
             armed, health: tune.FOE_HEALTH[f.kind.to_u64() - 1],
         }
         s.swords[i] = if armed { Sword { mode: .Held, owner: i.to_i32() } } else { Sword {} }
         s.quest.kinds[i] = f.kind
-        s.quest.cue[i] = if f.kind == AMBUSHER { -1 } else { 0 }
+        s.quest.cue[i] = 0
         s.quest.calm[i] = 20
         s.quest.stun[i] = 0
+        s.quest.hid[i] = 0
+        s.quest.watch[i] = f.guard > 0
+        s.quest.seen[i] = 0
+        s.quest.post[i] = f.x
+        s.quest.span[i] = f.guard
+    }
+}
+
+/// Somebody who has to come goes before those who hide or were passed by.
+fn State.make_room(mut s: State, lead: i32) {
+    let next = s.quest.next.to_u64()
+    if next >= foe_count(s.arena) || lead < foe(s.arena, next).at { return }
+    for i in HEROES..PLAYERS { if !s.robots[i].alive { return } }
+    for i in HEROES..PLAYERS {
+        if s.quest.cue[i] == -1 || (s.quest.watch[i] && s.robots[i].middle().0 / UNIT < lead - 120) {
+            s.robots[i].alive = false
+            return
+        }
+    }
+}
+
+/// Puts foes into the hiding places that are taken this time, long before anybody can see them.
+fn State.fill_nests(mut s: State) {
+    if s.quest.wait > 0 { return }
+    let lead = s.lead()
+    for _ in 0..4u64 {
+        let k = s.quest.nest.to_u64()
+        if k >= nest_count(s.arena) { return }
+        let n = nest(s.arena, k)
+        if n.x > lead + 420 { return }
+        let slot: u64 = 0
+        let hidden: u64 = 0
+        for i in HEROES..PLAYERS {
+            if !s.robots[i].alive { slot = i } else if s.quest.cue[i] < 0 { hidden += 1 }
+        }
+        if s.quest.nests & (1u32 << k.to_u32()) == 0 || n.x < lead + 40 {
+            s.quest.nest += 1
+            continue
+        }
+        if slot == 0 || hidden >= tune.NEST_MOST { return }
+        s.quest.nest += 1
+        let above = n.what == CANOPY
+        let kind = if above { AMBUSHER } else { lurker(s.quest.level, roll(mut s.rng, 4)) }
+        s.robots[slot] = Robot {
+            here: true, alive: true, x: (n.x - tune.ROBOT_W / 2) * UNIT, y: (n.y - tune.ROBOT_H) * UNIT, facing: -1, grounded: !above,
+            armed: true, health: tune.FOE_HEALTH[kind.to_u64() - 1],
+        }
+        s.swords[slot] = Sword { mode: .Held, owner: slot.to_i32() }
+        s.quest.kinds[slot] = kind
+        s.quest.cue[slot] = -1
+        // What it waits for.
+        s.quest.calm[slot] = roll(mut s.rng, 3).to_i32()
+        s.quest.stun[slot] = 0
+        s.quest.hid[slot] = (k + 1).to_u8()
+        s.quest.watch[slot] = false
+        s.quest.seen[slot] = 0
     }
 }
 
@@ -240,19 +350,115 @@ fn State.hang(mut s: State, i: u64, mut out: Vec<Event>) -> bool {
     let (px, py) = s.robots[p].middle()
     let dx = (px - x) / UNIT
     if s.quest.cue[i] == -1 {
-        // It aims ahead of somebody who runs.
+        // It aims ahead of somebody who runs, or it waits until they are past and comes down behind them.
         let ahead = dx + s.robots[p].vx * tune.DROP_CUE / UNIT
-        if py > y && (ahead.abs() < 16 || dx.abs() < 14 || dx > 60) { s.quest.cue[i] = -1 - tune.DROP_CUE }
+        let now = if s.quest.calm[i] == 1 { dx > 16 && dx < 70 } else { ahead.abs() < 16 || dx.abs() < 14 }
+        if py > y && now { s.quest.cue[i] = -1 - tune.DROP_CUE }
         return true
     }
     s.quest.cue[i] += 1
     if s.quest.cue[i] < -1 { return true }
     s.quest.cue[i] = 0
+    s.quest.hid[i] = 0
     s.quest.calm[i] = 50
     s.robots[i].act = .Plunge
     s.robots[i].act_tick = tune.PLUNGE_WINDUP
     out.push(Event { what: .Plunge, who: i.to_i32(), x, y })
     false
+}
+
+/// Somebody in a thicket, in a heap or behind a post. Some come out right away, some when the player is past, and
+/// some only when the player is almost on them or busy.
+fn State.lie(mut s: State, i: u64) -> bool {
+    let p = s.closest(i)
+    if p == 8 { return true }
+    let (x, y) = s.robots[i].middle()
+    let (px, py) = s.robots[p].middle()
+    let (dx, dy) = ((px - x) / UNIT, (py - y) / UNIT)
+    let to = if dx < 0 { -1 } else { 1 }
+    if s.quest.cue[i] == -1 {
+        let now = match s.quest.calm[i] {
+            0 => dx.abs() < 50,
+            1 => dx > 34 && dx < 100,
+            _ => dx.abs() < 22 || (dx.abs() < 90 && s.robots[p].act == .Slash),
+        }
+        if now && dy.abs() < 44 { s.quest.cue[i] = -1 - tune.DROP_CUE }
+        return true
+    }
+    s.quest.cue[i] += 1
+    if s.quest.cue[i] < -1 { return true }
+    s.quest.hid[i] = 0
+    s.quest.calm[i] = 12
+    s.robots[i].facing = to
+    if roll(mut s.rng, 3) == 0 {
+        // Over the head of the player, to the other side.
+        s.quest.cue[i] = 0
+        s.robots[i].vy = -jump_speed() * 4 / 5
+        s.robots[i].vx = to * speed(120)
+        s.robots[i].grounded = false
+    } else { s.quest.cue[i] = tune.FOE_CUE[s.quest.kinds[i].to_u64() - 1] }
+    false
+}
+
+/// How much a guard notices of a player in this tick.
+fn State.notice(s: State, i: u64, k: u64) -> i32 {
+    let (r, h) = (s.robots[i], s.robots[k])
+    if !h.alive || s.covered(k) { return 0 }
+    let (x, y) = r.middle()
+    let (hx, hy) = h.middle()
+    let (dx, dy) = ((hx - x) / UNIT, ((hy - y) / UNIT).abs())
+    let far = dx.abs()
+    let low = h.crouching()
+    if dx * r.facing <= 0 {
+        // Steps right behind it. Whoever crouches makes none.
+        return if far < 44 && dy < 24 && !low && h.vx.abs() > speed(90) { 1 } else { 0 }
+    }
+    if far > (if low { tune.SIGHT / 2 } else { tune.SIGHT }) || dy * 2 > far + 44 { return 0 }
+    // Nobody sees through walls.
+    let steps = far / 14
+    for n in 1..steps { if touching(s.arena, s.clock, around(x + (hx - x) / steps * n, y + (hy - y) / steps * n, 2 * UNIT)).hit { return 0 } }
+    if far < 60 { 4 } else { 2 }
+}
+
+/// A guard that goes up and down, stops and turns around as it likes, until it sees somebody.
+fn State.keep_watch(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
+    let r = s.robots[i]
+    let more: i32 = 0
+    for k in 0..HEROES { more = std.num.max(more, s.notice(i, k)) }
+    s.quest.seen[i] = if more > 0 { s.quest.seen[i] + more } else { std.num.max(s.quest.seen[i] - s.clock % 2, 0) }
+    if s.quest.seen[i] >= tune.NOTICE {
+        s.alarm(i, mut out)
+        return 0
+    }
+    // It stops and looks.
+    if more > 0 { return 0 }
+    s.quest.calm[i] -= 1
+    if s.quest.calm[i] <= 0 {
+        s.quest.calm[i] = 45 + roll(mut s.rng, 100).to_i32()
+        s.quest.span[i] = -s.quest.span[i]
+        if roll(mut s.rng, 3) == 0 { s.robots[i].facing = -r.facing }
+        return 0
+    }
+    if s.quest.span[i] < 0 { return 0 }
+    let way = r.facing
+    let feet = Rect { x: r.x + way * 14 * UNIT, y: r.y + tune.ROBOT_H * UNIT, w: tune.ROBOT_W * UNIT, h: 4 * UNIT }
+    if (r.middle().0 / UNIT - s.quest.post[i]) * way >= s.quest.span[i] || !touching(s.arena, s.clock, feet).hit {
+        s.robots[i].facing = -way
+        return 0
+    }
+    headed(way)
+}
+
+/// One guard calls the others.
+fn State.alarm(mut s: State, i: u64, mut out: Vec<Event>) {
+    let (x, y) = s.robots[i].middle()
+    for k in HEROES..PLAYERS {
+        if !s.robots[k].alive || !s.quest.watch[k] || (s.robots[k].middle().0 - x).abs() > tune.ALARM * UNIT { continue }
+        s.quest.watch[k] = false
+        s.quest.cue[k] = 0
+        s.quest.calm[k] = 12 + roll(mut s.rng, 20).to_i32()
+    }
+    out.push(Event { what: .Alarm, who: i.to_i32(), x, y })
 }
 
 fn headed(way: i32) -> u8 { if way < 0 { LEFT } else { RIGHT } }
@@ -281,6 +487,12 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     }
     if s.quest.cue[i] > 0 {
         s.quest.cue[i] -= 1
+        // Not every blow comes. After the first level some only pretend.
+        if s.quest.cue[i] == 11 && s.quest.level > 1 && (kind == RONIN || kind == DUELIST || kind == AMBUSHER) && roll(mut s.rng, 6) == 0 {
+            s.quest.cue[i] = 0
+            s.quest.calm[i] = 6 + roll(mut s.rng, 16).to_i32()
+            return 0
+        }
         if s.quest.cue[i] > 0 { return 0 }
         if kind == ARCHER {
             for k in 0..STARS {
@@ -303,7 +515,8 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     let reach = if kind == LANCER { 88 } else { 40 }
     let shoots = kind == ARCHER || kind == THROWER
     if ready && level && (if shoots { far < 260 } else { far < reach }) {
-        s.quest.cue[i] = tune.FOE_CUE[kind.to_u64() - 1]
+        // Never quite the same wait.
+        s.quest.cue[i] = tune.FOE_CUE[kind.to_u64() - 1] + roll(mut s.rng, 13).to_i32()
         // An oni strikes twice, and then it needs a break.
         s.quest.calm[i] = match kind { MONK => 70, ARCHER => 110, THROWER => 120, LANCER => 95, DUELIST => 45, ONI => if roll(mut s.rng, 2) == 0 { 35 } else { 90 }, _ => 60 }
         return 0
@@ -363,7 +576,7 @@ fn State.parry(mut s: State, mut out: Vec<Event>) {
 /// Whether a monk or a duelist keeps something off that comes from this side. While it strikes it cannot.
 fn State.guards(s: State, i: u64, from: i32) -> bool {
     let k = s.quest.kinds[i]
-    (k == MONK || k == DUELIST) && s.robots[i].alive && s.robots[i].act == .Free && s.quest.stun[i] == 0 && from * s.robots[i].facing > 0
+    (k == MONK || k == DUELIST) && s.robots[i].alive && s.robots[i].act == .Free && s.quest.stun[i] == 0 && !s.unaware(i) && from * s.robots[i].facing > 0
 }
 
 /// A shield or a good blade stops everything from the front, but not from above, and answers.
@@ -507,7 +720,14 @@ fn Quest.pass(mut q: Quest, mut t: Tape) {
         t.i32(mut q.cue[i])
         t.i32(mut q.calm[i])
         t.i32(mut q.stun[i])
+        t.u8(mut q.hid[i])
+        t.bool(mut q.watch[i])
+        t.i32(mut q.seen[i])
+        t.i32(mut q.post[i])
+        t.i32(mut q.span[i])
     }
+    t.u32(mut q.nests)
+    t.u8(mut q.nest)
     for i in 0..HEROES {
         t.i32(mut q.safe_x[i])
         t.i32(mut q.safe_y[i])

@@ -129,14 +129,18 @@ Finishing a level opens the next one. The browser keeps your best time and fewes
 You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, and shuriken and putting the sword down in level 3.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
-**Strike just before a foe's blow lands to stop it.** A ring closes around the foe before every blow. A foe whose blow was stopped stands open for a moment, and every cut counts twice. An arrow that you strike flies back.
+**Strike just before a foe's blow lands to stop it.** It leans back and light runs along its weapon before every blow; level 1 also shows a thin ring. The wait is never quite the same, and from level 2 on some foes only pretend. A foe whose blow was stopped stands open for a moment, and every cut counts twice. An arrow that you strike flies back.
+
+**Foes hide** in thickets, heaps, behind trees and chimneys, and above you. Only a few pixels stick out: a blade, a hat, an elbow or eyes. Which places are taken changes with every try. Some come out when you are near, others once you are past. Strike a hiding place first, and whoever is in it falls.
+
+**Guards** carry a lantern in the middle of every level. They have not seen you yet. Hold down in tall grass or in a thicket to hide. One blow beats a guard that has not noticed you. If one sees you, it calls the others. Gates open when nobody is after you, so you can sneak past.
 
 | Foe | What it does |
 |-----|--------------|
 | Ronin | One slash beats it |
 | Shield monk | Stops slashes from the front until its own blow is stopped |
 | Archer | Shoots arrows |
-| Ambusher | Hides above you. Look for the eyes and the falling leaves |
+| Ambusher | Hides, often above you. Its hiding place shakes just before it comes |
 | Star thrower | Throws shuriken |
 | Oni captain | Takes four slashes and hits hard |
 | Lancer | Lunges from far away |
