@@ -19,6 +19,7 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
+- 2026-12-31, Rodman's AI adding campaign save slots @ game/quest.blood, game/game.blood & game/screens.blood
 
 - 2026-12-31, Rodman’s AI is reserving the first human slot in game/ lobby controls and screens.
 
