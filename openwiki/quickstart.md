@@ -31,8 +31,6 @@ sources:
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-2b309722e5cb41143b6017f2
@@ -45,10 +43,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:06:59.282Z" }
+generated: { by: "codex", at: "2026-12-31T06:09:12.519Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:06:59.282Z
+    at: 2026-12-31T06:09:12.519Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -63,11 +61,11 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play on a trusted LAN
 
-From `npm start`, choose **Multiplayer → Create LAN link**. This starts one LAN lobby and reuses it until you stop the server with Ctrl+C. Alternatively, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
+From `npm start`, choose **Multiplayer → Create LAN link**. This starts one LAN lobby and reuses it until you stop the server with Ctrl+C. Alternatively, run `npm run lan` and share the guest link printed in the terminal. All eight players can use that link. Keep the game tabs visible.
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
-Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. The first player gets P1 and the **HOST** badge. If they leave the lobby, the longest-connected remaining player moves to P1 and takes over. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
 
 Click your portrait to switch fighters, your color name to cycle colors and **Choosing** to lock in. Click **Ready** to unlock. Once everyone is ready, the host can hover to highlight an arena and click to start. The host also controls shared menus with the mouse.
 
@@ -75,7 +73,7 @@ The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests u
 
 The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, see the [internet setup](guide.md#invite-friends-over-the-internet).
 
-With `cloudflared` installed, run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to share the temporary guest URL and **Open lobby** to host. The same tunnel is reused until you stop the server with Ctrl+C.
+With `cloudflared` installed, run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to share the temporary guest URL and **Open lobby** to join. Join first to host. The same tunnel is reused until you stop the server with Ctrl+C.
 
 ## Choose a fighter
 

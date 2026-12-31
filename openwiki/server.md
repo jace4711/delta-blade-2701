@@ -4,9 +4,6 @@ title: "The rules on a server, or on every player's computer"
 description: "Understand input masks, rollback and the saved state format."
 tags: [game, server]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
 sources:
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
     resource: repo://game/play.blood
@@ -29,6 +26,9 @@ sources:
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
 generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T06:09:12.519Z
 ---
 
 # The rules on a server, or on every player's computer
