@@ -129,6 +129,16 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     m.was = m.now
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
+    if m.now.arena != m.was.arena {
+        // The next round is somewhere else.
+        m.was = m.now
+        m.was.phase = .RoundOver
+        m.fx.wide = world(m.now.arena).0
+        m.fx.shake = 0.0
+        m.fx.flash = 0.0
+        m.fx.torn = 0.0
+        m.zoom = 0.0
+    }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, prev) = (m.now.robots[i], m.was.robots[i])
         if r.alive && prev.alive && m.now.phase == .Fight {

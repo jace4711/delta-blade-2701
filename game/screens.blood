@@ -41,6 +41,8 @@ const SETS_LAYOUT: Rows = Rows { top: 330.0, step: 306.0, height: 282.0 }
 const BINDINGS_LAYOUT: Rows = Rows { top: 130.0, step: 48.0, height: 40.0 }
 const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
 const SEATS_LAYOUT: Rows = Rows { top: 100.0, step: 214.0, height: 200.0 }
+/// The choices for a new arena every round, below the arenas.
+const ROTATE_LAYOUT: Rows = Rows { top: 640.0, step: 60.0, height: 34.0 }
 const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
 
 fn Rows.at(rows: Rows, i: u64) -> f32 { rows.top + i.to_f32() * rows.step }
@@ -55,7 +57,7 @@ fn Rows.hit(rows: Rows, y: f32, count: u64) -> Option<u64> {
 }
 
 fn Game.can_pick(g: Game, arena: u8) -> bool {
-    arena <= delta_blade_2701.sim.ARENAS
+    arena <= delta_blade_2701.sim.ARENAS + 3
 }
 
 fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
@@ -111,16 +113,22 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                 }
                 if g.guest { return }
                 if click && x >= 712.0 && x < 896.0 && y >= 676.0 && y < 710.0 {
-                    n.target = menu_id(g.screen) * 8 + g.arena.to_u64()
+                    n.target = if g.arena >= 8 { MENU_ROTATE * 8 + g.arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + g.arena.to_u64() }
                     n.back = true
                     return
                 }
             }
             let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
-            let .Some(r) = TILES_LAYOUT.hit(y, 2) else { return }
-            let arena = (r * 4 + col).to_u8()
+            let arena: u8 = 0
+            if ROTATE_LAYOUT.hit(y, 1).is_some() {
+                if col == 0 { return }
+                arena = 7 + col.to_u8()
+            } else {
+                let .Some(r) = TILES_LAYOUT.hit(y, 2) else { return }
+                arena = (r * 4 + col).to_u8()
+            }
             if !g.can_pick(arena) { return }
-            if g.online() { n.target = menu_id(g.screen) * 8 + arena.to_u64() } else { g.arena = arena }
+            if g.online() { n.target = if arena >= 8 { MENU_ROTATE * 8 + arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + arena.to_u64() } } else { g.arena = arena }
             n.ok = n.ok || click
             return
         },
@@ -349,6 +357,15 @@ fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
         g.pen.bold(if real { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 12.0, y + 172.0, 1.5, if on { GOLD } else { INK }, 1.0)
         g.pen.text(if real { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 12.0, y + 206.0, 1.0, DIM, 1.0)
     }
+    let y = ROTATE_LAYOUT.at(0)
+    g.pen.bold("NEW MAP EVERY ROUND", 30.0, y + 5.0, 1.5, if chosen >= 8 { GOLD } else { INK }, 1.0)
+    for i in 0..3u64 {
+        let on = chosen.to_u64() == 8 + i
+        let x = COLUMNS_LAYOUT.at(i + 1)
+        if on { g.pen.rect(x - 4.0, y - 4.0, 304.0, 42.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
+        g.pen.rect(x, y, 296.0, 34.0, if on { 0x7a1430 } else { 0x1a1f33 }, 1.0)
+        g.pen.mid(match i { 0 => "4-PLAYER MAPS", 1 => "8-PLAYER MAPS", _ => "ALL MAPS" }, x + 148.0, y + 5.0, 1.5, if on { 0xffffff } else { INK }, 1.0)
+    }
 }
 
 fn Game.draw_result(mut g: Game) {
@@ -517,7 +534,7 @@ fn Game.draw_help(mut g: Game) {
             2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Two hits destroy a robot. Slashes", "that meet push both back.")
             3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "Aim with the direction keys. Then you", "are unarmed until you touch a sword.")
             4 => ("SHURIKEN", "ATTACK OR THROW, NO SWORD", "Three in a row, left or right.", "Six hits destroy a robot.")
-            5 => ("PLUNGE", "DOWN IN THE AIR", "With a sword, hits whoever is below.", "If you miss, you are stuck for a moment.")
+            5 => ("PLUNGE", "DOWN IN THE AIR", "Needs a sword. Hits whoever is below.", "If you miss, you are stuck for a moment.")
             6 => ("DEFLECT", "SLASH AT THE RIGHT MOMENT", "Knocks flying swords away", "and breaks shuriken.")
             _ => ("TAKE ANY SWORD", "TOUCH IT WHILE UNARMED", "Swords stick in walls and floors.", "A lost one comes back after 3 seconds.")
         }

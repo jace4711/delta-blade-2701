@@ -18,12 +18,22 @@ pub fn step(from: State, inputs: [u8; 8]) -> Stepped {
 
 pub fn begin(setup: Setup) -> State {
     let arena = setup.arena % ARENAS
-    let s = State { arena, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
+    let s = State { arena, rotate: setup.rotate % 4, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
     for i in 0..PLAYERS { s.robots[i].here = setup.here[i] }
     s.new_round()
     s
+}
+
+/// Goes on to another arena of the chosen size, if that is wanted. It is never the same one twice in a row.
+fn State.next_arena(mut s: State) {
+    if s.rotate == 0 { return }
+    let (first, end) = arenas_of(s.rotate)
+    let inside = s.arena >= first && s.arena < end
+    let many = end - first - (if inside { 1 } else { 0 })
+    let pick = first + roll(mut s.rng, many.to_u32()).to_u8()
+    s.arena = if inside && pick >= s.arena { pick + 1 } else { pick }
 }
 
 /// Puts everyone at a place that is theirs for this round. The places change from round to round.
@@ -93,6 +103,7 @@ fn State.advance(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             }
             // After a draw the same round is played again.
             if s.winner >= 0 { s.round += 1 }
+            s.next_arena()
             s.new_round()
             return
         }
@@ -213,7 +224,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
         if dir != 0 { r.facing = dir }
         // Without a sword, both buttons throw shuriken.
         let strike = if r.armed { r.want_attack > 0 } else { r.star_wait == 0 && (r.want_attack > 0 || r.want_throw > 0) }
-        let dive = live && !r.grounded && pressed & DOWN != 0 && r.want_throw == 0
+        let dive = live && r.armed && !r.grounded && pressed & DOWN != 0 && r.want_throw == 0
         if strike || dive {
             r.want_attack = 0
             if !r.armed { r.want_throw = 0 }

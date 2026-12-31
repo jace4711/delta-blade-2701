@@ -43,6 +43,8 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 }
 
 // Host bits 20..25 carry a screen and item, confirmed as Playlet buttons 49..54.
+/// The three choices below the arenas, which did not fit into the numbers of that screen.
+const MENU_ROTATE: u64 = 7
 fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }

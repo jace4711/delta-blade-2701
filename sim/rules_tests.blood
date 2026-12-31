@@ -362,15 +362,16 @@ test "a slash and three shuriken add up, and a new round heals" {
 
 // ---- Plunge ----
 
-test "down alone dives and only a sword hits the player below" {
+test "down in the air dives onto the player below, but only with a sword" {
     for armed in [false, true] {
         let s = fight(2)
         put(mut s, 0, 400, 200, 1)
         s.robots[0].grounded = false
         s.robots[0].armed = armed
-        let _ = play(mut s, first(DOWN), 1)
+        let events = play(mut s, first(DOWN), 1)
+        assert count(events, .Plunge) == (if armed { 1 } else { 0 })
         let _ = play(mut s, NOTHING, tune.PLUNGE_WINDUP)
-        assert s.robots[0].vy == speed(tune.PLUNGE_SPEED)
+        assert (s.robots[0].vy == speed(tune.PLUNGE_SPEED)) == armed
         let _ = play(mut s, NOTHING, 34)
         assert s.robots[1].alive == !armed
         if !armed { assert s.robots[1].health == tune.HEALTH }
@@ -816,7 +817,23 @@ test "a step leaves the state that it was given alone" {
 
 test "a saved match has the size that openwiki/server.md says" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false] })
-    assert s.to_bytes().len() == 2575
+    assert s.to_bytes().len() == 2576
+}
+
+test "a match can go to another arena of the chosen size every round" {
+    for rotate in 0..4u8 {
+        let (first, end) = arenas_of(rotate)
+        let s = begin(Setup { arena: first, rotate, here: [true, true, false, false, false, false, false, false], goal: 9, seed: 6 })
+        for _ in 0..12 {
+            let was = s.arena
+            s.phase = .RoundOver
+            s.left = 1
+            s.freeze = 0
+            s = step(s, [0; 8]).state
+            assert s.phase == .Countdown && s.living() == 2
+            assert if rotate == 0 { s.arena == was } else { s.arena != was && s.arena >= first && s.arena < end }
+        }
+    }
 }
 
 test "eight robots can fight in every arena, and everyone gets a place of their own" {

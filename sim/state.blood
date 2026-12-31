@@ -192,6 +192,8 @@ pub struct State {
     /// Rounds that win the match.
     pub goal: i32 = 5
     pub arena: u8 = 0
+    /// Every round is in another arena: 0 never, 1 a small one, 2 a big one, 3 any.
+    pub rotate: u8 = 0
     pub rng: u64 = 0
     pub robots: [Robot; 8]
     pub swords: [Sword; 8]
@@ -202,6 +204,8 @@ pub struct State {
 @derive(Copy)
 pub struct Setup {
     pub arena: u8 = 0
+    /// As in [[State]]. The first round is in `arena`.
+    pub rotate: u8 = 0
     /// Which of the eight slots someone plays in.
     pub here: [bool; 8]
     pub goal: i32 = 5

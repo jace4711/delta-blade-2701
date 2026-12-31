@@ -58,7 +58,7 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6), `rotate` (0, or 1 to 3 for a new small, big or any arena every round), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
@@ -79,7 +79,7 @@ gamepads and bots all give this byte. Empty slots give 0.
 
 ## The state format
 
-`state.to_bytes()` gives the whole match in 2575 bytes, and `from_bytes(bytes)` gives it back, or fails with
+`state.to_bytes()` gives the whole match in 2576 bytes, and `from_bytes(bytes)` gives it back, or fails with
 `BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
 but not whether a match makes sense, so a server should never accept a state from a player.
 `state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
@@ -89,8 +89,8 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 3 |
-| 38 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rng` u64 |
+| 1 | Version of the format, now 4 |
+| 39 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `rng` u64 |
 | 8 × 91 | The robots |
 | 8 × 37 | The swords |
 | 72 × 21 | The shuriken |
@@ -101,7 +101,7 @@ which do both the writing and the reading. If you change a field, raise `VERSION
 ## Alternative design using state snapshots
 
 1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
-2. **The server sends the state,** for example 20 times a second. 2575 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
+2. **The server sends the state,** for example 20 times a second. 2576 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
 3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. Measure the cost of replay against the frame budget.
 4. **Compare checksums** now and then, to notice when something is wrong.
 5. **Trust nobody.** Accept one byte per player and tick, clear bit 128, ignore ticks that are too old or too far ahead, and limit how much anyone can send.

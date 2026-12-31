@@ -108,7 +108,8 @@ Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
 Chrome and Edge allow. The other places are for bots. The small arenas are best for two to four robots
-and the big ones for five to eight, but any arena can be chosen. The camera follows the fight.
+and the big ones for five to eight, but any arena can be chosen. For a new random arena
+every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The camera follows the fight.
 
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
@@ -121,7 +122,7 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. With a sword, you destroy anyone you hit below you. An unarmed dive deals no damage. A miss leaves you stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.

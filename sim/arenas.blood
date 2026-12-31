@@ -21,6 +21,8 @@ pub const ARENAS: u8 = 7
 pub const SMALL_ARENAS: u8 = 4
 pub fn arena_w(id: u8) -> i32 { if id < SMALL_ARENAS { 640 } else { 1120 } }
 pub fn arena_h(id: u8) -> i32 { if id < SMALL_ARENAS { 360 } else { 630 } }
+/// Which arenas a match with a new one every round goes through: the first, and the one after the last.
+pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), _ => (0, ARENAS) } }
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
 pub fn spawns(id: u8, robots: i32) -> u64 { if id < SMALL_ARENAS && robots <= 4 { 4 } else { 8 } }
 /// Whether so many robots have plenty of room there. Only advice: every arena takes eight.

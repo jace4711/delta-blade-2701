@@ -45,7 +45,7 @@ export function acceptInput(seat, data) {
   const input = packet[1];
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
-  if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return false;
+  if (seat.id === 0 ? goal > 9 || (target && (target < 8 || target > 58 || (target > 48 && target < 56))) : input > 255) return false;
   if (!seat.seq) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.

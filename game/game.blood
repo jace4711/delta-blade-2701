@@ -165,10 +165,15 @@ fn Game.begin(mut g: Game) {
     }
     let many = g.taken_seats().to_i32()
     let arena = g.arena
+    let rotate = if arena > delta_blade_2701.sim.ARENAS { arena - delta_blade_2701.sim.ARENAS } else { 0u8 }
+    if rotate > 0 {
+        let (first, end) = delta_blade_2701.sim.arenas_of(rotate)
+        arena = first + g.luck.below((end - first).to_u64()).to_u8()
+    }
     // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
-    while arena >= delta_blade_2701.sim.ARENAS || (g.arena >= delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many)) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
+    while arena >= delta_blade_2701.sim.ARENAS || (g.arena == delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many)) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
-    g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, seed }, bots, levels, looks)
     g.play.replays = true
     g.play.oni = oni
     g.live = true
@@ -210,7 +215,8 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         let target = packet(stage.input, 49, 6)
         if target != 0 {
             let i = target % 8
-            if target / 8 != menu_id(g.screen) { return }
+            // The choices below the arenas have a number of their own.
+            if g.screen == .Arenas && target / 8 == MENU_ROTATE { i += 8 } else if target / 8 != menu_id(g.screen) { return }
             match g.screen {
                 .Arenas => {
                     if !g.can_pick(i.to_u8()) { return }
@@ -285,10 +291,8 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         } else { g.press_join(stage.input, n) },
         .Arenas => {
             if g.online() { g.select_online(stage.input) }
-            // Two rows of four: the small arenas, and the big ones.
-            let many = delta_blade_2701.sim.ARENAS + 1
-            let by = if n.left { many - 1 } else if n.right { 1 } else if n.up || n.down { 4 } else { 0 }
-            g.arena = (g.arena + by) % many
+            // Two rows of four, and below them the three choices for a new arena every round.
+            g.arena = next_tile(g.arena, n)
             if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
             if n.ok || n.start {
                 g.say(OK_SOUND)
@@ -549,6 +553,19 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     }
 }
 fn set_name(set: u64) -> str { match set { 0 => "KEYBOARD LEFT", 1 => "KEYBOARD RIGHT", _ => "GAMEPADS" } }
+
+/// Where the cursor goes on the arena screen. Left and right stay among the arenas, or among the choices below them.
+fn next_tile(at: u8, n: Nav) -> u8 {
+    if at >= 8 {
+        if n.left { return 8 + (at - 8 + 2) % 3 }
+        if n.right { return 8 + (at - 8 + 1) % 3 }
+        return if n.up { at - 3 } else if n.down { at - 7 } else { at }
+    }
+    if n.left { return (at + 7) % 8 }
+    if n.right { return (at + 1) % 8 }
+    let below = 7 + std.num.max(at % 4, 1)
+    if n.up { if at < 4 { below } else { at - 4 } } else if n.down { if at < 4 { at + 4 } else { below } } else { at }
+}
 
 // ---- Every frame ----
 
