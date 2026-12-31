@@ -59,10 +59,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
+generated: { by: "codex", at: "2026-12-31T06:58:09.560Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:53:01.384Z
+    at: 2026-12-31T06:58:09.560Z
 ---
 
 # Delta Blade 2701
@@ -153,7 +153,7 @@ Everyone opens the same game version independently. A static copy works. Keep th
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. If the network blocks direct connections, try a lobby link.
 
-The [Game workflow](../.github/workflows/game.yml) packages `build/web` after checks pass on `main`. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
+The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows and tests that artifact in Chrome on Linux. Only successful runs on `main` can publish it. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
 ### Play with a lobby link
 

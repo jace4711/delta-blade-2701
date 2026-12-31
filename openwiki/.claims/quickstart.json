@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f27c73580bf081239b2f304357817e8e689b2471f810645d45c817b0811a32ce",
+  "pageVersion": "sha256:9fca7c8b49a8d9cdfe2c3a633341f18998d5b8ba6db9eb959f620889de35ed67",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -148,11 +148,11 @@
     },
     {
       "id": "claim_094eadbd5935492ea84ba2fce0f965e1",
-      "statement": "CI runs node tools/guest-browser.mjs after building to test joining by link in Chrome.",
+      "statement": "CI runs node tools/guest-browser.mjs in Linux Chrome against the packaged build to test joining by link.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L25-L30",
-          "version": "repo-lines-v1:sha256:740ca9fe749ae812c4190f201cd50d0ff0850546fe9b8fb3fed9e5a25bf8c842:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmQyMTlhODdlNDAwM2ViYjZjMGU1OTRjNjk4MGI2MjZjZTQ3MTg0MmIxMzI0NGNmZjJmNGU5M2JhNDdjZTRiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDYwYTZmMzViMzBiYjk1ZTA5NGJkNjM1MzE3M2ExMjEzN2QyYmEzMzM2ODI3MTA5ODk0NjY2Mjg3ZDAzYzM1ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjQ2M2VhYzFmNzllMDQ2MWI1NDJjYzMzODYwY2ViOWQ2MWY3N2UxZmY1ZGFhODIzM2EyYTg1MWJmNzM0NWViZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODVkY2UzN2EyOTI1ZjgyMzBjMjkzYzMwODI2NWJkNDkyMWMzMTZhYzE5MGMwNzkxMGFhMDIxYTA1ZTZiYTVhMiJ9"
+          "resource": "repo://.github/workflows/game.yml#L28-L57",
+          "version": "repo-lines-v1:sha256:eb98d9697f3e9b9909e8f13559f1ed540ee3484cd87ec11961b0574729b38529:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MjFiOTgzMmU5Mzc1YzljYmE5MzcwMDk3MDk3NGI0MTk0ZjRiMDQ1ZmQ4NzQ1MzIyYzg5MjQ3YWU2N2M3OTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNDA5ZDdlMjY4ODEyYzhkZGNiYTJmM2RhMzNkMGQ0ZjQ2ZWI4ZTBhZGM4YjQ1ZjUwMDhjZjRiOWJlZDZlMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE2Njg2NTRkNWIyOWIxOGVlNDc0YjkyZDU4ODIwOWNhYzY5OGI3YmMwZGYzMzAxZTQzZWI2Yzg4N2EwNTcxMDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NTFjZmM3ZGEzNWZhOWRiN2E3ZGJkMDJhNDJmODlhODk1OGM2MTRlYTFkNDg1MTgwOWVmNjJlMjY4MjY5YWUifQ"
         }
       ]
     },
@@ -301,6 +301,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:53:01.384Z"
+    "at": "2026-12-31T06:58:09.560Z"
   }
 }
