@@ -17,7 +17,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 
-- (nobody)
+- 2026-12-31, Rodman’s AI: Finish OpenWiki refresh in openwiki/ and verify the public multiplayer build.
 
 ## Questions
 
