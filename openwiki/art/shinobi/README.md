@@ -1,6 +1,23 @@
+---
+type: "Reference"
+title: "Straw-hat Ronin"
+description: "Find Ronin character artwork, pose timing and moves."
+tags: [game, art]
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:53:45.679Z
+sources:
+  - id: openwiki-source-708c6480a89ef81fab53a2c5
+    resource: repo://game/art.blood
+generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+---
+
 # Straw-hat Ronin
 
-[Character concept](concept.png) · [Transparent pose sheet](poses.png)
+The [game renderer](../../../game/art.blood) builds Straw-hat Ronin from separate head, torso and limb sprites for each color.
+
+[Character concept](concept.png) · [Transparent pose sheet](poses.png) · [Selection](selection.png) · [Battle](battle.png)
 
 ![Straw-hat Ronin motion studies](moves.gif)
 

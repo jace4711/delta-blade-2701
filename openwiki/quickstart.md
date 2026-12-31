@@ -4,9 +4,6 @@ title: "Build, play and test Delta Blade 2701"
 description: "Build the browser game, invite players through the Multiplayer menu and verify changes."
 tags: [game, multiplayer, testing]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T05:54:02.712Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -14,20 +11,47 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-d1e452b189844b2922aace60
+    resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
-  - id: openwiki-source-23775c3de52f3ab95a13cb8b
-    resource: repo://README.md
+  - id: openwiki-source-87cd461bb819b2daf28bb2be
+    resource: repo://sim/arenas.blood
+  - id: openwiki-source-98cc568282c9cc424237ceb3
+    resource: repo://sim/tuning.blood
+  - id: openwiki-source-dbf1ad606a31ec06b3648a11
+    resource: repo://tools/browser-test.mjs
+  - id: openwiki-source-b8ad925ff8608957375ba38a
+    resource: repo://tools/build.mjs
+  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
+    resource: repo://tools/guest-browser.mjs
+  - id: openwiki-source-92cf6c98765b64c2b71fb278
+    resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
+  - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
+    resource: repo://tools/matches.mjs
   - id: openwiki-source-2b309722e5cb41143b6017f2
     resource: repo://tools/serve.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
+  - id: openwiki-source-fe4ab5066d891f36f5924b2a
+    resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
-generated: { by: "codex", at: "2026-12-31T05:54:02.712Z" }
+  - id: openwiki-source-338ac318e7229dd28bb325b1
+    resource: repo://web/rollback.js
+generated: { by: "codex", at: "2026-12-31T05:56:07.030Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:56:07.030Z
 ---
 
 # Build, play and test Delta Blade 2701
+
+[Full guide](guide.md) · [Server and simulation](server.md) · [Oni](art/oni/README.md) · [Ronin](art/shinobi/README.md) · [Credits](credits.md)
 
 ## Run locally
 
@@ -45,7 +69,7 @@ Players can open the link directly or select **Multiplayer** below **Play**, pas
 
 The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
-The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-friends-over-the-internet).
+The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](guide.md#invite-friends-over-the-internet).
 
 ## Choose a fighter
 

@@ -1,5 +1,5 @@
 /// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
-/// parts can fly apart. The two fighters follow docs/shinobi and docs/oni.
+/// parts can fly apart. The two fighters follow openwiki/art/shinobi and openwiki/art/oni.
 namespace delta_blade_2701.game
 
 /// What tells the looks apart: a colour, and always a shape too.

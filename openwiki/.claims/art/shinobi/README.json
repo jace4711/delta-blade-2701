@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:b2d200721ff261b1396f5f31f5ed651ff1b4703324c076f310905478ec57d57d",
+  "claims": [
+    {
+      "id": "claim_026550e7f2c845cebcd13794691810f5",
+      "statement": "The game builds Straw-hat Ronin from separate head, torso and limb sprites for each color.",
+      "evidence": [
+        {
+          "resource": "repo://game/art.blood#L1-L2",
+          "version": "repo-lines-v1:sha256:e6c6817eeb0296b9ae26cba73c55f34aa4cff8595ee204718805f23410626d54:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGRkNTUxNzQzZmZlNGY2YzMyMTRjODYzOTk0MDI5YjFmNTZhZTFlOWI1YzJiMmQ0NTU5NDZhOGYxZjdmMWY4NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmY1ZGRhYTA3NDFhOTFlZTgzODI4NzliMTQ2NzYwMDQ0N2U5M2FiNWEwMWE0YWNkMGE0YTk5ZjhiZDA3MTBiZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTc1YzZiNzk3MjliM2QxNmJlNzA5Mzg5ZDNhOGFkYTAxMjA0NWNkMWM4MDY0ZDM4NDM3ZTFhMzQyNjRmMzE1ZSJ9"
+        },
+        {
+          "resource": "repo://game/art.blood#L55-L67",
+          "version": "repo-lines-v1:sha256:6a0729fc484ec9f2767d0a45d930501a52e24897484a15a629f98877adf12b73:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDBmZmQ0MmQ5MDMxNDFjOGIwOTY3NGQ0MGYzMTZkMGFiMmU5MGM3YzgzYjdkMWRlMjc4MTk1MmQyMWU0OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlM2E3NmRmMWRiYTRjZTAyZjI0YTEzYmIxNTk4ZDM1NWQxMjk4NTNmNzVhMWY5YWJhNTQ2NWUzZjBlMjg5MTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2NTU2YWVhZjNlMjAzMmYyMDgzZmVjNTRlMjJjNjcwNTQ4NmIzOTljMzYwYmQ1ZTAzZjFiYzQxMjI5NGEwMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4NjkwYTFhZWY0ZmRjNGJkOTg2OGY3NjIzODBjZTk1N2E4YWQyMDE2ZTZlYzQ4MmNmYTZiYTcwZWUwYzYyOWMifQ"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.0",
+    "at": "2026-12-31T05:53:45.679Z"
+  }
+}
