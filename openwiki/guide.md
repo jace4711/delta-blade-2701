@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:09:27.188Z
+    at: 2026-12-31T06:16:21.409Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -22,6 +22,8 @@ sources:
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
+  - id: openwiki-source-41de62fb6b1b80dfbb4aae62
+    resource: repo://game/settings.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
@@ -56,7 +58,7 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:09:27.188Z" }
+generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
 ---
 
 # Delta Blade 2701
@@ -132,7 +134,7 @@ The first player to join takes P1 and gets the gold **HOST** badge. If they leav
 before fighter selection, the player who joined next among those still connected
 moves to P1 and uses the host controls. Everyone else keeps their seat.
 
-Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
+Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Guests can use a keyboard or gamepad.
 
 1. Click **Copy link**. The current host can copy the same public invite after a handoff.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
@@ -141,15 +143,17 @@ Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembl
    On your **You** card, click the portrait to switch fighters, the color name to
    cycle colors or **Choosing** to lock in. Click **Ready** to unlock.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
-   Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
+   Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
+   On a controller, use the stick or D-pad and A or X to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
 4. When everyone is ready, the host can hover over an arena to highlight it
    for everyone and click to fight. Enter starts the highlighted arena.
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-The host plays with WASD and F/G by default. Each guest uses the
-arrows and K/L on their own device. The lobby marks your seat with **You**.
+The host plays with WASD and F/G by default. Guests can use WASD with F/G
+or arrows with K/L to move, attack and throw. Both roles support controllers.
+By default, A jumps, X attacks and B throws. The host can pause with Start. The lobby marks your seat with **You**.
 Large arenas suit groups of five or more, but the host can choose any. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Browsers render locally

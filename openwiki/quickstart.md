@@ -17,6 +17,8 @@ sources:
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
+  - id: openwiki-source-41de62fb6b1b80dfbb4aae62
+    resource: repo://game/settings.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
@@ -47,10 +49,10 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:09:27.188Z" }
+generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:09:27.188Z
+    at: 2026-12-31T06:16:21.409Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -73,7 +75,7 @@ Players can open the link directly or select **Multiplayer** below **Play**, pas
 
 Click your portrait to switch fighters, your color name to cycle colors and **Choosing** to lock in. Click **Ready** to unlock. Once everyone is ready, the host can hover to highlight an arena and click to start. The host also controls shared menus with the mouse.
 
-The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
+The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests can use WASD, arrows or a gamepad to choose and F, K or gamepad A or X to lock in. Both roles support gamepads. Guests attack and throw with F/G, K/L or gamepad X/B. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
 Anyone with the link can take an open seat. The same tunnel is reused until you stop the server with Ctrl+C. For a temporary link from the terminal, run `npm run internet` with both tunnel variables unset. See [internet setup](guide.md#invite-friends-over-the-internet).
 

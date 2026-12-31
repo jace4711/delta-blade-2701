@@ -25,15 +25,15 @@ sources:
     resource: repo://web/lan.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:09:12.519Z
+    at: 2026-12-31T06:16:21.409Z
 ---
 
 # The rules on a server, or on every player's computer
 
-The LAN and internet launchers use [one server](../tools/lan.mjs) for two to eight players.
+The local launcher and internet hosting command use [one server](../tools/lan.mjs) for two to eight players.
 It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:27a4e15257bd76f1226a3ee00ace0f5c8717089e8cd38da73014d41871885bf4",
+  "pageVersion": "sha256:7fb6c1af16038e7a48319966bf1e20b5fee90d56964f3027137bda06e6f787da",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -69,16 +69,16 @@
       "statement": "One invite admits eight players. The first hosts as P1. On lobby departure the oldest remaining connection takes P1. HOST marks P1, You identifies the local seat and Choose fighters locks the roster.",
       "evidence": [
         {
-          "resource": "repo://game/screens.blood#L230-L248",
-          "version": "repo-lines-v1:sha256:038d207466fa36f0a01abcebc3fc4ad9c1f30142fa83bf9a3a344441c8eaf6e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjczZTRkOTExYjdlMzY4NmM0ZmU1ZjRmNzUwOGYwNTRhNjI2OTc4NDBmMWE3YTRmYjg0ZWYwZTE3NWFlYTcyMjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2YjA0NDkxNDY5NzIyZTgzNjNhOTRlNDA0NDUzOGUwMTNhMmEyMTdlMzZiMWU1NjhiYTYwYWNiN2I0YzhmMmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM2OTkxZjJhNTkwNjM5NmJlZTE1ZjlmM2I5MWIwNWUxMzczMzc4NGUyNzJhZThkN2M3MmI5NTFlZmRhYTIyNTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUifQ"
+          "resource": "repo://game/screens.blood",
+          "version": "repo-file-v1:sha256:d5b17a2bbcff035d64f7f9523eda5e2bfa4b732fd14634d1b5ba0a2dd72acce8"
         },
         {
-          "resource": "repo://tools/lan.mjs#L34-L81",
-          "version": "repo-lines-v1:sha256:45ad05dbba4a0768772d9fd1f8c52ef4166ec7a7534733e5bee4d842461934ba:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRlZmIyMGMzZjEzYTkwZTRhNzU3Y2M3NGE3M2Y3NGY4NDliZDAzNjBlMjg2ZjNlYmQwZmU5NWI5NzYxM2M3NWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiN2QwMGNkODQ2ZGIyMWY2MmE0ZGU2OTlkNjBjZDliN2M3OWI4MTg0MTIwMTE0OTU2YTdlOTE2NmVjZTAxMjIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjllY2IyN2EzMjg3ZDRhMWMxYjUyYzRiNTdiODBjYzJiYzY3NGExZjFmYzNjODcwNWZhMjk3N2ZlM2QyZDBkYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFkMzQwOWJjMGQ3OTIxMTZiZmQxNWQ3OTYzMDUzNTQ2ZDU4M2JlYTkyZmRiNjY5N2ZjMDU4MWY2YjY1NTMyNTEifQ"
+          "resource": "repo://tools/lan.mjs",
+          "version": "repo-file-v1:sha256:dfe8d7f8e48be49a994c8379d1a98ca0aeac3070c935ed963680f8c3652f93c8"
         },
         {
-          "resource": "repo://web/lan.js#L62-L90",
-          "version": "repo-lines-v1:sha256:b3732a79f15001553faf05c15723efb48bb66f8f9b291846498848ec3e00319e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlY2U1NWQ0Y2RjNDQzZTk1NDA1ZjE5YzMzNzY0MTc0ZGRhYzEwZDE1YmM4ODhmMjI5MDYyMjdmMTE3NmIwNjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyYTJjYjI1YTEyMmI0NDIyMWE2MjM0ZWM2NjBhN2I1ZmI3ZjliZGU3YjNiOWUyYjNjNTU5YTBkOTZmYWM3MzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlkMzk0MWE0NmZhNDM3ZGNhODY3Y2VmMDI5MTBjZGE5Yzg3ZDYxNjM4YWIyOWE4OTljZDlkODMyNTkyNjZiODIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ZjczNzcyNTcyMjk3MWJjZTQ0YmJjN2IxYjMxYmE2NGYyOGMxZDQzODgwY2UwM2UyMzZlNmY2OWM0ODI2MzYifQ"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:a319f1a0444c3deebf28aa34106b3a9007cb1fc8513cccc51f93372f500cc820"
         }
       ]
     },
@@ -91,7 +91,7 @@
           "version": "repo-lines-v1:sha256:0dc59f02f0ddb613484fb4b4d3dfa4828975955103e11d3a2bc3982d20784022:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MDg5MTZmMWNmODljODNjZjc5ODE4YjQxNGFmOGI3Mzg1MjIxM2FjODllYmQyMWI2ZmFmM2E4YzJiOWFmNDUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJlNzZlNWFlY2M1NDExZGY3Zjc1MzNkY2UwZWE2MWEzMmM2NDcyNGE1OGEwZTM1OWFlMDQ5MmU5ODQ1MjdhYTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmNjdlYmYyZThiYjUxZjMyNzcyMGI1ZWFiZDlmYmQ2Yjg5N2Y3Y2VjYjQ0OTkxYTVjNDVkYjZmOWFjOTA5YzYifQ"
         },
         {
-          "resource": "repo://game/rollback.blood#L122-L170",
+          "resource": "repo://game/rollback.blood#L128-L176",
           "version": "repo-lines-v1:sha256:cb4b5008ea34458b54a88ff6669496fe6540850301b51db37f15d23dd4a5ddfb:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjY2M1ZTkwYTcxODYwOTgyNGZkYjVkNGM2N2YwM2VkOGYwYjEzNzljNzQxN2JhZjExNzk5M2EzMGZkNjE0NzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiYWMzZDQ5OWUyYWFkNTVlMzE5ZWEwOWM3MDM5OGNmNTgxMzBmZjk0ZTQ2YWJkOTFlMDhmYjRmZmFmYjA1NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRhMzFlYjdkYmM5Y2NiZDBiZDI4YzVmZDI1ZDA0ZmE1Yzg2NDIxOWE5ZmJjZjZjYThkOWQ4ZGE1MmM4Y2E0ZjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNzI4MjMzMWNlZGM2YjJmZjQzYzYyYjMzZDAwYmExYWM5YmJhOTI3ZTVmZDhhZmQ0MjBmNDYyMWRjM2JmYjgifQ"
         }
       ]
@@ -115,38 +115,38 @@
       "statement": "Switching tabs releases inputs and sends the pause request.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L294-L297",
-          "version": "repo-lines-v1:sha256:af59c2ccc4d465aa00d27d2a92294a8a199ceb7da2656d7cda1f9fb1a94c91f4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTRhNjgyMGM5NTU3ZjRkYTYzMGVkYjEwYzU4ZTg1NjlmNWQ0YjU3ZGQwNTljMDBlNjY0NGYwY2QxODg5Zjc2ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzkxOTlkZWZlNzZlODNkMTg4NmUyYTg3MmY5MzRmNjU4Y2FkOTY2ZmY3YmVmMTlmYzViYTBjYjY4ODUxODBmMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWU0Yzk0Y2VkNTc2MTQ0ZGM0NjMxODE2NzdhNDU2ZjUwYTgzMTAzNzJmYmZjYjE5NzM2ZWYxMWMyYTE0MWNlNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODllNmM4NmFhZGRkNWQzYjU5NmFjYjFmOWQzMmY1M2FlOTMxZDIyZmI1NDc3ZGUyZmM2NjQ4N2IxOWIwMGViNSJ9"
+          "resource": "repo://game/game.blood",
+          "version": "repo-file-v1:sha256:0f312321c880db7bb850966adab157cbebb5383524948062b0f4c054282cb810"
         },
         {
-          "resource": "repo://web/lan.js#L137-L150",
-          "version": "repo-lines-v1:sha256:13086da8cc1fe1c5ede0edbb9edfd3e9bd4ec64da1e80d8394a92e6eb700de45:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OGUxMGM5YTVhNjZiNzhiNDIzM2VmZjZmN2ZhM2YxOTQ0ZjVkYzhjNjIwYzc5MWE1NTdlNDBkNGFjNzE2MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYzFlNzZjODg1OWQxYzY0ZjVjZjBiNGM2ZTg0NThiYmMyMjlkNjU2M2Y4MzZmMGRhYWYxOTgzMTE1YzEwOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOTVhNzJkMWY5ZTllOWQ2OTgyNTEwODUyYWJlODZkOTNhM2RmOTc4NzY3ODIzOGE2Zjk3MDgyZTI3MTRiMTcifQ"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:a319f1a0444c3deebf28aa34106b3a9007cb1fc8513cccc51f93372f500cc820"
         },
         {
-          "resource": "repo://web/rollback.js#L20-L24",
-          "version": "repo-lines-v1:sha256:767e3bdc74abbc1c3c58c84616e640c248c4d532bbb9c8567fdae352aca6ebe6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdjODhlNTM1ZWM3ZmIzZjNlMGUxMWQwM2Q4NzE0OGIwZTNhN2YyN2QyNzVjOWRmYjI5ZDJmZmYyYzljNWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ4ODQ1MWVjNDllYjU2ODhiNmJkOTA2NTEzODkxYjNhOWYzOTQzMDg5NWRiMmE4OWYxMDE1NGU1Mjg2NDFhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAzOWY2YTFjYTFjYTgyZmRkYzUxODc5NTM3N2MyNzI0ZWRjMGRiZmZkMjYzMDdjZTIxMTExNWYxMzkxMzNjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk3MmFmZjk1YzM5MmU1MmE0NjQxYmVjNzMzMDhlMDM2ZDVjYmUwOTMwMmQzZGE2MjcxNThiZjc1YWVlMmU0NSJ9"
+          "resource": "repo://web/rollback.js",
+          "version": "repo-file-v1:sha256:ab63af8d5abb992c26b52dcaa90f36b637ea9a4c8504dd849b0b1e868a013418"
         }
       ]
     },
     {
       "id": "claim_579719e8b9f342bb8cbad45a1c73ed0b",
-      "statement": "The host uses A/D, W/S and Enter and guests use arrows and K to choose colors, fighters and readiness. Arena selection starts when everyone locks in and Escape returns to selection. Players can click their own portrait, color and readiness, and the host can hover and click arenas or click to go back.",
+      "statement": "Guests choose colors and fighters with WASD, arrows or a gamepad and toggle readiness with F, K or gamepad A or X. Both roles support controllers. Guests attack and throw with F/G, K/L or X/B by default.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L272-L294",
-          "version": "repo-lines-v1:sha256:9266324b5e595a469f03594538e2e391a9a59b0507f6a179077375d39daa1f45:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZGE5ODk3NWYyNzVkOWY3YTE0ZDcwNDIwY2Y5ZmFmYWY1OGY2OWE1ZTE0ZTNiOTc4NWIzOGJkMDk2YjhlMjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE0YTY4MjBjOTU1N2Y0ZGE2MzBlZGIxMGM1OGU4NTY5ZjVkNGI1N2RkMDU5YzAwZTY2NDRmMGNkMTg4OWY3NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZjZThkMTM3ZmE0NGFjNjY0OGIzYTRhNmY1NmY1MGJhYmE2NzczNDE0NWQwNDc0YTRlNTU1Njk3ZmQyNmJlYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY4NjNiYmYxMDI0NGQzZjQ5MmU3YjNkOTYxMzAwNWEzYWNkMDE1NDcyNjgzOGM5OTYzMDg2MzhmMTU1NGYyM2QifQ"
+          "resource": "repo://game/rollback.blood",
+          "version": "repo-file-v1:sha256:fa6ccadc1cd65cbbfc1967fb5f2b5fd26f13d7d46de02ad79475fd9ee5e94b5a"
         },
         {
-          "resource": "repo://game/rollback.blood#L123-L154",
-          "version": "repo-lines-v1:sha256:d730bddfe951604305cfa8610972d87defe409ec07b8054ff357e158b74ffe0d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3NGI2ZWZmZGY0MzJmNzMwY2RlYzRiNjM5NzA3MDI1NzVhOTY0ZmRkOTg3OGQzNTRiODE4NGNlOGJjYjhhNDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI5OTI4YmRmNzg2ZTQyMjRmNTI2YzdlZGNhY2EzMDllYjI5YjcxMzQ0NDYzMmIyNmMzNGIxNjdkN2VlNDMxZjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczYTBkODhhZmJmMThlY2Y1NjI5MjI0NzY5Y2JmNjgzOTk0MGUzOTY1YWM2NTQ4N2IwMzkxNTY3YWM0NTcwYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjY2FiNGM3YTY3ODk3MWFhYWFiM2FmYzQ4YTE4Y2FlMTliYThhZjI4MDM5NGQ1ZGQxMmMyMDIxNmJkZjVmYjIifQ"
+          "resource": "repo://game/screens.blood",
+          "version": "repo-file-v1:sha256:d5b17a2bbcff035d64f7f9523eda5e2bfa4b732fd14634d1b5ba0a2dd72acce8"
         },
         {
-          "resource": "repo://game/screens.blood#L524-L539",
-          "version": "repo-lines-v1:sha256:d8754d501246f68dc7ca620a5ff318af233eb4fcbb2c198967129cd685dafa74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNTBkMDExOWMyNGQxZTRiN2Q3ODlkMGUwM2Q1MDI2ZjVmNDkzZTM3YzljYWQ1YzQ4OWJjZjdkYjkzYjdiM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyNjg4MWE2NzllNzEzZmNiMDIzNWQxMWIwZjIyMmRkMjc1NWY3MzljZDM5NTRiYWFmODRkNTc0NDM3NjRhNTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://game/settings.blood",
+          "version": "repo-file-v1:sha256:f3e90357b56f4ace9f3e27a5ef761f5deae0847dc5d66bc54fe3f2d24292f4d2"
         },
         {
-          "resource": "repo://game/screens.blood#L83-L129",
-          "version": "repo-lines-v1:sha256:37d02a131789d915428858d11a6614f5c524e7bce3475704bbb368a2ab80bc9a:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZmE2ZmI3MTEwZmM3OGIyNDUzODgyOGEwNjFiOWZlMjRmMTQ1Y2RhMWQ1ZTczZjE2MTNiOTBhMzBjZDdkOTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhODg5NDQxYWVkZTk4MzNjNGIzZmZmYjAyYWIzZGJlOGQ2YWQ1YjU2NWRhYThmYWFiNTBjNjViMTUzMDdhYWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRiNzE1ODVmZWE4ZDlkZDA2NjkyNGE0NDI1ZTk1NWQzMWRjNTg3NzIzOWVmZWU4Yjk2ZWFlNGQ2ODMyMDQwYjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjNWEyMzQyMGYyMWIzMThkYTUwNGI2YjEwNzA4YzliNDAwNjdhYjQxYTgwMmZhYWYxYmRjMWI2NGJiMzM3OGUifQ"
+          "resource": "repo://web/lan.js",
+          "version": "repo-file-v1:sha256:a319f1a0444c3deebf28aa34106b3a9007cb1fc8513cccc51f93372f500cc820"
         }
       ]
     },
@@ -257,6 +257,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:09:27.188Z"
+    "at": "2026-12-31T06:16:21.409Z"
   }
 }
