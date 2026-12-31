@@ -401,8 +401,9 @@ fn Game.draw_options(mut g: Game) {
         g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "ROUNDS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", _ => "DONE" }, 270.0, y + 10.0, 2.0, ink, 1.0)
         if i < 2 {
             let v = if i == 0 { s.music } else { s.effects }
-            for k in 0..10i32 { g.pen.rect(700.0 + k.to_f32() * 24.0, y + 14.0, 18.0, 24.0, if k < v { look_color(i.to_u8()) } else { 0x2a3558 }, 1.0) }
-            g.pen.bold("$v", 960.0, y + 10.0, 2.0, ink, 1.0)
+            g.pen.rect(700.0, y + 14.0, 234.0, 24.0, 0x2a3558, 1.0)
+            g.pen.rect(700.0, y + 14.0, 2.34 * v.to_f32(), 24.0, look_color(i.to_u8()), 1.0)
+            g.pen.bold("$v%", 946.0, y + 10.0, 2.0, ink, 1.0)
         }
         if i == 2 || i == 3 || i == 6 {
             let v = match i { 2 => s.shake, 3 => s.flash, _ => s.stats }

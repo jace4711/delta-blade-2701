@@ -55,6 +55,10 @@ pub struct Game {
     /// The controls screen waits for a key for the chosen slot.
     pub waiting: bool = false
     pub note: str = ""
+    /// Which way a volume is being changed, on which line, and for how long the button has been held.
+    nudge: i32 = 0
+    nudge_line: u64 = 0
+    nudge_time: f32 = 0.0
     noises: Vec<u32> = []
     music: i32 = -1
 }
@@ -413,16 +417,45 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
 }
 
 const OPTIONS: u64 = 9
+/// A volume keeps changing after the button was held for so many seconds, and then takes this long for each percent.
+const NUDGE_AFTER: f32 = 0.35
+const NUDGE_EACH: f32 = 0.04
+
+/// How many percent a volume changes in this frame: one for a press, and more while the button is held.
+fn Game.volume_steps(mut g: Game, stage: playlet.Stage, by: i32) -> i32 {
+    if by != 0 {
+        g.nudge = by
+        g.nudge_line = g.line
+        g.nudge_time = 0.0
+        return by
+    }
+    if g.nudge == 0 { return 0 }
+    let way = g.nudge
+    let held = stage.input.mouse.is_down(0) || (if way < 0 { stage.input.key(playlet.key.LEFT) || stage.input.key(playlet.key.A) } else { stage.input.key(playlet.key.RIGHT) || stage.input.key(playlet.key.D) })
+    for d in 2..DEVICES { held = held || button(stage.input, d, if way < 0 { 14 } else { 15 }, false) || button(stage.input, d, if way < 0 { 20 } else { 21 }, false) }
+    if !held || g.line != g.nudge_line {
+        g.nudge = 0
+        return 0
+    }
+    g.nudge_time += stage.dt.min(0.1).to_f32()
+    let steps: i32 = 0
+    while g.nudge_time >= NUDGE_AFTER + NUDGE_EACH {
+        g.nudge_time -= NUDGE_EACH
+        steps += way
+    }
+    steps
+}
 
 fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     g.choose(n, OPTIONS)
     let by: i32 = if n.right { 1 } else if n.left { -1 } else { 0 }
+    if g.line < 2 && !g.online() { by = g.volume_steps(stage, by) } else { g.nudge = 0 }
     let turn = n.ok || by != 0
     let changed = true
     if g.guest && (g.line < 4 || g.line == 6) && turn { return }
     match g.line {
-        0 => g.settings.music = std.num.clamp(g.settings.music + by, 0, 10),
-        1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 10),
+        0 => g.settings.music = std.num.clamp(g.settings.music + by, 0, 100),
+        1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 100),
         2 => if turn { g.settings.shake = !g.settings.shake },
         3 => if turn { g.settings.flash = !g.settings.flash },
         4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 9),
@@ -565,7 +598,7 @@ impl playlet.App for Game {
                 app.play.run(elapsed, held)
             }
             shake = app.play.fx.shake
-            if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 10.0, s.pan, s.speed) } }
+            if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 100.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
             if app.play.now.phase == .MatchOver && app.play.now.left <= 0 { app.go(.Result) }
         }
@@ -590,7 +623,7 @@ impl playlet.App for Game {
             app.noises.clear()
             return
         }
-        for id in app.noises { stage.frame.play(id, 0.5 * app.settings.effects.to_f32() / 10.0, 0.0, 1.0) }
+        for id in app.noises { stage.frame.play(id, 0.5 * app.settings.effects.to_f32() / 100.0, 0.0, 1.0) }
         app.noises.clear()
 
         // The fight has music of its own, which is quieter in a pause.
@@ -598,7 +631,7 @@ impl playlet.App for Game {
         let tune = app.settings.music * 4 + (if app.screen == .Fight { 2 } else if fighting { 1 } else { 0 })
         if tune != app.music {
             app.music = tune
-            let v = app.settings.music.to_f32() / 10.0 * 0.6
+            let v = app.settings.music.to_f32() / 100.0 * 0.6
             stage.frame.loop_sound(MENU_MUSIC, if fighting { 0.0 } else { v })
             stage.frame.loop_sound(FIGHT_MUSIC, if app.screen == .Fight { v } else if fighting { v * 0.3 } else { 0.0 })
         }
