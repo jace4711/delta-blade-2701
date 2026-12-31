@@ -134,7 +134,7 @@ Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines s
 Press **F3** during a local match to make all bots stand still. They then follow the right-hand keyboard controls together: arrow keys to move and jump, K to attack and L to throw. Press F3 again to let them fight. It does nothing online.
 
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
-- **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
+- **Attack** slashes, up to about twice a second. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.

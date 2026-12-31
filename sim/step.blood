@@ -202,6 +202,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     let (mx, my) = r.middle()
 
     if live && r.guard > 0 { r.guard -= 1 }
+    r.slash_wait = std.num.max(r.slash_wait - 1, 0)
     r.star_wait = std.num.max(r.star_wait - 1, 0)
 
     // What it was busy with goes on, or is over.
@@ -223,7 +224,8 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if r.act == .Free {
         if dir != 0 { r.facing = dir }
         // Without a sword, both buttons throw shuriken.
-        let strike = if r.armed { r.want_attack > 0 } else { r.star_wait == 0 && (r.want_attack > 0 || r.want_throw > 0) }
+        let dive = !r.grounded && held(input, DOWN)
+        let strike = if r.armed { r.want_attack > 0 && (dive || r.slash_wait == 0) } else { r.star_wait == 0 && (r.want_attack > 0 || r.want_throw > 0) }
         if strike {
             r.want_attack = 0
             if !r.armed { r.want_throw = 0 }
@@ -236,13 +238,14 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
                 r.star_wait = tune.STAR_WAIT
                 r.aim_x = r.facing
                 r.aim_y = 0
-            } else if !r.grounded && held(input, DOWN) {
+            } else if dive {
                 r.act = .Plunge
                 r.jet = false
                 r.rising = false
                 out.push(Event { what: .Plunge, who, x: mx, y: my })
             } else {
                 r.act = .Slash
+                r.slash_wait = tune.SLASH_WAIT
                 out.push(Event { what: .Slash, who, x: mx, y: my })
             }
         } else if r.want_throw > 0 && r.armed {

@@ -56,6 +56,8 @@ pub const HIT_LIFT: i32 = 70
 pub const SLASH_WINDUP: i32 = 3
 pub const SLASH_ACTIVE: i32 = 6
 pub const SLASH_RECOVERY: i32 = 10
+/// The next slash is possible 0.48 seconds after the start of the last one. A throw or a dive need not wait.
+pub const SLASH_WAIT: i32 = 29
 pub const SLASH_REACH: i32 = 29
 /// How far the blade goes above the head.
 pub const SLASH_ABOVE: i32 = 5

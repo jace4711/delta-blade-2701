@@ -77,6 +77,8 @@ pub struct Robot {
     pub aim_x: i32 = 0
     pub aim_y: i32 = 0
     pub armed: bool = false
+    /// Ticks until it can slash again.
+    pub slash_wait: i32 = 0
     /// Ticks until it can throw shuriken again.
     pub star_wait: i32 = 0
     /// Ticks in which nothing can hurt it, at the start of a round.
