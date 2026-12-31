@@ -12,36 +12,41 @@ export async function room(host, guest, invites, address, port) {
   const server = await serve(folder, port, address);
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
+  const seats = Array.from({ length: 8 }, (_, i) => i);
   const peers = new Map();
   let step, clock;
 
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
+    const id = role === "host" ? 0 : seats.find(i => i > 0 && !peers.has(i));
     const local = req.socket.remoteAddress === "127.0.0.1" && !req.headers["cf-connecting-ip"] &&
       req.headers.host === "127.0.0.1:" + req.socket.localPort;
     const origin = (req.headers["cf-connecting-ip"] ? "https://" : "http://") + req.headers.host;
-    if (!role || peers.has(role) || (role === "host" && !local) || (req.headers.origin && req.headers.origin !== origin)) {
+    if (!role || peers.has(id) || (role === "host" && !local) || (req.headers.origin && req.headers.origin !== origin)) {
       socket.destroy();
       return;
     }
     sockets.handleUpgrade(req, socket, head, ws => {
+      if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
       const seat = { ws, seq: 0, held: 0, alive: true };
-      peers.set(role, seat);
+      peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
       ws.on("error", () => ws.terminate());
       ws.on("close", () => {
-        if (peers.get(role) !== seat) return;
+        if (peers.get(id) !== seat) return;
+        peers.delete(id);
+        if (!step) return lobby();
         clearTimeout(clock);
         step = null;
-        peers.delete(role);
         for (const partner of peers.values()) partner.ws.close(1000, "Player left");
         peers.clear();
       });
       ws.on("message", (data, binary) => {
-        if (peers.get(role) !== seat || binary || peers.size !== 2) return ws.close(1008);
+        if (peers.get(id) !== seat || binary) return ws.close(1008);
         if (role === "host" && !step && data.toString() === "start") {
+          if (peers.size < 2) return lobby();
           const seed = randomInt(1, 2 ** 32);
-          try { step = match(module, seed); } catch (error) {
+          try { step = match(module, seed, [...peers.keys()]); } catch (error) {
             console.error(error);
             return ws.close(1011);
           }
@@ -59,9 +64,14 @@ export async function room(host, guest, invites, address, port) {
         if (role === "host" && seat.seq === 1) run(Math.max(1, packet[1] >>> 16));
       });
       if (role === "host") ws.send(JSON.stringify({ invites }));
-      if (peers.size === 2) broadcast({ ready: true });
+      lobby();
     });
   });
+
+  function lobby() {
+    const players = [...peers.keys()];
+    for (const [id, seat] of peers) seat.ws.send(JSON.stringify({ id, players }));
+  }
 
   function broadcast(message) {
     const data = JSON.stringify(message);
@@ -72,19 +82,19 @@ export async function room(host, guest, invites, address, port) {
   }
 
   function run(goal) {
-    const blue = peers.get("host"), orange = peers.get("guest");
+    const players = seats.map(i => peers.get(i));
     let next = performance.now();
     function tick() {
       try {
-        const a = blue.mask ?? blue.held, b = orange.mask ?? orange.held;
-        const state = step(a, b, goal);
-        broadcast([a, b, goal, blue.seq, orange.seq, state]);
+        const masks = players.map(p => p?.mask ?? p?.held ?? 0);
+        const state = step(masks, goal);
+        broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
       } catch (error) {
         console.error(error);
         for (const { ws } of peers.values()) ws.terminate();
         return;
       }
-      blue.mask = orange.mask = undefined;
+      for (const seat of peers.values()) seat.mask = undefined;
       goal = 0;
       next = Math.max(next + 1000 / 60, performance.now() - 50);
       clock = setTimeout(tick, Math.max(0, next - performance.now()));

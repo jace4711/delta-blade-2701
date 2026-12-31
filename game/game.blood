@@ -38,7 +38,8 @@ pub struct Game {
     /// The match, which only means something while `live`.
     pub play: Play
     guest: bool = false
-    selecting: [bool; 2] = [false; 2]
+    selecting: [bool; 8] = [false; 8]
+    player: u64 = 8
     pub live: bool = false
     /// Bots that fight behind the title.
     demo: Play
@@ -167,16 +168,23 @@ fn Game.begin(mut g: Game) {
 
 // ---- What the buttons do on each screen ----
 
-fn Game.network_match(mut g: Game) {
-    let _ = g.sit(0)
-    let _ = g.sit(REMOTE)
+fn Game.network_match(mut g: Game, players: u64, player: u64) {
+    g.player = player
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if players & (1u64 << i) != 0 {
+            g.seats[i].who = .Human
+            g.seats[i].device = if i == 0 { 0 } else { REMOTE }
+        }
+    }
     g.go(.Arenas)
 }
 
-// Both peers see the same confirmed attack bits, including held buttons.
+// Confirmed masks repeat while Attack is held.
 fn Game.select_online(mut g: Game, input: playlet.Input) {
-    for i in 0..2u64 {
-        let pressed = input.pad.just_pressed(38 + 16 * i.to_u16())
+    let masks = confirmed_inputs(input)
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who == .Nobody { continue }
+        let pressed = masks[i] & delta_blade_2701.sim.ATTACK != 0
         if pressed && !g.selecting[i] {
             g.seats[i].oni = !g.seats[i].oni
             g.say(MOVE_SOUND)
@@ -185,15 +193,14 @@ fn Game.select_online(mut g: Game, input: playlet.Input) {
     }
 }
 
-fn Game.online(g: Game) -> bool { g.seats[1].device == REMOTE }
+fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
     match g.screen {
         .Title => {
-            // The browser lobby seats both keyboards together once the guest connects.
             if stage.input.pad.just_pressed(251) {
-                g.network_match()
+                g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
                 g.demo.watch(0.0)
                 g.guest = stage.input.pad.just_pressed(252)
                 g.luck = playlet.Rng.new(packet(stage.input, 160, 32))
@@ -500,8 +507,7 @@ impl playlet.App for Game {
             let held: [u8; 8] = [0; 8]
             if app.online() {
                 if advance {
-                    held[0] = packet(stage.input, 33, 7).to_u8()
-                    held[1] = packet(stage.input, 49, 7).to_u8()
+                    held = confirmed_inputs(stage.input)
                     app.play.tick(held)
                     app.play.time += 1.0 / 60.0
                 }
@@ -542,6 +548,7 @@ impl playlet.App for Game {
             stage.frame.loop_sound(FIGHT_MUSIC, if app.screen == .Fight { v } else if fighting { v * 0.3 } else { 0.0 })
         }
 
+        if app.online() && stage.input.pad.just_pressed(255) { return }
         app.pen.open(mut stage, 0x0a0e1c)
         if app.online() && app.screen == .Fight {
             let confirmed = app.play.now
@@ -560,7 +567,7 @@ impl playlet.App for Game {
 
 test "the guest fighter ignores the host keyboard and accepts only remote controls" {
     let g = Game.new()
-    g.network_match()
+    g.network_match(3, 0)
     assert g.screen == .Arenas
     assert g.seats[0].who == .Human && g.seats[1].who == .Human
     assert g.seats[0].look != g.seats[1].look
@@ -594,14 +601,14 @@ test "fighters stay with their seats through color swaps and rematches" {
 
 test "confirmed attack switches only the online fighter who pressed it" {
     let g = Game.new()
-    g.network_match()
+    g.network_match(129, 7)
     let input = playlet.Input.new()
-    input.pad.press(54)
+    input.pad.press(413)
     g.select_online(input)
     g.select_online(input)
-    assert !g.seats[0].oni && g.seats[1].oni
+    assert !g.seats[0].oni && g.seats[7].oni
     g.select_online(playlet.Input.new())
     input.pad.press(38)
     g.select_online(input)
-    assert g.seats[0].oni && !g.seats[1].oni
+    assert g.seats[0].oni && !g.seats[7].oni
 }

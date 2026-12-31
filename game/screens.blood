@@ -168,9 +168,8 @@ fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
     g.tiles(g.arena, g.taken_seats().to_i32(), 122.0)
     if g.online() {
-        let host = if g.seats[0].oni { "ONI" } else { "RONIN" }
-        let guest = if g.seats[1].oni { "ONI" } else { "RONIN" }
-        g.pen.mid("BLUE HOST: $host     ATTACK TO SWITCH FIGHTER     ORANGE GUEST: $guest", WIDE / 2.0, 88.0, 1.5, INK, 1.0)
+        let fighter = if g.seats[g.player].oni { "ONI" } else { "RONIN" }
+        g.pen.mid("YOU: ${look_name(g.player.to_u8())} $fighter     ATTACK TO SWITCH FIGHTER", WIDE / 2.0, 88.0, 1.5, INK, 1.0)
         g.foot("HOST CHOOSES THE ARENA     ENTER TO FIGHT")
     } else { g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK") }
 }

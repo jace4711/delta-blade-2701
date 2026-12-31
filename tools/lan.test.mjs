@@ -27,9 +27,10 @@ async function pair(t) {
   }
   const blue = connect("blue");
   assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0] });
   const orange = connect("orange");
-  assert.deepEqual(await blue.read(), { ready: true });
-  assert.deepEqual(await orange.read(), { ready: true });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1] });
+  assert.deepEqual(await orange.read(), { id: 1, players: [0, 1] });
   return { blue, orange, connect };
 }
 
@@ -44,7 +45,7 @@ test("the server advances both clients without input and separates movement", { 
   async function frame() {
     const tick = await blue.read();
     assert.deepEqual(await orange.read(), tick);
-    return tick[5].split(",").map(Number);
+    return tick[3].split(",").map(Number);
   }
   send(2048);
   await frame();
@@ -69,7 +70,7 @@ test("the server advances both clients without input and separates movement", { 
 
 test("invalid links, duplicates and guest start requests are rejected", { timeout: 3000 }, async t => {
   const { orange, connect } = await pair(t);
-  for (const token of ["invalid", "orange", "blue"]) await once(connect(token), "error");
+  for (const token of ["invalid", "blue"]) await once(connect(token), "error");
   const closed = once(orange, "close");
   orange.send("start");
   assert.equal((await closed)[0], 1008);
@@ -82,4 +83,43 @@ test("guest input cannot select menus or report a score", { timeout: 3000 }, asy
   const closed = once(orange, "close");
   orange.send("[1,4096]");
   assert.equal((await closed)[0], 1008);
+});
+
+test("one link fills seven independent guest seats and rejects overflow and late joins", { timeout: 10000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  const clients = [blue, orange];
+  async function roster() {
+    const ids = clients.flatMap((ws, id) => ws ? [id] : []);
+    for (const id of ids) {
+      const message = await clients[id].read();
+      assert.equal(message.id, id);
+      assert.deepEqual(message.players.toSorted(), ids);
+    }
+  }
+  for (let i = 2; i < 8; i++) {
+    clients.push(connect("orange"));
+    await roster();
+  }
+  assert.equal((await once(connect("orange"), "close"))[1].toString(), "Lobby full");
+  clients[3].close();
+  clients[3] = null;
+  await roster();
+  clients[3] = connect("orange");
+  await roster();
+  blue.send("start");
+  const start = await blue.read();
+  for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
+  assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
+  blue.send("[1,4096]");
+  async function frame() {
+    const tick = await blue.read();
+    for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), tick);
+    return tick;
+  }
+  let tick;
+  do { tick = await frame(); } while (!(Number(tick[3].split(",")[0]) >= 180));
+  const inputs = [0, 1, 2, 4, 8, 16, 32, 64];
+  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 1 : 2, inputs[id]])));
+  do { tick = await frame(); } while (tick[2].includes(0) || tick[2][0] < 2);
+  assert.deepEqual(tick[0], inputs);
 });
