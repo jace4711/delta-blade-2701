@@ -4,15 +4,24 @@ namespace delta_blade_2701.game
 
 /// What tells the four looks apart: a colour, and always a shape too.
 pub const LOOKS: u8 = 4
-pub fn look_name(look: u8) -> str { match look { 0 => "BLUE", 1 => "ORANGE", 2 => "GREEN", _ => "PINK" } }
-pub fn look_color(look: u8) -> u32 { match look { 0 => 0x4fb8ff, 1 => 0xff9330, 2 => 0x4fe08a, _ => 0xff72c0 } }
+pub fn look_name(look: u8) -> str {
+    let names = ["BLUE", "ORANGE", "GREEN", "PINK"]
+    names[std.num.min(look, LOOKS - 1).to_u64()].clone()
+}
+
+pub fn look_color(look: u8) -> u32 {
+    let colors: [u32; 4] = [0x4fb8ff, 0xff9330, 0x4fe08a, 0xff72c0]
+    colors[std.num.min(look, LOOKS - 1).to_u64()]
+}
+
 fn look_palette(look: u8) -> str {
-    let own = match look {
-        0 => "m#3f9fe8 l#a8e0ff d#1f5fa8",
-        1 => "m#ee7f22 l#ffc98a d#a84a10",
-        2 => "m#38b86c l#a8f5c4 d#1c7446",
-        _ => "m#e65aa8 l#ffc0e2 d#9a2c6e",
-    }
+    let palettes = [
+        "m#3f9fe8 l#a8e0ff d#1f5fa8",
+        "m#ee7f22 l#ffc98a d#a84a10",
+        "m#38b86c l#a8f5c4 d#1c7446",
+        "m#e65aa8 l#ffc0e2 d#9a2c6e",
+    ]
+    let own = palettes[std.num.min(look, LOOKS - 1).to_u64()]
     "$own k#0c1020 v#101a30 w#ffffff y#ffe27a g#6d7890 G#aab4c8 b#141c30 s#dfe9ff t#8fa0c4"
 }
 
@@ -32,15 +41,17 @@ pub fn Art.new() -> Art {
     let a = playlet.Atlas.new(256, 128)
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
     let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 4], torsos: [none; 4], legs: [none; 4], arms: [none; 4], packs: [none; 4], emblems: [none; 4], sword: none, star: none }
+    let heads = [HEAD_ROUND, HEAD_EARS, HEAD_BOX, HEAD_CREST]
+    let marks = [MARK_RING, MARK_TRIANGLE, MARK_SQUARE, MARK_CROSS]
     for look in 0..LOOKS {
         let p = look_palette(look)
         let i = look.to_u64()
-        art.heads[i] = a.art(p, match look { 0 => HEAD_ROUND, 1 => HEAD_EARS, 2 => HEAD_BOX, _ => HEAD_CREST })
+        art.heads[i] = a.art(p, heads[i])
         art.torsos[i] = a.art(p, TORSO)
         art.legs[i] = a.art(p, LEG)
         art.arms[i] = a.art(p, ARM)
         art.packs[i] = a.art(p, PACK)
-        art.emblems[i] = a.art(p, match look { 0 => MARK_RING, 1 => MARK_TRIANGLE, 2 => MARK_SQUARE, _ => MARK_CROSS })
+        art.emblems[i] = a.art(p, marks[i])
     }
     art.sword = a.art(look_palette(0), SWORD)
     art.star = a.art(look_palette(0), STAR)
@@ -50,8 +61,16 @@ pub fn Art.new() -> Art {
 
 /// A part by its number: head, body, leg, arm or jetpack.
 fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
-    let i = look.to_u64()
-    match part { 0 => a.heads[i], 1 => a.torsos[i], 2 => a.legs[i], 3 => a.arms[i], _ => a.packs[i] }
+    let i = std.num.min(look, LOOKS - 1).to_u64()
+    let parts = [a.heads[i], a.torsos[i], a.legs[i], a.arms[i], a.packs[i]]
+    parts[std.num.min(part, 4).to_u64()]
+}
+
+test "unknown looks and parts use the pink jetpack" {
+    let art = Art.new()
+    let pack = art.part(255, 255)
+    assert(pack.x == art.packs[3].x && pack.y == art.packs[3].y)
+    assert(look_name(255) == "PINK" && look_color(255) == look_color(3))
 }
 
 const HEAD_ROUND: str = "
