@@ -19,6 +19,8 @@ sources:
     resource: repo://game/pen.blood
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
     resource: repo://game/play.blood
+  - id: openwiki-source-0395079cc8149f52926017e8
+    resource: repo://game/quest.blood
   - id: openwiki-source-7ac14828c6a22600323dc232
     resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -49,8 +51,6 @@ sources:
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-feee9bf33b125a7ac86ddb0c
@@ -67,7 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
+generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T23:51:02.473Z
 ---
 
 # Delta Blade 2701
@@ -154,15 +157,15 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 **Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
 
-**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. In co-op both players have these skills.
+**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. Both players share these skills in local co-op.
 
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
-For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
+For **local co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 
 Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
 
-Co-op is on one computer for now, not online.
+For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C**, then picks one of their unlocked levels. Both heroes start with base skills. Each browser saves its own points, records and unlocks. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
 
 ## Play
 
@@ -175,9 +178,9 @@ Space or Start on the title begins a fight against one bot at once.
 
 Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat in slots 2–8, press Up once for Ghost or twice for Impossible. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
 
-During a match, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. CPU-only fights keep their trained behavior.
+With two or more human players, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. With one human or none, this adaptation stays off.
 
-The CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90%, Impossible 100% and Ghost 50%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
+When adapting, the CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90%, Impossible 100% and Ghost 50%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
 In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
@@ -281,7 +284,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.
 
-On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a player leaves during a match, everyone else can keep playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, another player takes over hosting and keeps their own fighter. A message says that the host left and who hosts now. If the host pauses or does not answer, a message says so, and guests can press **Escape** to leave. The former host follows the same rule as any other departing player. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a player leaves during an arena match, everyone else can keep playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, another player takes over hosting and keeps their own fighter. A message says that the host left and who hosts now. If the host pauses or does not answer, a message says so, and guests can press **Escape** to leave. The former host follows the same rule as any other departing player. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
 
 The host plays with WASD and F/G by default. Guests can use WASD with F/G
 or arrows with K/L to move, attack and throw. Both roles support controllers.

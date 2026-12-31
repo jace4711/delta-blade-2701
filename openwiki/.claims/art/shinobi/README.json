@@ -1,20 +1,24 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f9c931d74a9d18ff697519b32ce741e8cb650320de83c7a0c4e5b9ac8243f96d",
+  "pageVersion": "sha256:845064beac9935f53773d2871d36cc1ce16345b3abc9a9a8c13e71c6befd5bce",
   "claims": [
     {
       "id": "claim_026550e7f2c845cebcd13794691810f5",
       "statement": "The game builds Straw-hat Ronin from separate head, torso and limb sprites for each color.",
       "evidence": [
         {
-          "resource": "repo://game/art.blood#L62-L70",
-          "version": "repo-lines-v1:sha256:ac1eadabb9549eee599441c987fefe124e62276547023bee2fe3e80deefd4e4d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjYwMGZmZDQyZDkwMzE0MWM4YjA5Njc0ZDQwZjMxNmQwYWIyZTkwYzdjODNiN2QxZGUyNzgxOTUyZDIxZTQ5ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjUxYTc2NzgyMDRhZGI0Zjc0NzQ3MDBkYWJjODI3ODFhMDVlNjVjZDYzYmI3NjAyMDljNjlhNjZjZWY4NWY3OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjdjYmFiOGVmYTQ5NmJkMTgxZWVmZTE1MjFiYzBjMWMxNTQwNTlmMWZmOThmMDBlZDlhMTM4MDNlOWY3OWJhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODE3MTFkMjg1ZmI4Yzg1MWRlZThkZTRkY2Y0MWQxNDQxMGQ0YmRhODRjNDhhNDk3NTAyZWNkNDkxM2RlYTQwMCJ9"
+          "resource": "repo://game/art.blood#L13-L19",
+          "version": "repo-lines-v1:sha256:0cfde03b95040a5b289898610f9b90298e91036c04c66d48f8ad61c2e91a5af1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFmMWY0M2I0YTI5ZTQ2NTYxMTJjZDFlMmMzMzY2NWQ0Y2VlZjM5NDAwMGFhNjQ1MGFiNTAyZjFlZTM3NjY0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODdlMDFmNjkxMTU1MDBhZTE3OTU0Mzk5M2JkZjMzNWJlOTc0NDE3ZWYzZDU4Y2VmODMwNzM1OWVlYmNmODIxZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkyMWI1YjdkODk3NmEzZjJiNzA4ODhhNmYxZWViZjllOTEyZGM0MTk1MjYwZjM0ZDEyYjAxZTU1MWJiYjE3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjE5ZTM2MTRmNDNlZjVmYjYyODg1ZjZhNzQ0OTIxNWMxMTI2YWVkNmVmYjU5OTQyOWMzMTVhMjY2NjE2ZTk1YyJ9"
+        },
+        {
+          "resource": "repo://game/art.blood#L85-L95",
+          "version": "repo-lines-v1:sha256:102e691aefdcd126f204dc8b9cfb233703071005299b2bb72dc68bdc49e172f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MGIxMmJiYjE0MGRhMWFmZTdhYzY1NGRkYWRmMzgzZDk1MDM0MDBhN2EwNjgxMzM3MDQzNjNkNTFmZTdiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmOThiZjQyOTcwYjBjNTFmODJmMzY0M2MxNDIzNjM3MjNkNDU5YWQxNGM2YjczYjY0NzkxZGY3MWZhNGY2MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MTlkMjYyZDlkOTAyMzg4OTlmMGFmNjBhYzA4MzAwNmI0ZGU1MmUwZTI0ZjQ5NWZlNDIzNGEwZTg1ZjdmNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZDdjN2NmNjc4NWE2Nzg1ZTAxMzEzMDliYTI3Y2VkZDEzOGY4MDk5YzRiZmJhNjQyNDNmMjQxMjExMTdmNDgifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T22:05:02.562Z"
+    "at": "2026-12-31T23:51:02.473Z"
   }
 }

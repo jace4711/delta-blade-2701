@@ -13,6 +13,8 @@ sources:
     resource: repo://game/art.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-0395079cc8149f52926017e8
+    resource: repo://game/quest.blood
   - id: openwiki-source-d1e452b189844b2922aace60
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
@@ -29,12 +31,8 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
-    resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
@@ -49,10 +47,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
+generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T22:05:02.562Z
+    at: 2026-12-31T23:51:02.473Z
 ---
 
 
@@ -70,6 +68,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 ## Campaign
 
 Choose **Campaign** in the title menu, then a level. See the [levels, foes and controls](guide.md#campaign).
+For online co-op, host a private game with one friend and no bots. Lock in both fighters, then have the host choose **Campaign Co-op** on the arena screen.
 Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 
 ## Play online
