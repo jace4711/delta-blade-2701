@@ -6,12 +6,14 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:09:12.519Z
+    at: 2026-12-31T06:09:27.188Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-3eda5d2b85501c78fc0ba02d
+    resource: repo://flake.nix
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-7ac14828c6a22600323dc232
@@ -48,15 +50,13 @@ sources:
     resource: repo://tools/matches.mjs
   - id: openwiki-source-2b309722e5cb41143b6017f2
     resource: repo://tools/serve.mjs
-  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
-    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:09:12.519Z" }
+generated: { by: "codex", at: "2026-12-31T06:09:27.188Z" }
 ---
 
 # Delta Blade 2701
@@ -124,22 +124,17 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
-## Two to eight players on a trusted LAN
+## Two to eight players online
 
-After building, run `npm start` and choose **Multiplayer → Create LAN link**.
-This starts one lobby on all network interfaces until you stop the server with Ctrl+C.
-Alternatively, run `npm run lan` and share the guest link printed in the terminal.
-The private local link shows the invite controls. It does not reserve P1.
+Use the [Cloudflare setup](#invite-friends-over-the-internet) below. Keep the private local link on the server computer. It does not reserve P1.
 
 The first player to join takes P1 and gets the gold **HOST** badge. If they leave
 before fighter selection, the player who joined next among those still connected
 moves to P1 and uses the host controls. Everyone else keeps their seat.
 
-Share only the guest link for the network everyone shares. Keep all game tabs
-visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
+Keep all game tabs visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
 
-1. Click **Copy link** in the lobby. If several addresses
-   appear, select the network you share with your friend first.
+1. Click **Copy link**. The current host can copy the same public invite after a handoff.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
 3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
@@ -163,18 +158,16 @@ The host controls the shared menus with the mouse, keyboard or gamepad. Switchin
 Leaving the lobby frees your seat. Disconnecting during a match ends it for
 everyone. Click **Rejoin lobby** to start over.
 
-The launcher serves the build on all IPv4 interfaces and exchanges connection
-details over HTTP. Keep it off public networks. Anyone with the guest URL can
-take a free seat, including P1. Stop with Ctrl+C. Restart to rotate both links.
-
 ## Invite friends over the internet
 
-For a temporary link, install `cloudflared` on the host and run `npm start` after building.
+The Apple Silicon Nix shell includes `cloudflared`. Elsewhere, install it on the server computer.
+After building, run `npm start`.
 Open the local game and choose **Multiplayer → Create Cloudflare link**.
 Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join. Join first to host.
 The address may take a minute to work. Repeating the action reuses the running tunnel.
 Anyone with the link can take an open seat. Stop the server with Ctrl+C to end sharing.
 
+For a temporary link from the terminal, run `npm run internet` with both tunnel variables unset.
 For a custom hostname, use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
 with a DNS route to your hostname. Run on the computer with the tunnel credentials.
 
@@ -182,8 +175,8 @@ with a DNS route to your hostname. Run on the computer with the tunnel credentia
 
 Share the HTTPS guest link printed in the terminal. All eight players can join
 through it without opening a browser on the server. The first player hosts,
-with the same lobby handoff as LAN play. Opening the link loads the game and joins
-the lobby automatically. Use the same controls as LAN play. Keep the server
+with the same lobby handoff as above. Opening the link loads the game and joins
+the lobby automatically. Use the same controls as above. Keep the server
 running and all game tabs visible. Ctrl+C stops hosting. Restarting generates new
 links. Anyone with the guest link can claim a free seat before the match starts.
 

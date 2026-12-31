@@ -66,7 +66,7 @@ export function connect(token, canvas, word, game) {
     proceed.hidden = !host;
     document.querySelector("#controls").textContent = host
       ? "WASD to move · F to attack · G to throw"
-      : "Arrows to move · K to attack · L to throw";
+      : "WASD + F/G · Arrows + K/L · Gamepad X to attack, B to throw";
     bits(game, 249, 1);
     seats(game, players, id);
     game.frame(0);
@@ -110,7 +110,7 @@ export function connect(token, canvas, word, game) {
         lobby.close();
         canvas.focus();
         begin(game, message.seed, players, id);
-        if (host) watchPads(game.tell);
+        watchPads(game.tell);
         game.frame(0);
         sample();
         return;
@@ -137,15 +137,6 @@ export function connect(token, canvas, word, game) {
   function release() {
     game.tell(12);
     if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
-  }
-  const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
-  for (const type of ["keydown", "keyup"]) {
-    addEventListener(type, e => {
-      if (!running || host || !keys.has(e.code) || e.repeat) return;
-      if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
-      e.preventDefault();
-      game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
-    });
   }
   addEventListener("blur", release);
 

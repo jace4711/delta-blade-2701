@@ -532,7 +532,7 @@ fn Game.draw_picks(mut g: Game) {
             g.pen.mid(if s.locked { "READY" } else { "CHOOSING" }, x + 206.0, y + 132.0, 1.5, if s.locked { 0x7fe39a } else { GOLD }, 1.0)
         } else { g.pen.mid("EMPTY", x + 148.0, y + 86.0, 1.5, DIM, 1.0) }
     }
-    let controls = if g.guest { "LEFT/RIGHT: COLOR    UP/DOWN: FIGHTER    K: LOCK / UNLOCK" } else { "A/D: COLOR    W/S: FIGHTER    ENTER: LOCK / UNLOCK" }
+    let controls = if g.guest { "WASD / ARROWS / PAD: PICK    F / K / X: LOCK / UNLOCK" } else { "A/D: COLOR    W/S: FIGHTER    ENTER: LOCK / UNLOCK" }
     g.pen.mid(controls, 640.0, 576.0, 1.5, GOLD, 1.0)
     g.pen.mid("CLICK YOUR PORTRAIT TO SWITCH FIGHTER, YOUR COLOR TO CHANGE IT, OR YOUR STATUS TO LOCK / UNLOCK", 640.0, 624.0, 1.0, INK, 1.0)
     g.foot("WHEN EVERYONE IS READY THE HOST CHOOSES THE ARENA")
