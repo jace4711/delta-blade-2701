@@ -298,6 +298,17 @@ test "shuriken fly only from unarmed robots, three in a row at the same height" 
     assert s.stars[0].x - s.stars[1].x == gap && s.stars[1].x - s.stars[2].x == gap
 }
 
+test "without a sword, the throw button throws shuriken like the attack button" {
+    for buttons in [ATTACK, THROW, ATTACK | THROW] {
+        let s = fight(2)
+        disarm(mut s, 0)
+        put(mut s, 1, 600, 176, 1)
+        // Pressing both at once is still only one throw.
+        let events = play(mut s, first(buttons), 60)
+        assert count(events, .Star) == 3 && count(events, .Throw) == 0 && count(events, .Slash) == 0
+    }
+}
+
 test "shuriken can be thrown again after 0.7 seconds, and not before" {
     let s = fight(2)
     disarm(mut s, 0)
