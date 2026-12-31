@@ -263,6 +263,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         }
     }
     for i in 0..STARS { s.stars[i].fly(s.arena, s.clock, mut out) }
+    s.gutter(mut out)
     s.parry(mut out)
     s.clash(mut out)
     s.deflect(mut out)
@@ -282,7 +283,7 @@ pub fn State.ruled(s: State) -> bool {
     false
 }
 
-/// Everybody who serves the shogun falls with it.
+/// Everybody who serves the shogun falls with it, and its fire goes out: nobody dies of it after they won.
 fn State.disband(mut s: State, mut out: Vec<Event>) {
     for i in HEROES..PLAYERS {
         if !s.robots[i].alive { continue }
@@ -290,7 +291,23 @@ fn State.disband(mut s: State, mut out: Vec<Event>) {
         s.robots[i].alive = false
         out.push(Event { what: .Death, who: i.to_i32(), x, y })
     }
+    for k in 0..STARS { if s.stars[k].on && s.stars[k].owner >= HEROES.to_i32() { s.put_out(k, mut out) } }
     s.quest.more = [0; 4]
+}
+
+/// Fire that runs along the ground goes out where the ground ends.
+fn State.gutter(mut s: State, mut out: Vec<Event>) {
+    for k in 0..STARS {
+        let w = s.stars[k]
+        if !w.on || w.owner < HEROES.to_i32() || w.vx.abs() != speed(tune.WAVE_SPEED) { continue }
+        let below = Rect { x: w.x - 2 * UNIT, y: w.y, w: 4 * UNIT, h: (tune.WAVE_HIGH + 3) * UNIT }
+        if !touching(s.arena, s.clock, below).hit { s.put_out(k, mut out) }
+    }
+}
+fn State.put_out(mut s: State, k: u64, mut out: Vec<Event>) {
+    let w = s.stars[k]
+    s.stars[k].on = false
+    out.push(Event { what: .StarGone, who: w.owner, x: w.x, y: w.y })
 }
 
 /// The next foes come when the players are far enough and there is a free slot. They keep their order.

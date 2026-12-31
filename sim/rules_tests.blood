@@ -1172,6 +1172,74 @@ test "an ambusher takes two slashes, but one thrown sword" {
     assert !t.robots[2].alive
 }
 
+test "fire that a smith sends along the ground hurts whoever stands in its way, but not somebody above it" {
+    let s = alone(1, false)
+    face(mut s, SMITH, 120)
+    s.quest.cue[2] = 1
+    assert count(play(mut s, NOTHING, 60), .PlungeMiss) == 1 && s.robots[0].health == tune.HEALTH - tune.FOE_HURTS
+    let t = alone(1, false)
+    face(mut t, SMITH, 120)
+    t.quest.cue[2] = 1
+    for n in 0i32..60 { let _ = play(mut t, first(if n >= 25 && n < 45 { JUMP } else { 0 }), 1) }
+    assert t.robots[0].health == tune.HEALTH
+    // A slash cuts it.
+    let u = alone(1, false)
+    face(mut u, SMITH, 120)
+    u.quest.cue[2] = 1
+    let _ = play(mut u, NOTHING, 28)
+    assert count(play(mut u, first(ATTACK), 20), .StarBroken) == 1 && u.robots[0].health == tune.HEALTH
+}
+
+test "fire that runs along the ground goes out at a pit" {
+    let s = alone(1, false)
+    // One on each side of the first pit.
+    face(mut s, SMITH, 640)
+    put(mut s, 0, 520, 312, 1)
+    s.quest.cue[2] = 1
+    let events = play(mut s, NOTHING, 90)
+    assert count(events, .PlungeMiss) == 1 && count(events, .StarGone) == 1 && s.robots[0].health == tune.HEALTH
+}
+
+test "the shogun parries until it has lost half of its health" {
+    let whole = tune.FOE_HEALTH[SHOGUN.to_u64() - 1]
+    let s = alone(1, false)
+    face(mut s, SHOGUN, 24)
+    assert !s.furious(2)
+    assert count(play(mut s, first(ATTACK), 12), .Clash) == 1 && s.robots[2].health == whole
+    let t = alone(1, false)
+    face(mut t, SHOGUN, 24)
+    t.robots[2].health = whole / 2
+    assert t.furious(2)
+    let _ = play(mut t, first(ATTACK), 12)
+    assert t.robots[2].health == whole / 2 - tune.SLASH_HURT
+}
+
+test "a block opens the shogun, and the next slash counts twice" {
+    let s = alone(1, false)
+    face(mut s, SHOGUN, 36)
+    s.quest.cue[2] = 1
+    let events = play(mut s, first(ATTACK), 1)
+    for e in play(mut s, NOTHING, 18) { events.push(e) }
+    assert count(events, .Clash) == 1 && s.quest.stun[2] > 0 && s.robots[0].health == tune.HEALTH
+    let _ = play(mut s, first(ATTACK), 8)
+    assert s.robots[2].health == tune.FOE_HEALTH[SHOGUN.to_u64() - 1] - tune.SLASH_HURT * 2
+}
+
+test "whoever serves the shogun falls with it, its fire goes out, and the last gate opens" {
+    let s = alone(1, false)
+    face(mut s, SHOGUN, 24)
+    s.robots[3] = s.robots[2]
+    put(mut s, 3, 360, 312, -1)
+    s.quest.kinds[3] = RONIN
+    s.quest.calm[3] = 500
+    s.quest.more[0] = 5
+    s.stars[0] = Star { on: true, owner: 2, x: 200 * UNIT, y: 305 * UNIT, vx: -speed(tune.WAVE_SPEED) }
+    s.robots[2].health = tune.SLASH_HURT
+    assert s.ruled() && s.shut()
+    assert count(play(mut s, first(ATTACK), 12), .Death) == 2 && s.living() == 1
+    assert !s.ruled() && !s.shut() && s.quest.more == [0; 4] && !s.stars[0].on
+}
+
 test "whoever crouches next to a fallen partner brings them back with one heart" {
     let s = alone(1, true)
     put(mut s, 0, 100, 312, 1)
@@ -1208,6 +1276,7 @@ fn comers(two: bool, down: bool) -> i32 {
 test "two players meet more foes, but not while one of them is down" {
     assert comers(false, false) == 1 && comers(true, false) == 2 && comers(true, true) == 1
     assert begin_quest(3, true, 5).foe_health(ONI) == tune.PAIR_ONI && begin_quest(3, false, 5).foe_health(ONI) == tune.FOE_HEALTH[5]
+    assert begin_quest(6, true, 5).foe_health(SHOGUN) == tune.PAIR_SHOGUN
 }
 
 test "foes share the players, and a heart is only for whoever takes it and needs it" {
@@ -1350,9 +1419,10 @@ test "skills help a little, and each level is harder than the one before" {
     let _ = play(mut best, first(ATTACK), 1)
     assert plain.robots[0].slash_wait - best.robots[0].slash_wait == 6
     let old = alone(1, false)
-    for level in 2..5u8 {
+    for level in 2..LEVELS + 1 {
         let s = alone(level, false)
-        assert s.sign(RONIN) < old.sign(RONIN) && s.pause(100) < old.pause(100) && s.sign(RONIN) >= 16
+        // Nobody can answer a sign that is shorter than 16 ticks.
+        assert s.sign(RONIN) <= old.sign(RONIN) && s.pause(100) < old.pause(100) && s.sign(RONIN) >= 16
         old = s
     }
     let bytes: Vec<u8> = best.to_bytes()
