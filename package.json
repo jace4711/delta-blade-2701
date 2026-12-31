@@ -9,14 +9,12 @@
   },
   "scripts": {
     "build": "node tools/build.mjs",
-    "internet": "node tools/internet.mjs",
     "start": "node tools/serve.mjs",
     "test": "node --test tools/lan.test.mjs && node tools/test.mjs",
     "test:browser": "node tools/browser-test.mjs",
     "matches": "node tools/matches.mjs"
   },
   "dependencies": {
-    "cloudflared": "0.9.0",
     "peerjs": "1.5.5",
     "ws": "8.23.4"
   }

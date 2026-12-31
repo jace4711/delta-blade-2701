@@ -3,35 +3,12 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import { acceptInput, lineup, lobbyPick, match, run, seats } from "../web/match.js";
-import { quickTunnel } from "./cloudflare.mjs";
 import { serve } from "./serve.mjs";
 
 export async function room(host, guest, invites, address, port) {
   const folder = fileURLToPath(new URL("../build/web/", import.meta.url));
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
-  const server = await serve(folder, port, address, hostLink);
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  const privateLink = `${origin}/#host=${host}`;
-  let tunnel;
-  async function hostLink() {
-    let link = invites.find(url => url.startsWith("https://"));
-    if (!link) {
-      tunnel ??= quickTunnel(server, origin, () => {
-        tunnel = undefined;
-        if (invites[0]?.startsWith("https://")) invites.shift();
-      }).then(url => {
-        const invite = `${url}/#guest=${guest}`;
-        invites.unshift(invite);
-        return invite;
-      }).catch(error => {
-        tunnel = undefined;
-        throw error;
-      });
-      link = await tunnel;
-    }
-    return { host: privateLink, guest: link };
-  }
-  server.hostLink = hostLink;
+  const server = await serve(folder, port, address);
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
   const peers = new Map();
@@ -42,7 +19,7 @@ export async function room(host, guest, invites, address, port) {
     const id = seats.find(i => !peers.has(i));
     const local = req.socket.remoteAddress === "127.0.0.1" && req.headers["cf-connecting-ip"] === undefined &&
       req.headers.host === "127.0.0.1:" + req.socket.localPort;
-    const origin = (req.headers["cf-connecting-ip"] ? "https://" : "http://") + req.headers.host;
+    const origin = "http://" + req.headers.host;
     if (!role || (role === "host" && (!local || peers.values().some(peer => peer.privateLink))) || (req.headers.origin && req.headers.origin !== origin)) {
       socket.destroy();
       return;

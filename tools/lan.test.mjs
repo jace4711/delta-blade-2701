@@ -7,7 +7,7 @@ import { room } from "./lan.mjs";
 import { match } from "../web/match.js";
 
 async function pair(t, first = "blue") {
-  const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
+  const server = await room("blue", "orange", ["http://game.test/#guest=orange"], "127.0.0.1", 0);
   const url = `ws://127.0.0.1:${server.address().port}/match/`;
   const clients = [];
   t.after(() => {
@@ -28,7 +28,7 @@ async function pair(t, first = "blue") {
     return ws;
   }
   const blue = connect(first);
-  assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
+  assert.deepEqual(await blue.read(), { invites: ["http://game.test/#guest=orange"] });
   assert.deepEqual(await blue.read(), { id: 0, players: [0], picks: [0] });
   const orange = connect("orange");
   assert.deepEqual(await blue.read(), { id: 0, players: [0, 1], picks: [0, 1] });
@@ -117,7 +117,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
   assert.equal((await third.read()).id, 2);
   await orange.read();
   blue.close();
-  assert.deepEqual((await orange.read()).invites, ["https://game.test/#guest=orange"]);
+  assert.deepEqual((await orange.read()).invites, ["http://game.test/#guest=orange"]);
   assert.deepEqual(await orange.read(), { id: 0, players: [0, 2], picks: [1, 2] });
   await third.read();
   const local = connect("blue");
@@ -125,7 +125,7 @@ test("the first invite hosts and the oldest remaining player inherits start cont
   assert.equal((await local.read()).id, 1);
   await third.read();
   orange.close();
-  assert.deepEqual((await third.read()).invites, ["https://game.test/#guest=orange"]);
+  assert.deepEqual((await third.read()).invites, ["http://game.test/#guest=orange"]);
   assert.deepEqual(await third.read(), { id: 0, players: [0, 1], picks: [2, 1] });
   await local.read();
   third.send("start");
@@ -233,21 +233,13 @@ test("the server shows the last kill again, and two of three players can skip it
   assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
 });
 
-test("Cloudflare invites stay local and reuse the configured guest URL", async t => {
-  const invite = "https://game.example.org/#guest=orange";
-  const server = await room("blue", "orange", [invite], "127.0.0.1", 0);
+test("LAN rejects forwarded hosts and exposes no tunnel endpoint", async t => {
+  const server = await room("blue", "orange", [], "127.0.0.1", 0);
   t.after(() => server.close());
   const origin = "http://127.0.0.1:" + server.address().port;
   const forwarded = new WebSocket(origin + "/match/blue", { headers: { "cf-connecting-ip": "" } });
   t.after(() => forwarded.terminate());
   await assert.rejects(once(forwarded, "open"), { code: "ECONNRESET" });
   assert.equal((await fetch(origin + "/host", { method: "POST", headers: { origin } })).status, 404);
-  const request = headers => fetch(origin + "/cloudflare", { method: "POST", headers });
-  assert.equal((await request({ origin: "https://game.example.org" })).status, 403);
-  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
-  for (let i = 0; i < 2; i++) {
-    const response = await request({ origin });
-    assert.equal(response.headers.get("cache-control"), "no-store");
-    assert.deepEqual(await response.json(), { host: origin + "/#host=blue", guest: invite });
-  }
+  assert.equal((await fetch(origin + "/cloudflare", { method: "POST", headers: { origin } })).status, 404);
 });

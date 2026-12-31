@@ -24,7 +24,6 @@
   input { flex: 1; min-width: 0; background: #090e20; font-size: .9em; }
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
-  #multiplayer .row:has(#cloudflare) { flex-wrap: wrap; }
   #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
   #direct .row { flex-wrap: wrap; }
   #direct input { flex: 0 1 9em; min-width: 8em; text-align: center; }
@@ -45,26 +44,11 @@
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">
   <div class="row">
-    <button data-direct="host">Host game</button>
+    <button class="primary" data-direct="host">Host game</button>
     <button data-direct="join">Join with code</button>
   </div>
-  <form>
-    <label for="link">Enter a multiplayer link</label>
-    <div class="row">
-      <input id="link" type="url" placeholder="Paste a guest or host link" required autofocus autocomplete="off" spellcheck="false">
-      <button class="primary">Join lobby</button>
-    </div>
-    <div class="row" id="share" hidden>
-      <input readonly aria-label="Cloudflare guest link">
-      <button type="button">Copy link</button>
-      <button type="button" class="primary" id="open-lobby">Open lobby</button>
-    </div>
-    <div class="row">
-      <button type="button" class="back">Back</button>
-      <button type="button" id="cloudflare" hidden>Create Cloudflare link</button>
-    </div>
-    <p class="hint" role="status">The first player to join hosts. If they leave the lobby, the next player takes over.</p>
-  </form>
+  <p class="hint">Share one six-digit code with up to seven friends. The host approves each guest.</p>
+  <button type="button" class="back">Back</button>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>

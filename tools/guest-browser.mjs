@@ -61,13 +61,9 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
   await friend.run("new Promise(resolve => requestAnimationFrame(() => resolve(true)))");
   await tap("Enter");
   await waitFor(friend, menu, true);
-  await friend.send("Input.insertText", { text: "https://example.org/" });
-  const join = 'document.querySelector("#multiplayer .primary").click()';
-  await friend.run(join);
-  assert.equal(await friend.run('document.querySelector("#link").validity.customError'), true);
-  await friend.run('document.querySelector("#link").select()');
-  await friend.send("Input.insertText", { text: await player.run(field) });
-  await friend.run(join);
+  assert.deepEqual(await friend.run('Array.from(document.querySelectorAll("#multiplayer button"), b => b.textContent)'), ["Host game", "Join with code", "Back"]);
+  await friend.shot("build/multiplayer.png");
+  await friend.run(`location.assign(${JSON.stringify(await player.run(field))})`);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected (Host)")', true);
   await waitFor(friend, 'document.querySelector("#players").textContent.includes("P8 Violet: You")', true);
   await waitFor(player, 'document.querySelector("#proceed").disabled', false);
