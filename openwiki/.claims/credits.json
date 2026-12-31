@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7358a7f23857b88bd96ae592d0bb29ab4c8accf5f52a5cd306c79eed645a227f",
+  "pageVersion": "sha256:36a6bc508baa755bbf36b239e48bbb2e3f4fba60f47736bfc4bc7c3da2fed1e3",
   "claims": [
     {
       "id": "claim_6e553b72345d4eb89aa20f2f0b73278d",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:c791d3b31e2d38ae9ce27bbe10fdb8e0a600dc96d4a5313fc407ab13ae9a2b68"
+          "version": "repo-file-v1:sha256:19d8ecc24a2605ac862194cec13bc6c3c1af189a5f268ad089bff99a81cd79ef"
         }
       ]
     },
@@ -21,7 +21,7 @@
       "statement": "The simulation uses PCG32 for random numbers.",
       "evidence": [
         {
-          "resource": "repo://sim/state.blood#L253-L260",
+          "resource": "repo://sim/state.blood#L262-L269",
           "version": "repo-lines-v1:sha256:fd7c1bb8270991d8607c547966fbea304181e68b53b95b5b4857ed7c00e872fe:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5N2JiNWRmMTliNWNhMDRlNGJkMTBmNmY5M2ZhZTc4MGVjMzY1NTkxNTRkZWFhMDliMmViYmQzZGIxZTAxZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZWNiZmQ2YjkxYWQ4NWZlYmI1NWRmNjFhOGFlYzgxNjE5OWM4MGZkYWE0MmIzMjFmMDgyOGRkNzM4MzExNTA5OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiODcyZDVkZTdkZWRjM2I5YmFiMzEwNTQwY2I5ZWNlOTIwZjlkYTZlMzYwODIwNGU4ZDQyNTg2MGI3M2Q0MDUzZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTg1NzQ3M2UyNWViNDkyMzIwOWYwNzc3MTk0MWFhNWYxODU2OWIwNmM5Y2I4NTJmNGMxMWI0NjAzODkxM2I1MiJ9"
         }
       ]
@@ -45,7 +45,7 @@
           "version": "repo-lines-v1:sha256:632487e3b161a09fe6373c8e2ccb1249c94851b7f1cfe6d6a914a9a540e943c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFkNDEyYWYyZTBmYzI1NzMxY2RiMzEwNmE5MzcyNGU2M2FiOWI1ODgxNTg5MTZjZjMxMzM2NzY3YjQyMTU3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY4MWI5MThkODI2YTEwNGRkYmI4Y2JkZWQ2Y2I1ZDdlYjQwMzBiYjQ4NDczMTcwYTM3NTQ2YzRiODUwNjViNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJhYWVmMDkyNjU2ZTMzZDg5MWY4YTcwNTRkZWU0MmQ2YjdlMGVlNTBkYmI5ZWVkZTIyNzZkMDhiZWI5NjVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAyZTkxZTdjM2RkZGJkOWViZmQzOWIyYzY5YjhkZmYwYTk3NjUyNDAzNDdkZjEyYjdlN2VjODljMjI1Yjg4NyJ9"
         },
         {
-          "resource": "repo://tools/build.mjs#L51-L53",
+          "resource": "repo://tools/build.mjs#L58-L60",
           "version": "repo-lines-v1:sha256:b04f4fd518cbecbb7023429e674614d3aa63bbca693110c6e41998aee6fd251f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1Y2EzYmQyODdiNDNlMDhmY2NkZTk5NzZlZmM1NjFlNzUyZjZkMGI3MDFlNGRhOGVlM2IzNjZmZDljZmNjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRmMzhhMWJiZTNkYzdkMzhiZmY0NWVkNzBiMzI2MDI3Zjk5MDg1YTA5MTVmZjE1Mjg3ZDA4Y2RmYTBmOGQ5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliZTIzMzcwNDA2N2M2MDQ1ZDljZWUwMTAzNGE1ZDI5MzA1YjNmYWU4Njk1MTQxNzYxODQ1Yjg2YWY1YWE2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA3ZGY0ZDlmODdhZjY5ZDRkZjM5M2NmNzcwYTFjZWMzZWQyNTM3ZTM0YzkwYWY1MDlkODMzMDZkMTU4NTA4MyJ9"
         }
       ]
@@ -53,6 +53,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T08:06:18.174Z"
+    "at": "2026-12-31T09:17:06.914Z"
   }
 }

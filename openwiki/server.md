@@ -27,6 +27,10 @@ sources:
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
+  - id: openwiki-source-f1c853b330f063016b5e5eb7
+    resource: repo://web/campaign.js
+  - id: openwiki-source-384f7098386e8af05f3511c8
+    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -37,15 +41,14 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:55:08.666Z" }
+generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:55:08.666Z
+    at: 2026-12-31T09:17:06.914Z
 ---
-The host chooses one CPU level for the room. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–5, with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
-
-
 # The rules on a server, or on every player's computer
+
+Private and LAN hosts choose one CPU level. Quick Play hosts can set each bot separately. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–5, with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
 
 The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
 It runs [the game](../web/match.js) at 60 ticks per second and sends eight input slots
@@ -54,13 +57,11 @@ and replay confirmed inputs. The designs below discuss other ways to synchronize
 
 In Quick Play, the host sends neutral input (`0`) from the first confirmed tick after a guest leaves. The fighter stays idle until the match ends. The seat is empty at the next start. In private and LAN matches, a missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
 
-**Quick Play** tries up to eight public PeerJS IDs per build. The first browser to claim an ID hosts. If the ID is taken, the browser connects as a guest and moves to the next ID if joining fails. Public rooms hide private invite controls.
-
 In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
 **Quick Play** probes eight public PeerJS IDs for the same build in parallel without reserving seats. It times one ping per open WebRTC channel. At 500, 1,000 and 1,500 ms it accepts the fastest reply below 50, 100 and 150 ms respectively. At 2,000 ms it accepts any reply. It tries responding hosts in order of increasing round-trip time. If none work, it tries each ID in order, hosting an available ID or joining its owner. Public rooms hide private invite controls.
-Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Each waiting connection reserves one CPU seat without receiving frames or controlling a fighter. When the match ends or the host backs out of arena selection, the lobby reopens with those guests seated. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. The new host restores capacity and players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
+Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Waiting guests receive no match frames. When bots are playing, waiting humans replace them after the round. In a human-only match they wait for the next match. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. Players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
 
-During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. A CPU fills the vacancy at the next start if nobody joins. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
+During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
 
 [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests send each input sample on that same channel. The host checks the sequence number and button mask. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 
@@ -71,6 +72,12 @@ The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies
 read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
 in Node.js without a browser; [tools/matches.mjs](../tools/matches.mjs) shows how.
 
+## Campaign rooms
+
+[The Bell Thief](guide.md#campaign--the-bell-thief) uses separate six-digit rooms for one host and one guest.
+The host simulates both ninjas. The guest sends a six-bit input mask when keys change and receives
+snapshots with nearby enemies at most 20 times per second. Leaving ends the room.
+
 ## The step function
 
 ```
@@ -78,7 +85,7 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6), `rotate` (0, or 1 to 3 for a new small, big or any arena every round), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6), `rotate` (0, or 1 to 3 for a new small, big or any arena every round), `here` (which of the eight slots have a player), `goal` (rounds to win) `second` (team membership mask), `respawn` (deathmatch) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.

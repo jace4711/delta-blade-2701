@@ -33,6 +33,10 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
+  - id: openwiki-source-0b00bd0f6a888ec2a3ba3e05
+    resource: repo://sim/campaign.js
+  - id: openwiki-source-853ed4910ad010b7466656fc
+    resource: repo://sim/missions.js
   - id: openwiki-source-13987881d311d7955917c862
     resource: repo://sim/rules_tests.blood
   - id: openwiki-source-850538979786c24090fa7bbc
@@ -55,6 +59,12 @@ sources:
     resource: repo://tools/matches.mjs
   - id: openwiki-source-feee9bf33b125a7ac86ddb0c
     resource: repo://tools/train.mjs
+  - id: openwiki-source-88eb32f040b416fde9ed4d78
+    resource: repo://web/campaign.html
+  - id: openwiki-source-f1c853b330f063016b5e5eb7
+    resource: repo://web/campaign.js
+  - id: openwiki-source-384f7098386e8af05f3511c8
+    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
@@ -67,15 +77,17 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T09:00:51.606Z" }
+generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T09:00:51.606Z
+    at: 2026-12-31T09:17:06.914Z
 ---
 
 # Delta Blade 2701
 
-A sword fight for two to eight robots. Two slashes or six shuriken destroy a robot, the last one standing wins
+Choose **Campaign** at the lower left for The Bell Thief, or **Play** for arena combat.
+The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
+two slashes or six shuriken destroy a robot. The last survivor wins the round and five rounds win the match.
 
 Above the arenas you choose how to play. Click the button, or press T or the left shoulder button of a gamepad:
 
@@ -85,8 +97,6 @@ Above the arenas you choose how to play. Click the button, or press T or the lef
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
 Online the host chooses, and everyone sees it.
-the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
-[Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 
 ## Install, build and start
 
@@ -117,6 +127,23 @@ On a Mac with Apple Silicon, run `nix develop` first, which brings the tools (se
 The finished game is the folder `build/web`. It is only files, so any web host can show it. Opening
 `index.html` with a double click does not work, because browsers want a web server for this.
 
+## Campaign · The Bell Thief
+
+Start with **Needle Pass** to play all four missions in order. You can also choose any mission directly.
+Choose **Play solo** for Ren or **Host co-op** to invite a friend. Share the six digits privately.
+On the same build, your friend opens **Campaign**, enters the code and selects **Join as Aya**.
+Keep both tabs visible. The host runs the game. PeerJS Cloud and Cloudflare STUN help connect
+the browsers directly, so players can see one another’s IP addresses. If disconnected, open a new room.
+
+Move east with **D**, back up with **A**, and hold **S** in the reeds to hide.
+Approach a sentry from behind and press **J** for a silent strike. At a chasm,
+jump with **W**, press **W** again near the top, then dash with **K** toward the far bank.
+The yellow bar under your health shows when the next dash is ready.
+
+Gather at each mirror to restore health and set a checkpoint for both players.
+Defeat returns the team there. The host can tap **J** to skip a cutscene.
+**Escape** pauses solo play. **Leave** returns to the campaign menu.
+
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
@@ -130,7 +157,7 @@ During a match, each CPU learns how far away you swing, how often you use ranged
 
 The CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
-In Quick Play, private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
+In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
 Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
