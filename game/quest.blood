@@ -66,7 +66,7 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
     if n.back || (g.line == 4 && n.ok) {
         g.say(NO_SOUND)
         g.go(.Title)
-        g.line = 4
+        g.line = 1
     } else if n.ok || n.start {
         if g.line >= g.deeds.open && !g.settings.dev {
             g.say(NO_SOUND)
@@ -161,7 +161,7 @@ fn Game.draw_levels(mut g: Game) {
         }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
-    g.foot("UP / DOWN: CHOOSE     ENTER / A / CLICK: PLAY     ESC / B: BACK")
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: PLAY     ${g.settings.pad(1)}: BACK"))
 }
 
 /// What a scroll says when somebody finds it.
@@ -170,7 +170,7 @@ fn scroll_words(tools: i32, s: Settings) -> (str, str) {
         1 => ("NEW: DIVE", "HOLD DOWN AND ATTACK IN THE AIR: ${s.keys(3)}"),
         2 => ("NEW: THROW YOUR SWORD", "THROW: ${s.keys(SLOT_THROW)}.  WALK OVER IT TO TAKE IT BACK"),
         16 => ("NEW: JETPACK", "HOLD JUMP IN THE AIR: ${s.keys(SLOT_JUMP)}.  LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
-        _ => ("NEW: SHURIKEN, AND PUT THE SWORD DOWN", "H / ; / PAD Y: PUT IT DOWN OR TAKE IT.  WITHOUT IT, ATTACK THROWS SHURIKEN"),
+        _ => ("NEW: SHURIKEN, AND PUT THE SWORD DOWN", "H / ; / ${s.pad(3)}: PUT IT DOWN OR TAKE IT.  WITHOUT IT, ATTACK THROWS SHURIKEN"),
     }
 }
 

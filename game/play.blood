@@ -48,6 +48,8 @@ pub struct Play {
     said_color: u32 = 0
     said_age: f32 = 999.0
     met: u32 = 0
+    /// With which button everyone here takes back a sword that they put down, see [[Game.drop_keys]].
+    drops: [u8; 8] = [9; 8]
     /// The controls, for what the words say.
     keys: Settings
 }
@@ -300,7 +302,18 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         }
         // As large as in the hand.
         p.sprite(p.art.sword, x, y, LARGE * SWORD_LARGE, turn, false, 0.0, 1.0, 1.0)
-        if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
+        if w.wait < 0 && w.owner >= 0 && m.drops[w.owner.to_u64()] < 9 {
+            let color = look_color(m.looks[w.owner.to_u64()])
+            let key = m.drops[w.owner.to_u64()]
+            let top = y - 82.0 - sin(m.time * 4.0) * 3.0
+            p.rect(x - 19.0, top - 2.0, 38.0, 38.0, 0x05060c, 0.9)
+            p.rect(x - 17.0, top, 34.0, 34.0, color, 1.0)
+            p.rect(x - 14.0, top + 3.0, 28.0, 25.0, 0x10152a, 1.0)
+            if key == 3 {
+                p.spot(TRIANGLE, x, top + 15.0, 18.0, 0x7fe3c0, 1.0, 0.0, 0.0)
+                p.spot(TRIANGLE, x, top + 16.0, 9.0, 0x10152a, 1.0, 0.0, 0.0)
+            } else { p.mid(match key { 0 => "H", 1 => ";", _ => "Y" }, x, top + 3.0, 1.5, 0xffffff, 1.0) }
+        } else if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
     }
 
     for i in 0..delta_blade_2701.sim.PLAYERS {

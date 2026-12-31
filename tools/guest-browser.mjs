@@ -52,7 +52,7 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     await friend.key(code, false);
     await friend.run("game.frame(1 / 60)");
   }
-  await tap("ArrowDown");
+  await tap("ArrowDown"); await tap("ArrowDown");
   await tap("Enter");
   const menu = 'document.querySelector("#multiplayer").open';
   await waitFor(friend, menu, true);
