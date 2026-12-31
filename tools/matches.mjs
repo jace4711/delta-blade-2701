@@ -18,24 +18,24 @@ function call(op, seed, bytes) {
 }
 
 const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor", "Depot", "Skyline", "Core"];
-const LEVELS = ["easy", "medium", "hard"];
+const LEVELS = ["easy", "medium", "hard", "expert", "impossible"];
 const WRONG = { 1: "never ended", 2: "a robot was in a wall", 3: "a robot was outside", 4: "a sword went missing", 5: "nothing happened for five minutes", 6: "a robot was stuck for half a minute" };
 let bad = 0;
 
 let replays = 0;
 for (let seed = 1; seed <= 24; seed++) {
-  const result = call(2, seed, [seed % 7, seed % 7 < 4 ? 2 + seed % 3 : 2 + seed % 7, 0, 1, 2, seed % 3, 1, 2, 0, 1, 3]);
+  const result = call(2, seed, [seed % 7, seed % 7 < 4 ? 2 + seed % 3 : 2 + seed % 7, 0, 1, 2, seed % LEVELS.length, 3, 4, 0, 1, 3]);
   if (result) { bad++; console.error(`Replay ${seed}: ${{ 1: "a replay went another way", 2: "a restored match went another way", 3: "the saved bytes were refused" }[result] ?? result}`); } else replays++;
 }
 console.log(`${replays} whole matches replayed twice and restored from bytes in the middle: the same at every tick.`);
 
 const names = ["Jump", "Land", "JetOn", "JetEmpty", "Slash", "Throw", "Star", "Plunge", "PlungeMiss", "Deflect", "StarBroken", "Clash", "SwordStuck", "StarGone", "Pickup", "SwordLost", "SwordBack", "Death", "Count", "RoundOver", "ByArena"];
 const sum = ARENAS.map(() => ({ matches: 0, ticks: 0, rounds: 0, draws: 0, longest: 0, ...Object.fromEntries(names.map((n) => [n, 0])) }));
-const wins = [0, 0, 0], played = [0, 0, 0], slots = new Array(8).fill(0);
+const wins = Array(LEVELS.length).fill(0), played = Array(LEVELS.length).fill(0), slots = new Array(8).fill(0);
 const began = performance.now();
 for (let i = 0; i < many; i++) {
-  const arena = i % 7, turn = Math.floor(i / 7), robots = arena < 4 ? 2 + turn % 3 : 2 + turn % 7, seed = 1000 + i;
-  const levels = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (i * 5 + k + (i >> 4)) % 3);
+  const arena = i % 7, turn = Math.floor(i / 7), robots = 2 + turn % 7, seed = 1000 + i;
+  const levels = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (i + k + (i >> 4)) % LEVELS.length);
   const result = call(1, seed, [arena, robots, ...levels, 5]);
   if (result) { bad++; console.error(`Match with seed ${seed} in ${ARENAS[arena]} with ${robots} robots: ${WRONG[result] ?? result}`); continue; }
   const r = new Uint32Array(w.memory.buffer, out, 29), s = sum[arena];
@@ -51,5 +51,5 @@ console.table(Object.fromEntries(sum.map((s, i) => [ARENAS[i], {
   matches: s.matches, "s per round": +(s.ticks / 60 / (s.rounds + s.draws)).toFixed(1), "draws %": +(s.draws / (s.rounds + s.draws) * 100).toFixed(1), "longest calm (s)": +(s.longest / 60).toFixed(0),
 }])));
 console.table(Object.fromEntries(sum.map((s, i) => [ARENAS[i], Object.fromEntries(["Slash", "Throw", "Star", "Plunge", "Deflect", "StarBroken", "Clash", "SwordLost", "Death", "ByArena"].map((n) => [n, +(s[n] / (s.rounds + s.draws)).toFixed(2)]))])));
-console.log(`Wins for each robot that played: ${LEVELS.map((l, i) => `${l} ${(wins[i] / played[i] * 100).toFixed(0)}%`).join(", ")}. By slot: ${slots.join(", ")}.`);
+console.log(`Wins for each robot that played: ${LEVELS.map((l, i) => `${l} ${played[i] ? (wins[i] / played[i] * 100).toFixed(0) + "%" : "unplayed"}`).join(", ")}. By slot: ${slots.join(", ")}.`);
 process.exit(bad ? 1 : 0);

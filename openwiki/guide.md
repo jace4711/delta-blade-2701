@@ -4,58 +4,103 @@ title: "Delta Blade 2701"
 description: "Install, play, host and test the game."
 tags: [game, guide]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-9f25b4f413c17f24b66e2a24
+    resource: repo://bots/adaptation.blood
+  - id: openwiki-source-9594c7c34ccbf1b197f2711d
+    resource: repo://bots/bots.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-0025c26293a652a03c445a94
+    resource: repo://game/pen.blood
+  - id: openwiki-source-920c0a7b9e5d47dbed9cb170
+    resource: repo://game/play.blood
+  - id: openwiki-source-7ac14828c6a22600323dc232
+    resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
     resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
+  - id: openwiki-source-41de62fb6b1b80dfbb4aae62
+    resource: repo://game/settings.blood
+  - id: openwiki-source-ac47629f1087a6d02f6576be
+    resource: repo://headless/headless.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
+  - id: openwiki-source-0b00bd0f6a888ec2a3ba3e05
+    resource: repo://sim/campaign.js
+  - id: openwiki-source-853ed4910ad010b7466656fc
+    resource: repo://sim/missions.js
+  - id: openwiki-source-13987881d311d7955917c862
+    resource: repo://sim/rules_tests.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-cdb4ad49dad95967ca27867e
+    resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
   - id: openwiki-source-dbf1ad606a31ec06b3648a11
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
-    resource: repo://tools/guest-browser.mjs
-  - id: openwiki-source-198a88bcbc5d43fd515f233c
-    resource: repo://tools/internet.mjs
+  - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
+    resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-4823faee21a18ff599098408
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
-  - id: openwiki-source-2b309722e5cb41143b6017f2
-    resource: repo://tools/serve.mjs
+  - id: openwiki-source-feee9bf33b125a7ac86ddb0c
+    resource: repo://tools/train.mjs
+  - id: openwiki-source-88eb32f040b416fde9ed4d78
+    resource: repo://web/campaign.html
+  - id: openwiki-source-f1c853b330f063016b5e5eb7
+    resource: repo://web/campaign.js
+  - id: openwiki-source-384f7098386e8af05f3511c8
+    resource: repo://web/coop.js
   - id: openwiki-source-0e9061c0550ceeed2cb5e23b
     resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
+  - id: openwiki-source-dc4c807ba047d15bd25d3b0a
+    resource: repo://web/match.js
+  - id: openwiki-source-21f38f2a50210722e59074f7
+    resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T09:17:06.914Z
 ---
 
 # Delta Blade 2701
 
-A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. Two slashes or six shuriken destroy a robot, the last one standing wins
-the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
-[Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
+Choose **Campaign** at the lower left for The Bell Thief, or **Play** for arena combat.
+The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
+two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round.
+To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
+The settings change the five to anything from 1 to 10.
+
+Above the arenas you choose how to play. Click the button, or press T or the left shoulder button of a gamepad:
+
+- **Last one standing:** everyone alone.
+- **Teams:** the last team wins the round, and the points of a team count together. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
+- **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
+- **Team deathmatch:** the same in teams, and the kills of a team count together.
+
+Below the arenas you can choose a new one for every round. **Generated maps** puts together small arenas from parts: four floors, four low levels, three middle levels and five features make 239 of them. They are best for two to four.
+
+Online the host chooses, and everyone sees it.
 
 ## Install, build and start
 
@@ -86,84 +131,133 @@ On a Mac with Apple Silicon, run `nix develop` first, which brings the tools (se
 The finished game is the folder `build/web`. It is only files, so any web host can show it. Opening
 `index.html` with a double click does not work, because browsers want a web server for this.
 
+## Campaign · The Bell Thief
+
+Start with **Needle Pass** to play all four missions in order. You can also choose any mission directly.
+Choose **Play solo** for Ren or **Host co-op** to invite a friend. Share the six digits privately.
+On the same build, your friend opens **Campaign**, enters the code and selects **Join as Aya**.
+Keep both tabs visible. The host runs the game. PeerJS Cloud and Cloudflare STUN help connect
+the browsers directly, so players can see one another’s IP addresses. If disconnected, open a new room.
+
+Move east with **D**, back up with **A**, and hold **S** in the reeds to hide.
+Approach a sentry from behind and press **J** for a silent strike. At a chasm,
+jump with **W**, press **W** again near the top, then dash with **K** toward the far bank.
+The yellow bar under your health shows when the next dash is ready.
+
+Gather at each mirror to restore health and set a checkpoint for both players.
+Defeat returns the team there. The host can tap **J** to skip a cutscene.
+**Escape** pauses solo play. **Leave** returns to the campaign menu.
+
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
+Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
+Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Impossible or twice for Expert. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
+
+During a match, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. CPU-only fights keep their trained behavior.
+
+The CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90% and Impossible 100%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
+
+In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
+
+Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
+
+Refresh the same tab to return to the current screen with your selection intact.
+Local fights resume with the same positions and score. During a replay, refresh skips
+to the live match. Opening the game in a new tab starts at the title screen.
+Online rooms use their own reconnection flow.
+
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
-Chrome and Edge allow. The other places are for bots. The small arenas are for up to four robots. With five or more,
-only the three big ones can be chosen, and the camera follows the fight.
+Chrome and Edge allow. The other places are for bots. The small arenas are best for two to four robots
+and the big ones for five to eight, but any arena can be chosen. For a new random arena
+every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The camera follows the fight.
 
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
-| Move and aim    | W A S D       | Arrow keys     | Left stick or D-pad |
+| Move            | W A S D       | Arrow keys     | Left stick or D-pad |
 | Jump, jetpack   | W or Space    | Up             | A                  |
 | Attack          | F             | K              | X                  |
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
+A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. In the campaign, A jumps, X strikes, B dashes, and Start pauses solo play or, held, leaves.
+
+On a phone or tablet, tap the menus. In a fight, buttons appear on the screen: a stick to move and crouch, and JUMP (hold for the jetpack), ATTACK and THROW. ☰ pauses or goes back. The buttons fade after 10 seconds without a touch, or after 1 second once somebody plays with a gamepad. The next touch brings them back. Turn the phone sideways for a larger picture.
+
+Click **⛶ Fullscreen** in the top right corner to fill the screen, where the browser allows it. In a fight and on phones it is only the sign ⛶. In Chrome and Edge, hold Escape to leave. **F11** works too.
+
+Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies (hidden while crouching), cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
+
+Press **F3** during a local match to make all bots stand still. They then follow the right-hand keyboard controls together: arrow keys to move and jump, K to attack and L to throw. Press F3 again to let them fight. It does nothing online.
+
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
-- **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
+- **Attack** slashes, up to about twice a second. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
-- **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
+- **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
+- **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
+- **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds. Each leaves from where you are at that moment, so they are staggered while you fall or jump.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
-- **The last kill** of each round is shown again at 80 % speed. Hold attack to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
+- **F4** records your matches, also online, so that bots can learn from them. It is not a video: it keeps the state and all presses, which play the same match again. Nothing leaves the browser until you choose **Save file** in a menu. `node tools/recordings.mjs file.gz` checks a file.
+- **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
-## Two to eight players on a trusted LAN
+Turn on **Settings → Performance HUD** to see frames per second below the score during fights.
+The game remembers your choice and starts with the HUD off. Local play shows Local.
+In an online match, PING measures how long it takes the server to acknowledge an
+input, including the wait for its next tick. The arrows show incoming and outgoing
+match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 
-After building, run `npm start` and choose **Multiplayer → Create LAN link**.
-This starts one lobby on all network interfaces until you stop the server with Ctrl+C.
-Alternatively, run `npm run lan` and open the private host link.
-Share only the guest link for the network everyone shares. Keep all game tabs
-visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
+## Two to eight players online
 
-1. Click **Copy link** in the lobby. If several addresses
-   appear, select the network you share with your friend first.
-2. Send the same link to up to seven friends. Opening it joins them automatically.
-   The browser loads the game from the host. Guests need no repository access or installation.
-3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+You can pick a fighter as soon as you enter either lobby, even if you’re alone.
+Press W/S to switch between Ronin and Oni and A/D to change color, or use
+the buttons below the player cards. Friends can still join while you choose.
+With at least two players, the lobby closes automatically when everyone locks in.
+
+### Direct play with WebRTC
+
+Use the same game version and keep the game tabs visible. A static copy works.
+
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Quick Play checks public hosts for up to two seconds and tries the fastest reply first. Hosts you check may see your IP address even if you join another room. You start against one bot. The host can add and remove bots and click a bot to change how good it is. When someone joins during a match against bots, the screen says **Player joining next round**. After the round the bots leave, and a new match between the real players begins in the same arena. If only real players are in the match, newcomers wait for the next one. In the pause menu, the host can choose **Change the map**, or **Players and bots** to return to the lobby. Leaving releases your reservation. For a private match, follow these steps.
+
+1. Choose **Multiplayer → Host game**. Leave **Guest seats** on **Humans only** or select 1–7 seats. CPUs fill empty seats until friends join. To play solo against CPUs, lock in before anyone joins. To invite friends, click **Copy link** and share it privately. Make sure they can reach the game address in the link.
+2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
+3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either lobby, the host can highlight a guest’s card with the pointer or Tab and press **K**, or select the card and click **Kick**. Even ready guests can be removed until everyone locks in. Removed players can rejoin while the lobby is open.
+
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. If a private lobby host leaves, a remaining player takes over and gets a new invite code. Restrictive networks may prevent direct connections.
+
+The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
+
+### Choose fighters and play
+
+Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. Use W/S to change fighters and A/D to change colors, or use the lobby buttons.
+
+1. Click **Lock in** when ready or **Unlock** to change your pick.
    The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
-   Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
+   Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
+   On a controller, use the stick or D-pad and A or X to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
-4. When everyone is ready, the host chooses an arena and presses Enter to fight
-   or Escape to return to fighter selection.
+2. When everyone is ready, the host can hover over an arena to highlight it
+   for everyone and click to fight. Enter starts the highlighted arena.
+   Click **Go back** or press Escape to return to fighter selection.
+   Each player can also click their fighter name above the arenas to switch fighters.
 
-The host plays with WASD and F/G by default. Each guest uses the
-arrows and K/L on their own device. The lobby marks your seat with **You**.
-Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
+On **Choose Your Fighter**, click **← Back · Esc** or press **Escape** to leave multiplayer and return to the main menu. If a player leaves during a match, everyone else can keep playing. In Quick Play, their fighter stops receiving input. The seat is empty in the next match. In private and LAN matches, a CPU takes over immediately, keeping the fighter, color and score. If the host leaves, another player takes over hosting and keeps their own fighter. A message says that the host left and who hosts now. If the host pauses or does not answer, a message says so, and guests can press **Escape** to leave. The former host follows the same rule as any other departing player. Look for **HOST / YOU** on the fighter selection screen. Direct connections may pause briefly while players reconnect.
 
-The server runs the match at 60 ticks per second. Browsers render locally
-and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
-The host chooses the arena and controls menus. Switching tabs pauses play.
-Leaving the lobby frees your seat. Disconnecting during a match ends it for
-everyone. Click **Rejoin lobby** to start over.
+The host plays with WASD and F/G by default. Guests can use WASD with F/G
+or arrows with K/L to move, attack and throw. Both roles support controllers.
+By default, A jumps, X attacks and B throws. The host can pause with Start. The lobby marks your seat with **You**.
+Large arenas suit groups of five or more, but the host can choose any. Spawn positions can switch sides between rounds.
 
-The launcher serves the build on all IPv4 interfaces and exchanges connection
-details over HTTP. Keep it off public networks. Anyone with the guest URL can
-take a free guest seat. Stop with Ctrl+C. Restart to rotate both links.
-
-## Invite friends over the internet
-
-Build first. Use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
-with a DNS route to your hostname. Run on the computer with the tunnel credentials.
-
-    GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
-
-Open the private host link locally. Click **Copy link** in the lobby and send
-the copied HTTPS guest link to up to seven friends. Opening the link loads the game and joins
-the lobby automatically. Use the same controls as LAN play. Keep the server
-running and all game tabs visible. Ctrl+C stops hosting. Restarting generates new
-links. Anyone with the guest link can claim a free guest seat before the match starts.
-
-The tunnel carries the game page and each guest’s secure WebSocket connection.
-All players send controls to the server. No TURN credentials are needed.
+The host browser runs the match at 60 ticks per second. Browsers render locally
+and predict up to 12 pending inputs (200 ms at 60 Hz) plus the current input.
+The host controls the shared menus with the mouse, keyboard or gamepad. Switching tabs pauses play.
+Leaving the lobby frees your seat. If you lose the connection, click **Rejoin lobby** to start over.
 
 ## Change how it feels
 

@@ -10,7 +10,7 @@ const SLOT_JUMP: u64 = 4
 const SLOT_JUMP_TOO: u64 = 5
 const SLOT_ATTACK: u64 = 6
 const SLOT_THROW: u64 = 7
-fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", _ => "THROW SWORD" } }
+fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP", 3 => "DOWN", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", _ => "THROW SWORD" } }
 /// No key at all.
 const NOTHING: u16 = 999
 
@@ -23,12 +23,13 @@ const AWAY: u16 = 250
 
 @derive(Copy)
 pub struct Settings {
-    /// From 0 to 10.
-    pub music: i32 = 6
-    pub effects: i32 = 8
+    /// In percent.
+    pub music: i32 = 10
+    pub effects: i32 = 10
     pub shake: bool = true
     pub flash: bool = true
-    /// Rounds that win a match.
+    pub stats: bool = false
+    /// Points that a match needs, one for each kill.
     pub goal: i32 = 5
     /// For the left and the right half of the keyboard, and for all gamepads.
     pub binds: [[u16; 8]; 3]
@@ -44,8 +45,9 @@ pub fn Settings.new() -> Settings {
 
 /// Everything as numbers with commas between them.
 fn Settings.to_text(s: Settings) -> str {
-    let out: Vec<str> = ["1,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
+    let out: Vec<str> = ["3,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
     for set in s.binds { for k in set { out.push("$k") } }
+    out.push(if s.stats { "1" } else { "0" })
     std.text.join(out, ",")
 }
 
@@ -53,13 +55,21 @@ fn Settings.to_text(s: Settings) -> str {
 fn Settings.from_text(text: str) -> Settings {
     let n = text.split(",").map(number)
     let s = Settings.new()
-    if n.len() != 30 || n[0] != 1 { return s }
-    if n.any({ v => v < 0 || v > 999 }) { return s }
-    s.music = std.num.min(n[1], 10)
-    s.effects = std.num.min(n[2], 10)
+    if n.len() == 31 && (n[0] == 2 || n[0] == 3) && (n[30] == 0 || n[30] == 1) {
+        s.stats = n[30] == 1
+    } else if n.len() != 30 || n[0] != 1 { return s }
+    if n.any({ v => v < 0 || v > 999 }) { return Settings.new() }
+    // Until version 3 the volumes went from 0 to 10, and began at 6 and 8. Whoever never changed them gets the new ones.
+    if n[0] == 3 {
+        s.music = std.num.min(n[1], 100)
+        s.effects = std.num.min(n[2], 100)
+    } else {
+        if n[1] != 6 { s.music = std.num.min(n[1], 10) * 10 }
+        if n[2] != 8 { s.effects = std.num.min(n[2], 10) * 10 }
+    }
     s.shake = n[3] == 1
     s.flash = n[4] == 1
-    s.goal = std.num.clamp(n[5], 1, 9)
+    s.goal = std.num.clamp(n[5], 1, 10)
     for i in 0..3u64 { for k in 0..SLOTS { s.binds[i][k] = n[6 + i * SLOTS + k].to_u16() } }
     s
 }
@@ -141,17 +151,23 @@ fn key_name(set: u64, k: u16) -> str {
 
 test "settings come back as they were saved" {
     let s = Settings.new()
-    s.music = 3
+    s.stats = true
+    s.music = 37
     s.flash = false
     s.goal = 7
     s.binds[1][SLOT_ATTACK] = playlet.key.M
     let back = Settings.from_text(s.to_text())
-    assert back.music == 3 && !back.flash && back.shake && back.goal == 7
+    assert back.stats && back.music == 37 && !back.flash && back.shake && back.goal == 7
     assert back.binds[1][SLOT_ATTACK] == playlet.key.M && back.binds[1][SLOT_JUMP_TOO] == NOTHING && back.binds[2][SLOT_ATTACK] == 2
 }
 
+test "old settings retain controls with stats off" {
+    let s = Settings.from_text("1,3,8,1,1,5,1,2,3,4,5,6,7,8,1,2,3,4,5,6,7,8,1,2,3,4,5,6,7,8")
+    assert !s.stats && s.music == 30 && s.effects == 10 && s.binds[2][7] == 8
+}
+
 test "damaged settings are ignored" {
-    for text in ["", "1,2,3", "hello", "1,-5,8,1,1,5"] { assert Settings.from_text(text).goal == 5 && Settings.from_text(text).music == 6 }
+    for text in ["", "1,2,3", "hello", "1,-5,8,1,1,5"] { assert Settings.from_text(text).goal == 5 && Settings.from_text(text).music == 10 }
 }
 
 test "one key can't do two things" {

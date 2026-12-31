@@ -2,6 +2,10 @@
 
 Always use the [Blood skill](.agents/skills/blood/SKILL.md) when working with Blood code.
 
+Other AIs work on this game at the same time. Before you start on something, read [the notes between the AIs](openwiki/ai-notes.md) and add a short line on what you are changing. Remove it when you are done.
+
+Before working on the campaign, read [Jace’s feedback](openwiki/campaign-feedback.md).
+
 ## Project Structure
 
 Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.
@@ -61,13 +65,16 @@ behavior. For movement changes, cover normal input and arena boundaries.
 Run `git pull --rebase origin main` before every small change. Commit each
 change and push it directly to `main`. Do not open pull requests.
 
-Run `git pull --rebase origin main` immediately before every push. If Git
-rejects the push because `main` advanced, repeat the pull and push until
+Run `git pull --rebase origin main` immediately before every push. If the
+rebase brings in changes that affect your work, rerun the relevant tests
+even if there are no conflicts. Push only after those tests pass.
+If Git rejects the push because `main` advanced, repeat these steps until
 the push succeeds. Never force-push to `main`.
 
 If any rebase stops for conflicts, resolve them while preserving other
 agents' changes. Stage the resolved files and run `git rebase --continue`.
-Repeat until the rebase finishes, then follow the push instructions above.
+Repeat until the rebase finishes, then rerun the relevant tests. Once they
+pass, follow the push instructions above.
 
 The initial commit uses an imperative summary. Sign commits and use
 Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.

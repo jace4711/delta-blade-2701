@@ -7,6 +7,10 @@ const LARGE: f32 = 1.45
 const CLOSE: f32 = 1.2
 const ROOM_X: f32 = 400.0
 const ROOM_Y: f32 = 340.0
+/// How far a thrown sword turns in a tick: about four times around in a second.
+const WHIRL: f32 = 0.42
+/// How long a sword trembles in the wall that it hit, in ticks.
+const QUIVER: i32 = 24
 
 pub struct Play {
     pub now: delta_blade_2701.sim.State
@@ -19,11 +23,17 @@ pub struct Play {
     pub fx: Fx
     /// Whether the last kill of each round is shown again.
     pub replays: bool = false
+    /// For testing: the bots do not think, and take their buttons from `press` as people do.
+    steered: bool = false
     replay: Replay
+    log: Record = Record {}
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
     settle: [i32; 8] = [0; 8]
     turn: [i32; 8] = [0; 8]
+    /// For each sword: ticks in the air since it was thrown, and ticks that it still trembles.
+    flown: [i32; 8] = [0; 8]
+    quiver: [i32; 8] = [0; 8]
     rest: f64 = 0.0
     count: i32 = -1
     count_age: f32 = 99.0
@@ -85,10 +95,38 @@ fn Play.watch(mut m: Play, dt: f32) {
     m.eye_y = m.eye_y.clamp(half_h.min(h / 2.0), (h - half_h).max(h / 2.0))
 }
 
+fn Play.cpu_battle(m: Play) -> bool {
+    if m.now.phase != .Fight || m.now.respawn || m.steered || m.people() == 0 { return false }
+    let slots: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
+    !std.slice.any(slots, { i => m.now.robots[i].here && !m.bots[i] && m.now.robots[i].alive })
+}
+
+fn Play.skip_cpu(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
+    if !m.cpu_battle() || (m.replay.held < SKIP_SECONDS && !m.skipped(dt, press)) { return false }
+    // Bound work per frame even if the bots take a long time to finish.
+    for _ in 0..120 {
+        let buttons = m.crew.press(m.now, m.bots)
+        let before = m.now
+        m.now = delta_blade_2701.sim.step(m.now, buttons).state
+        m.record(before, buttons)
+        if m.now.phase != .Fight {
+            m.replay.moves.clear()
+            m.cut()
+            break
+        }
+    }
+    m.was = m.now
+    true
+}
+
 /// Goes on for `dt` seconds. `press` is what the players do now.
 fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
     if m.replay.on {
         m.rerun(dt, press)
+        return
+    }
+    if m.skip_cpu(dt, press) {
+        m.watch(dt.to_f32())
         return
     }
     for i in 0..delta_blade_2701.sim.PLAYERS { m.held[i] = m.held[i] | press[i] }
@@ -109,12 +147,19 @@ fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
 }
 
 fn Play.tick(mut m: Play, press: [u8; 8]) {
-    let bots = m.crew.press(m.now, m.bots)
     let all = press
-    for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
+    if !m.steered {
+        let bots = m.crew.press(m.now, m.bots)
+        for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
+    }
     if m.replays { m.replay.keep(m.now, all) }
+    let before = m.now
     m.advance(all, false)
-    if m.was.phase == .Fight && m.now.phase == .RoundOver { m.replay.kill = m.replay.moves.len() }
+    m.record(before, all)
+    if m.was.phase == .Fight && m.now.phase == .RoundOver {
+        m.reset_skip()
+        m.replay.kill = m.replay.moves.len()
+    }
 }
 
 /// One step of the rules, with its sounds and effects. `again` is for a replay.
@@ -122,6 +167,16 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     m.was = m.now
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
+    if m.now.arena != m.was.arena {
+        // The next round is somewhere else.
+        m.was = m.now
+        m.was.phase = .RoundOver
+        m.fx.wide = world(m.now.arena).0
+        m.fx.shake = 0.0
+        m.fx.flash = 0.0
+        m.fx.torn = 0.0
+        m.zoom = 0.0
+    }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, prev) = (m.now.robots[i], m.was.robots[i])
         if r.alive && prev.alive && m.now.phase == .Fight {
@@ -133,6 +188,11 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
             m.settle[i] = 0
             m.turn[i] = 0
         }
+    }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let (w, prev) = (m.now.swords[i], m.was.swords[i])
+        if w.mode == .Flying { if m.now.freeze == 0 { m.flown[i] += 1 } } else { m.flown[i] = 0 }
+        if w.mode == .Stuck && prev.mode == .Flying { m.quiver[i] = QUIVER } else if w.mode != .Stuck { m.quiver[i] = 0 } else if m.quiver[i] > 0 { m.quiver[i] -= 1 }
     }
     m.count_age += 1.0
     if m.now.phase == .Countdown && m.was.phase != .Countdown { m.fx.sweep() }
@@ -157,9 +217,20 @@ fn between(a: i32, b: i32, part: f32) -> f32 {
     (if far.abs() > 6400.0 { b.to_f32() } else { a.to_f32() + far * part }) / 128.0
 }
 
+fn Pen.hitbox(mut p: Pen, box: delta_blade_2701.sim.Rect, color: u32) {
+    let (x, y) = (box.x.to_f32() / 128.0, box.y.to_f32() / 128.0)
+    let (w, h) = (box.w.to_f32() / 128.0, box.h.to_f32() / 128.0)
+    p.rect(x, y, w, h, color, 0.2)
+    p.rect(x, y, w, 2.0, color, 1.0)
+    p.rect(x, y + h - 2.0, w, 2.0, color, 1.0)
+    p.rect(x, y, 2.0, h, color, 1.0)
+    p.rect(x + w - 2.0, y, 2.0, h, color, 1.0)
+}
+
 fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     let n = m.now
-    let part = if n.freeze > 0 { 1.0 } else { m.rest.to_f32().clamp(0.0, 1.0) }
+    let debug = tags && p.hitboxes
+    let part = if debug || n.freeze > 0 { 1.0 } else { m.rest.to_f32().clamp(0.0, 1.0) }
     let moving = n.phase == .Fight || n.phase == .RoundOver
     p.flat()
     backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part, m.eye_x - world(n.arena).0 / 2.0)
@@ -172,10 +243,30 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         let (w, o) = (n.swords[i], m.was.swords[i])
         if w.mode == .None || w.mode == .Held || w.mode == .Lost { continue }
         let (x, y) = (between(o.x, w.x, part), between(o.y, w.y, part))
-        let turn = if w.mode == .Loose { (n.tick.to_f32() + part) * 0.35 } else { std.f32.atan2(w.aim_y.to_f32(), w.aim_x.to_f32()) }
+        let straight = std.f32.atan2(w.aim_y.to_f32(), w.aim_x.to_f32())
+        // A thrown sword tumbles forward, end over end.
+        let way: f32 = if w.aim_x < 0 { -1.0 } else { 1.0 }
+        let flown = m.flown[i].to_f32() - 1.0 + part
+        let turn = match w.mode {
+            .Loose => (n.tick.to_f32() + part) * 0.35,
+            .Flying => straight + way * flown * WHIRL,
+            _ => {
+                let left = (m.quiver[i].to_f32() - part).max(0.0) / QUIVER.to_f32()
+                straight + sin(left * 32.0) * left * left * 0.4
+            }
+        }
         // A sword that can be taken shines, and one that flies has the colour of whoever threw it.
-        if w.mode == .Flying { p.glow(x, y, 110.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.8) } else { p.glow(x, y, 100.0 + sin(m.time * 5.0) * 14.0, 0xfff0c0, 0.55) }
-        p.sprite(p.art.sword, x, y, 1.0, turn, false, 0.0, 1.0, 1.0)
+        if w.mode == .Flying { p.glow(x, y, 100.0, if w.owner >= 0 { look_color(m.looks[w.owner.to_u64()]) } else { 0xffffff }, 0.3) } else { p.glow(x, y, 100.0 + sin(m.time * 5.0) * 14.0, 0xfff0c0, 0.55) }
+        if w.mode == .Flying {
+            // Where the blade was a moment ago.
+            for k in 1..3u64 {
+                let ago = (3 - k).to_f32() * 1.8
+                if ago > flown { continue }
+                p.sprite(p.art.sword, x - w.vx.to_f32() / 128.0 * ago, y - w.vy.to_f32() / 128.0 * ago, LARGE * SWORD_LARGE, turn - way * ago * WHIRL, false, 0.5, k.to_f32() * 0.14, 1.0)
+            }
+        }
+        // As large as in the hand.
+        p.sprite(p.art.sword, x, y, LARGE * SWORD_LARGE, turn, false, 0.0, 1.0, 1.0)
         if w.mode == .Stuck { p.spot(TRIANGLE, x, y - 34.0 - sin(m.time * 5.0).abs() * 6.0, 12.0, 0xfff0c0, 0.9, std.f32.PI, 0.0) }
     }
 
@@ -192,6 +283,22 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         p.sprite(p.art.star, x, y, 1.5, (n.tick.to_f32() + part) * 0.6, false, 0.0, 1.0, 1.0)
     }
     m.fx.draw(mut p, true, s.flash)
+    if debug {
+        for r in n.robots {
+            if !r.here || !r.alive { continue }
+            // While it crouches only the small part that can be hit matters.
+            if !r.crouching() { p.hitbox(r.body(), 0xffdf54) }
+            if r.guard == 0 { p.hitbox(r.hurt(), 0x00ffff) }
+            if r.slash_deadly() { p.hitbox(r.blade(), 0xff3860) }
+            if r.plunge_deadly() { p.hitbox(r.spike(), 0xff3860) }
+        }
+        for w in n.swords { if w.mode == .Flying { p.hitbox(w.edge(), 0xff3860) } }
+        for w in n.stars { if w.on { p.hitbox(w.edge(), 0xff3860) } }
+        for i in 0..delta_blade_2701.sim.hazard_count(n.arena) {
+            let h = delta_blade_2701.sim.hazard(n.arena, i)
+            if h.at(n.clock).0 == .Deadly { p.hitbox(h.area.fine(), 0xff3860) }
+        }
+    }
     p.flat()
     if s.flash && m.fx.flash > 0.0 { p.rect(0.0, 0.0, WIDE, HIGH, 0xffffff, m.fx.flash * 0.18) }
 }
@@ -210,10 +317,10 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
             if after < 1.0 {
                 let done = ((t - wind) / act * 1.6).min(1.0)
                 p.glow(mx + side * 34.0, my, 230.0, color, 0.5 * (1.0 - after))
-                p.arc(mx + side * 5.0, my - 7.0, 146.0, side, 0xff2a6a, 0.6 * (1.0 - after), done)
-                p.arc(mx - side * 3.0, my - 1.0, 146.0, side, 0x2ae0ff, 0.6 * (1.0 - after), done)
-                p.arc(mx, my - 4.0, 140.0, side, color, 0.9 * (1.0 - after), done)
-                p.arc(mx, my - 4.0, 130.0, side, 0xffffff, 0.95 * (1.0 - after), done)
+                p.arc(mx + side * 5.0, my - 7.0, 169.0, side, 0xff2a6a, 0.6 * (1.0 - after), done)
+                p.arc(mx - side * 3.0, my - 1.0, 169.0, side, 0x2ae0ff, 0.6 * (1.0 - after), done)
+                p.arc(mx, my - 4.0, 162.0, side, color, 0.9 * (1.0 - after), done)
+                p.arc(mx, my - 4.0, 151.0, side, 0xffffff, 0.95 * (1.0 - after), done)
             }
         }
     }
@@ -221,6 +328,14 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         // Shows where the sword will go.
         let turn = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32())
         for k in 1..6u64 { p.spot(DISK, mx + cos(turn) * (26.0 + k.to_f32() * 18.0), my + sin(turn) * (26.0 + k.to_f32() * 18.0), 7.0 - k.to_f32(), color, 0.9, 0.0, 0.0) }
+    }
+    if r.act == .Throw && r.aim_x != 0 {
+        // The arm comes down over the head.
+        let after = (t - delta_blade_2701.sim.tune.THROW_WINDUP.to_f32() + 1.0) / 7.0
+        if after >= 0.0 && after < 1.0 {
+            p.arc(mx, my - 8.0, 121.0, side, color, 0.7 * (1.0 - after), (after * 4.0).min(1.0))
+            p.arc(mx, my - 8.0, 110.0, side, 0xffffff, 0.9 * (1.0 - after), (after * 4.0).min(1.0))
+        }
     }
     if r.act == .Plunge && r.act_tick < delta_blade_2701.sim.tune.PLUNGE_WINDUP { p.spot(RING, mx, my, 86.0 - t * 9.0, 0xffffff, 0.9, 0.0, 0.88) }
     let pose = pose_of(r, m.looks[i], x, y, part - 1.0, m.time + i.to_f32())
@@ -252,6 +367,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let head = y - 48.0 * (LARGE - 1.0)
     let top = head - 17.0
     let big = 1.0 / m.zoom.max(0.1)
+    if tags && m.now.second != 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
     if tags { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
     if r.fuel < delta_blade_2701.sim.FUEL_FULL {
         let k = r.fuel.to_f32() / delta_blade_2701.sim.FUEL_FULL.to_f32()
@@ -273,13 +389,22 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     }
 }
 
+const TEAM_ONE: u32 = 0x4fd0ff
+const TEAM_TWO: u32 = 0xff6a5a
+fn team_color(second: u8, i: u64) -> u32 { if (second >> i.to_u8()) & 1 != 0 { TEAM_TWO } else { TEAM_ONE } }
+
+/// Who a point or a win belongs to: a team, or a robot alone.
+fn Play.side_name(m: Play, i: u64) -> str {
+    if m.now.second == 0 { m.name(i) } else if (m.now.second >> i.to_u8()) & 1 != 0 { "TEAM 2" } else { "TEAM 1" }
+}
+
 fn Play.name(m: Play, i: u64) -> str {
     if m.bots[i] { "CPU ${i + 1}" } else { "PLAYER ${i + 1}" }
 }
 
-/// Who has won how many rounds, along the upper edge.
+/// Who has how many points, along the upper edge. Gold means that only a won round is missing.
 fn Play.score(m: Play, mut p: Pen) {
-    let many = std.slice.to_vec(m.now.robots).filter({ r => r.here }).len().to_f32()
+    let many = std.slice.to_vec(m.now.robots).count({ r => r.here }).to_f32()
     let slim = many > 5.0
     let step = if slim { 156.0 } else { 224.0 }
     let w = step - 8.0
@@ -290,27 +415,34 @@ fn Play.score(m: Play, mut p: Pen) {
         let a = if r.alive { 0.9 } else { 0.4 }
         let color = look_color(m.looks[i])
         p.rect(x + 4.0, 5.0, w, 28.0, 0x07080f, 0.92)
-        p.rect(x + 4.0, 31.0, w, 3.0, color, a)
+        p.rect(x + 4.0, 31.0, w, 3.0, if m.now.second != 0 { team_color(m.now.second, i) } else { color }, a)
         p.badge(m.looks[i], x + 20.0, 18.0, 15.0, a)
         p.text(m.name(i), x + 34.0, 11.0, 1.0, 0xffffff, a)
-        if slim { p.text("${r.wins}/${m.now.goal}", x + w - 26.0, 11.0, 1.0, color, a) } else {
-            for k in 0..m.now.goal { p.rect(x + 210.0 - (m.now.goal - k).to_f32() * 11.0, 14.0, 9.0, 11.0, if k < r.wins { color } else { 0x2d3145 }, a) }
-        }
+        let full = !m.now.respawn && m.now.score(i.to_i32()) >= m.now.target()
+        let points = if m.now.second != 0 { "${r.kills}" } else { "${m.now.score(i.to_i32())}/${m.now.target()}" }
+        p.text(points, x + w - 42.0, 11.0, 1.0, if full { 0xffe27a } else { color }, a)
         x += step
+    }
+    if m.now.second == 0 { return }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !m.now.robots[i].here || std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { k => k < i && m.now.robots[k].here && m.now.allied(k.to_i32(), i.to_i32()) }) { continue }
+        let right = (m.now.second >> i.to_u8()) & 1 != 0
+        p.mid("${m.side_name(i)}: ${m.now.score(i.to_i32())}/${m.now.target()}", WIDE / 2.0 + (if right { 120.0 } else { -120.0 }), 42.0, 1.5, team_color(m.now.second, i), 1.0)
     }
 }
 
 /// The words in the middle: the countdown, and who won.
 fn Play.words(m: Play, mut p: Pen) {
+    if m.cpu_battle() { m.skip_words(mut p, "HOLD ANY BUTTON TO SKIP CPU BATTLE") }
     let n = m.now
     if n.phase == .Countdown || (n.phase == .Fight && m.count == 0 && m.count_age < 40.0) {
         let k = (m.count_age / 12.0).min(1.0)
         if n.phase == .Countdown {
-            p.mid("ROUND ${n.round}", WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
+            p.mid(if n.respawn { "FIRST TO ${n.target()} KILLS" } else { "ROUND ${n.round}" }, WIDE / 2.0, 196.0, 3.0, 0xdfe6ff, 1.0)
             if m.count > 0 { p.mid("${m.count}", WIDE / 2.0, 252.0 - (1.0 - k) * 20.0, 7.0 + (1.0 - k) * 3.0, 0xffe27a, 0.4 + 0.6 * k) }
             for i in 0..delta_blade_2701.sim.PLAYERS {
                 let r = n.robots[i]
-                if r.here { p.mid(m.name(i), (r.x.to_f32() / 128.0 + 16.0 - m.eye_x) * m.zoom + WIDE / 2.0, (r.y.to_f32() / 128.0 - 12.0 - m.eye_y) * m.zoom + HIGH / 2.0 - 36.0, 1.0, look_color(m.looks[i]), 1.0) }
+                if r.here { p.mid(m.name(i), (r.x.to_f32() / 128.0 + 16.0 - m.eye_x) * m.zoom + WIDE / 2.0, (r.y.to_f32() / 128.0 - 12.0 - m.eye_y) * m.zoom + HIGH / 2.0 - 36.0, 1.0, if n.second != 0 { team_color(n.second, i) } else { look_color(m.looks[i]) }, 1.0) }
             }
         } else { p.mid("FIGHT!", WIDE / 2.0, 252.0, 7.0, 0xffe27a, ((40.0 - m.count_age) / 14.0).min(1.0)) }
     }
@@ -321,14 +453,14 @@ fn Play.words(m: Play, mut p: Pen) {
             p.mid("THIS ROUND IS PLAYED AGAIN", WIDE / 2.0, 342.0, 1.5, 0xb8c4e8, 1.0)
         } else {
             let i = n.winner.to_u64()
-            let color = look_color(m.looks[i])
+            let color = if n.second != 0 { team_color(n.second, i) } else { look_color(m.looks[i]) }
             p.rect(0.0, 247.0, WIDE, 3.0, color, 1.0)
             p.rect(0.0, 380.0, WIDE, 3.0, color, 1.0)
-            let text = if n.robots[i].wins >= n.goal { "${m.name(i)} WINS THE MATCH" } else { "${m.name(i)} WINS THE ROUND" }
-            p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0)
+            let text = if n.score(n.winner) >= n.target() { "${m.side_name(i)} WINS THE MATCH" } else { "${m.side_name(i)} WINS THE ROUND" }
+            if n.second == 0 { p.badge(m.looks[i], WIDE / 2.0 - wide(text, 3.0) / 2.0 - 40.0, 292.0, 36.0, 1.0) }
             p.mid(text, WIDE / 2.0, 268.0, 3.0, color, 1.0)
-            let won = n.robots[i].wins
-            for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) }
+            let won = n.score(n.winner)
+            if n.respawn { p.mid("${n.score(n.winner)} KILLS", WIDE / 2.0, 336.0, 2.0, 0xffffff, 1.0) } else { for k in 0..n.goal { p.rect(WIDE / 2.0 - n.goal.to_f32() * 17.0 + k.to_f32() * 34.0 + 3.0, 336.0, 28.0, 22.0, if k < won { color } else { 0x3a4468 }, 1.0) } }
         }
     }
 }

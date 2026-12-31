@@ -1,28 +1,79 @@
+import { directRoom, LEVELS } from "./peer.js";
 import { watchPads } from "./pads.js";
-import { begin, bits, confirm, seats } from "./rollback.js";
+import { begin, bits, confirm, controls, NEWS, seats } from "./rollback.js";
 
-export function connect(token, canvas, word, game, host) {
-  const url = new URL("/match/" + token, location.href);
-  url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+export function enableCopy(field, copy, notice) {
+  const label = copy.textContent;
+  field.onclick = () => field.select();
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      copy.textContent = "Copied!";
+    } catch {
+      copy.textContent = label;
+      field.select();
+      notice.textContent = "Copy the selected text using your keyboard.";
+    }
+  };
+}
+
+export function connect(token, canvas, word, game, direct) {
   const pending = [];
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
   const notice = document.querySelector("#notice");
-  const proceed = document.querySelector("#proceed");
+  const rejoin = document.querySelector("#rejoin");
+  const lock = document.querySelector("[value=lock]");
   const invite = document.querySelector("#invite");
+  const kicks = document.querySelector("#kicks");
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
-  let id, players, starting;
-  document.querySelector("#controls").textContent = host
-    ? "WASD to move · F to attack · G to throw"
-    : "Arrows to move · K to attack · L to throw";
+  const choices = document.querySelector("#picks");
+  const capacity = document.querySelector("#capacity");
+  const limit = document.querySelector("#guests");
+  const difficulty = document.querySelector("#cpu");
+  if (direct !== "quick") limit.add(new Option("Humans only", 0));
+  for (let n = 1; n < names.length; n++) limit.add(new Option(n, n));
+  limit.value = direct === "quick" ? "7" : "0";
+  if (!direct) limit.onchange = difficulty.onchange = () => choose(`cpus ${limit.value} ${difficulty.selectedIndex}`);
+  let id, players, picks, guests, cpu, cpus, starting, host, generation, successor;
+  function choose(command) {
+    if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
+  }
+  for (const button of choices.querySelectorAll("button")) button.onclick = () => choose(button.value);
+  const keys = new Map([
+    ["KeyW", "fighter"], ["KeyS", "fighter"], ["ArrowUp", "fighter"], ["ArrowDown", "fighter"],
+    ["KeyA", "previous"], ["ArrowLeft", "previous"], ["KeyD", "next"], ["ArrowRight", "next"],
+  ]);
+  lobby.addEventListener("keydown", event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input:not([readonly]), select")) return;
+    if (event.target.readOnly && event.code.startsWith("Arrow")) return;
+    if (host && event.code === "KeyK") {
+      const target = kicks.querySelector("button:hover") ?? kicks.querySelector("button:focus");
+      if (target && !event.repeat) choose(target.value);
+      return;
+    }
+    if (event.code === "Enter" && event.target.matches("button:not(#picks button)")) return;
+    const command = (host ? event.code === "Enter" : ["KeyF", "KeyK"].includes(event.code)) ? "lock" : keys.get(event.code);
+    if (!command) return;
+    event.preventDefault();
+    if (!event.repeat) choose(command);
+  });
   notice.textContent = "Joining lobby…";
-  proceed.hidden = !host;
-  lobby.onclose = () => {
-    if (running) return;
+  rejoin.onclick = () => location.reload();
+  const leave = document.querySelector("#leave");
+  function leaveRoom() {
     history.replaceState(null, "", location.pathname + location.search);
     location.reload();
-  };
+  }
+  lobby.onclose = () => { if (!running && !lobby.open) leaveRoom(); };
+  leave.onclick = leaveRoom;
+  addEventListener("keydown", event => {
+    if (event.key === "Escape" && !event.repeat && !leave.hidden) {
+      event.preventDefault();
+      leaveRoom();
+    }
+  });
   bits(game, 249, 1);
   game.frame(0);
   game.pause(false);
@@ -30,7 +81,7 @@ export function connect(token, canvas, word, game, host) {
   word.remove();
 
   function showInvites(links) {
-    if (!host || !links.length) return;
+    if (!links.length) return;
     const field = invite.querySelector("input");
     const copy = invite.querySelector("button");
     field.value = links[0];
@@ -45,80 +96,298 @@ export function connect(token, canvas, word, game, host) {
       invite.prepend(network);
     }
     invite.hidden = false;
-    field.onclick = () => field.select();
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        copy.textContent = "Copied!";
-      } catch {
-        field.select();
-        notice.textContent = "Copy the selected link using your keyboard.";
-      }
-    };
+    enableCopy(field, copy, notice);
   }
 
   function roster(message) {
-    ({ id, players } = message);
+    ({ id, players, picks, guests, cpus, generation, successor } = message);
+    host = id === 0;
+    // The next match did not follow at once after all.
+    if (!lobby.open) {
+      game.pause(false);
+      lobby.showModal();
+    }
+    cpu = message.cpu ?? 1;
+    difficulty.selectedIndex = cpu;
+    // Quick Play has a button for each bot instead.
+    capacity.hidden = !host || direct === "quick";
+    if (!direct) {
+      limit.value = String(guests ?? 0);
+      for (const option of limit.options) option.disabled = option.value !== "0" && Number(option.value) < players.at(-1);
+    }
+    const ready = new Set(message.ready);
+    choices.hidden = false;
     bits(game, 249, 1);
-    seats(game, players, id);
+    seats(game, players, id, picks, guests, cpu, cpus);
+    for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
-    grid.textContent = names.map((name, i) =>
-      `P${i + 1} ${name}: ${i === id ? "You" : players.includes(i) ? "Connected" : "Open"}`
-    ).join(". ");
-    proceed.disabled = players.length < 2;
-    const hint = host
-      ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
-      : players.includes(0) ? "Waiting for fighter selection." : "Waiting for the host.";
-    notice.textContent = `${players.length}/8 connected · ${hint}`;
+    const roster = new Map(players.map((player, index) => [player, picks[index]]));
+    const descriptions = names.map((_, i) => {
+      const pick = roster.get(i);
+      if (pick === undefined && cpus?.[i]) return `P${i + 1} CPU ${LEVELS[cpus[i]]}`;
+      if (pick === undefined) return `P${i + 1} ${guests ? i <= guests ? "CPU" : "Closed" : "Open"}`;
+      const role = i === id ? "You" : "Connected";
+      const fighter = pick >= names.length ? "Oni" : "Ronin";
+      return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
+    });
+    grid.textContent = descriptions.join(". ") + (guests ? `. CPU difficulty: ${difficulty.value}` : "");
+    kicks.hidden = !host || players.length < 2;
+    const commands = message.kicks ?? [];
+    for (const button of [...kicks.children]) {
+      if (!commands.includes(button.value)) {
+        if (button === document.activeElement) notice.focus();
+        button.remove();
+      }
+    }
+    const buttons = new Map(Array.from(kicks.children, button => [button.value, button]));
+    for (const [index, command] of commands.entries()) {
+      const player = players[index + 1];
+      let button = buttons.get(command);
+      if (!button) {
+        button = document.createElement("button");
+        button.value = command;
+        button.style.setProperty("--col", player % 4);
+        button.style.setProperty("--row", Math.floor(player / 4));
+        const label = document.createElement("span");
+        label.textContent = "Kick P" + (player + 1);
+        button.append(label);
+        button.onclick = event => {
+          button.focus();
+          if (event.target === label || !event.detail) choose(command);
+        };
+        kicks.append(button);
+      }
+      button.setAttribute("aria-label", "Kick " + descriptions[player]);
+    }
+    lock.textContent = ready.has(id) ? "Unlock" : "Lock in";
+    const bots = guests || cpus?.some(Boolean);
+    const hint = players.length < 2
+      ? bots ? "Lock in to play against CPUs" : "Waiting for guests"
+      : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
+    notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
+    if ((bots || players.length >= 2) && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
-  if (host) proceed.onclick = () => {
-    if (socket.readyState !== WebSocket.OPEN) return stop();
-    proceed.disabled = true;
-    notice.textContent = "Opening fighter selection…";
-    starting = setTimeout(stop, 10000);
-    socket.send("start");
-  };
+  // Time one input until the server confirms it, including the wait for its tick.
+  let probe = 0, sentAt = 0;
+  let lastInput, lastSent = 0, lastMasks, leader = 0;
+  function sendInput(input) {
+    lastInput = input;
+    lastSent = performance.now();
+    const data = JSON.stringify([++sent, input]);
+    socket.send(data);
+    if (canvas.traffic) {
+      canvas.traffic.up += data.length;
+      canvas.traffic.sent++;
+    }
+  }
 
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
     const input = canvas.netInput;
     pending.push(input);
     if (pending.length > 12) pending.shift();
-    socket.send(JSON.stringify([++sent, input]));
+    sendInput(input);
+    if (!probe) {
+      probe = sent;
+      sentAt = performance.now();
+    }
   }
 
-  const socket = new WebSocket(url);
+  function predict() {
+    for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+  }
+
+  function guestFrame() {
+    if (!running || host) return;
+    try {
+      // Fill gaps between confirmations without advancing the authoritative match.
+      if (draw && performance.now() - lastSent >= Math.floor(1000 / 60)) {
+        if (lastMasks) controls(game, lastMasks, leader);
+        predict();
+        game.frame(0);
+        sample();
+      }
+      draw = true;
+      requestAnimationFrame(guestFrame);
+    } catch (error) {
+      console.error(error);
+      stop();
+    }
+  }
+
+  function openSocket() {
+    const url = new URL("/match/" + token, location.href);
+    url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    return new WebSocket(url);
+  }
+  const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
+  if (direct === "quick") socket.migrate = () => {
+    if (running || !players || host) return;
+    const snapshot = { generation, pick: picks[players.indexOf(id)], first: successor === id };
+    clearTimeout(starting);
+    starting = players = undefined;
+    choices.hidden = true;
+    grid.textContent = "";
+    notice.textContent = "Host left · Reconnecting lobby…";
+    notice.focus();
+    return snapshot;
+  };
+  socket.onresume = () => {
+    pending.length = 0;
+    lastInput = lastMasks = undefined;
+    sent = probe = 0;
+    draw = true;
+  };
+  // Says what is wrong with the host, and lets a guest leave instead of waiting.
+  const news = document.querySelector("#news");
+  let newsTimer, seenAt = 0, movedAt = 0, lastTick, stuck = false;
+  function say(text, seconds) {
+    clearTimeout(newsTimer);
+    news.textContent = text;
+    news.hidden = !text;
+    if (seconds) newsTimer = setTimeout(() => say(""), seconds * 1000);
+  }
+  socket.onhost = leader => {
+    if (!running) return;
+    seenAt = movedAt = performance.now();
+    if (leader === undefined) {
+      leave.hidden = false;
+      return say("The host left. Finding a new host…");
+    }
+    leave.hidden = true;
+    say(socket.isHost ? "The host left. You are the host now. If the game is paused, press Enter to go on."
+      : `The host left. P${leader + 1} is the host now.`, 8);
+  };
+  const watch = setInterval(() => {
+    if (!running || host || socket.isHost || socket.readyState !== WebSocket.OPEN) return;
+    const now = performance.now();
+    const silent = now - seenAt > 2000;
+    // Longer than a replay, in which the match stands still too.
+    if (silent || now - movedAt > 4800) {
+      stuck = true;
+      leave.hidden = false;
+      say(silent ? "The host does not answer. Waiting… Press Escape or hold Start to leave." : "The host paused the game. Press Escape or hold Start to leave.");
+    } else if (stuck) {
+      stuck = false;
+      leave.hidden = true;
+      say("");
+    }
+  }, 500);
+  // The tests run without a page, and should not wait for this.
+  watch.unref?.();
+
+  // In the lobby a gamepad moves through the buttons of the page.
+  watchPads((type, code) => { if (running) game.tell(type, code); });
+  function validHostMessage(message) {
+    const uint = n => Number.isInteger(n) && n >= 0 && n < 2 ** 32;
+    if (!running) {
+      if (message.players) {
+        const list = message.players;
+        return Array.isArray(list) && list.length <= 8 && list[0] === 0 &&
+          list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
+          (message.guests === undefined ||
+            (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
+          (direct !== "quick" || (Array.isArray(message.cpus) && message.cpus.length === 8 && message.cpus.every(n => uint(n) && n < LEVELS.length) && uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
+          message.id > 0 && list.includes(message.id) && !message.invites;
+      }
+      const next = message.next;
+      return players && uint(message.seed) && message.seed && !message.invites &&
+        (next === undefined || (uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
+    }
+    if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
+    const [masks, goal, sequences, state, owner = 0] = message;
+    return owner === (socket.leader ?? 0) && Array.isArray(masks) && masks.length === 8 &&
+      masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && n < (i === owner ? 2 ** 26 : 256)) &&
+      uint(goal) && (goal <= 10 || goal === NEWS) && Array.isArray(sequences) && sequences.length === 8 &&
+      sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
+  }
+
   socket.onmessage = ({ data }) => {
     try {
+      if (typeof data !== "string" || data.length > 65536) throw new Error("Invalid packet");
       const message = JSON.parse(data);
+      if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
-      if (message.players) return roster(message);
+      if (message.players) {
+        if (message.cpu !== undefined && (!Number.isInteger(message.cpu) || message.cpu < 0 ||
+            message.cpu >= difficulty.options.length)) throw new Error("Invalid CPU difficulty");
+        if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
+            !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
+        if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
+            !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
+        socket.roster?.(message);
+        return roster(message);
+      }
       if (message.seed) {
         clearTimeout(starting);
+        starting = undefined;
+        leader = 0;
         running = true;
+        stuck = false;
+        seenAt = movedAt = performance.now();
+        say("");
         game.pause(true);
         lobby.close();
         canvas.focus();
-        begin(game, message.seed, players, id);
-        if (host) watchPads(game.tell);
+        socket.seed?.(message.seed, message.next);
+        begin(game, message.seed, players, id, false, picks, guests, direct === "quick", cpu, cpus, message.next);
         game.frame(0);
         sample();
+        if (!host) requestAnimationFrame(guestFrame);
         return;
       }
       const [masks, goal, sequences, state] = message;
       const outstanding = sent - sequences[id];
+      // Match packets contain only ASCII numbers and punctuation, one byte per character.
+      if (canvas.traffic) {
+        canvas.traffic.down += data.length;
+        canvas.traffic.received++;
+      }
+      if (probe && sequences[id] >= probe) {
+        canvas.ping = Math.round(performance.now() - sentAt);
+        probe = 0;
+      }
       pending.splice(0, Math.max(0, pending.length - outstanding));
-      confirm(game, masks, goal);
-      for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+      lastMasks = masks;
+      leader = message[4] ?? 0;
+      if (!host && id === leader) draw = true;
+      host = id === leader;
+      confirm(game, masks, goal, leader);
       // Catch up on every server tick, but only draw once per display frame.
-      if (draw) {
+      const drawn = draw;
+      if (drawn) {
+        predict();
         draw = false;
-        requestAnimationFrame(() => { draw = true; });
+        if (host) requestAnimationFrame(() => { draw = true; });
       } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
-      sample();
+      socket.confirmed?.(message);
+      // Only a fight has a tick. In the menus of the host nothing is stuck.
+      const tick = Number(state.split(",")[0]);
+      seenAt = performance.now();
+      if (tick !== lastTick || Number.isNaN(tick)) movedAt = seenAt;
+      lastTick = tick;
+      if (!stuck) leave.hidden = !state.startsWith("pick,");
+      if (direct === "quick" && state.startsWith("quick-")) {
+        running = stuck = false;
+        say("");
+        leave.hidden = true;
+        // The reopened dialog may consume the keyup that follows Escape.
+        release();
+        sent = probe = 0;
+        lastInput = lastMasks = undefined;
+        draw = true;
+        players = undefined;
+        choices.hidden = true;
+        // The next match follows at once when someone joined.
+        if (state !== "quick-end") return;
+        game.pause(false);
+        lobby.showModal();
+        return;
+      }
+      if (host || drawn || canvas.netInput !== lastInput) sample();
     } catch (error) {
       console.error(error);
       stop();
@@ -126,34 +395,28 @@ export function connect(token, canvas, word, game, host) {
   };
 
   function release() {
+    pending.length = 0;
     game.tell(12);
-    if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
-  }
-  if (!host) {
-    const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
-    for (const type of ["keydown", "keyup"]) {
-      addEventListener(type, e => {
-        if (!running || !keys.has(e.code) || e.repeat) return;
-        if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
-        e.preventDefault();
-        game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
-      });
-    }
+    if (running && socket.readyState === WebSocket.OPEN) sendInput(128);
   }
   addEventListener("blur", release);
 
   function stop(event) {
+    if (lobby.classList.contains("offline")) return;
     clearTimeout(starting);
+    clearInterval(watch);
+    leave.hidden = true;
+    say("");
     running = false;
     socket.close();
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
+    capacity.hidden = choices.hidden = kicks.hidden = true;
     invite.hidden = true;
-    notice.textContent = event?.reason || "Disconnected. Rejoin using the same link.";
-    proceed.hidden = proceed.disabled = false;
-    proceed.textContent = "Rejoin lobby";
-    proceed.onclick = () => location.reload();
+    document.querySelector("#direct").hidden = true;
+    notice.textContent = event?.reason || (direct ? "Disconnected. Rejoin with a room code." : "Disconnected. Rejoin using the same link.");
+    rejoin.hidden = false;
   }
 
   socket.onclose = stop;

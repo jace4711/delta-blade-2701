@@ -1,86 +1,107 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomInt } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { match } from "./match.mjs";
+import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "../web/match.js";
 import { serve } from "./serve.mjs";
 
 export async function room(host, guest, invites, address, port) {
   const folder = fileURLToPath(new URL("../build/web/", import.meta.url));
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
-  const server = await serve(folder, port, address, () => {
-    if (!invites.length) throw new Error("No guest address available");
-    return `http://127.0.0.1:${server.address().port}/#host=${host}`;
-  });
+  const server = await serve(folder, port, address);
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
-  const seats = Array.from({ length: 8 }, (_, i) => i);
   const peers = new Map();
-  let step, clock;
+  let step, clock, serial = 0, guests = 0, cpu = 1;
+  function startClock() {
+    clock = run(step, peers, broadcast, () => {
+      for (const { ws } of peers.values()) ws.terminate();
+    });
+  }
 
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
-    const id = role === "host" ? 0 : seats.find(i => i > 0 && !peers.has(i));
-    const local = req.socket.remoteAddress === "127.0.0.1" && !req.headers["cf-connecting-ip"] &&
+    const id = seats.find(i => !peers.has(i));
+    const local = req.socket.remoteAddress === "127.0.0.1" && req.headers["cf-connecting-ip"] === undefined &&
       req.headers.host === "127.0.0.1:" + req.socket.localPort;
-    const origin = (req.headers["cf-connecting-ip"] ? "https://" : "http://") + req.headers.host;
-    if (!role || peers.has(id) || (role === "host" && !local) || (req.headers.origin && req.headers.origin !== origin)) {
+    const origin = "http://" + req.headers.host;
+    if (!role || (role === "host" && (!local || peers.values().some(peer => peer.privateLink))) || (req.headers.origin && req.headers.origin !== origin)) {
       socket.destroy();
       return;
     }
     sockets.handleUpgrade(req, socket, head, ws => {
-      if (step || id === undefined) return ws.close(1008, step ? "Match already started" : "Lobby full");
-      const seat = { ws, seq: 0, held: 0, alive: true };
+      if (step || id === undefined || (guests && id > guests)) return ws.close(1008, step ? "Match already started" : "Lobby full");
+      const seat = { ws, id, kick: "kick " + ++serial, pick: id, privateLink: role === "host", seq: 0, held: 0, alive: true };
       peers.set(id, seat);
       ws.on("pong", () => { seat.alive = true; });
       ws.on("error", () => ws.terminate());
       ws.on("close", () => {
-        if (peers.get(id) !== seat) return;
-        peers.delete(id);
+        if (peers.get(seat.id) !== seat) return;
+        peers.delete(seat.id);
+        if (!peers.size) { guests = 0; cpu = 1; }
+        if (!step && seat.id === 0 && peers.size) {
+          // P1 carries the menu controls. Map iteration preserves join order across seat reuse.
+          const next = peers.values().next().value;
+          peers.delete(next.id);
+          next.id = 0;
+          peers.set(0, next);
+          if (!next.privateLink) next.ws.send(JSON.stringify({ invites }));
+        }
         if (!step) return lobby();
-        clearTimeout(clock);
-        step = null;
-        for (const partner of peers.values()) partner.ws.close(1000, "Player left");
-        peers.clear();
-      });
-      ws.on("message", (data, binary) => {
-        if (peers.get(id) !== seat || binary) return ws.close(1008);
-        if (role === "host" && !step && data.toString() === "start") {
-          if (peers.size < 2) return lobby();
-          const seed = randomInt(1, 2 ** 32);
-          try { step = match(module, seed, [...peers.keys()]); } catch (error) {
-            console.error(error);
-            return ws.close(1011);
-          }
-          broadcast({ seed });
+        if (peers.size) {
+          if (!clock && seat.id === 0) startClock();
           return;
         }
-        let packet;
-        try { packet = JSON.parse(data); } catch { return ws.close(1008); }
-        if (!step || !Array.isArray(packet) || packet.length !== 2 || packet[0] !== seat.seq + 1 ||
-            !Number.isInteger(packet[1]) || packet[1] < 0 || packet[1] >= 2 ** 26) return ws.close(1008);
-        const input = packet[1];
-        const target = input >>> 20;
-        const goal = (input >>> 16) & 15;
-        if (role === "host" ? goal > 9 || (target && (target < 8 || target > 48)) : input > 255) return ws.close(1008);
-        seat.seq++;
-        // A hover must not replace a tap or combine two item numbers in one tick.
-        const previous = seat.mask ?? 0;
-        const buttons = (previous | input) & 65535;
-        const selection = previous & 0xff00 ? previous >>> 16 : target || (previous >>> 16);
-        seat.mask = (selection << 16) | buttons;
-        seat.held = input & 127;
-        if (role === "host" && seat.seq === 1) run(Math.max(1, goal));
+        clock?.();
+        clock = step = null;
       });
-      if (role === "host") ws.send(JSON.stringify({ invites }));
+      ws.on("message", (data, binary) => {
+        if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
+        const command = data.toString();
+        if (seat.id === 0 && /^cpus [0-7] [0-4]$/.test(command)) {
+          if (step) return;
+          const [, count, level] = command.split(" ").map(Number);
+          if (!count || count >= Math.max(...peers.keys())) {
+            guests = count;
+            cpu = level;
+          }
+          return lobby();
+        }
+        if (lobbyPick(peers, seat, command, step)) return step ? undefined : lobby();
+        if (seat.id === 0 && command.startsWith("kick ")) {
+          if (step) return;
+          const guest = peers.values().find(player => player.id !== 0 && player.kick === command);
+          if (!guest) return;
+          peers.delete(guest.id);
+          guest.ws.close(1000, "Removed by the host.");
+          return lobby();
+        }
+        const leader = seats.find(i => peers.has(i));
+        if (!step || !acceptInput(seat, data, leader)) return ws.close(1008);
+        if (!clock && seat.id === leader) startClock();
+      });
+      if (seat.privateLink || id === 0) ws.send(JSON.stringify({ invites }));
       lobby();
     });
   });
 
   function lobby() {
-    const players = [...peers.keys()];
-    for (const [id, seat] of peers) seat.ws.send(JSON.stringify({ id, players }));
+    const roster = lineup(peers);
+    if (guests) roster.guests = guests;
+    if (cpu !== 1) roster.cpu = cpu;
+    for (const [id, seat] of peers) {
+      if (seat.ws.bufferedAmount > 65536) seat.ws.terminate();
+      else seat.ws.send(lobbyMessage(peers, roster, id));
+    }
+    if (!peers.size || (!guests && peers.size < 2) || roster.ready.length !== peers.size) return;
+    const seed = randomInt(1, 2 ** 32);
+    try {
+      step = match(module, seed, roster.players, roster.picks, guests, false, cpu);
+      broadcast({ seed });
+    } catch (error) {
+      console.error(error);
+      for (const { ws } of peers.values()) ws.close(1011);
+    }
   }
 
   function broadcast(message) {
@@ -89,27 +110,6 @@ export async function room(host, guest, invites, address, port) {
       if (ws.bufferedAmount > 65536) ws.terminate();
       else ws.send(data);
     }
-  }
-
-  function run(goal) {
-    const players = seats.map(i => peers.get(i));
-    let next = performance.now();
-    function tick() {
-      try {
-        const masks = players.map(p => p?.mask ?? p?.held ?? 0);
-        const state = step(masks, goal);
-        broadcast([masks, goal, players.map(p => p?.seq ?? 0), state]);
-      } catch (error) {
-        console.error(error);
-        for (const { ws } of peers.values()) ws.terminate();
-        return;
-      }
-      for (const seat of peers.values()) seat.mask = undefined;
-      goal = 0;
-      next = Math.max(next + 1000 / 60, performance.now() - 50);
-      clock = setTimeout(tick, Math.max(0, next - performance.now()));
-    }
-    tick();
   }
 
   const heartbeat = setInterval(() => {
@@ -124,20 +124,3 @@ export async function room(host, guest, invites, address, port) {
   server.on("close", () => clearInterval(heartbeat));
   return server;
 }
-
-export async function startLan(requestedPort) {
-  const addresses = Object.values(networkInterfaces()).flat()
-    .filter(net => net.family === "IPv4" && !net.internal);
-  if (!addresses.length) throw new Error("Connect to a LAN before hosting.");
-  const host = randomUUID(), guest = randomUUID(), invites = [];
-  const server = await room(host, guest, invites, "0.0.0.0", requestedPort);
-  const { port } = server.address();
-  const link = `http://127.0.0.1:${port}/#host=${host}`;
-  console.log(`Host only: ${link}`);
-  invites.push(...addresses.map(net => `http://${net.address}:${port}/#guest=${guest}`));
-  for (const invite of invites) console.log(`Guest: ${invite}`);
-  console.log("Share only the guest link on your trusted LAN. Ctrl+C stops the server.");
-  return link;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) await startLan(Number(process.env.PORT ?? 0));

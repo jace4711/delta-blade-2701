@@ -77,10 +77,10 @@ pub struct Robot {
     pub aim_x: i32 = 0
     pub aim_y: i32 = 0
     pub armed: bool = false
+    /// Ticks until it can slash again.
+    pub slash_wait: i32 = 0
     /// Ticks until it can throw shuriken again.
     pub star_wait: i32 = 0
-    /// How high the first one of the row was thrown. The others follow it in a straight line.
-    pub star_y: i32 = 0
     /// Ticks in which nothing can hurt it, at the start of a round.
     pub guard: i32 = 0
     /// Attack and throw buttons that were pressed a moment too early.
@@ -89,6 +89,8 @@ pub struct Robot {
     /// The buttons of the last tick, and those pressed while everything stood still.
     pub before: u8 = 0
     pub queued: u8 = 0
+    /// Ticks until it comes back, in a match in which robots do.
+    pub wait: i32 = 0
     pub wins: i32 = 0
     pub kills: i32 = 0
 }
@@ -97,8 +99,15 @@ pub struct Robot {
 pub const FUEL_FULL: i32 = tune.JET_TICKS * tune.JET_REFILL_TICKS
 
 pub fn Robot.body(r: Robot) -> Rect { Rect { x: r.x, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT } }
+/// It keeps low while down is held on the ground, unless it is busy with something else.
+pub fn Robot.crouching(r: Robot) -> bool { r.alive && r.grounded && r.act == .Free && r.before & DOWN != 0 }
 /// Where it can be hit.
-pub fn Robot.hurt(r: Robot) -> Rect { r.body().wider(-tune.HURT_INSET * UNIT) }
+pub fn Robot.hurt(r: Robot) -> Rect {
+    let all = r.body().wider(-tune.HURT_INSET * UNIT)
+    if !r.crouching() { return all }
+    let top = r.y + tune.CROUCH_TOP * UNIT
+    Rect { y: top, h: all.y + all.h - top, ..all }
+}
 pub fn Robot.middle(r: Robot) -> (i32, i32) { (r.x + tune.ROBOT_W * UNIT / 2, r.y + tune.ROBOT_H * UNIT / 2) }
 
 /// Where the blade of a slash is: from the middle of the robot to its reach in front.
@@ -122,7 +131,7 @@ pub fn Robot.slash_deadly(r: Robot) -> bool {
 pub fn Robot.slash_deflects(r: Robot) -> bool {
     r.alive && r.act == .Slash && r.act_tick >= tune.SLASH_WINDUP && r.act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.DEFLECT_EXTRA
 }
-pub fn Robot.plunge_deadly(r: Robot) -> bool { r.alive && r.act == .Plunge && r.act_tick >= tune.PLUNGE_WINDUP }
+pub fn Robot.plunge_deadly(r: Robot) -> bool { r.alive && r.armed && r.act == .Plunge && r.act_tick >= tune.PLUNGE_WINDUP }
 
 // ---- Weapons ----
 
@@ -192,6 +201,12 @@ pub struct State {
     /// Rounds that win the match.
     pub goal: i32 = 5
     pub arena: u8 = 0
+    /// Every round is in another arena: 0 never, 1 a small one, 2 a big one, 3 any.
+    pub rotate: u8 = 0
+    /// The robots of the second team, one bit for each slot. Without teams it is 0.
+    pub second: u8 = 0
+    /// Robots come back, there is only one round, and kills win it.
+    pub respawn: bool = false
     pub rng: u64 = 0
     pub robots: [Robot; 8]
     pub swords: [Sword; 8]
@@ -202,9 +217,14 @@ pub struct State {
 @derive(Copy)
 pub struct Setup {
     pub arena: u8 = 0
+    /// As in [[State]]. The first round is in `arena`.
+    pub rotate: u8 = 0
     /// Which of the eight slots someone plays in.
     pub here: [bool; 8]
     pub goal: i32 = 5
+    /// As in [[State]]. It counts only if there is somebody in both teams.
+    pub second: u8 = 0
+    pub respawn: bool = false
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1
 }

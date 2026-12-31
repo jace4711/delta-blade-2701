@@ -6,26 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".wasm": "application/wasm", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8" };
 
-export function serve(folder, port, address = "127.0.0.1", hostLink) {
+export function serve(folder, port, address = "127.0.0.1") {
   const base = resolve(folder);
   const server = createServer(async (request, response) => {
-    if (hostLink && request.method === "POST" && request.url === "/host") {
-      const { headers, socket } = request;
-      const local = ["127.0.0.1", "localhost"].some(name => headers.host === name + ":" + socket.localPort);
-      if (!local || socket.remoteAddress !== "127.0.0.1" || headers["cf-connecting-ip"] !== undefined ||
-          headers.origin !== "http://" + headers.host) {
-        response.writeHead(403).end();
-        return;
-      }
-      response.setHeader("Cache-Control", "no-store");
-      try {
-        response.end(await hostLink());
-      } catch (error) {
-        console.error(error);
-        response.writeHead(503).end();
-      }
-      return;
-    }
     try {
       let path = normalize(join(base, decodeURIComponent(new URL(request.url, "http://localhost").pathname)));
       if (path !== base && !path.startsWith(base.endsWith(sep) ? base : base + sep)) throw new Error("outside");
@@ -50,17 +33,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv
   const folder = process.argv[2] ?? join(root, "build", "web");
   let port = Number(process.argv[3] ?? process.env.PORT ?? 8080);
   try { await stat(join(folder, "index.html")); } catch { console.error("There is nothing to play yet. Build the game first: npm run build"); process.exit(1); }
-  let hosting;
-  async function hostLink() {
-    const { startLan } = await import("./lan.mjs");
-    hosting ??= startLan(0).catch(error => {
-      hosting = undefined;
-      throw error;
-    });
-    return hosting;
-  }
   for (let tries = 0; ; tries++) {
-    try { port = (await serve(folder, port, "127.0.0.1", process.argv[2] ? undefined : hostLink)).address().port; break; } catch (e) { if (e.code !== "EADDRINUSE" || tries > 20) throw e; port++; }
+    try { port = (await serve(folder, port)).address().port; break; } catch (e) { if (e.code !== "EADDRINUSE" || tries > 20) throw e; port++; }
   }
   console.log(`The game is at http://localhost:${port}  (press Ctrl+C here to stop)`);
 }

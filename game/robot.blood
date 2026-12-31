@@ -44,6 +44,11 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
             p.arm = -0.7
             p.back = 0.55
         }
+    } else if r.crouching() {
+        p.low = CROUCH_LOW
+        p.lean = 0.32
+        p.sword = -0.18
+        p.arm = -0.9
     } else if r.vx.to_f32().abs() > 0.3 * delta_blade_2701.sim.UNIT.to_f32() {
         let step = x / 11.0
         p.stride = sin(step)
@@ -53,11 +58,6 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
         p.back = -p.stride * 0.8
         p.arm = -0.5 + p.stride * 0.72
         p.sword = -0.5 + p.stride * 0.4
-    } else if r.before & delta_blade_2701.sim.DOWN != 0 && r.act == .Free {
-        p.low = 1.0
-        p.lean = 0.32
-        p.sword = -0.18
-        p.arm = -0.9
     } else {
         p.bob = wave
         p.arm = if p.armed { -0.25 + 0.08 * wave } else { -0.5 + 0.18 * wave }
@@ -94,7 +94,8 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
             let aim = std.f32.atan2(r.aim_y.to_f32(), r.aim_x.to_f32() * p.side)
             p.arm = arm + aim
             p.sword = sword + aim
-            p.lean = lean
+            // The whole body goes into throwing a sword.
+            p.lean = if r.act == .Throw { lean * 1.7 } else { lean }
             p.back = 0.54 * sin(k * std.f32.PI / 8.0)
         }
         .Plunge => {
@@ -123,11 +124,19 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
 }
 
 
+/// How low a crouch is, where 1.0 is a hard landing.
+const CROUCH_LOW: f32 = 1.6
+
+/// How much larger a sword is than it was painted, in the hand and everywhere else.
+const SWORD_LARGE: f32 = 1.2
+
 /// One part that turns around a joint. `ox`, `oy` go from the joint to the middle of the part.
-fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32) {
+fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32) { p.piece(mut pen, s, jx, jy, turn, ox, oy, shade, 1.0) }
+/// The same for a part that is `large` times its size.
+fn Pose.piece(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32, large: f32) {
     let (c, n) = (cos(turn), sin(turn))
     let (lx, ly) = (jx + ox * c - oy * n - 16.0, jy + ox * n + oy * c)
-    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
+    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale * large, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
 }
 
 pub fn Pose.draw(p: Pose, mut pen: Pen) {
@@ -167,16 +176,17 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     p.part(mut pen, pen.art.arms[i], 16.0 - 5.0 * c + 8.0 * s, hip - 5.0 * s - 8.0 * c, p.back, -5.0, if p.oni { 5.0 } else { 7.0 }, 1.0)
     if p.armed {
         let (u, v) = (cos(p.arm), sin(p.arm))
-        p.part(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5, -0.5, 1.0)
+        p.piece(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5 * SWORD_LARGE, -0.5 * SWORD_LARGE, 1.0, SWORD_LARGE)
     }
 }
 
 test "Ronin guards low, crouches and releases the blade" {
-    let r = delta_blade_2701.sim.Robot { grounded: true, armed: true }
+    let r = delta_blade_2701.sim.Robot { alive: true, grounded: true, armed: true }
     let idle = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
     assert(idle.armed && idle.sword > 1.0)
+    r.vx = delta_blade_2701.sim.UNIT
     r.before = delta_blade_2701.sim.DOWN
-    assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == 1.0)
+    assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == CROUCH_LOW)
     r.act = .Throw
     r.aim_x = 1
     r.act_tick = delta_blade_2701.sim.tune.THROW_WINDUP

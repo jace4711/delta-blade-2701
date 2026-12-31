@@ -7,8 +7,15 @@ namespace delta_blade_2701.game
 @derive(Copy)
 struct Theme { top: u32, low: u32, haze: u32, haze_too: u32, far: u32, near: u32, edge: u32 }
 
+/// An arena that is put together from parts looks like one of the small ones.
+fn style(arena: u8) -> u8 {
+    if arena < delta_blade_2701.sim.BUILT { return arena }
+    let k = arena - delta_blade_2701.sim.BUILT
+    (k % 4 + k / 4 % 4 + k / 48) % 4
+}
+
 fn theme(arena: u8) -> Theme {
-    match arena {
+    match style(arena) {
         0 => Theme { top: 0x0b0a1c, low: 0x5c1230, haze: 0xff2a5a, haze_too: 0xff7a2a, far: 0x2c1230, near: 0x140c1e, edge: 0xffa15a },
         1 => Theme { top: 0x070d20, low: 0x1c3f6e, haze: 0x2a8aff, haze_too: 0x8a5aff, far: 0x14284a, near: 0x0a1428, edge: 0x9fdcff },
         2 => Theme { top: 0x0c1016, low: 0x5a4414, haze: 0xffa92a, haze_too: 0x4ad09a, far: 0x2a2818, near: 0x131510, edge: 0xffd873 },
@@ -68,6 +75,7 @@ fn hanging(mut p: Pen, o: Place, x: f32, y: f32, size: f32, color: u32, lamp: u3
 /// Everything behind the robots. `time` is in ticks, and `shift` how far the camera went to the side:
 /// what is far away moves less.
 fn backdrop(mut p: Pen, o: Place, arena: u8, time: f32, shift: f32) {
+    let arena = style(arena)
     let t = theme(arena)
     o.rect(mut p, RECT, 0.0, 0.0, WIDE, HIGH, t.top, 1.0, 0.0, 0.0)
     o.rect(mut p, FADE_UP, 0.0, 0.0, WIDE, HIGH, t.low, 1.0, 0.0, 0.0)

@@ -4,10 +4,11 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { match } from "./match.mjs";
+import { match, run } from "../web/match.js";
+import { NEWS } from "../web/rollback.js";
 
-async function pair(t) {
-  const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
+async function pair(t, first = "blue") {
+  const server = await room("blue", "orange", ["http://game.test/#guest=orange"], "127.0.0.1", 0);
   const url = `ws://127.0.0.1:${server.address().port}/match/`;
   const clients = [];
   t.after(() => {
@@ -27,18 +28,65 @@ async function pair(t) {
     ws.read = () => queue.length ? Promise.resolve(queue.shift()) : new Promise(resolve => { next = resolve; });
     return ws;
   }
-  const blue = connect("blue");
-  assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
-  assert.deepEqual(await blue.read(), { id: 0, players: [0] });
+  const blue = connect(first);
+  assert.deepEqual(await blue.read(), { invites: ["http://game.test/#guest=orange"] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0], picks: [0], kicks: [] });
   const orange = connect("orange");
-  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1] });
-  assert.deepEqual(await orange.read(), { id: 1, players: [0, 1] });
+  assert.deepEqual(await blue.read(), { id: 0, players: [0, 1], picks: [0, 1], kicks: ["kick 2"] });
+  assert.deepEqual(await orange.read(), { id: 1, players: [0, 1], picks: [0, 1] });
   return { blue, orange, connect };
 }
 
+async function lockAll(...clients) {
+  for (const client of clients) {
+    client.send("lock");
+    for (const peer of clients) assert.ok((await peer.read()).ready);
+  }
+}
+
+test("only the lobby host can kick and stale kicks spare replacement guests", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  orange.send("lock");
+  assert.deepEqual((await blue.read()).ready, [1]);
+  const closed = once(orange, "close");
+  blue.send("kick 2");
+  assert.deepEqual((await blue.read()).players, [0]);
+  assert.equal((await closed)[1].toString(), "Removed by the host.");
+  const next = connect("orange");
+  assert.equal((await next.read()).id, 1);
+  assert.deepEqual((await blue.read()).kicks, ["kick 3"]);
+  blue.send("kick 2");
+  blue.send("fighter");
+  assert.deepEqual((await blue.read()).picks, [8, 1]);
+  const rejected = once(next, "close");
+  next.send("kick 1");
+  assert.equal((await rejected)[0], 1008);
+  assert.deepEqual((await blue.read()).players, [0]);
+});
+
+test("lobby picks survive arrivals, host migration and match start", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t);
+  orange.send("fighter");
+  assert.equal((await blue.read()).picks[1], 9);
+  await orange.read();
+  blue.close();
+  await orange.read(); // Host invite
+  assert.deepEqual((await orange.read()).picks, [9]);
+  orange.send("previous");
+  assert.deepEqual((await orange.read()).picks, [8]);
+  const next = connect("orange");
+  assert.deepEqual((await next.read()).picks, [8, 1]);
+  await orange.read();
+  await lockAll(orange, next);
+  assert.ok((await orange.read()).seed);
+  next.send("fighter"); // In flight when the host started
+  orange.send("[1,65536]");
+  assert.equal((await orange.read())[3], "arena,7,81,11");
+});
+
 test("the server advances both clients without input and separates movement", { timeout: 10000 }, async t => {
   const { blue, orange } = await pair(t);
-  blue.send("start");
+  await lockAll(blue, orange);
   const start = await blue.read();
   assert.ok(start.seed > 0);
   assert.deepEqual(await orange.read(), start);
@@ -49,10 +97,10 @@ test("the server advances both clients without input and separates movement", { 
     assert.deepEqual(await orange.read(), tick);
     return tick[3].split(",").map(Number);
   }
+  send(8192);
+  await until("pick,00,10");
   send(1024);
-  const pick = await blue.read();
-  assert.deepEqual(await orange.read(), pick);
-  assert.equal(pick[3], "pick,70,10");
+  await until("pick,70,10");
   send(4096);
   orange.send("[1,2]");
   async function until(state) {
@@ -86,9 +134,36 @@ test("the server advances both clients without input and separates movement", { 
   do { moved = await frame(); } while (moved[2] === before[2]);
   assert.equal(moved[1], before[1]);
   assert.ok(moved[2] < before[2]);
-  const closed = once(blue, "close");
+  const closed = once(orange, "close");
   orange.close();
   await closed;
+  let tick;
+  do { tick = await blue.read(); } while (tick[0][1] !== null);
+  assert.ok(Number(tick[3].split(",")[0]) > moved[0]);
+  assert.equal(tick[2][1], 0);
+});
+
+test("the first invite hosts and the oldest remaining player inherits start controls", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t, "orange");
+  const third = connect("orange");
+  assert.equal((await third.read()).id, 2);
+  await orange.read();
+  blue.close();
+  assert.deepEqual((await orange.read()).invites, ["http://game.test/#guest=orange"]);
+  assert.deepEqual(await orange.read(), { id: 0, players: [0, 2], picks: [1, 2], kicks: ["kick 3"] });
+  await third.read();
+  const local = connect("blue");
+  assert.ok((await local.read()).invites);
+  assert.equal((await local.read()).id, 1);
+  await third.read();
+  orange.close();
+  assert.deepEqual((await third.read()).invites, ["http://game.test/#guest=orange"]);
+  assert.deepEqual(await third.read(), { id: 0, players: [0, 1], picks: [2, 1], kicks: ["kick 4"] });
+  await local.read();
+  await lockAll(third, local);
+  assert.ok((await third.read()).seed);
+  third.send("[1,4096]");
+  assert.equal((await third.read())[0][0], 4096);
 });
 
 test("invalid links, duplicates and guest start requests are rejected", { timeout: 3000 }, async t => {
@@ -101,7 +176,7 @@ test("invalid links, duplicates and guest start requests are rejected", { timeou
 
 test("guest input cannot select menus or report a score", { timeout: 3000 }, async t => {
   const { blue, orange } = await pair(t);
-  blue.send("start");
+  await lockAll(blue, orange);
   await orange.read();
   const closed = once(orange, "close");
   orange.send("[1,4096]");
@@ -129,11 +204,11 @@ test("one link fills seven independent guest seats and rejects overflow and late
   await roster();
   clients[3] = connect("orange");
   await roster();
-  blue.send("start");
+  await lockAll(...clients);
   const start = await blue.read();
   for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
   assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
-  blue.send("[1,4096]");
+  blue.send("[1,0]");
   for (const client of clients.slice(1)) client.send("[1,32]");
   async function frame() {
     const tick = await blue.read();
@@ -148,6 +223,108 @@ test("one link fills seven independent guest seats and rejects overflow and late
   clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
   do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
   assert.deepEqual(tick[0], inputs);
+  clients.splice(3, 1)[0].close();
+  do { tick = await frame(); } while (tick[0][3] !== null);
+  assert.equal(tick[0][7], 64);
+  clients.shift().close();
+  let next;
+  do {
+    next = await clients[0].read();
+    for (const other of clients.slice(1)) assert.deepEqual(await other.read(), next);
+  } while (next[4] !== 1);
+  assert.equal(next[0][0], null);
+  assert.equal(next[0][1], 1);
+});
+
+test("a host leaving before the first input gives the guest control and leaves a CPU", { timeout: 5000 }, async t => {
+  const { blue, orange } = await pair(t);
+  await lockAll(blue, orange);
+  assert.ok((await orange.read()).seed);
+  blue.close();
+  const first = await orange.read();
+  assert.equal(first[4], 1);
+  assert.equal(first[3], "arena,7,11");
+  orange.send("[1,8192]");
+  while ((await orange.read())[3] !== "pick,10") {}
+  orange.send("[2,4096]");
+  while ((await orange.read())[3] !== "arena,7,11") {}
+  orange.send("[3,4096]");
+  while (!Number((await orange.read())[3].split(",")[0])) {}
+});
+
+test("a promoted host moves only their own fighter and keeps menu controls", () => {
+  const peers = new Map([[2, { mask: 4096 | 2, seq: 7, goal: 5 }], [3, { held: 1, seq: 4 }]]);
+  let frame;
+  const cancel = run(() => "arena", peers, update => { frame = update; }, assert.fail, true, 2, 0);
+  cancel();
+  const [masks, goal, sequences, , leader] = frame;
+  assert.equal(leader, 2);
+  assert.deepEqual(masks.slice(0, 4), [0, 0, 4096 | 2, 1]);
+  assert.equal(goal, 0);
+  assert.equal(sequences[2], 7);
+});
+
+test("Quick Play releases a dropped guest's controls without activating a CPU", async t => {
+  const peers = new Map([[0, { held: 0 }], [1, { held: 2 }]]);
+  const inputs = [];
+  const cancel = run(masks => inputs.push(masks[1]), peers, () => {}, assert.fail, true);
+  t.after(cancel);
+  peers.delete(1);
+  await t.waitFor(() => assert.ok(inputs.length >= 3));
+  assert.deepEqual(inputs.slice(0, 3), [2, 0, 0]);
+});
+
+test("a CPU takes over a departing guest mid-fight and can win", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const step = match(module, 1, [0, 1], [0, 1]);
+  const masks = Array(8).fill(0);
+  step([4096, 0, 0, 0, 0, 0, 0, 0], 1);
+  for (let i = 0; i < 180; i++) step(masks, 0);
+  masks[1] = null;
+  for (let i = 0; i < 1600; i++) {
+    if (step(masks, 0).split(",")[3] === "1") return;
+  }
+  assert.fail("the replacement CPU did not win against an idle host");
+});
+
+test("a newcomer ends a Quick Play match against CPUs with the round", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const idle = Array(8).fill(0);
+  const step = match(module, 1, [0], [0], undefined, true, undefined, [0, 3, 0, 0, 0, 0, 0, 0], { arena: 8, goal: 3 });
+  // It begins without a choice of the arena.
+  assert.match(step(idle, 3), /^\d+,/);
+  for (let i = 0; i < 200; i++) assert.match(step(idle, 0), /^\d+,/);
+  step(idle, NEWS);
+  let ended;
+  for (let i = 0; i < 4000 && !ended; i++) {
+    const state = step(idle, 0);
+    if (state.startsWith("quick-")) ended = state;
+  }
+  assert.equal(ended, "quick-next,8");
+  // Two people and no CPU: nobody attacks, so nobody loses.
+  const people = match(module, 1, [0, 1], [0, 1], undefined, true, undefined, Array(8).fill(0), { arena: 0, goal: 3 });
+  for (let i = 0; i < 1500; i++) assert.equal(people(idle, i ? 0 : 3).split(",")[3], "-1");
+});
+
+test("a CPU win returns only Quick Play to the public lobby", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const step = match(module, 1, [0], [0], 1, true);
+  const privateStep = match(module, 1, [0], [0], 1);
+  const idle = Array(8).fill(0);
+  privateStep([4096, 0, 0, 0, 0, 0, 0, 0], 1);
+  step([4096, 0, 0, 0, 0, 0, 0, 0], 1);
+  let cpuWon = false;
+  for (let i = 0; i < 1800; i++) {
+    const state = step(idle, 0);
+    const privateState = privateStep(idle, 0);
+    if (state === "quick-end") {
+      assert.notEqual(privateState, "quick-end");
+      return assert.ok(cpuWon);
+    }
+    assert.equal(privateState, state);
+    cpuWon ||= state.split(",")[3] === "1";
+  }
+  assert.fail("the CPU match did not return to the lobby");
 });
 
 test("the server shows the last kill again, and two of three players can skip it", async () => {
@@ -172,7 +349,7 @@ test("the server shows the last kill again, and two of three players can skip it
     assert.fail("no replay");
   }
   function untilOver(...three) {
-    for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
+    for (let i = 1; i < 400; i++) if (frame(...three) > 20) return i;
     assert.fail("the replay does not end");
   }
   for (const step of games) {
@@ -181,22 +358,64 @@ test("the server shows the last kill again, and two of three players can skip it
   }
   untilReplay();
   frame(0, 0, 0);
-  // One of three is not enough, so it takes its 4.4 seconds.
+  // One of three is not enough, so the full 3.3 seconds play at 60 fps.
   const whole = untilOver(attack, 0, 0);
-  assert.ok(whole > 200 && whole < 270, `${whole} frames`);
+  assert.ok(Math.abs(whole - 199) < 7.5, `${whole} frames`);
   untilReplay();
   frame(0, 0, 0);
   const skipped = untilOver(attack, 0, attack);
   assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
 });
 
-test("only the local game can request the private host link", async t => {
-  const host = crypto.randomUUID();
-  const server = await room(host, crypto.randomUUID(), ["https://game.test/"], "127.0.0.1", 0);
+test("LAN rejects forwarded hosts and exposes no tunnel endpoint", async t => {
+  const server = await room("blue", "orange", [], "127.0.0.1", 0);
   t.after(() => server.close());
   const origin = "http://127.0.0.1:" + server.address().port;
-  const request = headers => fetch(origin + "/host", { method: "POST", headers });
-  assert.equal((await request({ origin: "https://game.test" })).status, 403);
-  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
-  assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
+  const forwarded = new WebSocket(origin + "/match/blue", { headers: { "cf-connecting-ip": "" } });
+  t.after(() => forwarded.terminate());
+  await assert.rejects(once(forwarded, "open"), { code: "ECONNRESET" });
+  assert.equal((await fetch(origin + "/host", { method: "POST", headers: { origin } })).status, 404);
+  assert.equal((await fetch(origin + "/cloudflare", { method: "POST", headers: { origin } })).status, 404);
+});
+
+test("LAN host sets CPU seats and difficulty for both clients", { timeout: 5000 }, async t => {
+  const { blue, orange } = await pair(t);
+  blue.send("cpus 3 4");
+  for (const client of [blue, orange]) {
+    const roster = await client.read();
+    assert.equal(roster.guests, 3);
+    assert.equal(roster.cpu, 4);
+  }
+  await lockAll(blue, orange);
+  const seed = (await blue.read()).seed;
+  assert.equal((await orange.read()).seed, seed);
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const expected = match(module, seed, [0, 1], [0, 1], 3, false, 4);
+  blue.send(JSON.stringify([1, (1 << 16) | 4096]));
+  for (let i = 0; i < 6; i++) {
+    const [masks, goal, , state] = await blue.read();
+    assert.equal(state, expected(masks, goal));
+    assert.equal((await orange.read())[3], state);
+  }
+});
+
+test("multiplayer uses all five CPU levels and defaults to Medium", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  function play(level, quick) {
+    const step = match(module, 1, [0], [0], 1, quick, level);
+    const masks = Array(8).fill(0);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 5);
+    return Array.from({ length: 360 }, () => step(masks, 0)).join(";");
+  }
+  const games = [0, 1, 2, 3, 4].map(level => play(level, false));
+  assert.equal(new Set(games).size, 5);
+  assert.equal(play(undefined, false), games[1]);
+  assert.equal(play(4, true), games[4]);
+});
+
+test("LAN guests cannot change CPU difficulty", { timeout: 3000 }, async t => {
+  const { orange } = await pair(t);
+  const closed = once(orange, "close");
+  orange.send("cpus 3 4");
+  assert.equal((await closed)[0], 1008);
 });

@@ -134,7 +134,7 @@ test "the jetpack lifts, burns its fuel, and fills up on the ground" {
     assert count(events, .Jump) == 1 && s.robots[0].fuel == FUEL_FULL
     let from = feet(s, 0)
     let burning: i32 = 0
-    for _ in 0..80 {
+    for _ in 0..tune.JET_TICKS + 8 {
         let _ = play(mut s, first(JUMP), 1)
         if s.robots[0].jet { burning += 1 }
     }
@@ -155,16 +155,16 @@ test "the jetpack lifts, burns its fuel, and fills up on the ground" {
 // ---- Slash ----
 
 test "a slash hurts in reach, after its windup, and not out of reach" {
-    // The robots' outlines are 20 units apart, and the edge that can be hit is 2 further in.
+    // The robots' outlines are 25 units apart, and the edge that can be hit is 2 further in.
     let s = fight(2)
-    put(mut s, 1, 230 + 16 + 20, FLOOR, 1)
+    put(mut s, 1, 230 + 16 + 25, FLOOR, 1)
     let _ = play(mut s, first(ATTACK), tune.SLASH_WINDUP)
     assert s.robots[1].health == tune.HEALTH
     let events = play(mut s, NOTHING, 1)
     assert s.robots[1].health == tune.HEALTH - tune.SLASH_HURT && count(events, .Hit) == 1
 
     let far = fight(2)
-    put(mut far, 1, 230 + 16 + 23, FLOOR, 1)
+    put(mut far, 1, 230 + 16 + 28, FLOOR, 1)
     let _ = play(mut far, first(ATTACK), 30)
     assert far.robots[1].health == tune.HEALTH
 }
@@ -216,24 +216,20 @@ test "a slash takes as long as the tuning says" {
 
 // ---- Throwing the sword ----
 
-test "a thrown sword flies where it is aimed" {
-    let ways: [(u8, i32, i32); 5] = [(RIGHT, 1, 0), (LEFT, -1, 0), (UP, 0, -1), (UP | RIGHT, 1, -1), (0, 1, 0)]
-    for way in ways {
-        let s = fight(2)
-        put(mut s, 1, 600, FLOOR, 1)
-        put(mut s, 0, 230, 300, 1)
-        let events = play(mut s, first(THROW | way.0), tune.THROW_WINDUP + 1)
-        assert count(events, .Throw) == 1 && !s.robots[0].armed && s.swords[0].mode == .Flying
-        let w = s.swords[0]
-        assert w.aim_x == way.1 && w.aim_y == way.2
-        assert (w.vx > 0) == (way.1 > 0) && (w.vx < 0) == (way.1 < 0) && (w.vy < 0) == (way.2 < 0)
+test "a sword is only thrown to the left or to the right" {
+    let ways: [(u8, i32); 7] = [(RIGHT, 1), (LEFT, -1), (0, 1), (UP, 1), (UP | RIGHT, 1), (UP | LEFT, -1), (DOWN | LEFT, -1)]
+    for grounded in [true, false] {
+        for way in ways {
+            let s = fight(2)
+            put(mut s, 1, 600, FLOOR, 1)
+            put(mut s, 0, 230, if grounded { FLOOR } else { 250 }, 1)
+            s.robots[0].grounded = grounded
+            let events = play(mut s, first(THROW | way.0), tune.THROW_WINDUP + 1)
+            let w = s.swords[0]
+            assert count(events, .Throw) == 1 && !s.robots[0].armed && w.mode == .Flying
+            assert w.vx == way.1 * speed(tune.SWORD_SPEED) && w.vy == 0 && w.aim_x == way.1 && w.aim_y == 0
+        }
     }
-    // In the air it can also be thrown down.
-    let s = fight(2)
-    put(mut s, 0, 230, 250, 1)
-    s.robots[0].grounded = false
-    let _ = play(mut s, first(THROW | DOWN), tune.THROW_WINDUP + 1)
-    assert s.swords[0].aim_x == 0 && s.swords[0].aim_y == 1
 }
 
 test "a thrown sword is as fast as the tuning says, and destroys on contact" {
@@ -247,7 +243,7 @@ test "a thrown sword is as fast as the tuning says, and destroys on contact" {
     assert !s.robots[1].alive && s.robots[0].kills == 1 && count(events, .Death) == 1
 }
 
-test "a thrown sword sticks into walls and floors, and its thrower has none until touching one" {
+test "a thrown sword sticks into walls, and its thrower has none until touching one" {
     let s = fight(2)
     put(mut s, 1, 600, 176, 1)
     let events = play(mut s, first(THROW), 80)
@@ -257,13 +253,6 @@ test "a thrown sword sticks into walls and floors, and its thrower has none unti
     // It runs there and has its sword back.
     let more = play(mut s, first(RIGHT), 170)
     assert count(more, .Pickup) == 1 && s.robots[0].armed && s.swords[0].mode == .Held
-
-    let down = fight(2)
-    put(mut down, 0, 230, 250, 1)
-    down.robots[0].grounded = false
-    let _ = play(mut down, first(THROW | DOWN | RIGHT), 5)
-    let _ = play(mut down, NOTHING, 35)
-    assert down.swords[0].mode == .Stuck && down.swords[0].y / UNIT >= 320 && down.swords[0].y / UNIT <= 332
 }
 
 test "any unarmed robot can take any loose sword, and an armed one cannot" {
@@ -283,19 +272,47 @@ test "any unarmed robot can take any loose sword, and an armed one cannot" {
 
 // ---- Shuriken ----
 
-test "shuriken fly only from unarmed robots, three in a row at the same height" {
+test "a sword can slash again after 0.48 seconds, and be thrown before that" {
+    let s = fight(2)
+    put(mut s, 1, 600, 176, 1)
+    let slashes: Vec<i32> = []
+    // The button is pressed again and again.
+    for t in 0..100i32 {
+        if count(play(mut s, if t % 2 == 0 { first(ATTACK) } else { NOTHING }, 1), .Slash) == 1 { slashes.push(t) }
+    }
+    assert slashes.len() >= 3
+    for i in 1..slashes.len() { assert slashes[i] - slashes[i - 1] >= tune.SLASH_WAIT && slashes[i] - slashes[i - 1] <= tune.SLASH_WAIT + 1 }
+    let quick = fight(2)
+    put(mut quick, 1, 600, 176, 1)
+    let _ = play(mut quick, first(ATTACK), 1)
+    let _ = play(mut quick, NOTHING, tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.SLASH_RECOVERY)
+    assert count(play(mut quick, first(THROW), tune.THROW_WINDUP + 1), .Throw) == 1
+}
+
+test "shuriken fly only from unarmed robots, three in a row" {
     let armed = fight(2)
     let events = play(mut armed, first(ATTACK), 20)
     assert count(events, .Star) == 0 && count(events, .Slash) == 1
 
     let s = fight(2)
     disarm(mut s, 0)
-    // Even when the robot jumps meanwhile.
-    let thrown = play(mut s, first(ATTACK | JUMP), 20)
-    assert count(thrown, .Star) == 3 && feet(s, 0) < FLOOR - 10
+    let thrown = play(mut s, first(ATTACK), 20)
+    assert count(thrown, .Star) == 3
     let gap = speed(320) * tune.STAR_GAP
     for k in 0..3u64 { assert s.stars[k].on && s.stars[k].vx == speed(320) && s.stars[k].vy == 0 && s.stars[k].y == s.stars[0].y }
     assert s.stars[0].x - s.stars[1].x == gap && s.stars[1].x - s.stars[2].x == gap
+}
+
+test "shuriken thrown during a fall come out one below the other, and fly straight" {
+    let s = fight(2)
+    disarm(mut s, 0)
+    put(mut s, 0, 230, 150, 1)
+    s.robots[0].grounded = false
+    let _ = play(mut s, NOTHING, 10)
+    let events = play(mut s, first(ATTACK), 13)
+    assert count(events, .Star) == 3 && !s.robots[0].grounded
+    for k in 0..3u64 { assert s.stars[k].on && s.stars[k].vy == 0 }
+    assert s.stars[1].y - s.stars[0].y > 5 * UNIT && s.stars[2].y - s.stars[1].y > s.stars[1].y - s.stars[0].y
 }
 
 test "without a sword, the throw button throws shuriken like the attack button" {
@@ -309,7 +326,7 @@ test "without a sword, the throw button throws shuriken like the attack button" 
     }
 }
 
-test "shuriken can be thrown again after 0.7 seconds, and not before" {
+test "shuriken can be thrown again after 0.8 seconds, and not before" {
     let s = fight(2)
     disarm(mut s, 0)
     put(mut s, 1, 600, 176, 1)
@@ -322,7 +339,7 @@ test "shuriken can be thrown again after 0.7 seconds, and not before" {
         if s.robots[0].act == .Star && was != .Star { throws.push(t) }
     }
     assert throws.len() == 4
-    assert throws[0] >= 41 && throws[0] <= 42 && throws[1] - throws[0] >= 42 && throws[1] - throws[0] <= 43
+    assert throws[0] >= 47 && throws[0] <= 48 && throws[1] - throws[0] >= 48 && throws[1] - throws[0] <= 49
 }
 
 test "shuriken only go to the left or to the right" {
@@ -335,6 +352,24 @@ test "shuriken only go to the left or to the right" {
         let side = if way & LEFT != 0 { -1 } else { 1 }
         assert s.stars[0].on && s.stars[0].vx == side * speed(320) && s.stars[0].vy == 0
     }
+}
+
+test "crouching makes a robot smaller, so shuriken from the same floor pass above it" {
+    for low in [false, true] {
+        let s = fight(2)
+        disarm(mut s, 0)
+        let _ = play(mut s, [0, if low { DOWN } else { 0 }, 0, 0, 0, 0, 0, 0], 2)
+        assert s.robots[1].crouching() == low
+        let _ = play(mut s, [ATTACK, if low { DOWN } else { 0 }, 0, 0, 0, 0, 0, 0], 60)
+        assert (s.robots[1].health == tune.HEALTH) == low
+    }
+    // It is as tall as ever as soon as it stands up or does something.
+    let s = fight(2)
+    let tall = s.robots[1].hurt().h
+    s.robots[1].before = DOWN
+    assert s.robots[1].hurt().h * 2 < tall
+    s.robots[1].act = .Slash
+    assert s.robots[1].hurt().h == tall
 }
 
 test "it takes six shuriken to destroy a robot, so two throws that hit" {
@@ -361,6 +396,32 @@ test "a slash and three shuriken add up, and a new round heals" {
 }
 
 // ---- Plunge ----
+
+test "down alone falls one and a half times as fast, and only down with attack and a sword dives" {
+    for armed in [true, false] {
+        let fell: [i32; 2] = [0; 2]
+        for i in 0..2 {
+            let s = fight(2)
+            put(mut s, 0, 230, 150, 1)
+            s.robots[0].grounded = false
+            if !armed { disarm(mut s, 0) }
+            let from = s.robots[0].y
+            let b = if i == 1 { DOWN } else { 0 }
+            let events = play(mut s, [b, 0, 0, 0, 0, 0, 0, 0], 15)
+            assert count(events, .Plunge) == 0 && s.robots[0].act == .Free && !s.robots[0].grounded
+            fell[i] = s.robots[0].y - from
+        }
+        let percent = fell[1] * 100 / fell[0]
+        assert percent >= 148 && percent <= 152
+        let s = fight(2)
+        put(mut s, 0, 230, 150, 1)
+        s.robots[0].grounded = false
+        if !armed { disarm(mut s, 0) }
+        let _ = play(mut s, first(DOWN), 3)
+        let events = play(mut s, first(DOWN | ATTACK), 1)
+        assert count(events, .Plunge) == (if armed { 1 } else { 0 })
+    }
+}
 
 test "a plunge drops fast after a short warning, and a miss takes longer to recover from" {
     let s = fight(2)
@@ -456,6 +517,24 @@ test "a deflected sword falls down harmlessly and can be picked up" {
     assert s.robots[0].alive && s.robots[1].alive && count(events, .SwordStuck) + count(events, .Pickup) >= 1
 }
 
+test "two thrown swords that meet knock each other out of the air" {
+    // Whatever the distance is, they never slip through each other.
+    for apart in 60..=90i32 {
+        let s = fight(2)
+        put(mut s, 1, 230 + apart, FLOOR, -1)
+        let events = play(mut s, [THROW, THROW, 0, 0, 0, 0, 0, 0], 1)
+        for _ in 0..30 {
+            for e in play(mut s, NOTHING, 1) { events.push(e) }
+            if count(events, .Clash) > 0 { break }
+        }
+        assert count(events, .Throw) == 2 && count(events, .Clash) == 1
+        assert s.swords[0].mode == .Loose && s.swords[1].mode == .Loose && s.swords[0].vx < 0 && s.swords[1].vx > 0
+        let after = play(mut s, NOTHING, 90)
+        assert s.robots[0].health == tune.HEALTH && s.robots[1].health == tune.HEALTH
+        assert count(after, .SwordStuck) + count(after, .Pickup) >= 1
+    }
+}
+
 test "a slash does not stop what comes from behind" {
     let s = fight(2)
     s.robots[0].act = .Slash
@@ -532,12 +611,29 @@ test "a plunge and a slash that hit each other in the same tick destroy both" {
     assert count(events, .Death) == 2 && s.winner == -1 && s.phase == .RoundOver
 }
 
+test "the winner can still attack and throw when the round is over" {
+    let s = fight(2)
+    weaken(mut s, 1)
+    s.robots[1].health = 0
+    s.robots[1].alive = false
+    let _ = play(mut s, NOTHING, tune.KILL_FREEZE + 1)
+    assert s.phase == .RoundOver && s.robots[0].armed
+    let slash = play(mut s, first(ATTACK), 1)
+    assert count(slash, .Slash) == 1
+    let _ = play(mut s, NOTHING, tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.SLASH_RECOVERY)
+    let events = play(mut s, first(THROW), tune.THROW_WINDUP + 1)
+    assert count(events, .Throw) == 1 && !s.robots[0].armed && s.phase == .RoundOver && s.robots[0].wins == 1
+}
+
 // ---- Lost swords ----
 
 test "a sword that leaves the arena comes back to a safe spot after three seconds" {
     let s = fight(2)
     // Straight up through the open top, from where no platform is above.
-    let _ = play(mut s, first(THROW | UP), tune.THROW_WINDUP + 1)
+    let _ = play(mut s, first(THROW), tune.THROW_WINDUP + 1)
+    s.swords[0].x = s.robots[0].middle().0
+    s.swords[0].vx = 0
+    s.swords[0].vy = -speed(tune.SWORD_SPEED)
     let ticks: i32 = 0
     while s.swords[0].mode == .Flying {
         let _ = play(mut s, NOTHING, 1)
@@ -605,7 +701,36 @@ test "a round begins with a countdown, in which nobody moves" {
     assert count(events, .Count) == 4 && s.phase == .Fight && s.robots[2].x == was && s.robots[2].guard == tune.SPAWN_GUARD
 }
 
-test "the last robot wins the round, and enough rounds win the match" {
+test "every kill is a point, and a match needs enough points and a won round" {
+    let s = fight(3)
+    s.goal = 2
+    s.robots[0].kills = 1
+    // Robot 0 destroys two and is gone too: its points stop at the goal, and nobody wins.
+    s.robots[0].kills += 2
+    for i in 0..3u64 { s.robots[i].alive = false }
+    s.left = 0
+    let _ = play(mut s, NOTHING, 1)
+    assert s.phase == .RoundOver && s.winner == -1 && s.score(0) == 2
+    let _ = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .Countdown && s.score(0) == 2
+    // Somebody else wins the next round without enough points, so the match goes on.
+    s.phase = .Fight
+    s.robots[0].alive = false
+    s.robots[2].alive = false
+    let _ = play(mut s, NOTHING, 1)
+    assert s.phase == .RoundOver && s.winner == 1 && s.robots[1].wins == 1 && s.score(1) == 0
+    let _ = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .Countdown
+    // Then robot 0 wins a round, and with it the match.
+    s.phase = .Fight
+    s.robots[1].alive = false
+    s.robots[2].alive = false
+    let _ = play(mut s, NOTHING, 1)
+    let events = play(mut s, NOTHING, tune.ROUND_OVER)
+    assert s.phase == .MatchOver && s.winner == 0 && count(events, .MatchOver) == 1
+}
+
+test "the last robot wins the round, and with enough points the match" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false], goal: 2, seed: 3 })
     let rounds: i32 = 0
     let over: i32 = 0
@@ -613,6 +738,7 @@ test "the last robot wins the round, and enough rounds win the match" {
         if s.phase == .Fight {
             s.robots[1].guard = 0
             s.robots[1].y = (arena_h(0) + 30) * UNIT
+            s.robots[0].kills = s.round
         }
         let events = play(mut s, NOTHING, 1)
         rounds += count(events, .RoundOver)
@@ -637,8 +763,9 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 // ---- Arenas ----
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
-    for a in 0..ARENAS {
-        for i in 0..spawns(a) {
+    for a in 0..BUILT_END {
+        if !is_arena(a) { continue }
+        for i in 0..PLAYERS {
             let p = spawn(a, i)
             let body = Rect { x: p.x - tune.ROBOT_W / 2, y: p.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
             assert !touching(a, 0, body).hit
@@ -783,14 +910,35 @@ test "a step leaves the state that it was given alone" {
 
 test "a saved match has the size that openwiki/server.md says" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false] })
-    assert s.to_bytes().len() == 2575
+    assert s.to_bytes().len() == 2610
 }
 
-test "eight robots get a big arena, and everyone a place of their own" {
-    let s = begin(Setup { arena: 1, here: [true; 8], seed: 4 })
-    assert s.arena >= SMALL_ARENAS && s.living() == 8
-    for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }
-    // Four fit into a small one, whatever their slots are.
+test "a match can go to another arena of the chosen size every round" {
+    for rotate in 0..5u8 {
+        let (first, end) = arenas_of(rotate)
+        let s = begin(Setup { arena: first, rotate, here: [true, true, false, false, false, false, false, false], goal: 9, seed: 6 })
+        for _ in 0..12 {
+            let was = s.arena
+            s.phase = .RoundOver
+            s.left = 1
+            s.freeze = 0
+            s = step(s, [0; 8]).state
+            assert s.phase == .Countdown && s.living() == 2
+            assert if rotate == 0 { s.arena == was } else { s.arena != was && s.arena >= first && s.arena < end }
+        }
+    }
+}
+
+test "eight robots can fight in every arena, and everyone gets a place of their own" {
+    for a in 0..ARENAS {
+        let s = begin(Setup { arena: a, here: [true; 8], seed: 4 })
+        assert s.arena == a && s.living() == 8
+        for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }
+        // Nobody falls or is hurt while they only stand there.
+        let _ = play(mut s, NOTHING, 60)
+        assert s.living() == 8
+    }
+    // Four in a small one, whatever their slots are.
     let four = begin(Setup { arena: 1, here: [false, false, true, true, false, false, true, true], seed: 4 })
     assert four.arena == 1 && four.living() == 4
 }
@@ -807,4 +955,48 @@ priv fn same_twice_big() -> bool {
         if t % 20 == 0 && a.checksum() != b.checksum() { return false }
     }
     a.checksum() == b.checksum()
+}
+
+test "a team cannot hurt itself, and wins together when the other one is gone" {
+    let s = begin(Setup { here: [true, true, true, false, false, false, false, false], second: 4, seed: 7 })
+    s.phase = .Fight
+    for i in 0..3u64 { s.robots[i].guard = 0 }
+    put(mut s, 0, 230, FLOOR, 1)
+    put(mut s, 1, 250, FLOOR, -1)
+    put(mut s, 2, 500, FLOOR, -1)
+    for i in 0..60u64 { s = step(s, [if i % 40 == 1 { ATTACK } else { 0 }, 0, 0, 0, 0, 0, 0, 0]).state }
+    assert s.robots[1].health == tune.HEALTH && s.robots[1].alive
+    s.robots[1].alive = false
+    s = step(s, [0; 8]).state
+    assert s.phase == .Fight
+    s.robots[2].alive = false
+    s = step(s, [0; 8]).state
+    assert s.phase == .RoundOver && s.winner == 0
+    assert s.robots[0].wins == 1 && s.robots[1].wins == 1 && s.robots[2].wins == 0
+}
+
+test "in a deathmatch robots come back with a sword until a team has enough kills" {
+    let s = begin(Setup { here: [true, true, true, false, false, false, false, false], second: 4, respawn: true, goal: 1, seed: 7 })
+    s.phase = .Fight
+    for round in 1..=4i32 {
+        for i in 0..3u64 { s.robots[i].guard = 0 }
+        put(mut s, 0, 230, FLOOR, 1)
+        put(mut s, 1, 60, FLOOR, 1)
+        put(mut s, 2, 250, FLOOR, -1)
+        weaken(mut s, 2)
+        for i in 0..30u64 { s = step(s, [if i == 1 { ATTACK } else { 0 }, 0, 0, 0, 0, 0, 0, 0]).state }
+        assert !s.robots[2].alive && s.robots[0].kills == round && s.score(1) == round
+        if round == 4 { break }
+        assert s.phase == .Fight
+        for _ in 0..110u64 { s = step(s, [0; 8]).state }
+        assert s.robots[2].alive && s.robots[2].armed && s.robots[2].health == tune.HEALTH
+        let held: i32 = 0
+        for w in s.swords { if w.mode == .Held { held += 1 } }
+        assert held == 3
+    }
+    assert s.phase == .RoundOver && s.winner == 0 && s.robots[1].wins == 1
+}
+
+test "the same input gives the same match in an arena made of parts" {
+    assert same_twice(BUILT + 1 + 48)
 }

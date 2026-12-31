@@ -1,5 +1,5 @@
 /// The arenas, as lists of numbers. Everything is in units, from the top left corner. The
-/// first four are 640 wide and 360 high, for up to four robots; the big ones are 1120 by 630, for eight. The code that uses these lists is in `arena.blood`.
+/// first four are 640 wide and 360 high, best for up to four robots; the big ones are 864 by 486, 1.8 times the space, best for more. All of them take eight. The code that uses these lists is in `arena.blood`.
 namespace delta_blade_2701.sim
 
 /// A platform that goes from one place to another and back. A trip takes `ticks`, and it waits `rest`
@@ -19,11 +19,19 @@ pub struct Spawn { pub x: i32, pub y: i32, pub facing: i32 }
 pub const ARENAS: u8 = 7
 /// The first arenas are small.
 pub const SMALL_ARENAS: u8 = 4
-pub fn arena_w(id: u8) -> i32 { if id < SMALL_ARENAS { 640 } else { 1120 } }
-pub fn arena_h(id: u8) -> i32 { if id < SMALL_ARENAS { 360 } else { 630 } }
-/// How many robots can begin there.
-pub fn spawns(id: u8) -> u64 { if id < SMALL_ARENAS { 4 } else { 8 } }
-pub fn fits(id: u8, robots: i32) -> bool { id < ARENAS && robots <= spawns(id).to_i32() }
+/// From this number on the arenas are put together from parts, and small as well. See the end of the file.
+pub const BUILT: u8 = 16
+pub const BUILT_END: u8 = 255
+pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id >= BUILT }
+pub fn is_arena(id: u8) -> bool { id < ARENAS || (id >= BUILT && id < BUILT_END) }
+pub fn arena_w(id: u8) -> i32 { if small(id) { 640 } else { 864 } }
+pub fn arena_h(id: u8) -> i32 { if small(id) { 360 } else { 486 } }
+/// Which arenas a match with a new one every round goes through: the first, and the one after the last.
+pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), 4 => (BUILT, BUILT_END), _ => (0, ARENAS) } }
+/// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
+pub fn spawns(id: u8, robots: i32) -> u64 { if small(id) && robots <= 4 { 4 } else { 8 } }
+/// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
+pub fn roomy(id: u8, robots: i32) -> bool { id < ARENAS && (robots <= 4 || id >= SMALL_ARENAS) }
 
 // ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
 
@@ -37,7 +45,7 @@ const FOUNDRY: [Rect; 8] = [
     Rect { x: 12, y: 176, w: 96, h: 12 },
     Rect { x: 532, y: 176, w: 96, h: 12 },
 ]
-const FOUNDRY_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 176, facing: 1 }, Spawn { x: 580, y: 176, facing: -1 }]
+const FOUNDRY_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 176, facing: 1 }, Spawn { x: 580, y: 176, facing: -1 }, Spawn { x: 152, y: 256, facing: 1 }, Spawn { x: 488, y: 256, facing: -1 }, Spawn { x: 320, y: 196, facing: 1 }, Spawn { x: 320, y: 328, facing: -1 }]
 const FOUNDRY_SAFE: [(i32, i32); 3] = [(320, 196), (152, 256), (488, 256)]
 
 // ---- 1: Skybridge. Open pits between the islands. -------------------------------------------------
@@ -53,7 +61,7 @@ const SKYBRIDGE: [Rect; 9] = [
     Rect { x: 270, y: 154, w: 100, h: 12 },
     Rect { x: 312, y: 256, w: 16, h: 56 },
 ]
-const SKYBRIDGE_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }]
+const SKYBRIDGE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 300, facing: 1 }, Spawn { x: 580, y: 300, facing: -1 }, Spawn { x: 200, y: 226, facing: 1 }, Spawn { x: 440, y: 226, facing: -1 }, Spawn { x: 245, y: 312, facing: 1 }, Spawn { x: 395, y: 312, facing: -1 }, Spawn { x: 320, y: 154, facing: 1 }, Spawn { x: 320, y: 256, facing: -1 }]
 const SKYBRIDGE_SAFE: [(i32, i32); 3] = [(320, 154), (90, 300), (550, 300)]
 
 // ---- 2: Clockwork. Platforms that move. -----------------------------------------------------------
@@ -72,7 +80,7 @@ const CLOCKWORK_MOVERS: [Mover; 3] = [
     Mover { w: 72, h: 12, x0: 136, y0: 268, x1: 136, y1: 168, ticks: 130, rest: 30 },
     Mover { w: 72, h: 12, x0: 432, y0: 168, x1: 432, y1: 268, ticks: 130, rest: 30 },
 ]
-const CLOCKWORK_SPAWNS: [Spawn; 4] = [Spawn { x: 80, y: 328, facing: 1 }, Spawn { x: 560, y: 328, facing: -1 }, Spawn { x: 54, y: 208, facing: 1 }, Spawn { x: 586, y: 208, facing: -1 }]
+const CLOCKWORK_SPAWNS: [Spawn; 8] = [Spawn { x: 80, y: 328, facing: 1 }, Spawn { x: 560, y: 328, facing: -1 }, Spawn { x: 54, y: 208, facing: 1 }, Spawn { x: 586, y: 208, facing: -1 }, Spawn { x: 180, y: 328, facing: 1 }, Spawn { x: 460, y: 328, facing: -1 }, Spawn { x: 320, y: 130, facing: 1 }, Spawn { x: 468, y: 168, facing: -1 }]
 const CLOCKWORK_SAFE: [(i32, i32); 3] = [(320, 130), (110, 328), (530, 328)]
 
 // ---- 3: Reactor. Beams that switch on after a warning. --------------------------------------------
@@ -93,123 +101,191 @@ const REACTOR_HAZARDS: [Hazard; 3] = [
     Hazard { area: Rect { x: 466, y: 0, w: 32, h: 328 }, late: 120, quiet: 240, warn: 90, deadly: 60 },
     Hazard { area: Rect { x: 304, y: 0, w: 32, h: 328 }, late: 315, quiet: 240, warn: 90, deadly: 60 },
 ]
-const REACTOR_SPAWNS: [Spawn; 4] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 248, facing: 1 }, Spawn { x: 580, y: 248, facing: -1 }]
+const REACTOR_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 328, facing: 1 }, Spawn { x: 580, y: 328, facing: -1 }, Spawn { x: 60, y: 248, facing: 1 }, Spawn { x: 580, y: 248, facing: -1 }, Spawn { x: 186, y: 168, facing: 1 }, Spawn { x: 454, y: 168, facing: -1 }, Spawn { x: 250, y: 248, facing: 1 }, Spawn { x: 390, y: 248, facing: -1 }]
 const REACTOR_SAFE: [(i32, i32); 3] = [(252, 248), (388, 248), (320, 328)]
 
 // ---- 4: Depot. Big and solid, with many floors. --------------------------------------------------
 
-const DEPOT: [Rect; 20] = [
-    Rect { x: 0, y: 598, w: 1120, h: 32 },
-    Rect { x: 0, y: 0, w: 12, h: 598 },
-    Rect { x: 1108, y: 0, w: 12, h: 598 },
-    Rect { x: 110, y: 526, w: 150, h: 12 },
-    Rect { x: 860, y: 526, w: 150, h: 12 },
-    Rect { x: 480, y: 526, w: 160, h: 12 },
-    Rect { x: 12, y: 448, w: 96, h: 12 },
-    Rect { x: 1012, y: 448, w: 96, h: 12 },
-    Rect { x: 290, y: 452, w: 140, h: 12 },
-    Rect { x: 690, y: 452, w: 140, h: 12 },
-    Rect { x: 150, y: 372, w: 120, h: 12 },
-    Rect { x: 850, y: 372, w: 120, h: 12 },
-    Rect { x: 480, y: 378, w: 160, h: 12 },
-    Rect { x: 12, y: 290, w: 100, h: 12 },
-    Rect { x: 1008, y: 290, w: 100, h: 12 },
-    Rect { x: 330, y: 300, w: 120, h: 12 },
-    Rect { x: 670, y: 300, w: 120, h: 12 },
-    Rect { x: 170, y: 214, w: 110, h: 12 },
-    Rect { x: 840, y: 214, w: 110, h: 12 },
-    Rect { x: 485, y: 222, w: 150, h: 12 },
+const DEPOT: [Rect; 17] = [
+    Rect { x: 0, y: 454, w: 864, h: 32 },
+    Rect { x: 0, y: 0, w: 12, h: 454 },
+    Rect { x: 852, y: 0, w: 12, h: 454 },
+    Rect { x: 90, y: 382, w: 130, h: 12 },
+    Rect { x: 644, y: 382, w: 130, h: 12 },
+    Rect { x: 367, y: 382, w: 130, h: 12 },
+    Rect { x: 12, y: 312, w: 90, h: 12 },
+    Rect { x: 762, y: 312, w: 90, h: 12 },
+    Rect { x: 226, y: 312, w: 110, h: 12 },
+    Rect { x: 528, y: 312, w: 110, h: 12 },
+    Rect { x: 110, y: 240, w: 100, h: 12 },
+    Rect { x: 654, y: 240, w: 100, h: 12 },
+    Rect { x: 372, y: 240, w: 120, h: 12 },
+    Rect { x: 12, y: 168, w: 84, h: 12 },
+    Rect { x: 768, y: 168, w: 84, h: 12 },
+    Rect { x: 250, y: 168, w: 100, h: 12 },
+    Rect { x: 514, y: 168, w: 100, h: 12 },
 ]
-const DEPOT_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 598, facing: 1 }, Spawn { x: 1060, y: 598, facing: -1 }, Spawn { x: 60, y: 448, facing: 1 }, Spawn { x: 1060, y: 448, facing: -1 }, Spawn { x: 380, y: 598, facing: 1 }, Spawn { x: 740, y: 598, facing: -1 }, Spawn { x: 60, y: 290, facing: 1 }, Spawn { x: 1060, y: 290, facing: -1 }]
-const DEPOT_SAFE: [(i32, i32); 3] = [(560, 378), (185, 526), (935, 526)]
+const DEPOT_SPAWNS: [Spawn; 8] = [Spawn { x: 50, y: 454, facing: 1 }, Spawn { x: 814, y: 454, facing: -1 }, Spawn { x: 50, y: 312, facing: 1 }, Spawn { x: 814, y: 312, facing: -1 }, Spawn { x: 290, y: 454, facing: 1 }, Spawn { x: 574, y: 454, facing: -1 }, Spawn { x: 50, y: 168, facing: 1 }, Spawn { x: 814, y: 168, facing: -1 }]
+const DEPOT_SAFE: [(i32, i32); 3] = [(432, 382), (155, 382), (709, 382)]
 
 // ---- 5: Skyline. Big, with pits, lifts and a tram. ------------------------------------------------
 
-const SKYLINE: [Rect; 21] = [
-    Rect { x: 0, y: 0, w: 12, h: 630 },
-    Rect { x: 1108, y: 0, w: 12, h: 630 },
-    Rect { x: 12, y: 560, w: 190, h: 70 },
-    Rect { x: 918, y: 560, w: 190, h: 70 },
-    Rect { x: 470, y: 572, w: 180, h: 58 },
-    Rect { x: 290, y: 500, w: 100, h: 12 },
-    Rect { x: 730, y: 500, w: 100, h: 12 },
-    Rect { x: 12, y: 420, w: 90, h: 12 },
-    Rect { x: 1018, y: 420, w: 90, h: 12 },
-    Rect { x: 180, y: 440, w: 90, h: 12 },
-    Rect { x: 850, y: 440, w: 90, h: 12 },
-    Rect { x: 340, y: 372, w: 100, h: 12 },
-    Rect { x: 680, y: 372, w: 100, h: 12 },
-    Rect { x: 520, y: 440, w: 80, h: 12 },
-    Rect { x: 110, y: 330, w: 100, h: 12 },
-    Rect { x: 910, y: 330, w: 100, h: 12 },
-    Rect { x: 12, y: 240, w: 80, h: 12 },
-    Rect { x: 1028, y: 240, w: 80, h: 12 },
-    Rect { x: 300, y: 250, w: 110, h: 12 },
-    Rect { x: 710, y: 250, w: 110, h: 12 },
-    Rect { x: 500, y: 180, w: 120, h: 12 },
+const SKYLINE: [Rect; 17] = [
+    Rect { x: 0, y: 0, w: 12, h: 486 },
+    Rect { x: 852, y: 0, w: 12, h: 486 },
+    Rect { x: 12, y: 424, w: 150, h: 62 },
+    Rect { x: 702, y: 424, w: 150, h: 62 },
+    Rect { x: 362, y: 436, w: 140, h: 50 },
+    Rect { x: 214, y: 368, w: 90, h: 12 },
+    Rect { x: 560, y: 368, w: 90, h: 12 },
+    Rect { x: 12, y: 300, w: 84, h: 12 },
+    Rect { x: 768, y: 300, w: 84, h: 12 },
+    Rect { x: 392, y: 306, w: 80, h: 12 },
+    Rect { x: 110, y: 240, w: 90, h: 12 },
+    Rect { x: 664, y: 240, w: 90, h: 12 },
+    Rect { x: 262, y: 232, w: 90, h: 12 },
+    Rect { x: 512, y: 232, w: 90, h: 12 },
+    Rect { x: 12, y: 168, w: 74, h: 12 },
+    Rect { x: 778, y: 168, w: 74, h: 12 },
+    Rect { x: 382, y: 160, w: 100, h: 12 },
 ]
 const SKYLINE_MOVERS: [Mover; 4] = [
-    Mover { w: 80, h: 12, x0: 214, y0: 580, x1: 378, y1: 580, ticks: 170, rest: 30 },
-    Mover { w: 80, h: 12, x0: 826, y0: 580, x1: 662, y1: 580, ticks: 170, rest: 30 },
-    Mover { w: 72, h: 12, x0: 440, y0: 330, x1: 440, y1: 210, ticks: 150, rest: 30 },
-    Mover { w: 72, h: 12, x0: 608, y0: 210, x1: 608, y1: 330, ticks: 150, rest: 30 },
+    Mover { w: 70, h: 12, x0: 172, y0: 442, x1: 284, y1: 442, ticks: 130, rest: 30 },
+    Mover { w: 70, h: 12, x0: 622, y0: 442, x1: 510, y1: 442, ticks: 130, rest: 30 },
+    Mover { w: 54, h: 12, x0: 204, y0: 320, x1: 204, y1: 190, ticks: 150, rest: 30 },
+    Mover { w: 54, h: 12, x0: 606, y0: 190, x1: 606, y1: 320, ticks: 150, rest: 30 },
 ]
-const SKYLINE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 560, facing: 1 }, Spawn { x: 1060, y: 560, facing: -1 }, Spawn { x: 52, y: 420, facing: 1 }, Spawn { x: 1068, y: 420, facing: -1 }, Spawn { x: 340, y: 500, facing: 1 }, Spawn { x: 780, y: 500, facing: -1 }, Spawn { x: 52, y: 240, facing: 1 }, Spawn { x: 1068, y: 240, facing: -1 }]
-const SKYLINE_SAFE: [(i32, i32); 3] = [(560, 180), (100, 560), (1020, 560)]
+const SKYLINE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 424, facing: 1 }, Spawn { x: 804, y: 424, facing: -1 }, Spawn { x: 50, y: 300, facing: 1 }, Spawn { x: 814, y: 300, facing: -1 }, Spawn { x: 259, y: 368, facing: 1 }, Spawn { x: 605, y: 368, facing: -1 }, Spawn { x: 46, y: 168, facing: 1 }, Spawn { x: 818, y: 168, facing: -1 }]
+const SKYLINE_SAFE: [(i32, i32); 3] = [(432, 160), (80, 424), (784, 424)]
 
 // ---- 6: Core. Big, with five beams. ---------------------------------------------------------------
 
-const CORE: [Rect; 22] = [
-    Rect { x: 0, y: 598, w: 1120, h: 32 },
-    Rect { x: 0, y: 0, w: 12, h: 598 },
-    Rect { x: 1108, y: 0, w: 12, h: 598 },
-    Rect { x: 12, y: 520, w: 130, h: 12 },
-    Rect { x: 978, y: 520, w: 130, h: 12 },
-    Rect { x: 230, y: 520, w: 150, h: 12 },
-    Rect { x: 740, y: 520, w: 150, h: 12 },
-    Rect { x: 470, y: 520, w: 180, h: 12 },
-    Rect { x: 120, y: 440, w: 110, h: 12 },
-    Rect { x: 890, y: 440, w: 110, h: 12 },
-    Rect { x: 350, y: 440, w: 110, h: 12 },
-    Rect { x: 660, y: 440, w: 110, h: 12 },
-    Rect { x: 12, y: 356, w: 90, h: 12 },
-    Rect { x: 1018, y: 356, w: 90, h: 12 },
-    Rect { x: 240, y: 356, w: 120, h: 12 },
-    Rect { x: 760, y: 356, w: 120, h: 12 },
-    Rect { x: 490, y: 356, w: 140, h: 12 },
-    Rect { x: 130, y: 270, w: 110, h: 12 },
-    Rect { x: 880, y: 270, w: 110, h: 12 },
-    Rect { x: 370, y: 270, w: 100, h: 12 },
-    Rect { x: 650, y: 270, w: 100, h: 12 },
-    Rect { x: 500, y: 190, w: 120, h: 12 },
+const CORE: [Rect; 19] = [
+    Rect { x: 0, y: 454, w: 864, h: 32 },
+    Rect { x: 0, y: 0, w: 12, h: 454 },
+    Rect { x: 852, y: 0, w: 12, h: 454 },
+    Rect { x: 12, y: 386, w: 100, h: 12 },
+    Rect { x: 752, y: 386, w: 100, h: 12 },
+    Rect { x: 186, y: 386, w: 110, h: 12 },
+    Rect { x: 568, y: 386, w: 110, h: 12 },
+    Rect { x: 372, y: 386, w: 120, h: 12 },
+    Rect { x: 110, y: 318, w: 90, h: 12 },
+    Rect { x: 664, y: 318, w: 90, h: 12 },
+    Rect { x: 290, y: 318, w: 90, h: 12 },
+    Rect { x: 484, y: 318, w: 90, h: 12 },
+    Rect { x: 12, y: 248, w: 84, h: 12 },
+    Rect { x: 768, y: 248, w: 84, h: 12 },
+    Rect { x: 200, y: 248, w: 96, h: 12 },
+    Rect { x: 568, y: 248, w: 96, h: 12 },
+    Rect { x: 377, y: 248, w: 110, h: 12 },
+    Rect { x: 296, y: 178, w: 84, h: 12 },
+    Rect { x: 484, y: 178, w: 84, h: 12 },
 ]
 const CORE_HAZARDS: [Hazard; 5] = [
-    Hazard { area: Rect { x: 170, y: 0, w: 36, h: 598 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
-    Hazard { area: Rect { x: 914, y: 0, w: 36, h: 598 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
-    Hazard { area: Rect { x: 542, y: 0, w: 36, h: 598 }, late: 310, quiet: 330, warn: 90, deadly: 60 },
-    Hazard { area: Rect { x: 390, y: 0, w: 36, h: 598 }, late: 470, quiet: 330, warn: 90, deadly: 60 },
-    Hazard { area: Rect { x: 694, y: 0, w: 36, h: 598 }, late: 470, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 130, y: 0, w: 30, h: 454 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 704, y: 0, w: 30, h: 454 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 417, y: 0, w: 30, h: 454 }, late: 310, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 318, y: 0, w: 30, h: 454 }, late: 470, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 516, y: 0, w: 30, h: 454 }, late: 470, quiet: 330, warn: 90, deadly: 60 },
 ]
-const CORE_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 598, facing: 1 }, Spawn { x: 1060, y: 598, facing: -1 }, Spawn { x: 60, y: 520, facing: 1 }, Spawn { x: 1060, y: 520, facing: -1 }, Spawn { x: 300, y: 598, facing: 1 }, Spawn { x: 820, y: 598, facing: -1 }, Spawn { x: 56, y: 356, facing: 1 }, Spawn { x: 1064, y: 356, facing: -1 }]
-const CORE_SAFE: [(i32, i32); 3] = [(500, 520), (270, 520), (850, 520)]
+const CORE_SPAWNS: [Spawn; 8] = [Spawn { x: 50, y: 454, facing: 1 }, Spawn { x: 814, y: 454, facing: -1 }, Spawn { x: 50, y: 386, facing: 1 }, Spawn { x: 814, y: 386, facing: -1 }, Spawn { x: 235, y: 454, facing: 1 }, Spawn { x: 629, y: 454, facing: -1 }, Spawn { x: 50, y: 248, facing: 1 }, Spawn { x: 814, y: 248, facing: -1 }]
+const CORE_SAFE: [(i32, i32); 3] = [(395, 386), (240, 386), (624, 386)]
 
 // ---- Which list belongs to which arena ------------------------------------------------------------
 
-pub fn arena_name(id: u8) -> str { match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", _ => "CORE" } }
+pub fn arena_name(id: u8) -> str {
+    if id >= BUILT { return "GENERATED" }
+    match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", _ => "CORE" }
+}
 pub fn arena_hint(id: u8) -> str {
+    if id >= BUILT { return "Put together from parts" }
     match id {
         0 => "Solid ground, fair and simple", 1 => "Mind the gaps", 2 => "The platforms never stand still", 3 => "Leave the beam when it glows"
         4 => "Many floors, no pits", 5 => "Lifts, trams and long falls", _ => "Five beams, one after another"
     }
 }
 
-pub fn solid_count(id: u8) -> u64 { match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), _ => CORE.len() } }
-pub fn solid(id: u8, i: u64) -> Rect { match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] } }
-pub fn mover_count(id: u8) -> u64 { match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 } }
-pub fn mover(id: u8, i: u64) -> Mover { if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] } }
-pub fn hazard_count(id: u8) -> u64 { match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 } }
-pub fn hazard(id: u8, i: u64) -> Hazard { if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] } }
-pub fn spawn(id: u8, i: u64) -> Spawn { match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], _ => CORE_SPAWNS[i] } }
+pub fn solid_count(id: u8) -> u64 {
+    if id >= BUILT { return built_count(id - BUILT) }
+    match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), _ => CORE.len() }
+}
+pub fn solid(id: u8, i: u64) -> Rect {
+    if id >= BUILT { return built_solid(id - BUILT, i) }
+    match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] }
+}
+pub fn mover_count(id: u8) -> u64 {
+    if id >= BUILT { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
+    match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 }
+}
+pub fn mover(id: u8, i: u64) -> Mover {
+    if id >= BUILT { return BUILT_MOVER }
+    if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] }
+}
+pub fn hazard_count(id: u8) -> u64 {
+    if id >= BUILT { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
+    match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
+}
+pub fn hazard(id: u8, i: u64) -> Hazard {
+    if id >= BUILT { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
+    if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
+}
+pub fn spawn(id: u8, i: u64) -> Spawn {
+    if id >= BUILT { return built_spawn(id - BUILT, i) }
+    match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], _ => CORE_SPAWNS[i] }
+}
 /// Solid places where a lost sword can come back: points on top of a platform.
 pub const SAFE_SPOTS: u64 = 3
-pub fn safe_spot(id: u8, i: u64) -> (i32, i32) { match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], _ => CORE_SAFE[i] } }
+pub fn safe_spot(id: u8, i: u64) -> (i32, i32) {
+    if id >= BUILT {
+        let at = built_spawn(id - BUILT, i + 2)
+        return (at.x, at.y)
+    }
+    match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], _ => CORE_SAFE[i] }
+}
+
+// ---- Arenas that are put together from parts -----------------------------------------------------
+//
+// The number says which parts: one of four floors, four low levels, three middle levels and five features.
+// Everything is the same on both sides, and each level is 72 above the one below, so any of them fit together.
+
+const FLOORS: [[(i32, i32); 3]; 4] = [
+    [(0, 640), (0, 0), (0, 0)],
+    [(0, 170), (240, 160), (470, 170)],
+    [(0, 250), (390, 250), (0, 0)],
+    [(0, 190), (270, 100), (450, 190)],
+]
+const FLOOR_PARTS: [u64; 4] = [1, 3, 2, 3]
+/// The left platform of a level: where it begins, how wide it is, and where one stands on it.
+const LOW: [(i32, i32, i32); 4] = [(92, 120, 152), (12, 96, 60), (230, 90, 270), (150, 80, 190)]
+const MIDDLE: [(i32, i32, i32); 3] = [(12, 96, 60), (130, 100, 180), (220, 100, 270)]
+const BUILT_MOVER: Mover = Mover { w: 60, h: 12, x0: 130, y0: 112, x1: 450, y1: 112, ticks: 200, rest: 30 }
+const BUILT_BEAM: Hazard = Hazard { area: Rect { x: 305, y: 0, w: 30, h: 328 }, late: 200, quiet: 300, warn: 90, deadly: 60 }
+const BUILT_BEAMS: [Hazard; 2] = [
+    Hazard { area: Rect { x: 210, y: 0, w: 30, h: 328 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 400, y: 0, w: 30, h: 328 }, late: 390, quiet: 330, warn: 90, deadly: 60 },
+]
+
+fn low_of(k: u8) -> (i32, i32, i32) { LOW[(k / 4 % 4).to_u64()] }
+fn middle_of(k: u8) -> (i32, i32, i32) { MIDDLE[(k / 16 % 3).to_u64()] }
+/// 0 is a platform in the middle of the top, 1 one that moves there, 2 a beam, 3 two beams, and 4 two high platforms.
+fn feature(k: u8) -> u8 { k / 48 }
+
+fn built_count(k: u8) -> u64 { 6 + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
+fn built_solid(k: u8, i: u64) -> Rect {
+    if i < 2 { return Rect { x: if i == 0 { 0 } else { 628 }, y: 0, w: 12, h: 328 } }
+    if i < 6 {
+        let (x, w, _) = if i < 4 { low_of(k) } else { middle_of(k) }
+        return Rect { x: if i % 2 == 0 { x } else { 640 - x - w }, y: if i < 4 { 256 } else { 184 }, w, h: 12 }
+    }
+    let parts = FLOOR_PARTS[(k % 4).to_u64()]
+    if i < 6 + parts {
+        let (x, w) = FLOORS[(k % 4).to_u64()][i - 6]
+        return Rect { x, y: 328, w, h: 32 }
+    }
+    if feature(k) == 0 { return Rect { x: 270, y: 112, w: 100, h: 12 } }
+    Rect { x: if i == 6 + parts { 90 } else { 470 }, y: 112, w: 80, h: 12 }
+}
+fn built_spawn(k: u8, i: u64) -> Spawn {
+    let (x, y): (i32, i32) = match i / 2 { 0 => (60i32, 328i32), 1 => (middle_of(k).2, 184i32), 2 => (low_of(k).2, 256i32), _ => (150i32, 328i32) }
+    if i % 2 == 0 { Spawn { x, y, facing: 1 } } else { Spawn { x: 640 - x, y, facing: -1 } }
+}

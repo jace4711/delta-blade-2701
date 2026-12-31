@@ -1,15 +1,16 @@
-/// The last kill of a round once more, a little slower, before the match goes on.
+/// The last kill of a round once more, slower, before the match goes on.
 ///
 /// The same presses always give the same match, so only the presses are kept, and a state to begin from.
 /// The match itself waits meanwhile and knows nothing about it.
 namespace delta_blade_2701.game
 
 /// How fast it is shown: 1.0 is the speed of the fight.
-const REPLAY_SPEED: f64 = 0.8
+const REPLAY_SPEED: f64 = 0.7
 /// How much is shown before the kill and after it, in ticks of the fight. There are 60 in a second.
-const REPLAY_BEFORE: u64 = 150
-const REPLAY_AFTER: u64 = 60
-/// It is skipped when at least this many of 100 players hold their attack button, for this many seconds.
+/// Together they take 3.3 seconds at this speed.
+const REPLAY_BEFORE: u64 = 99
+const REPLAY_AFTER: u64 = 40
+/// It is skipped when at least this many of 100 players hold any button, for this many seconds.
 const SKIP_PERCENT: i32 = 51
 const SKIP_SECONDS: f64 = 0.4
 
@@ -26,10 +27,10 @@ struct Replay {
     live: delta_blade_2701.sim.State
     at: u64 = 0
     end: u64 = 0
-    /// Who let go of attack since it began. Before that, it is only left over from the fight.
+    /// Who let go of every button since it began. Before that, it is only left over from the fight.
     ready: [bool; 8] = [false; 8]
     votes: i32 = 0
-    /// For how many seconds enough players have held attack.
+    /// For how many seconds enough players have held a button.
     held: f64 = 0.0
 }
 
@@ -43,9 +44,7 @@ fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
     if now.phase == .Fight {
         if many == REPLAY_BEFORE { r.middle = now }
         if many == REPLAY_BEFORE * 2 {
-            let late: Vec<[u8; 8]> = []
-            for i in REPLAY_BEFORE..many { late.push(r.moves[i]) }
-            r.moves = late
+            r.moves = r.moves[REPLAY_BEFORE..many].to_vec()
             r.from = r.middle
             r.middle = now
         }
@@ -53,7 +52,7 @@ fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
     r.moves.push(press)
 }
 
-/// How many of these players have to hold attack.
+/// How many of these players have to hold a button.
 fn votes_needed(players: i32) -> i32 { std.num.max((players * SKIP_PERCENT + 99) / 100, 1) }
 
 /// The people in this match. Bots have no vote.
@@ -80,14 +79,18 @@ fn Play.rewind(mut m: Play) {
     m.replay.on = true
     m.replay.at = start
     m.replay.end = std.num.min(kill + REPLAY_AFTER, m.replay.moves.len())
+    m.cut()
+}
+
+fn Play.reset_skip(mut m: Play) {
     m.replay.ready = [false; 8]
     m.replay.votes = 0
     m.replay.held = 0.0
-    m.cut()
 }
 
 /// Another moment is shown from here on: nothing that flew around stays, and the camera jumps.
 fn Play.cut(mut m: Play) {
+    m.reset_skip()
     m.fx.sweep()
     m.fx.shake = 0.0
     m.fx.flash = 0.0
@@ -110,15 +113,19 @@ fn Play.resume(mut m: Play, press: [u8; 8]) {
     m.tick(press)
 }
 
-/// Counts who holds attack, and says whether that was enough for long enough.
+/// Counts who holds a button, and says whether that was enough for long enough.
 fn Play.skipped(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
     m.replay.votes = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !m.now.robots[i].here || m.bots[i] { continue }
-        if press[i] & delta_blade_2701.sim.ATTACK == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
+        if press[i] == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
     }
-    m.replay.held = if m.replay.votes >= votes_needed(m.people()) { m.replay.held + dt } else { 0.0 }
-    m.replay.held >= SKIP_SECONDS
+    let need = if m.replay.on { votes_needed(m.people()) } else { 1 }
+    m.replay.held = if m.replay.votes >= need { m.replay.held + dt } else { 0.0 }
+    // Adding 24 confirmed ticks falls just short of 0.4 in floating point.
+    if m.replay.held < SKIP_SECONDS - 0.000000001 { return false }
+    m.replay.held = SKIP_SECONDS
+    true
 }
 
 /// Shows `dt` seconds more of the replay.
@@ -145,7 +152,7 @@ fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
 /// One tick of an online match, with the presses that the server sent to everyone. Only these move the
 /// replay and count as votes, so the server and all computers begin and leave it at the same tick.
 fn Play.confirm(mut m: Play, press: [u8; 8]) {
-    if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else {
+    if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else if !m.skip_cpu(1.0 / 60.0, press) {
         m.tick(press)
         m.time += 1.0 / 60.0
     }
@@ -156,10 +163,14 @@ fn Play.replay_words(m: Play, mut p: Pen) {
     p.rect(16.0, 8.0, 204.0, 40.0, 0x05060c, 0.8)
     p.spot(DISK, 40.0, 28.0, 18.0, 0xff3a4a, 0.65 + sin(m.time * 6.0) * 0.35, 0.0, 0.0)
     p.bold("LAST KILL", 62.0, 16.0, 2.0, 0xffffff, 1.0)
+    m.skip_words(mut p, "HOLD ANY BUTTON TO SKIP")
+}
+
+fn Play.skip_words(m: Play, mut p: Pen, hint: str) {
     let people = m.people()
     if people == 0 { return }
     let need = votes_needed(people)
-    let text = if people == 1 { "HOLD ATTACK TO SKIP" } else { "HOLD ATTACK TO SKIP  ${std.num.min(m.replay.votes, need)}/$need" }
+    let text = if !m.replay.on || people == 1 { hint } else { "$hint  ${std.num.min(m.replay.votes, need)}/$need" }
     let w = wide(text, 1.5) + 32.0
     p.rect(WIDE / 2.0 - w / 2.0, HIGH - 42.0, w, 36.0, 0x05060c, 0.8)
     p.mid(text, WIDE / 2.0, HIGH - 36.0, 1.5, if m.replay.votes > 0 { 0xffe27a } else { 0xb8c4e8 }, 1.0)
@@ -169,12 +180,25 @@ fn Play.replay_words(m: Play, mut p: Pen) {
 
 // ---- Tests ----
 
-/// Four bots at the start of the replay of their first round, where `people` of them count as people from then on.
+/// Record a real finishing blow after the replay buffer has rolled over.
 priv fn last_kill(people: u64) -> Play {
-    let m = demo_play(5, 0)
+    let here = [true, true, false, false, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here, goal: 5, seed: 5 }, here, [1; 8], [0; 8])
     m.replays = true
-    // The bots fight until the round is over; then some of them turn out to be people.
-    for _ in 0..20000 { if !m.replay.on { m.run(1.0 / 60.0, [0; 8]) } }
+    m.steered = true
+    m.now.phase = .Fight
+    for i in 0..2u64 {
+        m.now.robots[i].x = (300 + i.to_i32() * 24) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 304 * delta_blade_2701.sim.UNIT
+    }
+    m.now.robots[0].facing = 1
+    m.now.robots[1].health = 1
+    for _ in 0..REPLAY_BEFORE * 2 { m.run(1.0 / 60.0, [0; 8]) }
+    m.run(1.0 / 60.0, [delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0])
+    for _ in 0..120 {
+        if m.replay.on { break }
+        m.run(1.0 / 60.0, [0; 8])
+    }
     assert m.replay.on
     for i in 0..people { m.bots[i] = false }
     m
@@ -185,7 +209,7 @@ test "at least 51 percent of the players have to agree" {
     for i in 0..8u64 { assert votes_needed(i.to_i32() + 1) == need[i] }
 }
 
-test "the replay shows the kill again at 80 percent speed, and then the match goes on as it was" {
+test "the replay shows the kill again at 70 percent speed, and then the match goes on as it was" {
     let m = last_kill(0)
     let live = m.replay.live
     assert m.now.phase == .Fight && m.now.living() >= 2
@@ -198,8 +222,8 @@ test "the replay shows the kill again at 80 percent speed, and then the match go
         if m.replay.on && m.now.phase == .RoundOver { same = m.now.winner == live.winner && m.now.living() == live.living() }
     }
     assert same
-    // 80 pictures for 64 ticks, and one tick more to go back.
-    assert frames >= ticks * 5 / 4 && frames <= ticks * 5 / 4 + 3
+    // 100 pictures for 70 ticks, and one tick more to go back.
+    assert frames >= ticks * 10 / 7 && frames <= ticks * 10 / 7 + 3
     assert m.now.phase == .Countdown && m.now.tick == live.tick + 1
 }
 
@@ -215,6 +239,13 @@ test "holding attack skips the replay, but only if enough players do" {
     m.run(1.0 / 60.0, [0; 8])
     assert m.replay.on && m.replay.held == 0.0
     for _ in 0..26 { m.run(1.0 / 60.0, [hit, hit, 0, 0, 0, 0, 0, 0]) }
+    assert !m.replay.on && m.now.phase == .Countdown
+}
+
+test "any button skips the replay, together with others who hold another" {
+    let m = last_kill(2)
+    m.run(1.0 / 60.0, [0; 8])
+    for _ in 0..26 { m.run(1.0 / 60.0, [delta_blade_2701.sim.JUMP, delta_blade_2701.sim.LEFT, 0, 0, 0, 0, 0, 0]) }
     assert !m.replay.on && m.now.phase == .Countdown
 }
 
@@ -256,4 +287,53 @@ priv fn online_replay() -> delta_blade_2701.sim.State {
 
 test "online, the replay needs both votes, and every computer leaves it with the same match" {
     assert online_replay() == online_replay()
+}
+
+test "a fallen player can skip the CPU battle after releasing attack" {
+    let m = demo_play(5, 0)
+    m.now.phase = .Fight
+    m.bots[0] = false
+    assert !m.cpu_battle()
+    m.now.robots[0].alive = false
+    m.bots[1] = false
+    assert !m.cpu_battle()
+    m.bots[1] = true
+    assert m.cpu_battle()
+    m.replays = true
+    let hit: [u8; 8] = [delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0]
+    m.run(0.5, hit)
+    assert m.now.phase == .Fight
+    m.run(0.01, [0; 8])
+    m.run(0.4, hit)
+    for _ in 0..120 { if m.now.phase == .Fight { m.run(1.0 / 60.0, [0; 8]) } }
+    assert m.now.phase == .RoundOver && m.replay.kill == 0
+}
+
+priv fn online_cpu_battle() -> delta_blade_2701.sim.State {
+    let m = demo_play(5, 0)
+    m.now.phase = .Fight
+    m.replays = true
+    m.bots[0] = false
+    m.bots[1] = false
+    m.now.robots[0].alive = false
+    let hit = delta_blade_2701.sim.ATTACK
+    let both: [u8; 8] = [hit, delta_blade_2701.sim.THROW, 0, 0, 0, 0, 0, 0]
+    m.confirm([0; 8])
+    m.confirm(both)
+    assert m.replay.votes == 0
+    m.now.robots[1].alive = false
+    m.confirm([0; 8])
+    let guest: [u8; 8] = [0, delta_blade_2701.sim.THROW, 0, 0, 0, 0, 0, 0]
+    for _ in 0..23 { m.confirm(guest) }
+    assert m.replay.votes == 1 && m.replay.held < SKIP_SECONDS
+    let before = m.now.tick
+    m.confirm(guest)
+    assert m.now.tick > before + 1
+    for _ in 0..120 { if m.now.phase == .Fight { m.confirm([0; 8]) } }
+    assert m.now.phase == .RoundOver && m.replay.kill == 0 && m.replay.held == 0.0
+    m.now
+}
+
+test "online CPU battle skips on both clients after all humans die and one guest holds throw" {
+    assert online_cpu_battle() == online_cpu_battle()
 }

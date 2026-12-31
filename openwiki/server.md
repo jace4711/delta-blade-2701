@@ -4,10 +4,9 @@ title: "The rules on a server, or on every player's computer"
 description: "Understand input masks, rollback and the saved state format."
 tags: [game, server]
 openwiki_generated: true
-verified:
-  - by: openwiki/0.7.0
-    at: 2026-12-31T05:53:45.679Z
 sources:
+  - id: openwiki-source-1f3f1df9f804f8256a1fea73
+    resource: repo://game/game.blood
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
     resource: repo://game/play.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -20,23 +19,51 @@ sources:
     resource: repo://sim/state.blood
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
+  - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
+    resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
+  - id: openwiki-source-f1c853b330f063016b5e5eb7
+    resource: repo://web/campaign.js
+  - id: openwiki-source-384f7098386e8af05f3511c8
+    resource: repo://web/coop.js
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
+  - id: openwiki-source-dc4c807ba047d15bd25d3b0a
+    resource: repo://web/match.js
+  - id: openwiki-source-21f38f2a50210722e59074f7
+    resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+generated: { by: "codex", at: "2026-12-31T09:17:06.914Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T09:17:06.914Z
 ---
-
 # The rules on a server, or on every player's computer
 
-The LAN and internet launchers use [one server](../tools/lan.mjs) for two to eight players.
-It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eight input masks
-and a state check to each browser every tick. Browsers predict up to 12 ticks
+Private and LAN hosts choose one CPU level. Quick Play hosts can set each bot separately. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–5, with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
+
+The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
+It runs [the game](../web/match.js) at 60 ticks per second and sends eight input slots
+and a state check to each browser every tick. Browsers predict up to 12 pending inputs plus the current input
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
+
+In Quick Play, the host sends neutral input (`0`) from the first confirmed tick after a guest leaves. The fighter stays idle until the match ends. The seat is empty at the next start. In private and LAN matches, a missing guest connection produces `null` in that slot on the next confirmed tick. If the seat belonged to a human, the server and browsers switch it to CPU control together. Empty seats stay empty. A guest cannot request this switch with an input mask. Bit 128 in player input still requests a pause.
+
+In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
+**Quick Play** probes eight public PeerJS IDs for the same build in parallel without reserving seats. It times one ping per open WebRTC channel. At 500, 1,000 and 1,500 ms it accepts the fastest reply below 50, 100 and 150 ms respectively. At 2,000 ms it accepts any reply. It tries responding hosts in order of increasing round-trip time. If none work, it tries each ID in order, hosting an available ID or joining its owner. Public rooms hide private invite controls.
+Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Waiting guests receive no match frames. When bots are playing, waiting humans replace them after the round. In a human-only match they wait for the next match. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. Players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
+
+During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The new host can replay up to 300 missing frames (five seconds at 60 ticks per second). Players who cannot establish a new connection may lose contact with the group.
+
+[WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery. The host sends lobby messages and each confirmed tick on the reliable, ordered channel. Guests send each input sample on that same channel. The host checks the sequence number and button mask. The [guest](../web/lan.js) checks the simulation state after each confirmed tick and disconnects on a mismatch.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
@@ -45,6 +72,12 @@ The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies
 read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
 in Node.js without a browser; [tools/matches.mjs](../tools/matches.mjs) shows how.
 
+## Campaign rooms
+
+[The Bell Thief](guide.md#campaign--the-bell-thief) uses separate six-digit rooms for one host and one guest.
+The host simulates both ninjas. The guest sends a six-bit input mask when keys change and receives
+snapshots with nearby enemies at most 20 times per second. Leaving ends the room.
+
 ## The step function
 
 ```
@@ -52,7 +85,7 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6), `here` (which of the eight slots have a player), `goal` (rounds to win) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
@@ -73,19 +106,19 @@ gamepads and bots all give this byte. Empty slots give 0.
 
 ## The state format
 
-`state.to_bytes()` gives the whole match in 2575 bytes, and `from_bytes(bytes)` gives it back, or fails with
+`state.to_bytes()` gives the whole match in 2610 bytes, and `from_bytes(bytes)` gives it back, or fails with
 `BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
 but not whether a match makes sense, so a server should never accept a state from a player.
 `state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
 
 Numbers are little-endian. `i32` and `u32` take 4 bytes, `u64` takes 8, and yes/no and choices take 1. Places are
-in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640 by 360 units and a big one 1120 by 630.
+in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640 by 360 units and a big one 864 by 486.
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 3 |
-| 38 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rng` u64 |
-| 8 × 91 | The robots |
+| 1 | Version of the format, now 7 |
+| 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
+| 8 × 95 | The robots |
 | 8 × 37 | The swords |
 | 72 × 21 | The shuriken |
 
@@ -95,7 +128,7 @@ which do both the writing and the reading. If you change a field, raise `VERSION
 ## Alternative design using state snapshots
 
 1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
-2. **The server sends the state,** for example 20 times a second. 2575 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
+2. **The server sends the state,** for example 20 times a second. 2610 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
 3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. Measure the cost of replay against the frame budget.
 4. **Compare checksums** now and then, to notice when something is wrong.
 5. **Trust nobody.** Accept one byte per player and tick, clear bit 128, ignore ticks that are too old or too far ahead, and limit how much anyone can send.
@@ -113,4 +146,4 @@ joins late or lost track.
 
 The same match needs the same arena, seats, goal and seed. The [server](../tools/lan.mjs) distributes match inputs and state checks. Keep bot decisions consistent across clients by using the same input masks for each tick.
 
-The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the WebSocket.
+The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the lobby WebSocket or a direct guest’s data channel.

@@ -1,6 +1,6 @@
 /// Every number that decides how the game feels. Change one, run `npm run build`, and play.
 ///
-/// Lengths are in units: a small arena is 640 wide and 360 high, and a big one 1120 by 630. Speeds are units per second. Times are
+/// Lengths are in units: a small arena is 640 wide and 360 high, and a big one 864 by 486. Speeds are units per second. Times are
 /// ticks, and there are always 60 ticks in a second.
 namespace delta_blade_2701.sim.tune
 
@@ -9,6 +9,8 @@ pub const ROBOT_W: i32 = 16
 pub const ROBOT_H: i32 = 24
 /// A robot can be hit a little inside its outline, so a hit always looks like one.
 pub const HURT_INSET: i32 = 2
+/// How far the top of that area is below the top of the robot while it crouches: shuriken from the same floor pass above.
+pub const CROUCH_TOP: i32 = 16
 
 // ---- Running ----
 pub const RUN_SPEED: i32 = 150
@@ -22,6 +24,8 @@ pub const AIR_STOP: i32 = 700
 pub const JUMP_HEIGHT: i32 = 64
 pub const GRAVITY: i32 = 880
 pub const FALL_MAX: i32 = 340
+/// Holding down makes a fall this much faster, in percent of the usual.
+pub const FALL_DOWN: i32 = 150
 /// How much of the upward speed is left when the button is let go early, in percent.
 pub const SHORT_HOP_KEEP: i32 = 40
 /// A jump still works this long after leaving a ledge ...
@@ -30,8 +34,8 @@ pub const LATE_JUMP: i32 = 6
 pub const EARLY_JUMP: i32 = 6
 
 // ---- Jetpack ----
-/// 1.2 seconds of thrust.
-pub const JET_TICKS: i32 = 72
+/// 2.3 seconds of thrust.
+pub const JET_TICKS: i32 = 140
 /// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
 pub const JET_GAIN: i32 = 950
@@ -52,9 +56,11 @@ pub const HIT_LIFT: i32 = 70
 pub const SLASH_WINDUP: i32 = 3
 pub const SLASH_ACTIVE: i32 = 6
 pub const SLASH_RECOVERY: i32 = 10
-pub const SLASH_REACH: i32 = 24
+/// The next slash is possible 0.48 seconds after the start of the last one. A throw or a dive need not wait.
+pub const SLASH_WAIT: i32 = 29
+pub const SLASH_REACH: i32 = 29
 /// How far the blade goes above the head.
-pub const SLASH_ABOVE: i32 = 4
+pub const SLASH_ABOVE: i32 = 5
 /// A slash still knocks weapons away this long after it stopped being deadly.
 pub const DEFLECT_EXTRA: i32 = 3
 /// An attack pressed this long before the robot is ready still counts.
@@ -69,7 +75,7 @@ pub const CLASH_TICKS: i32 = 14
 pub const THROW_WINDUP: i32 = 4
 pub const THROW_RECOVERY: i32 = 9
 pub const SWORD_SPEED: i32 = 420
-pub const SWORD_SIZE: i32 = 14
+pub const SWORD_SIZE: i32 = 17
 /// A sword that lies or sticks somewhere can be picked up from this far around the robot.
 pub const PICKUP_REACH: i32 = 5
 /// A sword that was knocked away cannot be caught at once.
@@ -87,15 +93,15 @@ pub const STAR_SIZE: i32 = 8
 /// One throw is three shuriken, one behind the other: so many, and so many ticks apart.
 pub const STAR_ROW: i32 = 3
 pub const STAR_GAP: i32 = 4
-/// The next throw is possible after 0.7 seconds.
-pub const STAR_WAIT: i32 = 42
+/// The next throw is possible after 0.8 seconds.
+pub const STAR_WAIT: i32 = 48
 
 // ---- Plunge ----
 /// The robot hangs in the air this long first, as a warning.
 pub const PLUNGE_WINDUP: i32 = 5
 pub const PLUNGE_SPEED: i32 = 480
 /// How far the blade is below the feet.
-pub const PLUNGE_REACH: i32 = 10
+pub const PLUNGE_REACH: i32 = 12
 pub const PLUNGE_MISS: i32 = 24
 pub const PLUNGE_HIT: i32 = 9
 
@@ -103,6 +109,11 @@ pub const PLUNGE_HIT: i32 = 9
 pub const SPAWN_GUARD: i32 = 60
 /// Three, two, one: half a second and a bit each.
 pub const COUNTDOWN: i32 = 120
-pub const ROUND_OVER: i32 = 130
+pub const ROUND_OVER: i32 = 65
 /// Everything stands still this long when a robot is destroyed.
 pub const KILL_FREEZE: i32 = 7
+
+/// Ticks until a robot comes back in a deathmatch.
+pub const RESPAWN: i32 = 90
+/// A deathmatch needs so many kills for each point that another match needs.
+pub const KILLS_PER_ROUND: i32 = 4

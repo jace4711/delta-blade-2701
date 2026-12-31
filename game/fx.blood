@@ -110,7 +110,9 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.noise(CLASH_SOUND, 0.9, x)
         }
         .SwordStuck => {
-            f.sparks(x, y, 6, 5.0, 0xffe0a0)
+            f.sparks(x, y, 14, 8.0, 0xffe0a0)
+            f.ring(x, y, 54.0, 8.0, 0xffffff)
+            f.shake = f.shake.max(1.5)
             f.noise(STICK_SOUND, 0.5, x)
         }
         .StarGone => {
@@ -189,7 +191,6 @@ fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
         }
         if r.act == .Plunge && r.act_tick >= delta_blade_2701.sim.tune.PLUNGE_WINDUP { f.bits.push(Bit { kind: .Trail, x, y, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 26.0, color: look_color(looks[i]) }) }
     }
-    for w in s.swords { if w.mode == .Flying { f.bits.push(Bit { kind: .Trail, x: w.x.to_f32() / 128.0, y: w.y.to_f32() / 128.0, vx: 0.0, vy: 0.0, left: 13.0, all: 13.0, size: 17.0, color: if w.owner >= 0 { look_color(looks[w.owner.to_u64()]) } else { 0xffffff } }) } }
     for w in s.stars { if w.on { f.bits.push(Bit { kind: .Trail, x: w.x.to_f32() / 128.0, y: w.y.to_f32() / 128.0, vx: 0.0, vy: 0.0, left: 9.0, all: 9.0, size: 10.0, color: if w.owner >= 0 { look_color(looks[w.owner.to_u64()]) } else { 0xffffff } }) } }
 }
 

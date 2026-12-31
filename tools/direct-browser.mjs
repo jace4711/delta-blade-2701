@@ -1,0 +1,384 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { open } from "./drive.mjs";
+import { serve } from "./serve.mjs";
+
+async function lobby(t, quick = false) {
+  const server = await serve("build/web", 0);
+  t.after(() => server.close());
+  const url = process.env.GAME_URL ?? `http://127.0.0.1:${server.address().port}/`;
+  async function player(role) {
+    const page = await open("chrome", { width: 960, height: 640 });
+    t.after(() => page.close());
+    await page.goto(url);
+    await page.run(`document.querySelector("canvas").dispatchEvent(new Event("multiplayer"));
+      document.querySelector('[data-direct="${role}"]').click()`);
+    await wait(page, 'document.querySelector("#lobby")?.open');
+    return page;
+  }
+  async function wait(page, condition, timeout = 30000) {
+    try {
+      await t.waitFor(async () => assert.ok(await page.run(condition), condition), { timeout });
+    } catch (error) {
+      t.diagnostic(await page.run("document.body.innerText + document.querySelector('canvas').netState") + page.errors.join(" | "));
+      throw error;
+    }
+  }
+  if (quick) {
+    const host = await player("quick");
+    await wait(host, '!document.querySelector("#picks").hidden');
+    return { host, player, wait };
+  }
+  const host = await player("host");
+  let guest = await player("join");
+  await wait(host, '!document.querySelector("#outgoing").hidden');
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  const code = await host.run('document.querySelector("#room-code").value');
+  assert.match(code, /^[0-9]{6}$/);
+  assert.equal(await host.run('document.querySelector("#guests").value'), "0");
+  return { host, guest, code, player, wait };
+}
+
+test("private hosts can fill empty seats with CPUs", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  await host.run(`const guests = document.querySelector("#guests");
+    guests.value = "2";
+    guests.dispatchEvent(new Event("change"))`);
+  await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU. P3 CPU. P4 Closed")');
+  await guest.run(`document.querySelector("#incoming").value = "${code}";
+    document.querySelector("#join-room").requestSubmit()`);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Ronin. P3 CPU")');
+  assert.equal(await guest.run('document.querySelector("#capacity").hidden'), true);
+  await host.run(`const cpu = document.querySelector("#cpu");
+    cpu.value = "Impossible";
+    cpu.dispatchEvent(new Event("change"))`);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("CPU difficulty: Impossible")');
+  await host.shot("build/private-cpu.png");
+  await guest.run('document.querySelector("[value=lock]").click()');
+  await host.run('document.querySelector("[value=lock]").click()');
+  for (const page of [host, guest]) {
+    await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+  }
+  // The host chooses a team deathmatch: both people against the bots.
+  for (const key of ["KeyT", "KeyT", "KeyT", "Enter"]) {
+    await host.key(key, true);
+    await host.key(key, false);
+    await new Promise(done => setTimeout(done, 250));
+    if (key === "KeyT") await guest.shot("build/online-teams.png");
+  }
+  const seen = `(async () => { const seen = {};
+    for (let i = 0; i < 300; i++) {
+      const [tick, sum] = document.querySelector("canvas").netState.split(",");
+      seen[tick] = sum;
+      await new Promise(done => setTimeout(done, 15));
+    }
+    return seen; })()`;
+  for (const page of [host, guest]) await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 200');
+  const [ours, theirs] = await Promise.all([host.run(seen), guest.run(seen)]);
+  const both = Object.keys(ours).filter(tick => tick in theirs);
+  assert.ok(both.length > 30, "ticks in common: " + both.length);
+  for (const tick of both) assert.equal(ours[tick], theirs[tick], "tick " + tick);
+  await guest.shot("build/online-deathmatch.png");
+});
+
+test("Quick Play pairs strangers without exposing private invites", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await wait(host, '!!document.querySelector("#kicks button")');
+  for (const page of [host, guest]) {
+    assert.ok(await page.run('["#outgoing", "#invite", "#join-room"].every(id => document.querySelector(id).hidden)'));
+  }
+  await host.shot("build/quick.png");
+});
+
+test("Quick Play promotes a guest and reconnects the lobby after the host leaves", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const first = await player("quick");
+  const grid = 'document.querySelector("#players").textContent';
+  await wait(first, grid + '.includes("P2 Orange: You")');
+  await first.run('document.querySelector("[value=fighter]").click()');
+  await wait(first, grid + '.includes("You, Oni")');
+  const second = await player("quick");
+  await wait(second, grid + '.includes("P3 Green: You")');
+  const lock = 'document.querySelector("[value=lock]").click()';
+  async function arenaAndBack(owner, ...others) {
+    const pages = [owner, ...others];
+    for (const page of pages) await page.run(lock);
+    for (const page of pages) await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+    await owner.key("Escape", true);
+    for (const page of pages) await wait(page, 'document.querySelector("#lobby").open && !document.querySelector("#picks").hidden');
+    await owner.key("Escape", false);
+  }
+  await arenaAndBack(host, first, second);
+  await second.run(lock);
+  await wait(first, grid + '.includes("Ronin, ready")');
+  await host.goto("about:blank");
+  await wait(first, grid + '.includes("Connected") && !' + grid + '.startsWith("P1 Blue")');
+  const [owner, guest] = await first.run(grid + '.includes("You (Host)")') ? [first, second] : [second, first];
+  await wait(owner, '!!document.querySelector("#kicks button")');
+  await wait(guest, grid + '.includes("Connected (Host)") && !' + grid + '.startsWith("P1 Blue")');
+  assert.ok(await first.run(grid + '.includes("Orange: You") && ' + grid + '.includes("Oni")'));
+  assert.ok(await second.run(grid + '.includes("Green: You") && ' + grid + '.includes("Ronin")'));
+  assert.ok(await owner.run('document.querySelector("#notice").textContent.startsWith("0/2")'));
+  await owner.shot("build/migrated.png");
+  await arenaAndBack(owner, guest);
+  await owner.run('document.querySelector("#kicks button").click()');
+  await wait(guest, 'document.querySelector("#lobby.offline")?.open');
+  await wait(owner, '!document.querySelector("#kicks button")');
+  const next = await player("quick");
+  await wait(next, grid + '.includes("Connected (Host)")');
+  await arenaAndBack(owner, next);
+  await owner.goto("about:blank");
+  await wait(next, grid + '.includes("You (Host)")');
+  await wait(next, grid + '.includes("CPU Medium")');
+});
+
+test("Quick Play starts against bots, and a newcomer replaces them after the round", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const grid = 'document.querySelector("#players").textContent';
+  await wait(host, grid + '.includes("P2 CPU Medium. P3 Open")');
+  const press = async key => { await host.key(key, true); await host.key(key, false); };
+  await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
+  await wait(host, grid + '.includes("P3 CPU Medium. P4 Open")');
+  await host.run('document.querySelector("#bots button:nth-child(3)").click()');
+  await wait(host, grid + '.includes("P2 CPU Hard. P3 CPU Medium")');
+  await host.shot("build/bots.png");
+  await host.run('document.querySelector("[value=lock]").click()');
+  await wait(host, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+  await press("Enter");
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 150');
+  const guest = await player("quick");
+  await wait(guest, 'document.querySelector("#notice").textContent.includes("Joining next round")');
+  await host.shot("build/joining.png");
+  // The host walks into a pit, and still holds the button, which skips the fight between the bots.
+  await host.key("KeyD", true);
+  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  await host.key("KeyD", false);
+  for (const page of [host, guest]) assert.ok(!(await page.run(grid)).includes("CPU"));
+  await host.shot("build/people.png");
+  await press("Escape");
+  await new Promise(done => setTimeout(done, 500));
+  await host.shot("build/pause.png");
+  // The last line of the pause goes back to the lobby, where the host can add bots and kick.
+  await press("ArrowUp");
+  await new Promise(done => setTimeout(done, 200));
+  await press("Enter");
+  for (const page of [host, guest]) await wait(page, 'document.querySelector("#lobby").open && !document.querySelector("#picks").hidden');
+  assert.ok(await host.run('!!document.querySelector("#kicks button")'));
+  assert.ok(await guest.run('document.querySelector("#bots").hidden'));
+  await host.run('document.querySelector("#bots [data-by=\\"1\\"]").click()');
+  await wait(guest, grid + '.includes("P3 CPU Medium")');
+});
+
+test("Quick Play survives host loss during a fight and a second migration", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  await host.run(`const guests = document.querySelector("#guests");
+    guests.value = "2";
+    guests.dispatchEvent(new Event("change"))`);
+  const first = await player("quick");
+  await wait(first, '!document.querySelector("#picks").hidden');
+  const second = await player("quick");
+  await wait(second, 'document.querySelector("#players").textContent.includes("P3 Green: You")');
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const state = 'document.querySelector("canvas").netState';
+  for (const page of [first, second, host]) await page.run(lock);
+  await wait(host, state + '?.startsWith("arena,")');
+  await host.key("Enter", true);
+  await host.key("Enter", false);
+  const tick = 'Number(' + state + '?.split(",")[0])';
+  await wait(second, tick + " >= 60");
+  await host.send("Page.navigate", { url: "about:blank" });
+  for (const page of [first, second]) {
+    await wait(page, '!document.querySelector("#lobby").open && ' + tick + " >= 240");
+  }
+  await second.shot("build/mid-match.png");
+  await first.send("Page.navigate", { url: "about:blank" });
+  await wait(second, tick + " >= 360");
+  for (const code of ["Escape", "ArrowUp", "Enter"]) {
+    await second.key(code, true);
+    await second.key(code, false);
+    await second.sleep(100);
+  }
+  await wait(second, state + '?.startsWith("arena,")');
+  await second.key("Escape", true);
+  await second.key("Escape", false);
+  await wait(second, 'document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU. P3 CPU")');
+  await second.run(lock);
+  await wait(second, state + '?.startsWith("arena,")');
+});
+
+test("Quick Play keeps the arena open after a guest drops and fills the vacancy next match", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  const lock = 'document.querySelector("[value=lock]").click()';
+  const arena = 'document.querySelector("canvas").netState?.startsWith("arena,")';
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await guest.run(lock);
+  await host.run(lock);
+  await wait(guest, arena);
+  await host.run('document.querySelector("canvas").traffic = { down: 0, up: 0, received: 0, sent: 0 }');
+  await guest.send("Page.navigate", { url: "about:blank" });
+  await wait(host, 'document.querySelector("canvas").traffic?.received >= 30');
+  await host.key("Escape", true);
+  await host.key("Escape", false);
+  await wait(host, 'document.querySelector("#players").textContent.includes("P2 CPU")');
+  await host.shot("build/drop.png");
+  await host.run(lock);
+  await wait(host, arena);
+});
+
+test("a direct invite link joins without typing a code", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  const link = await host.run('document.querySelector("#invite input").value');
+  assert.equal(new URL(link).hash, "#direct-join=" + code);
+  await host.shot("build/invite.png");
+  await guest.goto("about:blank");
+  await guest.goto(link);
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await wait(host, '!!document.querySelector("#kicks button")');
+});
+
+test("direct rooms reject a different build before seating the guest", async t => {
+  const { host, guest, code, wait } = await lobby(t);
+  await guest.run(`
+    const connect = Peer.prototype.connect;
+    Peer.prototype.connect = function(id, options) {
+      Peer.prototype.connect = connect;
+      return connect.call(this, id, { ...options, metadata: "old-build" });
+    };
+    document.querySelector("#incoming").value = "${code}";
+    document.querySelector("#join-room").requestSubmit()`);
+  await wait(host, 'document.querySelector("#progress").textContent.includes("Refresh") || !!document.querySelector("#kicks button")');
+  assert.equal(await host.run('!document.querySelector("#kicks button")'), true);
+  await wait(guest, 'document.querySelector("#progress").textContent.includes("Refresh")');
+  await guest.shot("build/version.png");
+  await guest.run('document.querySelector("#join-room").requestSubmit()');
+  await wait(host, '!!document.querySelector("#kicks button")');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+});
+
+test("Quick Play keeps both fighters through arena handoff and adds a CPU next match", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  for (const page of [guest, host]) await page.run('document.querySelector("[value=lock]").click()');
+  const state = 'document.querySelector("canvas").netState';
+  await wait(guest, state + ' === "arena,7,01,11"');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await guest.run('document.querySelector("canvas").traffic = { down: 0, up: 0, received: 0, sent: 0 }');
+  await wait(guest, 'document.querySelector("canvas").traffic.received >= 30');
+  assert.equal(await guest.run(state), "arena,7,01,11");
+  await guest.key("Escape", true);
+  await guest.key("Escape", false);
+  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host), Ronin. P2 CPU") && !document.querySelector("#picks").hidden');
+});
+
+test("a guest hears that the host paused and then left, and can go on", async t => {
+  const { host, player, wait } = await lobby(t, true);
+  const guest = await player("quick");
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  for (const page of [guest, host]) await page.run('document.querySelector("[value=lock]").click()');
+  const state = 'document.querySelector("canvas").netState', news = 'document.querySelector("#news").textContent';
+  await wait(guest, state + '?.startsWith("arena,")');
+  const press = async (page, key) => { await page.key(key, true); await new Promise(done => setTimeout(done, 100)); await page.key(key, false); };
+  await press(host, "Enter");
+  await wait(guest, 'Number(' + state + '?.split(",")[0]) >= 200');
+  await press(host, "Escape");
+  await wait(guest, news + '.includes("host paused") && !document.querySelector("#leave").hidden');
+  await guest.shot("build/host-paused.png");
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, news + '.includes("You are the host now") && document.querySelector("#leave").hidden');
+  await guest.shot("build/host-left.png");
+  const before = Number((await guest.run(state)).split(",")[0]);
+  await press(guest, "Enter");
+  await wait(guest, 'Number(' + state + '?.split(",")[0]) > ' + (before + 60));
+});
+
+test("direct lobby host departure keeps the guest pick and opens a new invite", async t => {
+  const { host, guest, code, wait, player } = await lobby(t);
+  await guest.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("P1 Orange: You (Host)")');
+  await wait(guest, '!document.querySelector("#outgoing").hidden');
+  const next = await guest.run('document.querySelector("#room-code").value');
+  assert.match(next, /^[0-9]{6}$/);
+  const friend = await player("join");
+  await wait(friend, '!document.querySelector("#join-room").hidden');
+  await friend.run('document.querySelector("#incoming").value = "' + next + '"; document.querySelector("#join-room").requestSubmit()');
+  await wait(guest, '!!document.querySelector("#kicks button")');
+});
+
+test("direct host departure keeps both guests playing through a second handoff", async t => {
+  const { host, player, guest, code, wait } = await lobby(t);
+  const other = await player("join");
+  const state = 'document.querySelector("canvas").netState';
+  for (const page of [guest, other]) {
+    await wait(page, '!document.querySelector("#join-room").hidden');
+    await page.run('document.querySelector("#incoming").value = "' + code + '"; document.querySelector("#join-room").requestSubmit()');
+    await wait(page, '!document.querySelector("#picks").hidden');
+    await page.run('document.querySelector("[value=lock]").click()');
+  }
+  await wait(host, 'document.querySelector("#notice").textContent.startsWith("2/3")');
+  await host.run('document.querySelector("[value=lock]").click()');
+  for (const page of [guest, other]) await wait(page, state + '?.startsWith("arena,")');
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  for (const page of [guest, other]) await wait(page, state + ' === "arena,7,11,21"');
+  for (const page of [guest, other]) {
+    await page.key("Enter", true);
+    await page.key("Enter", false);
+  }
+  for (const page of [guest, other]) await wait(page, 'Number(' + state + '?.split(",")[0]) >= 60');
+  await guest.run('dispatchEvent(new Event("pagehide"))');
+  await wait(other, 'Number(' + state + '?.split(",")[0]) >= 240');
+  assert.equal(await other.run('document.querySelector("#lobby").open'), false);
+});
+
+test("direct guests join by six-digit code automatically and receive confirmed frames on a static site", async t => {
+  const { host, code, player, wait, guest: firstGuest } = await lobby(t);
+  let guest = firstGuest;
+  await host.run('document.querySelector("#room-code").select()');
+  await press(host, "KeyW");
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
+  await press(host, "KeyS");
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Ronin")');
+  const submit = 'document.querySelector("#join-room").requestSubmit()';
+  await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
+  assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
+  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  const kick = 'document.querySelector("#kicks button")';
+  await wait(host, '!!document.querySelector("#kicks button")');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  assert.equal(await guest.run(kick), null);
+  assert.equal(await host.run(kick + ".textContent"), "Kick P2");
+  await host.shot("build/direct.png");
+  await host.run(kick + ".click()");
+  await wait(guest, 'document.querySelector("#lobby.offline")?.open');
+  await wait(host, '!document.querySelector("#kicks button")');
+  guest = await player("join");
+  await wait(guest, '!document.querySelector("#join-room").hidden');
+  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await wait(host, '!!document.querySelector("#kicks button")');
+  await wait(guest, '!document.querySelector("#picks").hidden');
+  async function press(page, key) {
+    await page.key(key, true);
+    await page.key(key, false);
+  }
+  const both = prefix => Promise.all([host, guest].map(page =>
+    wait(page, `document.querySelector("canvas").netState?.startsWith("${prefix}")`)));
+
+  await press(guest, "KeyK");
+  await wait(host, 'document.querySelector("#notice").textContent.startsWith("1/2")');
+  await press(host, "Enter");
+  await both("arena,");
+  await press(host, "Enter");
+  for (const page of [guest, host]) {
+    await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+    assert.equal(await page.run('document.querySelector("#lobby").open'), false);
+  }
+  await guest.run('dispatchEvent(new Event("pagehide"))');
+  await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 240');
+  assert.equal(await host.run('document.querySelector("#lobby").open'), false);
+});

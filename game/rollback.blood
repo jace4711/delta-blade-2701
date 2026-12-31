@@ -1,6 +1,6 @@
 namespace delta_blade_2701.game
 
-// web/rollback.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
+// web/lan.js packs eight confirmed inputs and up to twelve unconfirmed local inputs.
 fn packet(input: playlet.Input, base: u16, width: u16) -> u64 {
     let value: u64 = 0
     for i in 0..width {
@@ -29,9 +29,9 @@ fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
     let masks = confirmed_inputs(input)
-    for i in 0..12u16 {
+    for i in 0..=12u16 {
         let base = 256 + i * 8
-        let pending = input.pad.just_pressed(base + 7)
+        let pending = i < 12 && input.pad.just_pressed(base + 7)
         if !pending && input.pad.just_pressed(253) { break }
         // The next round comes after the replay, so nobody may see it yet.
         if g.play.replay_due() { break }
@@ -43,18 +43,29 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 }
 
 // Host bits 20..25 carry a screen and item, confirmed as Playlet buttons 49..54.
+/// The four choices below the arenas, which did not fit into the numbers of that screen.
+const MENU_ROTATE: u64 = 7
+/// The button above the arenas. The numbers 1 to 7 are the robots next to it.
+const MENU_MODE: u64 = 60
 fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
 
 fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     let input = stage.input
-    let mask = g.settings.press(input, if g.guest { REMOTE } else { 0 }).to_u64()
+    let bindings = if g.guest { Settings.new() } else { g.settings }
+    let mask = bindings.press(input, 0).to_u64()
+    if g.guest { mask |= bindings.press(input, 1).to_u64() }
+    for d in 2..DEVICES.to_u64() { mask |= bindings.press(input, d.to_u8()).to_u64() }
     if input.pad.just_pressed(AWAY) { mask = 128 }
     let n = nav(input)
+    // B throws during combat and goes back in menus.
+    if g.screen == .Fight { n.back = input.hit(playlet.key.ESCAPE) || input.hit(playlet.key.BACKSPACE) }
+    if g.guest && g.screen == .Join && n.ok { n.pick = delta_blade_2701.sim.ATTACK }
     if g.screen != .Keys && (!g.guest || g.screen == .Join || g.screen == .Arenas) {
         g.point(stage, mut n)
     }
+    if !g.guest { g.mode_key(input, mut n) }
     if mask != 128 { mask |= n.pick.to_u64() }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16
@@ -99,6 +110,24 @@ test "late movement replaces prediction and both seats converge on the same stat
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
 }
 
+test "guest movement starts on the current frame even with a full prediction queue" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.begin()
+    for _ in 0..240u64 { g.play.tick([0; 8]) }
+    let base = g.play.now
+    let idle = base
+    let input = playlet.Input.new()
+    for depth in 0..=12u16 {
+        g.play.now = base
+        g.predict(input, 1)
+        assert g.play.now == delta_blade_2701.sim.step(idle, [0, 1, 0, 0, 0, 0, 0, 0]).state
+        if depth == 12 { break }
+        input.pad.press(263 + 8 * depth)
+        idle = delta_blade_2701.sim.step(idle, [0; 8]).state
+    }
+}
+
 test "a gap in the lobby keeps the last guest on fighter eight" {
     let g = Game.new()
     g.network_match(129, 7)
@@ -125,14 +154,14 @@ fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
         if g.seats[i].who != .Human { continue }
         let pressed = masks[i] & (g.previous[i] ^ masks[i])
         g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
-        let change = if i == 0 { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
+        let change = if i == g.host { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
         if change && !g.seats[i].locked {
             g.seats[i].oni = !g.seats[i].oni
             g.say(MOVE_SOUND)
         }
-        let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
-        let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
-        let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
+        let lock = if i == g.host { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
+        let left = if i == g.host { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
+        let right = if i == g.host { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
         if !g.seats[i].locked && left != right {
             g.seats[i].look = g.available(g.seats[i].look, if left { LOOKS - 1 } else { 1 })
             g.say(MOVE_SOUND)
@@ -208,4 +237,44 @@ test "online mouse picks stay on the guest's card and host choices wait for conf
     stage.input.pad.press(45)
     g.press(mut stage)
     assert g.screen == .Paused
+}
+
+test "guest input combines both keyboards and physical gamepads on one seat" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.guest = true
+    let stage = playlet.Stage.new()
+    stage.input.keys.press(playlet.key.W)
+    stage.input.keys.press(playlet.key.A)
+    stage.input.keys.press(playlet.key.K)
+    assert g.sample(stage) == (delta_blade_2701.sim.UP | delta_blade_2701.sim.JUMP | delta_blade_2701.sim.LEFT | delta_blade_2701.sim.ATTACK).to_u64()
+    stage.input = playlet.Input.new()
+    stage.input.pad.press(PAD_FIRST + 21)
+    stage.input.pad.press(PAD_FIRST + 3 * PAD_EACH + 2)
+    assert g.sample(stage) == (delta_blade_2701.sim.RIGHT | delta_blade_2701.sim.ATTACK).to_u64()
+    g.guest = false
+    assert g.sample(stage) & 127 == (delta_blade_2701.sim.RIGHT | delta_blade_2701.sim.ATTACK).to_u64()
+    g.guest = true
+    stage.input = playlet.Input.new()
+    assert g.sample(stage) == 0
+}
+
+test "online controller confirms with A and throws with B without pausing" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.guest = true
+    let stage = playlet.Stage.new()
+    stage.input.pad.press(PAD_FIRST)
+    assert g.sample(stage) & 32 != 0
+    g.screen = .Fight
+    assert g.sample(stage) == delta_blade_2701.sim.JUMP.to_u64()
+    g.guest = false
+    stage.input = playlet.Input.new()
+    stage.input.pad.press(PAD_FIRST + 1)
+    assert g.sample(stage) & (8192 | 127) == delta_blade_2701.sim.THROW.to_u64()
+    stage.input.keys.press(playlet.key.ESCAPE)
+    assert g.sample(stage) & 8192 != 0
+    stage.input = playlet.Input.new()
+    stage.input.pad.press(PAD_FIRST + 9)
+    assert g.sample(stage) & 16384 != 0
 }

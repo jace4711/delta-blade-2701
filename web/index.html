@@ -1,61 +1,164 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>{{TITLE}}</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="./{{VERSION}}/icon.svg" sizes="any" type="image/svg+xml">
 <style>
   html, body { margin: 0; height: 100%; background: #0b0d16; color: #cfd8ff; font: 16px/1.5 ui-monospace, Consolas, monospace; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  #stats { position: fixed; top: calc(50vh - min(25vw, 44.44vh)); left: 50%; transform: translateX(-50%); padding-bottom: .45em; border-bottom: 1px solid #ffffff70; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; font: 600 clamp(10px, min(1vw, 1.78vh), 14px)/1.25 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; user-select: none; }
+  #traffic:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-top: .2em; }
+  #traffic span { display: flex; gap: .3em; }
+  #traffic span::before { content: "↓"; border: 1px solid; border-radius: 50%; width: 1.1em; height: 1.1em; text-align: center; line-height: 1; }
+  #traffic span + span::before { content: "↑"; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
   dialog { position: fixed; inset: calc(50% + min(5vw, 8.89vh)) 0 0; margin: 0 auto; width: min(820px, 94vw); max-height: calc(50% - min(5vw, 8.89vh)); border: 0; padding: 0; background: transparent; color: #e6ecff; text-align: center; font-size: clamp(13px, 1.35vw, 18px); }
   dialog::backdrop { background: transparent; }
   dialog p { margin: .5em 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #notice, label { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
+  #notice, label:not([hidden]) { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
   .row:not([hidden]) { display: flex; justify-content: center; gap: 10px; margin: 6px; }
   button, input, select { font: inherit; box-sizing: border-box; min-height: 44px; border: 2px solid #405078; padding: 6px 12px; color: #e6ecff; background: #10162a; }
   button { text-transform: uppercase; font-weight: bold; letter-spacing: .06em; cursor: pointer; }
   input { flex: 1; min-width: 0; background: #090e20; font-size: .9em; }
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
+  #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
+  #direct .row, #picks, #capacity { flex-wrap: wrap; }
+  #lobby:has(#picks:not([hidden])) { inset: calc(50% + min(5vw, 8.89vh)) 0 0; max-height: calc(50% - min(5vw, 8.89vh)); }
+  #kicks {
+    --unit: min(.078125vw, .138889vh);
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: calc(1280 * var(--unit)); height: calc(720 * var(--unit)); pointer-events: none;
+  }
+  #kicks button {
+    position: absolute; left: calc((42 + var(--col) * 302) * var(--unit)); top: calc((96 + var(--row) * 164) * var(--unit));
+    width: calc(288 * var(--unit)); height: calc(148 * var(--unit)); min-height: 0;
+    background: transparent; border: 0; padding: 0; pointer-events: auto; font-size: calc(17 * var(--unit));
+  }
+  #kicks button:is(:hover, :focus) { outline: 3px solid #ff8298; }
+  #kicks span { position: absolute; right: 2%; top: 32%; background: #981638; padding: .25em .6em; }
+  #kicks button:not(:hover, :focus) span { visibility: hidden; }
+  #direct input { flex: 0 1 9em; min-width: 8em; text-align: center; }
+  #lobby[open]:has(#direct:not([hidden]) #join-room:not([hidden])) {
+    inset: 0; margin: auto; box-sizing: border-box; padding-block: .75em;
+    display: grid; justify-content: center; grid-template-columns: minmax(0, max-content);
+    & :is(#notice, #progress) { contain: inline-size; overflow-wrap: anywhere; }
+    & .back { font-size: .9em; flex: 1; }
+  }
+  #join-room.row { margin-block: .75em; }
+  #join-room input { flex-basis: auto; width: 19ch; }
+  #room-code { color: #ffe27a; font-weight: bold; letter-spacing: .2em; }
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
+  #bots { flex-wrap: wrap; }
+  #bots button[hidden] { display: none; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
-  #controls, .hint { color: #b9c3e5; font-size: .9em; }
+  body.pad :is(button, input, select, a):focus { outline: 3px solid #ffe27a; outline-offset: 2px; }
+  body:not(.pad) .pad-only, #join-room[hidden] + .pad-only { display: none; }
+  .hint { color: #b9c3e5; font-size: .9em; }
+  #touch { --s: clamp(54px, min(17vh, 15vw), 104px); --b: calc(var(--s) * 1.75); position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #touch[hidden], #touch:not(.fight) .fighting { display: none; }
+  #touch > * { position: absolute; pointer-events: auto; touch-action: none; padding: 0; min-height: 0; -webkit-tap-highlight-color: transparent; }
+  #touch > * { transition: opacity .25s; }
+  #touch.away > * { opacity: 0; }
+  #touch .round { width: var(--b); height: var(--b); border-radius: 50%; border: 2px solid #ffffff60; background: #10162a80; color: #ffffffd0; font-size: calc(var(--b) * .17); text-shadow: 0 1px 3px #000; letter-spacing: 0; }
+  #touch .round.down { background: #c21640b0; border-color: #ffb0c0; }
+  #touch .stick { left: calc(env(safe-area-inset-left) + 3vw); bottom: calc(env(safe-area-inset-bottom) + 15vh); width: calc(var(--s) * 1.9); height: calc(var(--s) * 1.9); border-radius: 50%; border: 2px solid #ffffff40; background: #10162a60; }
+  #touch .stick i { position: absolute; inset: 27%; border-radius: 50%; background: #ffffff70; }
+  #touch .jump { right: calc(env(safe-area-inset-right) + 3vw); bottom: calc(env(safe-area-inset-bottom) + 4vh); }
+  #touch .attack { right: calc(env(safe-area-inset-right) + 3vw + var(--b) * 1.28); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--b) * .15); }
+  #touch .throw { right: calc(env(safe-area-inset-right) + 3vw + var(--b) * .1); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--b) * 1.28); }
+  #menu, #full { position: fixed; top: calc(env(safe-area-inset-top) + 8px); padding: 0; min-height: 0; width: 44px; height: 44px; background: #10162a90; border: 2px solid #ffffff40; font-size: 20px; }
+  #record { position: fixed; left: 8px; top: calc(env(safe-area-inset-top) + 8px); display: flex; gap: 8px; align-items: center; color: #ff6a6a; font-weight: bold; font-size: 13px; text-shadow: 0 1px 3px #000; }
+  #record[hidden], #record.fight button { display: none; }
+  #record button { min-height: 0; padding: .3em .8em; font-size: 13px; }
+  #news { position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 50%; transform: translateX(-50%); max-width: 92vw; margin: 0; padding: .6em 1.2em;
+    background: #0b0d16f0; border: 1px solid #ffe27a; color: #ffe27a; font-weight: bold; text-align: center; pointer-events: none; }
+  #news[hidden] { display: none; }
+  #leave { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: calc(env(safe-area-inset-left) + 8px); }
+  #menu[hidden] { display: none; }
+  #menu { z-index: 1; left: calc(env(safe-area-inset-left) + 8px); }
+  #full { right: calc(env(safe-area-inset-right) + 8px); width: auto; min-width: 44px; padding: 0 10px; font-size: 16px; }
+  #full.quiet:not(:hover) { opacity: .45; }
   @media (max-height: 550px), (max-width: 580px) {
     dialog { font-size: 13px; }
     dialog p, #notice, label { margin: 2px 0; }
     button, input, select { padding: 4px 6px; min-height: 32px; }
     .row:not([hidden]) { gap: 6px; margin: 4px; }
   }
+  /* The title menu opens this link. */
+  #campaign { display: none; }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
+<a id="campaign" href="./{{VERSION}}/web/campaign.html">Campaign ↗</a>
+<div id="touch" hidden>
+  <div class="stick fighting" aria-label="Move"><i></i></div>
+  <button type="button" tabindex="-1" class="round jump fighting" data-pad="0">Jump</button>
+  <button type="button" tabindex="-1" class="round attack fighting" data-pad="2">Attack</button>
+  <button type="button" tabindex="-1" class="round throw fighting" data-pad="1">Throw</button>
+  <button type="button" tabindex="-1" id="menu" aria-label="Pause or go back">☰</button>
+</div>
+<p id="news" role="status" hidden></p>
+<button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc<span class="pad-only"> · hold Start</span></button>
+<button type="button" tabindex="-1" id="full" aria-label="Full screen" title="Full screen" hidden>⛶</button>
+<div id="record" data-build="{{COMMIT}}" hidden><span></span><button type="button" class="keep">Save file</button><button type="button" class="drop">Delete</button></div>
+<div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">
-  <form>
-    <label for="link">Enter a multiplayer link</label>
-    <div class="row">
-      <input id="link" type="url" placeholder="Paste a guest or host link" required autofocus autocomplete="off" spellcheck="false">
-      <button class="primary">Join lobby</button>
-    </div>
-    <div class="row">
-      <button type="button" class="back">Back</button>
-      <button type="button" id="host" hidden>Create LAN link</button>
-    </div>
-    <p class="hint" role="status">Hosting? Use the private host link from the LAN or internet server.</p>
-  </form>
+  <div class="row">
+    <button class="primary" data-direct="quick">Quick Play</button>
+  </div>
+  <p class="hint">Play with strangers. Direct connections may reveal your IP address to other players.</p>
+  <div class="row">
+    <button data-direct="host">Host game</button>
+    <button data-direct="join">Join with code</button>
+  </div>
+  <p class="hint">Share one six-digit code with up to seven friends. Anyone with the code joins automatically.</p>
+  <button type="button" class="back">Back</button>
+  <p class="hint pad-only">A: choose · B: back</p>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
   <p id="notice" role="status" autofocus tabindex="-1"></p>
+  <div class="row" id="picks" hidden>
+    <button type="button" value="fighter">W/S · Fighter</button>
+    <button type="button" value="previous" aria-label="Previous color">A · ←</button>
+    <button type="button" value="next" aria-label="Next color">D · Color →</button>
+    <button type="button" class="primary" value="lock">Lock in</button>
+  </div>
+  <div id="capacity" class="row" hidden>
+    <label>Guest seats <select id="guests"></select></label>
+    <label>CPU difficulty <select id="cpu">
+      <option>Easy</option><option selected>Medium</option><option>Hard</option><option>Expert</option><option>Impossible</option>
+    </select></label>
+  </div>
+  <section id="direct" hidden>
+    <div class="row" hidden id="bots">
+      <button type="button" data-by="-1">− Bot</button>
+      <button type="button" data-by="1">+ Bot</button>
+    </div>
+    <div class="row" hidden id="outgoing">
+      <label for="room-code">Room code</label>
+      <input id="room-code" readonly><button type="button">Copy code</button>
+    </div>
+    <form id="join-room" class="row" hidden>
+      <input id="incoming" aria-label="Six-digit room code" placeholder="Six-digit code" inputmode="numeric"
+        pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+      <button class="primary">Join</button>
+    </form>
+    <p class="hint pad-only">Press A on the code. Up and down change a digit, A goes on.</p>
+    <p role="status" id="progress"></p>
+  </section>
+  <div id="kicks" hidden></div>
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
   <div class="row">
     <button type="button" class="back">Leave lobby</button>
-    <button id="proceed" class="primary" type="button" disabled>Choose fighters</button>
+    <button id="rejoin" class="primary" type="button" hidden>Rejoin lobby</button>
   </div>
-  <p id="controls"></p>
+  <p class="hint pad-only">A: choose · B: leave · LB / RB: color · Y: fighter · Start: lock in</p>
 </dialog>
 <script type="module" src="./{{VERSION}}/main.js"></script>

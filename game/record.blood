@@ -1,0 +1,111 @@
+/// Records matches, so that bots can learn from them. F4 turns it on; the page keeps what comes out here.
+///
+/// The same presses always give the same match, so a part is the state before it and the presses of up to
+/// [[PART]] ticks. Every part can be read without the others. `tools/recordings.mjs` reads them.
+namespace delta_blade_2701.game
+
+/// Ten seconds.
+const PART: u64 = 600
+const DIGITS: [str; 16] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"]
+
+struct Record {
+    on: bool = false
+    from: Option<delta_blade_2701.sim.State> = .None
+    moves: Vec<[u8; 8]> = []
+    /// Whose presses came from a person, and whose from a bot that thinks. One bit for each.
+    people: u8 = 0
+    bots: u8 = 0
+    levels: [u8; 8] = [0; 8]
+    /// Finished parts that the page has not taken yet.
+    done: Vec<str> = []
+}
+
+fn hex(mut out: str, bytes: [u8]) {
+    for b in bytes {
+        out.push(DIGITS[(b >> 4).to_u64()])
+        out.push(DIGITS[(b & 15).to_u64()])
+    }
+}
+
+/// Keeps one tick that went from `before` to the state of now.
+fn Play.record(mut m: Play, before: delta_blade_2701.sim.State, all: [u8; 8]) {
+    if !m.log.on { return }
+    let people: u8 = 0
+    let bots: u8 = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !before.robots[i].here { continue }
+        // Bots that follow the arrow keys are neither.
+        if !m.bots[i] { people |= 1u8 << i.to_u8() } else if !m.steered { bots |= 1u8 << i.to_u8() }
+    }
+    if m.log.moves.len() > 0 && (people != m.log.people || bots != m.log.bots) { m.finish_part(before) }
+    if m.log.moves.len() == 0 {
+        m.log.from = .Some(before)
+        m.log.people = people
+        m.log.bots = bots
+        for i in 0..delta_blade_2701.sim.PLAYERS { m.log.levels[i] = m.crew.brains[i].level }
+    }
+    m.log.moves.push(all)
+    if m.log.moves.len() >= PART || m.now.phase == .MatchOver { m.finish_part(m.now) }
+}
+
+/// Writes the part as people;bots;levels;state;presses;checksum. `end` is the state after its last tick.
+fn Play.finish_part(mut m: Play, end: delta_blade_2701.sim.State) {
+    if m.log.from is .Some(from) && m.log.moves.len() > 0 {
+        let out = "${m.log.people};${m.log.bots};"
+        hex(mut out, m.log.levels)
+        out.push(";")
+        hex(mut out, from.to_bytes())
+        out.push(";")
+        for all in m.log.moves { hex(mut out, all) }
+        out.push(";${end.checksum()}")
+        m.log.done.push(out)
+    }
+    m.log.moves.clear()
+    m.log.from = .None
+}
+
+/// Ends the part early. While the last kill is shown again, the match itself waits in the replay.
+fn Play.stop_part(mut m: Play) { m.finish_part(if m.replay.on { m.replay.live } else { m.now }) }
+
+test "a part that ends during a replay has the state of the match, not of the replay" {
+    let m = last_kill(0)
+    let live = m.replay.live
+    m.log.from = .Some(live)
+    m.log.moves.push([0; 8])
+    m.stop_part()
+    assert m.now != live && m.log.done[0].ends_with(";${live.checksum()}")
+}
+
+test "a recorded part plays again to the same state" {
+    let who = [true, true, false, false, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here: who, seed: 9 }, [false, true, false, false, false, false, false, false], [4; 8], [0; 8])
+    for _ in 0..30u64 { m.tick([0; 8]) }
+    assert m.log.moves.len() == 0
+    m.log.on = true
+    let s = m.now
+    for i in 0..599u64 { m.tick([if i % 50 < 9 { delta_blade_2701.sim.RIGHT } else { 0 }, 0, 0, 0, 0, 0, 0, 0]) }
+    assert m.log.done.len() == 0 && m.log.people == 1 && m.log.bots == 2
+    for all in m.log.moves { s = delta_blade_2701.sim.step(s, all).state }
+    assert s == m.now
+    m.tick([0; 8])
+    assert m.log.done.len() == 1 && m.log.moves.len() == 0 && m.log.done[0].starts_with("1;2;0404040404040404;")
+}
+
+test "an online match is recorded as it was confirmed, not as it was guessed" {
+    let g = Game.new()
+    g.network_match(3, 0)
+    g.begin()
+    g.play.log.on = true
+    let s = g.play.now
+    let input = playlet.Input.new()
+    input.pad.press(263)
+    for i in 0..300u64 {
+        let confirmed = g.play.now
+        g.predict(input, delta_blade_2701.sim.LEFT)
+        g.play.now = confirmed
+        g.play.confirm([if i > 200 { delta_blade_2701.sim.RIGHT } else { 0 }, 0, 0, 0, 0, 0, 0, 0])
+    }
+    assert g.play.log.people == 3 && g.play.log.bots == 0 && g.play.log.moves.len() == 300
+    for all in g.play.log.moves { s = delta_blade_2701.sim.step(s, all).state }
+    assert s == g.play.now
+}
