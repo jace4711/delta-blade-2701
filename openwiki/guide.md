@@ -57,10 +57,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:58:27.558Z" }
+generated: { by: "codex", at: "2026-12-31T08:06:18.174Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:58:27.558Z
+    at: 2026-12-31T08:06:18.174Z
 ---
 
 # Delta Blade 2701
@@ -160,7 +160,7 @@ With at least two players, the lobby closes automatically when everyone locks in
 
 Use the same game version and keep the game tabs visible. A static copy works.
 
-Choose **Multiplayer → Quick Play** to join a public room or host one automatically. Wait for another player and lock in your fighters. Other players may see your IP address. For a private match, follow these steps.
+Choose **Multiplayer → Quick Play** to join a public room or host one automatically. The host chooses 1–7 guest seats (default 7). CPUs fill empty seats, so you can lock in alone. If a match is underway and a CPU seat is available, you can wait for the next lobby. Leaving releases your reservation. Other players may see your IP address. For a private match, follow these steps.
 
 1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
 2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.

@@ -16,32 +16,32 @@
       "completedRunId": "8c7f06b4-0d93-4c57-8f02-7075a8f829b5"
     },
     "/openwiki/credits.md": {
-      "gitHead": "6f59d346360f7f5e9d2860dc9f77a8292f86f17f",
-      "sourceFingerprint": "sha256:0175a9ce9a99196a17db9f9daf21e146c16b969470d6e75e5b5f9d8eadb84acf",
-      "pageVersion": "sha256:097897090b4c1c9b950dbf2eef01ef383b7f0a781c6c982c6fd6c337de14770a",
+      "pageVersion": "sha256:7358a7f23857b88bd96ae592d0bb29ab4c8accf5f52a5cd306c79eed645a227f",
       "completedBy": "codex",
-      "completedRunId": "998a4497-f4f0-464f-ab43-d0288ccf3a9d"
+      "completedRunId": "bcddfe67-78ce-4e58-b74d-b41700e6f14f",
+      "gitHead": "4466e1a290c7081e266391612472cdd81f9230c4",
+      "sourceFingerprint": "sha256:4016b0dcc28c4716f3d26256eeae25217c51048deadde494d51fcfc83b0a3af0"
     },
     "/openwiki/guide.md": {
-      "pageVersion": "sha256:d52191f70b9a3f025f9908fd54bdf6557fbff77ad5b01a51f5252535055d0155",
+      "pageVersion": "sha256:2a7d54aeb6c7a436489076c96610d653008fd43c9d4b3ae88c86d7fc4b3797d8",
       "completedBy": "codex",
-      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
-      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
-      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
+      "completedRunId": "bcddfe67-78ce-4e58-b74d-b41700e6f14f",
+      "gitHead": "4466e1a290c7081e266391612472cdd81f9230c4",
+      "sourceFingerprint": "sha256:4016b0dcc28c4716f3d26256eeae25217c51048deadde494d51fcfc83b0a3af0"
     },
     "/openwiki/quickstart.md": {
-      "pageVersion": "sha256:cfaab7e859b91daba42c3a3d0bd0f7983cf2c93043e54a67c31be20c49e848e0",
+      "pageVersion": "sha256:9be76f68349fded9c997537d8848f54e6a27816c8ad5fa0b0123b698850fa722",
       "completedBy": "codex",
-      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
-      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
-      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
+      "completedRunId": "bcddfe67-78ce-4e58-b74d-b41700e6f14f",
+      "gitHead": "4466e1a290c7081e266391612472cdd81f9230c4",
+      "sourceFingerprint": "sha256:4016b0dcc28c4716f3d26256eeae25217c51048deadde494d51fcfc83b0a3af0"
     },
     "/openwiki/server.md": {
-      "pageVersion": "sha256:8c029ccb8029e14e5acbacd39fa3f88ff1a02e8bb35f86943ddcc8fd21611209",
+      "pageVersion": "sha256:f6040824d17ce4c685ac8026529fe30c04cba28747ac34b01e543b973892e118",
       "completedBy": "codex",
-      "completedRunId": "eb3dd97f-a9a4-4ae0-bb6d-1bedb0d2b953",
-      "gitHead": "b4a4d3721af515cfa873a4f4e50b84d738ab591a",
-      "sourceFingerprint": "sha256:fb47280e24be11dc3cfcfd54e5c00ee8c7b94f0b70ffd76ffdd1453c0b75eb2d"
+      "completedRunId": "bcddfe67-78ce-4e58-b74d-b41700e6f14f",
+      "gitHead": "4466e1a290c7081e266391612472cdd81f9230c4",
+      "sourceFingerprint": "sha256:4016b0dcc28c4716f3d26256eeae25217c51048deadde494d51fcfc83b0a3af0"
     }
   }
 }

@@ -5,6 +5,8 @@ description: "Understand input masks, rollback and the saved state format."
 tags: [game, server]
 openwiki_generated: true
 sources:
+  - id: openwiki-source-1f3f1df9f804f8256a1fea73
+    resource: repo://game/game.blood
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
     resource: repo://game/play.blood
   - id: openwiki-source-d1e452b189844b2922aace60
@@ -33,10 +35,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:58:27.558Z" }
+generated: { by: "codex", at: "2026-12-31T08:06:18.174Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:58:27.558Z
+    at: 2026-12-31T08:06:18.174Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -50,7 +52,7 @@ and replay confirmed inputs. The designs below discuss other ways to synchronize
 
 In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
 
-Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Signaling disconnects when the match starts. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
+Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Each waiting connection reserves one CPU seat without receiving frames or controlling a fighter. When the match ends or the host backs out of arena selection, the lobby reopens with those guests seated. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
