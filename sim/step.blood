@@ -249,7 +249,20 @@ fn Robot.carry(mut r: Robot, arena: u8, clock: i32) {
         r.y += now.y - was.y
     }
     for i in 0..mover_count(arena) { r.make_way(mover(arena, i).at(clock)) }
-    for i in 0..solid_count(arena) { r.make_way(solid(arena, i).fine()) }
+    for i in 0..solid_count(arena) {
+        let wall = solid(arena, i).fine()
+        let before = r.body()
+        r.make_way(wall)
+        // A lift can leave less than a robot's height below a ledge.
+        if r.y == before.y || !touching(arena, clock, r.body()).hit { continue }
+        let left = wall.x - before.w
+        let right = wall.x + wall.w
+        let x = if before.x - left < right - before.x { left } else { right }
+        if x >= 0 && x + before.w <= arena_w(arena) * UNIT && !touching(arena, clock, Rect { x, ..before }).hit {
+            r.x = x
+            r.y = before.y
+        }
+    }
 }
 
 /// Steps out of a wall on the side that is closest.
@@ -719,4 +732,12 @@ fn State.pick_up(mut s: State, mut out: Vec<Event>) {
         s.swords[k] = Sword { mode: .Held, owner: best }
         out.push(Event { what: .Pickup, who: best, x: w.x, y: w.y })
     }
+}
+
+test "Skyline lift clears a rider under the edge of a platform" {
+    let lift = mover(5, 3)
+    let r = Robot { x: 652 * UNIT, y: lift.at(230).y - tune.ROBOT_H * UNIT, ride: 3 }
+    r.carry(5, 231)
+    assert !touching(5, 231, r.body()).hit
+    assert r.x == (664 - tune.ROBOT_W) * UNIT
 }
