@@ -1,0 +1,97 @@
+/// Every number that decides how the game feels. Change one, run `npm run build`, and play.
+///
+/// Lengths are in units: the arena is 640 wide and 360 high. Speeds are units per second. Times are
+/// ticks, and there are always 60 ticks in a second.
+namespace brawl.sim.tune
+
+// ---- Sizes ----
+pub const ARENA_W: i32 = 640
+pub const ARENA_H: i32 = 360
+pub const ROBOT_W: i32 = 16
+pub const ROBOT_H: i32 = 24
+/// A robot can be hit a little inside its outline, so a hit always looks like one.
+pub const HURT_INSET: i32 = 2
+
+// ---- Running ----
+pub const RUN_SPEED: i32 = 150
+/// Speed gained or lost per second.
+pub const RUN_GAIN: i32 = 1900
+pub const RUN_STOP: i32 = 2400
+pub const AIR_GAIN: i32 = 1400
+pub const AIR_STOP: i32 = 700
+
+// ---- Jumping ----
+pub const JUMP_HEIGHT: i32 = 64
+pub const GRAVITY: i32 = 880
+pub const FALL_MAX: i32 = 340
+/// How much of the upward speed is left when the button is let go early, in percent.
+pub const SHORT_HOP_KEEP: i32 = 40
+/// A jump still works this long after leaving a ledge ...
+pub const LATE_JUMP: i32 = 6
+/// ... and this long before landing.
+pub const EARLY_JUMP: i32 = 6
+
+// ---- Jetpack ----
+/// 0.8 seconds of thrust.
+pub const JET_TICKS: i32 = 48
+/// 0.6 seconds on the ground fill it up again.
+pub const JET_REFILL_TICKS: i32 = 36
+pub const JET_GAIN: i32 = 950
+pub const JET_SPEED: i32 = 135
+
+// ---- Slash ----
+pub const SLASH_WINDUP: i32 = 3
+pub const SLASH_ACTIVE: i32 = 6
+pub const SLASH_RECOVERY: i32 = 10
+pub const SLASH_REACH: i32 = 24
+/// How far the blade goes above the head.
+pub const SLASH_ABOVE: i32 = 4
+/// A slash still knocks weapons away this long after it stopped being deadly.
+pub const DEFLECT_EXTRA: i32 = 3
+/// An attack pressed this long before the robot is ready still counts.
+pub const EARLY_ATTACK: i32 = 5
+
+// ---- Clash ----
+pub const CLASH_PUSH: i32 = 260
+pub const CLASH_LIFT: i32 = 90
+pub const CLASH_TICKS: i32 = 14
+
+// ---- Sword in flight ----
+pub const THROW_WINDUP: i32 = 4
+pub const THROW_RECOVERY: i32 = 9
+pub const SWORD_SPEED: i32 = 420
+pub const SWORD_SIZE: i32 = 14
+/// A sword that lies or sticks somewhere can be picked up from this far around the robot.
+pub const PICKUP_REACH: i32 = 5
+/// A sword that was knocked away cannot be caught at once.
+pub const PICKUP_WAIT: i32 = 10
+pub const DEFLECT_PUSH: i32 = 170
+pub const DEFLECT_LIFT: i32 = 210
+/// A sword that left the arena comes back after 3 seconds.
+pub const SWORD_RETURN: i32 = 180
+
+// ---- Shuriken ----
+pub const STAR_WINDUP: i32 = 3
+pub const STAR_RECOVERY: i32 = 9
+pub const STAR_SPEED: i32 = 320
+pub const STAR_SIZE: i32 = 8
+pub const STAR_AMMO: i32 = 3
+/// One comes back every 1.5 seconds.
+pub const STAR_REFILL: i32 = 90
+
+// ---- Plunge ----
+/// The robot hangs in the air this long first, as a warning.
+pub const PLUNGE_WINDUP: i32 = 5
+pub const PLUNGE_SPEED: i32 = 480
+/// How far the blade is below the feet.
+pub const PLUNGE_REACH: i32 = 10
+pub const PLUNGE_MISS: i32 = 24
+pub const PLUNGE_HIT: i32 = 9
+
+// ---- Rounds ----
+pub const SPAWN_GUARD: i32 = 60
+/// Three, two, one: half a second and a bit each.
+pub const COUNTDOWN: i32 = 120
+pub const ROUND_OVER: i32 = 130
+/// Everything stands still this long when a robot is destroyed.
+pub const KILL_FREEZE: i32 = 7

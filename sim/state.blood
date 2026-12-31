@@ -1,0 +1,243 @@
+/// What there is in a match. A `State` is a plain value: a copy of it is a complete save.
+///
+/// Places and speeds are whole numbers: 256 of them are one unit, and speeds are per tick.
+namespace brawl.sim
+
+/// How many parts a unit has.
+pub const UNIT: i32 = 256
+pub const PLAYERS: u64 = 4
+pub const STARS: u64 = 24
+
+/// From units per second to parts per tick.
+pub fn speed(per_second: i32) -> i32 { per_second * UNIT / 60 }
+/// From units per second, per second, to parts per tick, per tick.
+pub fn gain(per_second: i32) -> i32 { per_second * UNIT / 3600 }
+
+// ---- Input ----
+
+/// What one player does in one tick: some of these, added up. Nothing else gets into the rules.
+pub const LEFT: u8 = 1
+pub const RIGHT: u8 = 2
+pub const UP: u8 = 4
+pub const DOWN: u8 = 8
+pub const JUMP: u8 = 16
+pub const ATTACK: u8 = 32
+pub const THROW: u8 = 64
+
+// ---- Shapes ----
+
+@derive(Copy, Eq)
+pub struct Rect { pub x: i32, pub y: i32, pub w: i32, pub h: i32 }
+
+pub fn Rect.meets(a: Rect, b: Rect) -> bool { a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h }
+/// From units to parts.
+pub fn Rect.fine(r: Rect) -> Rect { Rect { x: r.x * UNIT, y: r.y * UNIT, w: r.w * UNIT, h: r.h * UNIT } }
+pub fn Rect.wider(r: Rect, by: i32) -> Rect { Rect { x: r.x - by, y: r.y - by, w: r.w + by * 2, h: r.h + by * 2 } }
+/// A square around a point.
+pub fn around(x: i32, y: i32, size: i32) -> Rect { Rect { x: x - size / 2, y: y - size / 2, w: size, h: size } }
+
+// ---- Robots ----
+
+/// What a robot is busy with. `act_tick` says for how long.
+@derive(Copy, Eq)
+pub enum Act { Free, Slash, Throw, Star, Plunge, Landed, Recoil }
+
+@derive(Copy, Eq)
+pub struct Robot {
+    /// Someone plays with this one.
+    pub here: bool = false
+    pub alive: bool = false
+    /// The top left corner.
+    pub x: i32 = 0
+    pub y: i32 = 0
+    pub vx: i32 = 0
+    pub vy: i32 = 0
+    /// 1 looks to the right and -1 to the left.
+    pub facing: i32 = 1
+    pub grounded: bool = false
+    /// The moving platform it stands on, or -1.
+    pub ride: i32 = -1
+    /// Ticks in which a jump still counts, after a ledge and before a landing.
+    pub late: i32 = 0
+    pub early: i32 = 0
+    /// Going up from a jump whose button is still held.
+    pub rising: bool = false
+    pub jet: bool = false
+    /// From 0 to [[FUEL_FULL]].
+    pub fuel: i32 = 0
+    pub act: Act = .Free
+    pub act_tick: i32 = 0
+    /// The slash has met another one, or the plunge has hit someone.
+    pub spent: bool = false
+    /// Where a throw goes: -1, 0 or 1 each way.
+    pub aim_x: i32 = 0
+    pub aim_y: i32 = 0
+    pub armed: bool = false
+    pub stars: i32 = 0
+    pub star_wait: i32 = 0
+    /// Ticks in which nothing can hurt it, at the start of a round.
+    pub guard: i32 = 0
+    /// Attack and throw buttons that were pressed a moment too early.
+    pub want_attack: i32 = 0
+    pub want_throw: i32 = 0
+    /// The buttons of the last tick, and those pressed while everything stood still.
+    pub before: u8 = 0
+    pub queued: u8 = 0
+    pub wins: i32 = 0
+    pub kills: i32 = 0
+}
+
+/// Fuel is counted so that both burning and filling up take whole numbers.
+pub const FUEL_FULL: i32 = tune.JET_TICKS * tune.JET_REFILL_TICKS
+
+pub fn Robot.body(r: Robot) -> Rect { Rect { x: r.x, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT } }
+/// Where it can be hit.
+pub fn Robot.hurt(r: Robot) -> Rect { r.body().wider(-tune.HURT_INSET * UNIT) }
+pub fn Robot.middle(r: Robot) -> (i32, i32) { (r.x + tune.ROBOT_W * UNIT / 2, r.y + tune.ROBOT_H * UNIT / 2) }
+
+/// Where the blade of a slash is: from the middle of the robot to its reach in front.
+pub fn Robot.blade(r: Robot) -> Rect {
+    let long = (tune.ROBOT_W / 2 + tune.SLASH_REACH) * UNIT
+    let middle = r.x + tune.ROBOT_W * UNIT / 2
+    let x = if r.facing > 0 { middle } else { middle - long }
+    Rect { x, y: r.y - tune.SLASH_ABOVE * UNIT, w: long, h: (tune.ROBOT_H + tune.SLASH_ABOVE) * UNIT }
+}
+
+/// The blade of a plunge, around and below the feet.
+pub fn Robot.spike(r: Robot) -> Rect {
+    Rect { x: r.x + 2 * UNIT, y: r.y + (tune.ROBOT_H - 8) * UNIT, w: (tune.ROBOT_W - 4) * UNIT, h: (tune.PLUNGE_REACH + 8) * UNIT }
+}
+
+/// The slash can destroy robots in this tick.
+pub fn Robot.slash_deadly(r: Robot) -> bool {
+    r.alive && r.act == .Slash && !r.spent && r.act_tick >= tune.SLASH_WINDUP && r.act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE
+}
+/// The slash can knock weapons away in this tick.
+pub fn Robot.slash_deflects(r: Robot) -> bool {
+    r.alive && r.act == .Slash && r.act_tick >= tune.SLASH_WINDUP && r.act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE + tune.DEFLECT_EXTRA
+}
+pub fn Robot.plunge_deadly(r: Robot) -> bool { r.alive && r.act == .Plunge && r.act_tick >= tune.PLUNGE_WINDUP }
+
+// ---- Weapons ----
+
+@derive(Copy, Eq)
+pub enum SwordMode {
+    /// Nobody plays in this slot, so there is no sword.
+    None
+    Held, Flying
+    /// Knocked away or dropped: it falls, and hurts nobody.
+    Loose
+    Stuck
+    /// Outside of the arena, until `wait` is over.
+    Lost
+}
+
+/// There is one sword for each robot. Whoever holds it is its `owner`, or whoever threw it.
+@derive(Copy, Eq)
+pub struct Sword {
+    pub mode: SwordMode = .None
+    pub owner: i32 = -1
+    /// The middle.
+    pub x: i32 = 0
+    pub y: i32 = 0
+    pub vx: i32 = 0
+    pub vy: i32 = 0
+    /// Where the tip points.
+    pub aim_x: i32 = 0
+    pub aim_y: i32 = 1
+    /// The moving platform it sticks in, or -1.
+    pub ride: i32 = -1
+    pub wait: i32 = 0
+}
+
+pub fn Sword.edge(s: Sword) -> Rect { around(s.x, s.y, tune.SWORD_SIZE * UNIT) }
+
+/// A shuriken in flight.
+@derive(Copy, Eq)
+pub struct Star { pub on: bool = false, pub owner: i32 = -1, pub x: i32 = 0, pub y: i32 = 0, pub vx: i32 = 0, pub vy: i32 = 0 }
+
+pub fn Star.edge(s: Star) -> Rect { around(s.x, s.y, tune.STAR_SIZE * UNIT) }
+
+// ---- The match ----
+
+@derive(Copy, Eq)
+pub enum Phase {
+    /// Robots stand at their places and wait.
+    Countdown
+    Fight
+    /// Someone won the round, or nobody did, and `winner` is -1.
+    RoundOver
+    MatchOver
+}
+
+@derive(Copy, Eq)
+pub struct State {
+    /// Counts every step since the match began.
+    pub tick: u32 = 0
+    pub phase: Phase = .Countdown
+    /// Ticks left in this phase, except in a fight.
+    pub left: i32 = 0
+    /// Ticks since the fight of this round began. Platforms and hazards follow it.
+    pub clock: i32 = 0
+    /// Ticks for which everything stands still.
+    pub freeze: i32 = 0
+    pub round: i32 = 1
+    pub winner: i32 = -1
+    /// Rounds that win the match.
+    pub goal: i32 = 5
+    pub arena: u8 = 0
+    pub rng: u64 = 0
+    pub robots: [Robot; 4]
+    pub swords: [Sword; 4]
+    pub stars: [Star; 24]
+}
+
+/// How a match begins.
+@derive(Copy)
+pub struct Setup {
+    pub arena: u8 = 0
+    /// Which of the four slots someone plays in.
+    pub here: [bool; 4]
+    pub goal: i32 = 5
+    /// Matches with the same seed and the same input are the same.
+    pub seed: u64 = 1
+}
+
+pub fn State.living(s: State) -> i32 {
+    let n: i32 = 0
+    for r in s.robots { if r.here && r.alive { n += 1 } }
+    n
+}
+
+// ---- Events ----
+
+/// What happened in a tick, for sounds and pictures. The rules themselves never look at them.
+@derive(Copy, Eq)
+pub enum What {
+    Jump, Land, JetOn, JetEmpty
+    Slash, Throw, Star, Plunge, PlungeMiss
+    Deflect, StarBroken, Clash
+    SwordStuck, StarGone, Pickup, SwordLost, SwordBack
+    /// `who` was destroyed by `other`, or by the arena if that is -1.
+    Death
+    /// The numbers of the countdown are in `other`: 3, 2, 1, and 0 for the start.
+    Count
+    /// `who` won, or nobody if it is -1.
+    RoundOver, MatchOver
+}
+
+@derive(Copy, Eq)
+pub struct Event { pub what: What, pub who: i32 = -1, pub other: i32 = -1, pub x: i32 = 0, pub y: i32 = 0 }
+
+// ---- Chance ----
+
+/// The next random number, from 0 up to but not including `n`. The state of the generator (PCG32) is
+/// a part of the match, so a copy of a match has the same luck.
+@overflow(wrap)
+pub fn roll(mut rng: u64, n: u32) -> u32 {
+    let old = rng
+    rng = old * 6364136223846793005 + 1442695040888963407
+    let x = (((old >> 18) ^ old) >> 27).to_u32()
+    let mixed = x.rotate_right((old >> 59).to_u32())
+    ((mixed.to_u64() * n.to_u64()) >> 32).to_u32()
+}

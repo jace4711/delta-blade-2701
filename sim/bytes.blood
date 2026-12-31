@@ -1,0 +1,173 @@
+/// A match as bytes and back, and a number that tells two matches apart.
+///
+/// Every field goes through one function, [[State.pass]], both ways, so writing and reading cannot
+/// drift apart. NEXT-SERVER.md describes the layout.
+namespace brawl.sim
+
+/// Changes whenever the layout does. Bytes with another version are refused.
+pub const VERSION: u8 = 1
+
+pub struct BadBytes {}
+
+/// Either writes numbers to `bytes` or reads them from there.
+struct Tape { bytes: Vec<u8>, at: u64, writing: bool, bad: bool }
+
+fn Tape.u8(mut t: Tape, mut x: u8) {
+    if t.writing {
+        t.bytes.push(x)
+        return
+    }
+    if t.at >= t.bytes.len() {
+        t.bad = true
+        return
+    }
+    x = t.bytes[t.at]
+    t.at += 1
+}
+
+fn Tape.u32(mut t: Tape, mut x: u32) {
+    let all: u32 = 0
+    for i in 0..4u32 {
+        let one = (x >> (i * 8) & 255).to_u8()
+        t.u8(mut one)
+        all |= one.to_u32() << (i * 8)
+    }
+    x = all
+}
+
+fn Tape.i32(mut t: Tape, mut x: i32) {
+    let raw = x.to_u32()
+    t.u32(mut raw)
+    x = raw.to_i32()
+}
+
+fn Tape.u64(mut t: Tape, mut x: u64) {
+    let (low, high) = ((x & 0xffff_ffff).to_u32(), (x >> 32).to_u32())
+    t.u32(mut low)
+    t.u32(mut high)
+    x = low.to_u64() | high.to_u64() << 32
+}
+
+fn Tape.bool(mut t: Tape, mut x: bool) {
+    let raw: u8 = if x { 1 } else { 0 }
+    t.u8(mut raw)
+    if raw > 1 { t.bad = true }
+    x = raw == 1
+}
+
+/// The number of an enum's case, which has to be below `count`.
+fn Tape.pick(mut t: Tape, at: u8, count: u64) -> u64 {
+    let raw = at
+    t.u8(mut raw)
+    if raw.to_u64() < count { return raw.to_u64() }
+    t.bad = true
+    0
+}
+
+const ACTS: [Act; 7] = [.Free, .Slash, .Throw, .Star, .Plunge, .Landed, .Recoil]
+const MODES: [SwordMode; 6] = [.None, .Held, .Flying, .Loose, .Stuck, .Lost]
+const PHASES: [Phase; 4] = [.Countdown, .Fight, .RoundOver, .MatchOver]
+
+fn act_number(a: Act) -> u8 { match a { .Free => 0, .Slash => 1, .Throw => 2, .Star => 3, .Plunge => 4, .Landed => 5, .Recoil => 6 } }
+fn mode_number(m: SwordMode) -> u8 { match m { .None => 0, .Held => 1, .Flying => 2, .Loose => 3, .Stuck => 4, .Lost => 5 } }
+fn phase_number(p: Phase) -> u8 { match p { .Countdown => 0, .Fight => 1, .RoundOver => 2, .MatchOver => 3 } }
+
+fn Robot.pass(mut r: Robot, mut t: Tape) {
+    t.bool(mut r.here)
+    t.bool(mut r.alive)
+    t.i32(mut r.x)
+    t.i32(mut r.y)
+    t.i32(mut r.vx)
+    t.i32(mut r.vy)
+    t.i32(mut r.facing)
+    t.bool(mut r.grounded)
+    t.i32(mut r.ride)
+    t.i32(mut r.late)
+    t.i32(mut r.early)
+    t.bool(mut r.rising)
+    t.bool(mut r.jet)
+    t.i32(mut r.fuel)
+    r.act = ACTS[t.pick(act_number(r.act), 7)]
+    t.i32(mut r.act_tick)
+    t.bool(mut r.spent)
+    t.i32(mut r.aim_x)
+    t.i32(mut r.aim_y)
+    t.bool(mut r.armed)
+    t.i32(mut r.stars)
+    t.i32(mut r.star_wait)
+    t.i32(mut r.guard)
+    t.i32(mut r.want_attack)
+    t.i32(mut r.want_throw)
+    t.u8(mut r.before)
+    t.u8(mut r.queued)
+    t.i32(mut r.wins)
+    t.i32(mut r.kills)
+}
+
+fn Sword.pass(mut w: Sword, mut t: Tape) {
+    w.mode = MODES[t.pick(mode_number(w.mode), 6)]
+    t.i32(mut w.owner)
+    t.i32(mut w.x)
+    t.i32(mut w.y)
+    t.i32(mut w.vx)
+    t.i32(mut w.vy)
+    t.i32(mut w.aim_x)
+    t.i32(mut w.aim_y)
+    t.i32(mut w.ride)
+    t.i32(mut w.wait)
+}
+
+fn Star.pass(mut w: Star, mut t: Tape) {
+    t.bool(mut w.on)
+    t.i32(mut w.owner)
+    t.i32(mut w.x)
+    t.i32(mut w.y)
+    t.i32(mut w.vx)
+    t.i32(mut w.vy)
+}
+
+fn State.pass(mut s: State, mut t: Tape) {
+    t.u32(mut s.tick)
+    s.phase = PHASES[t.pick(phase_number(s.phase), 4)]
+    t.i32(mut s.left)
+    t.i32(mut s.clock)
+    t.i32(mut s.freeze)
+    t.i32(mut s.round)
+    t.i32(mut s.winner)
+    t.i32(mut s.goal)
+    t.u8(mut s.arena)
+    t.u64(mut s.rng)
+    for i in 0..PLAYERS { s.robots[i].pass(mut t) }
+    for i in 0..PLAYERS { s.swords[i].pass(mut t) }
+    for i in 0..STARS { s.stars[i].pass(mut t) }
+}
+
+pub fn State.to_bytes(s: State) -> Vec<u8> {
+    let t = Tape { bytes: [VERSION], at: 0, writing: true, bad: false }
+    let copy = s
+    copy.pass(mut t)
+    move t.bytes
+}
+
+pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
+    let s = begin(Setup { here: [false; 4] })
+    let t = Tape { bytes: bytes.to_vec(), at: 1, writing: false, bad: false }
+    if bytes.len() == 0 || bytes[0] != VERSION { fail BadBytes {} }
+    s.pass(mut t)
+    if t.bad || t.at != bytes.len() { fail BadBytes {} }
+    // Numbers that are used as places in lists have to be there.
+    if s.arena >= ARENAS || s.winner < -1 || s.winner > 3 { fail BadBytes {} }
+    let platforms = mover_count(s.arena).to_i32()
+    for r in s.robots { if r.ride < -1 || r.ride >= platforms { fail BadBytes {} } }
+    for w in s.swords { if w.ride < -1 || w.ride >= platforms || w.owner < -1 || w.owner > 3 { fail BadBytes {} } }
+    for w in s.stars { if w.owner < -1 || w.owner > 3 { fail BadBytes {} } }
+    s
+}
+
+/// FNV-1a over the bytes. Two matches that differ in anything have different numbers, in practice.
+@overflow(wrap)
+pub fn State.checksum(s: State) -> u64 {
+    let h: u64 = 0xcbf2_9ce4_8422_2325
+    for b in s.to_bytes() { h = (h ^ b.to_u64()) * 0x0000_0100_0000_01b3 }
+    h
+}
