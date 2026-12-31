@@ -1,3 +1,36 @@
+---
+type: "Reference"
+title: "The rules on a server, or on every player's computer"
+description: "Understand input masks, rollback and the saved state format."
+tags: [game, server]
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:53:45.679Z
+sources:
+  - id: openwiki-source-920c0a7b9e5d47dbed9cb170
+    resource: repo://game/play.blood
+  - id: openwiki-source-d1e452b189844b2922aace60
+    resource: repo://game/rollback.blood
+  - id: openwiki-source-4fd04365ab5007b128de9914
+    resource: repo://sim/bytes.blood
+  - id: openwiki-source-13987881d311d7955917c862
+    resource: repo://sim/rules_tests.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-b8ad925ff8608957375ba38a
+    resource: repo://tools/build.mjs
+  - id: openwiki-source-92cf6c98765b64c2b71fb278
+    resource: repo://tools/lan.mjs
+  - id: openwiki-source-eac77bd836193fd71c6cec51
+    resource: repo://tools/test.mjs
+  - id: openwiki-source-fe4ab5066d891f36f5924b2a
+    resource: repo://web/lan.js
+  - id: openwiki-source-338ac318e7229dd28bb325b1
+    resource: repo://web/rollback.js
+generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+---
+
 # The rules on a server, or on every player's computer
 
 The LAN and internet launchers use [one server](../tools/lan.mjs) for two to eight players.
@@ -5,9 +38,8 @@ It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eigh
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
-**In one sentence:** the rules are a function that takes a match and eight small numbers, one for what each
-player presses, and gives back the match one sixtieth of a second later. The same start and the same presses
-always give exactly the same match, on every computer.
+The rules are a function that takes a match and eight small numbers, one for what each
+player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
 
 The rules are the package `sim` (`delta_blade_2701.sim`). It has no dependencies and no permissions, so it cannot
 read a clock, a file or the network. `npm test` fails if anyone changes that. `headless` already runs it
@@ -34,7 +66,7 @@ One byte for each player and tick, with these added up:
 | 1 | Left  | 16 | Jump (hold in the air for the jetpack) |
 | 2 | Right | 32 | Attack |
 | 4 | Up    | 64 | Throw |
-| 8 | Down  | 128 | Not used, always 0 |
+| 8 | Down  | 128 | Reserved in the simulation. The network uses this bit to request a pause. |
 
 It says what is **held** in this tick. The rules find out themselves what was pressed anew. Keyboards,
 gamepads and bots all give this byte. Empty slots give 0.
@@ -64,7 +96,7 @@ which do both the writing and the reading. If you change a field, raise `VERSION
 
 1. **The server decides.** It runs `step` 60 times a second for each match, with the newest byte it has from each player. Clients send only their byte and the tick it is for, never places or hits.
 2. **The server sends the state,** for example 20 times a second. 2575 bytes are small enough to begin with, and a lot of them stay the same from one to the next.
-3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. A step takes far less than a millisecond, so this fits into one picture.
+3. **The client does not wait.** It runs the same `step` with its own presses at once. When a state from the server comes, it takes that one and makes the steps since then again with the presses it remembers. Measure the cost of replay against the frame budget.
 4. **Compare checksums** now and then, to notice when something is wrong.
 5. **Trust nobody.** Accept one byte per player and tick, clear bit 128, ignore ticks that are too old or too far ahead, and limit how much anyone can send.
 

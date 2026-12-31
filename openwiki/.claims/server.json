@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:2fad91cda00dad810f9979bd71eedc100335a8f97e577a1c3ed03a86444bbc7f",
+  "claims": [
+    {
+      "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
+      "statement": "The server runs at 60 ticks per second and clients predict up to 12 ticks.",
+      "evidence": [
+        {
+          "resource": "repo://tools/lan.mjs#L87-L104",
+          "version": "repo-lines-v1:sha256:97ee9bbf1c5f3eb673e7257965ac47a692193dff6064b4fe432ce0377e4ff6c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4ZmIxZDYwOWUwNmU5M2UwN2M5ZTg0OTJiZTcyZDkwNDM1MGZjNzJmNTM4NWY5Zjk3ZDc2ZDgyODlkMTE5MzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk3ZDg2MzJlNTRlOTI5OGFiYjk1ODcyN2UyZDUxNDA4YWJhZjEzNjYwMzUzNzkxMDE0MGFiZjY1YjMwYWI2MTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiZTYyNjc0MWY2ODBlZjFjYjBlMmJmZmEzYzMwN2ZjMDYxYTYyNTYxNThlODlkZjZhZGIyNjQyMmY4OTg1NDMifQ"
+        },
+        {
+          "resource": "repo://web/lan.js#L83-L89",
+          "version": "repo-lines-v1:sha256:c4b83d0cb47953d049cf87eb925a0c066ed3a41b224b6e8044c345ad8ae0c73f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2MzNhNzI4ZTFhZmM0NGMyMDI1ZTE4YjE4OWI1YzljOTcwN2MxM2UwM2QxNDhmNTgxMzdmMTE5YTU2MTEzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0OTUxNzkzOWI4MDNiYmJjYzljZDAzOWZmMmYwMDY3MTMyNjkyNDJmYjZjM2YwYjUwMjdkY2NjMmQ2NjIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjNmZlNTEwYTE0ZWZkNTY2NzQ0NzczOGNkMjhlMmZmZWUwOWFkOTE5Y2UzODBhZWIyN2FkMzE1ODJhNmUyYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_ad9858908aa84157b421600a4acb8b86",
+      "statement": "The simulation uses eight input masks with seven action bits. Bit 128 is a network pause request.",
+      "evidence": [
+        {
+          "resource": "repo://sim/state.blood#L7-L25",
+          "version": "repo-lines-v1:sha256:b9aadd2678a0d82b50d5fb027ef7701e6b7c9a8ece6552a3cc4e7a4582c8eaec:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5Yzc5MDBiNzU2ZmU0NWY1NzQyMzY4OWU0ZDVkOTQ0MWRhYmM1ZmIyOTc1OWVjNjg0N2E3ZDBjMDg1ZWZlMjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiYTY3ZjdmMGYzMThjZjI3ODVmNDJlYTM2NDI0OTVmMGE4MDA5YjY1MmNjNzNkNTZkMDAyYjllMjZkMTAwZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNjYjQ0ZTRkMzlhODg0YmJmMzEyMTgwNGY0NjczY2Q4MTFiMmEzMzgzOWM3OTZmMzYyZjUwYTJjZThjOGU4MDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFmYTZmNTFkNDQ0Y2FiNjdlMGNlOTM1ZjhkMGIyNTAwYmRhMzNhNzQ1YzI1ZjBjYzA4OGYxZTI5ZWFjNzVhNDIifQ"
+        },
+        {
+          "resource": "repo://web/lan.js#L128-L143",
+          "version": "repo-lines-v1:sha256:4cbf94736aa2450a0d630686ed640a905140529a456252a7d700c56faa76c5fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1OGUxMGM5YTVhNjZiNzhiNDIzM2VmZjZmN2ZhM2YxOTQ0ZjVkYzhjNjIwYzc5MWE1NTdlNDBkNGFjNzE2MDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVjYzFlNzZjODg1OWQxYzY0ZjVjZjBiNGM2ZTg0NThiYmMyMjlkNjU2M2Y4MzZmMGRhYWYxOTgzMTE1YzEwOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUxZTM3MjVkYTAwMmI0NmVkOGI0ZGU4ODAwM2FkOTcxMGRjYWYxOGQ1N2M0NzAxZGMzYmVmZjBiMmM1Y2IxM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzOTVhNzJkMWY5ZTllOWQ2OTgyNTEwODUyYWJlODZkOTNhM2RmOTc4NzY3ODIzOGE2Zjk3MDgyZTI3MTRiMTcifQ"
+        },
+        {
+          "resource": "repo://web/rollback.js#L20-L24",
+          "version": "repo-lines-v1:sha256:767e3bdc74abbc1c3c58c84616e640c248c4d532bbb9c8567fdae352aca6ebe6:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTdjODhlNTM1ZWM3ZmIzZjNlMGUxMWQwM2Q4NzE0OGIwZTNhN2YyN2QyNzVjOWRmYjI5ZDJmZmYyYzljNWZkYyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTQ4ODQ1MWVjNDllYjU2ODhiNmJkOTA2NTEzODkxYjNhOWYzOTQzMDg5NWRiMmE4OWYxMDE1NGU1Mjg2NDFhYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDAzOWY2YTFjYTFjYTgyZmRkYzUxODc5NTM3N2MyNzI0ZWRjMGRiZmZkMjYzMDdjZTIxMTExNWYxMzkxMzNjMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMTk3MmFmZjk1YzM5MmU1MmE0NjQxYmVjNzMzMDhlMDM2ZDVjYmUwOTMwMmQzZGE2MjcxNThiZjc1YWVlMmU0NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_a01eb3ad81f04347bef96910320652f4",
+      "statement": "A version 3 saved game occupies 2575 bytes including eight robots, eight swords and 72 shuriken.",
+      "evidence": [
+        {
+          "resource": "repo://sim/bytes.blood#L128-L151",
+          "version": "repo-lines-v1:sha256:f91e651d7b3c92064d6e2e474c2948d3572ea50e0f91a65007aab3270bfdeeb0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhODU2Mzg2N2RmZmI3MTU5Y2EwYTc5MzU3Y2I1MjQ1MjRiZWY1NmFhODljNTNkOTIxYjA0NzhkYThiYTQyYjciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhmMmNkOWNjNjA4NDlmNzEwMjk2ODY5YmExNzI5M2YwZjg3YjJiMjIzMzI4MWRhNjc4YmM2NjA3Yjc3MjFjMjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MjEzMzE1Y2NmNWM5MWQ4YTYxMzFjNGIyMzE5MWE3ZDZjODVlYjliMzlmNmZiMzk1MzRmZTU5ZTMxZWVhOTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI5NjZkYzQ0YjhiMzI4YzFlMTA1M2ZiMjAwOTYyNTI1Zjk4NWQ0NTM4ZTAwZDNkOWM4YzViODg4MWRkYTg4OTIifQ"
+        },
+        {
+          "resource": "repo://sim/bytes.blood#L8-L9",
+          "version": "repo-lines-v1:sha256:23f36ec3ecbc3324706e46331e539c7381702b52888a67cc235027583935492a:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmI2M2IwMzkwMDFlNjExMzVmYWJlZjRjNGUyODIwYzU4M2M5NDliNTg1YzRmNjk1OWZiZjVlM2U1YTdjZTcwMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2ZkYTgzZDI1ZGRjODA5YWE0MjRiYTcwY2E2ZGFmZWEwNWU3MTc3ZDk3MTIxMDJkY2IwODYyNzBkYTFmNTI1YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RlZjM1ZjRjMDkyNjNiMWU4ZDc3NjYzMWM5ZDUxMDJlN2FlMWE4MTk4NTBkNWJlZjNkM2JmOWU1MDBhMWFhYSJ9"
+        },
+        {
+          "resource": "repo://sim/rules_tests.blood#L773-L776",
+          "version": "repo-lines-v1:sha256:ecf66cd3091c438f9a5d0e7f602e13d3f49a2dbf8f73dc432885b11e4b138ebf:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTVmY2VlYzk1NjFhNjI2MzY3YmVjNDRkM2IyYjUyNWRmYjdkMzRhNDdiNjUzNTljZjg1N2Q2MzFkZjAwZjdjOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWIxYTM0MWIwMzdlMTRjNGFjZDBlMTg2ZWI0ZjY3MzViOWIyNDllMmJhODg5Y2Y4YWI1MDI5MGQ4MmVjY2YxZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWQ4MWM3MjY5NzU3N2M5Nzg0NTNmZmNlMzhmZDlhY2IwZDhiNjlkNDlhZTg0OTZmN2ZiM2QyNjAzNmI2ZjM3YyJ9"
+        },
+        {
+          "resource": "repo://sim/state.blood#L7-L9",
+          "version": "repo-lines-v1:sha256:aa5c3a18aab26eb3f3f836fe0525c5782befd6cae4083f069bb24b158575ce68:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljNzkwMGI3NTZmZTQ1ZjU3NDIzNjg5ZTRkNWQ5NDQxZGFiYzVmYjI5NzU5ZWM2ODQ3YTdkMGMwODVlZmUyNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg1ZTlmM2M5ZDg2YmFjZjNhYzM1MDM5NjRhYzljZTQzNGUyYjA3MTMxOWUxNzU0MzFjODY2NWIxODE1ZWY2MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2NiNDRlNGQzOWE4ODRiYmYzMTIxODA0ZjQ2NzNjZDgxMWIyYTMzODM5Yzc5NmYzNjJmNTBhMmNlOGM4ZTgwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjg0NmE5NzJlNGJhYTk5YzE5NWUyMTU0NDI2MTM4NDU2MzA2ZGQyNTQ0MjMzYzA3NjQ4ZTJkMWZjZTczMTQyNSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_6e496a6d3c5a4dac8af80fecd5c482a8",
+      "statement": "Loading rejects invalid versions, lengths and indices. A 64-bit FNV-1a checksum covers the state bytes.",
+      "evidence": [
+        {
+          "resource": "repo://sim/bytes.blood#L154-L175",
+          "version": "repo-lines-v1:sha256:e0446f9e3e401c128c7acddebf217d23df753f4451634b300cf6f71e3efa8e55:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWY1NTQ2M2NiMjk0MzI5MDcyNjdhYjYwYWQ0MzdiZWI3OWIyYmM2ZGEzZjI0NjdlOTg2MGJmNmI5ZDQ4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTBkYjY0YzU3ZTkwYzUyODExYzg3OTdkYjgwMDZjMTllNDQ0YjljZjEyMGMyMDg2ZjQ1NzIxNTg5NWNlZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_d98004ec9f7f4c2ab00b651389b3714b",
+      "statement": "Normal play processes step events, while rollback replays input for the resulting state.",
+      "evidence": [
+        {
+          "resource": "repo://game/play.blood#L97-L124",
+          "version": "repo-lines-v1:sha256:0eef2b1f9f7612e04baa00bf8a909c72a641be62fc2c307622807201798a91ca:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0YjJmY2U5NzAzMDBjMjMwOTQxZmRjZWQxOTlhY2M5Y2ZmZmIwMDc2YjhjNTYxZWVhNWNkZWI0ZWJkMmI4ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3ZjMyOGY3ZGJlZjNiOTc5NWFkMGEyZDAxNjE4NWQ5MDdkZTFlY2QwY2MxMzU0OGJjNTM3NWFjNDU0NzEzYTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJkZTY3OTg1MTJhZWQ0Njc4OTNlYWZjYzAwYTM0ZTM1ZTllNDA5MzVhZGJlMDEyYjhjMGI3ODYzMDNhMmFhODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiZGNiMzUxMWMwYWIyNzU2NjBlY2Q5NmE0NDQ4OGQ1MjE4ODU2NzA1ZGJhMDFlZjUwODc1NjVmNjQ3MDBiZjcifQ"
+        },
+        {
+          "resource": "repo://game/rollback.blood#L32-L43",
+          "version": "repo-lines-v1:sha256:c61f2d64b7ae613765cd5bb0839a010c44a76dbc26122bd0d3049824cb8e408c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlZDJiNjlhMGZlMzUxZTliMDEyNTNmNDYxM2VhODQ1Y2ZiZjk5MGZmZWI5ZGYyZGZlNmNkNjc5ZWU5MDk0MjYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxMGViMjc0ZWE3Njc4MzI2MTE2ODlkNTA4OTFmMTZjZDFmOWFiZDk1ZTkwMjNkNDRmM2UwNDFmYmFmMGJmMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjEyNzVkZWUwODRmNmUwMzQ4NzBiY2Q1N2M0YTQ5ODAxMDQyMzU5ZjhlZGQzNDY5NmVhNTg3Y2Q0OTAwOWFhMWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a267bd1f14dd490d952dea9bedff674d",
+      "statement": "The build passes net-input to the browser client via canvas.netInput.",
+      "evidence": [
+        {
+          "resource": "repo://tools/build.mjs#L22-L28",
+          "version": "repo-lines-v1:sha256:182986b9c963b5e5101f64ddada2b3ed5e53a414803be71106b79abf0af32e74:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzY4ZTM2YTgyMjViZjgzNGNiZGY0MDhjYWY2YjFjODQ1MjE1YzgxMzAxYjVjYzAxNWU2YjlhZDM3YWRkZjhjNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFjZTFmOTY2YTc1NmM1ZDVhZDlkYjM3N2Q0MGYyNmEyMjhlMWYzOGU4Yzc3ZWIxNzdhYWFkZDliNTI0OTU5NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDE2NDU3MDgwZTRmNzI1YzdiYTczMGUwZDNkNjFlNDExZDE1MTAxYTRkY2FhNWQwNmUzODE2YzA3MDY3YTM5ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGUzNDAwZjc3N2M1Yzk5ZTBjNmZlNzI2MTQ3MzllNjU5Yjg1ODIzMDlhMzU3MjBhZjcyOWQ2ZmNjYzVmODNmNiJ9"
+        },
+        {
+          "resource": "repo://web/lan.js#L83-L89",
+          "version": "repo-lines-v1:sha256:c4b83d0cb47953d049cf87eb925a0c066ed3a41b224b6e8044c345ad8ae0c73f:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDc2MzNhNzI4ZTFhZmM0NGMyMDI1ZTE4YjE4OWI1YzljOTcwN2MxM2UwM2QxNDhmNTgxMzdmMTE5YTU2MTEzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTU0OTUxNzkzOWI4MDNiYmJjYzljZDAzOWZmMmYwMDY3MTMyNjkyNDJmYjZjM2YwYjUwMjdkY2NjMmQ2NjIwMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzNjNmZlNTEwYTE0ZWZkNTY2NzQ0NzczOGNkMjhlMmZmZWUwOWFkOTE5Y2UzODBhZWIyN2FkMzE1ODJhNmUyYiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_48662f96d995459c927dad3cb0e0e6ce",
+      "statement": "The simulation package is tested for absence of capabilities and dependencies.",
+      "evidence": [
+        {
+          "resource": "repo://tools/test.mjs#L7-L15",
+          "version": "repo-lines-v1:sha256:692221285377e60a911767275fc3c06a931129d5a6806f1f4ff5afff9bffda5a:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTVmODk1MzYyMzVkNzMyY2ZkN2E3OTk3NTEzMjBjNzE5MmQyZGZmN2EwMjhkZTAwZDZjZWI1ZGNmZTRlMDA2YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzMxZDM2NGFmMTQyMTg5MDM3ZmFiNjBmN2I2M2RlYTc0NmFmN2M1YTJmZDkzYzJhOTI2NzQ1MjZiZTFhMzY0NSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2VjYzUwZmYxMTM3NmQ4MGU0ODQ5NGNkOGRkMDZiMGNjNGIzYjU0MDMwMGUxMjA1NGFjZTNhYTg4YTQ0N2JiYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_840b196450984126a72a6f993198112e",
+      "statement": "Setup uses an unsigned 64-bit seed.",
+      "evidence": [
+        {
+          "resource": "repo://sim/state.blood#L202-L209",
+          "version": "repo-lines-v1:sha256:a1b6c78dfae9c14ada1883e5a2c074815276e10ee96f514199e01a0d6d9eb6cc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDY1ZGVjZGFhYWIwYmEyYjg1OTYwODgwYjRmZjdlOTQyNGJkZjQ2ZDM2NGY2MTY0N2U2NTNmZDZlZGU1Y2YxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2Q3MjIwMjI2MGYzMTA3ZmRhNDkxNGFiMmEzNWI2MTdkM2MzYmVmZjA5ZjNmYWIwZWM5NGZkNjk1NDc4YTAzNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzkzMzFlMDM2NDNiMTY5Zjg4M2Q1ODQ1YWQ0MzZiOWMxYzc1YWU0YzQzZmM2NThiYjlkNmEwNmFlMzc5MDg2NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE2MzE2ODQ3OTc4MjE5ODA0MTZkOThjYmE0NjllZTlmNmE0ZWE3ZjExMGY5NzQ0NmZlZmJhNGZmODU5NTgxYiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.0",
+    "at": "2026-12-31T05:53:45.679Z"
+  }
+}

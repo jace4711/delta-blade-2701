@@ -1,3 +1,23 @@
+---
+type: "Reference"
+title: "Work by others"
+description: "Identify third-party software and licensing."
+tags: [game, credits]
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:53:45.679Z
+sources:
+  - id: openwiki-source-74c5f351439e7180259b5fb5
+    resource: repo://game/package.blood
+  - id: openwiki-source-850538979786c24090fa7bbc
+    resource: repo://sim/state.blood
+  - id: openwiki-source-453611660ffbf02a66fa4bf3
+    resource: repo://skills-lock.json
+  - id: openwiki-source-b8ad925ff8608957375ba38a
+    resource: repo://tools/build.mjs
+---
+
 # Work by others
 
 The robots, arenas, effects, sounds and music of this game were made for it. They are text and numbers in

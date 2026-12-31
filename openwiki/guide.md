@@ -1,3 +1,56 @@
+---
+type: "Reference"
+title: "Delta Blade 2701"
+description: "Install, play, host and test the game."
+tags: [game, guide]
+openwiki_generated: true
+verified:
+  - by: openwiki/0.7.0
+    at: 2026-12-31T05:53:45.679Z
+sources:
+  - id: openwiki-source-0082cf869525abcd5a68d595
+    resource: repo://.github/workflows/game.yml
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
+  - id: openwiki-source-1f3f1df9f804f8256a1fea73
+    resource: repo://game/game.blood
+  - id: openwiki-source-d1e452b189844b2922aace60
+    resource: repo://game/rollback.blood
+  - id: openwiki-source-8c4945d690283acdcbf4c382
+    resource: repo://game/screens.blood
+  - id: openwiki-source-5b54a58d1b51cd490b0e7162
+    resource: repo://package.json
+  - id: openwiki-source-87cd461bb819b2daf28bb2be
+    resource: repo://sim/arenas.blood
+  - id: openwiki-source-98cc568282c9cc424237ceb3
+    resource: repo://sim/tuning.blood
+  - id: openwiki-source-dbf1ad606a31ec06b3648a11
+    resource: repo://tools/browser-test.mjs
+  - id: openwiki-source-b8ad925ff8608957375ba38a
+    resource: repo://tools/build.mjs
+  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
+    resource: repo://tools/guest-browser.mjs
+  - id: openwiki-source-198a88bcbc5d43fd515f233c
+    resource: repo://tools/internet.mjs
+  - id: openwiki-source-92cf6c98765b64c2b71fb278
+    resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
+  - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
+    resource: repo://tools/matches.mjs
+  - id: openwiki-source-2b309722e5cb41143b6017f2
+    resource: repo://tools/serve.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
+  - id: openwiki-source-fe4ab5066d891f36f5924b2a
+    resource: repo://web/lan.js
+  - id: openwiki-source-6bd55789d9525d96ad868f5f
+    resource: repo://web/main.js
+  - id: openwiki-source-338ac318e7229dd28bb325b1
+    resource: repo://web/rollback.js
+generated: { by: "codex", at: "2026-12-31T05:53:45.679Z" }
+---
+
 # Delta Blade 2701
 
 A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. Two slashes or six shuriken destroy a robot, the last one standing wins
@@ -36,7 +89,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, each player presses Attack on the arena screen to switch their own fighter.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
