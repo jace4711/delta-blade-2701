@@ -93,7 +93,7 @@ fn Game.draw_title(mut g: Game) {
         let n = i.to_f32()
         g.pen.shape(RECT, left + (i * 379 % 1000).to_f32() / 1000.0 * w, y + 28.0 + (i * 61 % 90).to_f32(), 46.0 + (n % 4.0) * 16.0, 2.5, 0x070a1c, 0.9, -0.5 + (n % 3.0) * 0.12, 0.0)
     }
-    g.pen.mid("ONE HIT. LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
+    g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
     g.lines(["PLAY", "HOW TO PLAY", "SETTINGS"], 396.0, 54.0)
     g.foot("SPACE / START: VS CPU     ENTER / A: SET UP     ARROWS / STICK: CHOOSE")
 }
@@ -283,7 +283,7 @@ fn Settings.keys(s: Settings, slot: u64) -> str { "${key_name(0, s.binds[0][slot
 
 fn Game.draw_help(mut g: Game) {
     g.heading("HOW TO PLAY")
-    g.pen.mid("ONE HIT DESTROYS A ROBOT. THE LAST ONE STANDING WINS THE ROUND.", WIDE / 2.0, 94.0, 1.0, INK, 1.0)
+    g.pen.mid("TWO SLASHES OR SIX SHURIKEN DESTROY A ROBOT. A THROWN SWORD OR A PLUNGE DOES IT AT ONCE.", WIDE / 2.0, 94.0, 1.0, INK, 1.0)
     let b = g.settings.binds
     let t = (g.time * 60.0) % 60.0
     for i in 0..8u64 {
@@ -320,7 +320,7 @@ fn Game.draw_help(mut g: Game) {
                 show.aim_x = 1
                 show.armed = false
                 p = pose_of(show, 0, 0.0, 0.0, 0.0, g.time)
-                if t >= 6.0 { g.pen.sprite(g.pen.art.star, x + 90.0 + (t - 6.0) * 1.4, y + 62.0, 1.5, g.time * 20.0, false, 0.0, 1.0 - (t - 6.0) / 54.0, 1.0) }
+                if t >= 6.0 { for k in 0..3u64 { g.pen.sprite(g.pen.art.star, x + 90.0 + (t - 6.0) * 1.0 + k.to_f32() * 20.0, y + 62.0, 1.5, g.time * 20.0, false, 0.0, 1.0 - (t - 6.0) / 54.0, 1.0) } }
             }
             5 => {
                 show.act = .Plunge
@@ -347,9 +347,9 @@ fn Game.draw_help(mut g: Game) {
         let (name, how, one, two) = match i {
             0 => ("RUN AND JUMP", "${key_name(0, b[0][0])} ${key_name(0, b[0][1])} / ARROWS / STICK, JUMP: ${key_name(0, b[0][SLOT_JUMP])}", "Tap for a short hop, hold for a high jump.", "")
             1 => ("JETPACK", "HOLD JUMP IN THE AIR: ${g.settings.keys(SLOT_JUMP)}", "The yellow bar is your fuel.", "It fills up on the ground.")
-            2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Quick and close. Two slashes that", "meet push both robots back.")
+            2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Two hits destroy a robot. Slashes", "that meet push both back.")
             3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "Aim with the direction keys. Then you", "are unarmed until you touch a sword.")
-            4 => ("SHURIKEN", "ATTACK WITHOUT A SWORD", "Three small throwing stars.", "They come back slowly.")
+            4 => ("SHURIKEN", "ATTACK WITHOUT A SWORD", "Three in a row, left or right.", "Six hits destroy a robot.")
             5 => ("PLUNGE", "DOWN + ATTACK IN THE AIR", "Falls fast onto whoever is below.", "If you miss, you are stuck for a moment.")
             6 => ("DEFLECT", "SLASH AT THE RIGHT MOMENT", "Knocks flying swords away", "and breaks shuriken.")
             _ => ("TAKE ANY SWORD", "TOUCH IT WHILE UNARMED", "Swords stick in walls and floors.", "A lost one comes back after 3 seconds.")

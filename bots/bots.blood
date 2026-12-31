@@ -341,7 +341,7 @@ fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: de
         if in_line(dx, dy) != 0 && dx.abs() + dy.abs() > 90 && dx.abs() < 330 && delta_blade_2701.sim.roll(mut b.luck, 1000) < k.toss { return in_line(dx, dy) | THROW }
         return 0
     }
-    if me.stars > 0 && in_line(dx, dy) != 0 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return in_line(dx, dy) | ATTACK }
+    if me.star_wait == 0 && dy.abs() < 18 && dx.abs() < 360 && delta_blade_2701.sim.roll(mut b.luck, 100) < k.strike / 5 { return side | ATTACK }
     let _ = them
     0
 }

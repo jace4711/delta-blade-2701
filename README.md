@@ -1,6 +1,6 @@
 # Delta Blade 2701
 
-A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. One hit destroys a robot, the last one standing wins
+A sword fight for two to eight robots. It is called Robot Brawl on the screen for now. Two slashes or six shuriken destroy a robot, the last one standing wins
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).
 
@@ -50,10 +50,11 @@ only the three big ones can be chosen, and the camera follows the fight.
 | Pause           | Escape        | Escape         | Start              |
 
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
-- **Attack** slashes. Two slashes that meet push both robots back.
-- **Down and attack in the air** plunges onto whoever is below. If you miss, you are stuck for a moment.
-- **Throw** your sword the way you aim. Then you are unarmed until you touch any sword that lies around.
-- **Attack while unarmed** throws a shuriken. You have three, and they come back slowly.
+- **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
+- **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
+- **Down and attack in the air** plunges onto whoever is below, and destroys them. If you miss, you are stuck for a moment.
+- **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
+- **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 1.2 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:

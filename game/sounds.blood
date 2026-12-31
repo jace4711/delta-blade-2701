@@ -29,6 +29,7 @@ const OK_SOUND: u32 = 25
 const NO_SOUND: u32 = 26
 const WARN_SOUND: u32 = 27
 const BEAM_SOUND: u32 = 28
+const HIT_SOUND: u32 = 29
 const MENU_MUSIC: u32 = 40
 const FIGHT_MUSIC: u32 = 41
 
@@ -65,6 +66,7 @@ fn load_sounds(mut f: playlet.Frame) {
     f.sound(LOST_SOUND, playlet.synth([beep(.Sine, 700.0, 180.0, 0.45, 0.5, 0.0)]))
     f.sound(BACK_SOUND, playlet.synth([beep(.Sine, 523.0, 523.0, 0.2, 0.4, 0.0), beep(.Sine, 784.0, 784.0, 0.2, 0.4, 0.08), beep(.Sine, 1046.0, 1046.0, 0.4, 0.4, 0.16)]))
     f.sound(DEATH_SOUND, playlet.synth([beep(.Sine, 230.0, 24.0, 1.0, 1.0, 0.0), hiss(9000.0, 120.0, 1.0, 1.0, 0.0), beep(.Saw, 640.0, 40.0, 0.4, 0.4, 0.0), hiss(5200.0, 1400.0, 0.14, 0.45, 0.24), hiss(7600.0, 2500.0, 0.1, 0.35, 0.4), playlet.Tone { wobble: 34.0, wobble_by: 0.5, ..beep(.Square, 1200.0, 160.0, 0.3, 0.2, 0.06) }]))
+    f.sound(HIT_SOUND, playlet.synth([beep(.Sine, 210.0, 60.0, 0.18, 0.9, 0.0), hiss(5200.0, 600.0, 0.12, 0.8, 0.0), beep(.Square, 900.0, 240.0, 0.07, 0.35, 0.0)]))
     f.sound(COUNT_SOUND, playlet.synth([beep(.Saw, 138.6, 138.6, 0.2, 0.5, 0.0), beep(.Sine, 69.3, 60.0, 0.3, 0.8, 0.0), hiss(4000.0, 900.0, 0.05, 0.4, 0.0)]))
     f.sound(GO_SOUND, playlet.synth([beep(.Saw, 277.2, 277.2, 0.5, 0.35, 0.0), beep(.Saw, 415.3, 415.3, 0.5, 0.3, 0.0), beep(.Sine, 160.0, 34.0, 0.7, 0.9, 0.0), hiss(9000.0, 700.0, 0.5, 0.5, 0.0)]))
     f.sound(DRAW_SOUND, playlet.synth([beep(.Saw, 207.6, 207.6, 0.25, 0.35, 0.1), beep(.Saw, 196.0, 196.0, 0.25, 0.35, 0.35), beep(.Saw, 185.0, 120.0, 0.8, 0.4, 0.6), beep(.Sine, 92.0, 40.0, 0.9, 0.7, 0.6)]))

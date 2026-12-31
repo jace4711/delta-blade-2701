@@ -126,6 +126,14 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.light(x, y, 200.0, 24.0, 0xbfd8ff)
             f.noise(BACK_SOUND, 0.6, x)
         }
+        .Hit => {
+            f.sparks(x, y, 16, 9.0, color)
+            f.sparks(x, y, 8, 7.0, 0xffffff)
+            f.ring(x, y, 80.0, 9.0, 0xff5a4a)
+            f.light(x, y, 180.0, 7.0, 0xff8a7a)
+            f.shake = f.shake.max(3.0)
+            f.noise(HIT_SOUND, 0.7, x)
+        }
         .Death => f.explode(e, s, looks),
         .Count => f.noise(if e.other == 0 { GO_SOUND } else { COUNT_SOUND }, 0.6, f.wide / 2.0),
         .RoundOver => f.noise(if e.who < 0 { DRAW_SOUND } else { ROUND_SOUND }, 0.7, f.wide / 2.0),

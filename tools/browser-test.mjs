@@ -23,7 +23,8 @@ async function test(name) {
   const page = await open(name, values.match ? { width: 640, height: 360 } : undefined);
   console.log(`${name}: ${page.version}`);
   const shot = (what) => page.shot(join(pictures, `${name}-${what}.png`));
-  const frames = (n = 1) => page.run(`for (let i = 0; i < ${n}; i++) game.frame(1 / 60)`);
+  // The game runs every frame, but only the last one is painted, which is slow without a graphics card.
+  const frames = (n = 1) => page.run(`{ const g = game.gl; g.drawArraysInstanced = () => {}; for (let i = 1; i < ${n}; i++) game.frame(1 / 60); delete g.drawArraysInstanced; game.frame(1 / 60); }`);
   const tap = async (...codes) => { for (const c of codes) { await page.key(c, true); await frames(); await page.key(c, false); await frames(2); } };
   const start = async (chance) => { await page.goto(url + chance); await page.run("game.pause(true)"); await frames(5); };
   // The colour of a place in the picture, which says what screen this is.

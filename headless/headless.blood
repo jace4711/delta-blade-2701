@@ -85,7 +85,7 @@ fn number(w: delta_blade_2701.sim.What) -> u64 {
     match w {
         .Jump => 0, .Land => 1, .JetOn => 2, .JetEmpty => 3, .Slash => 4, .Throw => 5, .Star => 6, .Plunge => 7, .PlungeMiss => 8,
         .Deflect => 9, .StarBroken => 10, .Clash => 11, .SwordStuck => 12, .StarGone => 13, .Pickup => 14, .SwordLost => 15, .SwordBack => 16,
-        .Death => 17, .Count => 18, .RoundOver => 19, .MatchOver => 21,
+        .Death => 17, .Hit => 22, .Count => 18, .RoundOver => 19, .MatchOver => 21,
     }
 }
 
