@@ -9,7 +9,10 @@ import { serve } from "./serve.mjs";
 export async function room(host, guest, invites, address, port) {
   const folder = fileURLToPath(new URL("../build/web/", import.meta.url));
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
-  const server = await serve(folder, port, address);
+  const server = await serve(folder, port, address, () => {
+    if (!invites.length) throw new Error("No guest address available");
+    return `http://127.0.0.1:${server.address().port}/#host=${host}`;
+  });
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 64 });
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
   const seats = Array.from({ length: 8 }, (_, i) => i);
@@ -115,15 +118,19 @@ export async function room(host, guest, invites, address, port) {
   return server;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const host = randomUUID(), guest = randomUUID();
-  const invites = [];
-  const server = await room(host, guest, invites, "0.0.0.0", Number(process.env.PORT ?? 0));
+export async function startLan(requestedPort) {
+  const addresses = Object.values(networkInterfaces()).flat()
+    .filter(net => net.family === "IPv4" && !net.internal);
+  if (!addresses.length) throw new Error("Connect to a LAN before hosting.");
+  const host = randomUUID(), guest = randomUUID(), invites = [];
+  const server = await room(host, guest, invites, "0.0.0.0", requestedPort);
   const { port } = server.address();
-  console.log(`Host only: http://127.0.0.1:${port}/#host=${host}`);
-  for (const { address, family, internal } of Object.values(networkInterfaces()).flat()) {
-    if (family === "IPv4" && !internal) invites.push(`http://${address}:${port}/#guest=${guest}`);
-  }
-  for (const link of invites) console.log(`Guest: ${link}`);
+  const link = `http://127.0.0.1:${port}/#host=${host}`;
+  console.log(`Host only: ${link}`);
+  invites.push(...addresses.map(net => `http://${net.address}:${port}/#guest=${guest}`));
+  for (const invite of invites) console.log(`Guest: ${invite}`);
   console.log("Share only the guest link on your trusted LAN. Ctrl+C stops the server.");
+  return link;
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await startLan(Number(process.env.PORT ?? 0));

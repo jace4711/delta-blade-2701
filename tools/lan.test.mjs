@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import test from "node:test";
 import { WebSocket } from "ws";
+import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
+import { match } from "./match.mjs";
 
 async function pair(t) {
   const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
@@ -47,8 +49,24 @@ test("the server advances both clients without input and separates movement", { 
     assert.deepEqual(await orange.read(), tick);
     return tick[3].split(",").map(Number);
   }
+  send(1024);
+  const pick = await blue.read();
+  assert.deepEqual(await orange.read(), pick);
+  assert.equal(pick[3], "pick,70,10");
+  send(4096);
+  orange.send("[1,2]");
+  async function until(state) {
+    let tick;
+    do {
+      tick = await blue.read();
+      assert.deepEqual(await orange.read(), tick);
+    } while (tick[3] !== state);
+  }
+  await until("pick,71,20");
+  orange.send("[2,32]");
+  await until("arena,7,71,21");
   send(2048);
-  await frame();
+  await until("arena,0,71,21");
   send(4096);
   let before;
   do { before = await frame(); } while (!(before[0] >= 200));
@@ -59,7 +77,7 @@ test("the server advances both clients without input and separates movement", { 
   assert.equal(moved[2], before[2]);
   send(0);
   for (let i = 0; i < 15; i++) before = await frame();
-  orange.send("[1,1]");
+  orange.send("[3,1]");
   do { moved = await frame(); } while (moved[2] === before[2]);
   assert.equal(moved[1], before[1]);
   assert.ok(moved[2] < before[2]);
@@ -111,15 +129,69 @@ test("one link fills seven independent guest seats and rejects overflow and late
   for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), start);
   assert.equal((await once(connect("orange"), "close"))[1].toString(), "Match already started");
   blue.send("[1,4096]");
+  for (const client of clients.slice(1)) client.send("[1,32]");
   async function frame() {
     const tick = await blue.read();
     for (const ws of clients.slice(1)) assert.deepEqual(await ws.read(), tick);
     return tick;
   }
   let tick;
+  do { tick = await frame(); } while (!tick[3].startsWith("arena,"));
+  blue.send("[2,4096]");
   do { tick = await frame(); } while (!(Number(tick[3].split(",")[0]) >= 180));
   const inputs = [0, 1, 2, 4, 8, 16, 32, 64];
-  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 1 : 2, inputs[id]])));
-  do { tick = await frame(); } while (tick[2].includes(0) || tick[2][0] < 2);
+  clients.forEach((ws, id) => ws.send(JSON.stringify([id ? 2 : 3, inputs[id]])));
+  do { tick = await frame(); } while (tick[2].some(seq => seq < 2) || tick[2][0] < 3);
   assert.deepEqual(tick[0], inputs);
+});
+
+test("the server shows the last kill again, and two of three players can skip it", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const attack = 32, games = [match(module, 7, [0, 1, 2]), match(module, 7, [0, 1, 2])];
+  let luck = 9, tick = 0;
+  const chance = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
+  // Returns how far the match went in this frame. A replay goes back, and its end goes forward again.
+  function frame(...three) {
+    const states = games.map(step => step([...three, 0, 0, 0, 0, 0], 0));
+    assert.equal(states[0], states[1]);
+    const before = tick;
+    tick = Number(states[0].split(",")[0]);
+    return tick - before;
+  }
+  function untilReplay() {
+    let masks = [0, 0, 0];
+    for (let i = 0; i < 20000; i++) {
+      if (i % 10 === 0) masks = masks.map(() => (chance() < 0.4 ? 1 : 0) | (chance() < 0.4 ? 2 : 0) | (chance() < 0.3 ? 16 : 0) | (chance() < 0.5 ? attack : 0));
+      if (frame(...masks) < -50) return;
+    }
+    assert.fail("no replay");
+  }
+  function untilOver(...three) {
+    for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
+    assert.fail("the replay does not end");
+  }
+  for (const step of games) {
+    step([4096, attack, attack, 0, 0, 0, 0, 0], 5);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 0);
+  }
+  untilReplay();
+  frame(0, 0, 0);
+  // One of three is not enough, so it takes its 4.4 seconds.
+  const whole = untilOver(attack, 0, 0);
+  assert.ok(whole > 200 && whole < 270, `${whole} frames`);
+  untilReplay();
+  frame(0, 0, 0);
+  const skipped = untilOver(attack, 0, attack);
+  assert.ok(skipped >= 24 && skipped <= 26, `${skipped} frames`);
+});
+
+test("only the local game can request the private host link", async t => {
+  const host = crypto.randomUUID();
+  const server = await room(host, crypto.randomUUID(), ["https://game.test/"], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const request = headers => fetch(origin + "/host", { method: "POST", headers });
+  assert.equal((await request({ origin: "https://game.test" })).status, 403);
+  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
+  assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
 });

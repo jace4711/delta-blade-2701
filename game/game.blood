@@ -13,6 +13,7 @@ pub struct Seat {
     pub who: Who = .Nobody
     pub device: u8 = 0
     pub level: u8 = 1
+    locked: bool = false
     pub look: u8
     pub oni: bool = false
 }
@@ -40,6 +41,7 @@ pub struct Game {
     guest: bool = false
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
+    previous: [u8; 8] = [0; 8]
     roster: u64 = 0
     lobby_seat: u64 = 8
     pub live: bool = false
@@ -163,6 +165,7 @@ fn Game.begin(mut g: Game) {
     while !delta_blade_2701.sim.fits(arena, many) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, here, goal: g.settings.goal, seed }, bots, levels, looks)
+    g.play.replays = true
     g.play.oni = oni
     g.live = true
     g.go(.Fight)
@@ -178,7 +181,7 @@ fn Game.network_match(mut g: Game, players: u64, player: u64) {
             g.seats[i].device = if i == 0 { 0 } else { REMOTE }
         }
     }
-    g.go(.Arenas)
+    g.go(.Join)
 }
 
 // Confirmed masks repeat while Attack is held.
@@ -199,6 +202,7 @@ fn Game.online(g: Game) -> bool { g.player < delta_blade_2701.sim.PLAYERS }
 
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = if g.online() { network_nav(stage.input) } else { nav(stage.input) }
+    if !g.online() && !g.waiting { g.point(stage, mut n) }
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(251) {
             g.network_match(packet(stage.input, 229, 8), packet(stage.input, 237, 3))
@@ -248,7 +252,9 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 }
             }
         }
-        .Join => g.press_join(stage.input, n),
+        .Join => if g.online() {
+            g.pick_fighters(n, confirmed_inputs(stage.input))
+        } else { g.press_join(stage.input, n) },
         .Arenas => {
             if g.online() { g.select_online(stage.input) }
             // Two rows of four. Small arenas are left out if there are too many robots.
@@ -263,7 +269,10 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 g.begin()
-            } else if n.back && !g.online() {
+            } else if n.back {
+                for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = false }
+                g.previous = confirmed_inputs(stage.input)
+                g.live = false
                 g.say(NO_SOUND)
                 g.go(.Join)
             }
@@ -368,6 +377,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
         }
     }
     if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
+    if g.taken_seats() >= 2 { g.note = "" }
     if back {
         g.say(NO_SOUND)
         g.go(.Title)
@@ -436,7 +446,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if set < 2 {
             for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
             // The browser wants these for itself.
-            if std.slice.find_index([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) is .Some(_) {
+            if std.slice.any([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) {
                 g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
                 g.say(NO_SOUND)
                 return
@@ -526,8 +536,7 @@ impl playlet.App for Game {
             if app.online() {
                 if advance {
                     held = confirmed_inputs(stage.input)
-                    app.play.tick(held)
-                    app.play.time += 1.0 / 60.0
+                    app.play.confirm(held)
                 }
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
@@ -546,7 +555,13 @@ impl playlet.App for Game {
         }
         if app.online() && advance {
             let s = app.play.now
-            let state = if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
+            let state = if app.screen == .Join || app.screen == .Arenas {
+                let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }
+                for seat in app.seats {
+                    if seat.who == .Human { summary.push(",${if seat.oni { seat.look + LOOKS } else { seat.look }}${if seat.locked { 1i32 } else { 0 }}") }
+                }
+                summary
+            } else if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
             stage.saves.push(("net-state", state))
         }
         if server {
@@ -568,7 +583,7 @@ impl playlet.App for Game {
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
         app.pen.open(mut stage, 0x0a0e1c)
-        if app.online() && app.screen == .Fight {
+        if app.online() && app.screen == .Fight && !app.play.replay.on {
             let confirmed = app.play.now
             app.predict(stage.input, (mask & 127).to_u8())
             app.play.watch(dt)
@@ -586,7 +601,7 @@ impl playlet.App for Game {
 test "the guest fighter ignores the host keyboard and accepts only remote controls" {
     let g = Game.new()
     g.network_match(3, 0)
-    assert g.screen == .Arenas
+    assert g.screen == .Join
     assert g.seats[0].who == .Human && g.seats[1].who == .Human
     assert g.seats[0].look != g.seats[1].look
     let local = playlet.Input.new()
@@ -629,4 +644,27 @@ test "confirmed attack switches only the online fighter who pressed it" {
     input.pad.press(38)
     g.select_online(input)
     assert g.seats[0].oni && !g.seats[7].oni
+}
+
+test "mouse selects a scaled menu row once and leaves keyboard navigation alone" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    stage.width = 640.0
+    stage.height = 480.0
+    stage.input.mouse_x = 320.0
+    stage.input.mouse_y = 338.0
+    stage.input.mouse_moved = true
+    g.press(mut stage)
+    assert g.line == 3 && g.screen == .Title
+    stage.input.next_frame()
+    stage.input.keys.press(playlet.key.UP)
+    g.press(mut stage)
+    assert g.line == 2
+    stage.input.next_frame()
+    stage.input.mouse.press(0)
+    g.press(mut stage)
+    assert g.screen == .Options
+    stage.input.next_frame()
+    g.press(mut stage)
+    assert g.line == 0
 }

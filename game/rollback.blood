@@ -33,6 +33,8 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
         let base = 256 + i * 8
         let pending = input.pad.just_pressed(base + 7)
         if !pending && input.pad.just_pressed(253) { break }
+        // The next round comes after the replay, so nobody may see it yet.
+        if g.play.replay_due() { break }
         let own = if pending { packet(input, base, 7).to_u8() } else { current }
         masks[g.player] = own
         g.play.now = delta_blade_2701.sim.step(g.play.now, masks).state
@@ -104,4 +106,61 @@ test "a gap in the lobby keeps the last guest on fighter eight" {
     assert g.play.now == delta_blade_2701.sim.step(before, masks).state
     assert g.play.now.robots[7].x > before.robots[7].x
     assert g.play.now.robots[0].x == before.robots[0].x
+}
+
+// Resolve simultaneous claims in seat order. Browsing never changes a locked fighter.
+fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if g.seats[i].who != .Human { continue }
+        let pressed = masks[i] & (g.previous[i] ^ masks[i])
+        g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
+        let change = if i == 0 { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
+        if change && !g.seats[i].locked {
+            g.seats[i].oni = !g.seats[i].oni
+            g.say(MOVE_SOUND)
+        }
+        let lock = if i == 0 { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
+        let left = if i == 0 { n.left } else { pressed & delta_blade_2701.sim.LEFT != 0 }
+        let right = if i == 0 { n.right } else { pressed & delta_blade_2701.sim.RIGHT != 0 }
+        if !g.seats[i].locked && left != right {
+            g.seats[i].look = g.available(g.seats[i].look, if left { LOOKS - 1 } else { 1 })
+            g.say(MOVE_SOUND)
+        }
+        if lock {
+            let look = g.seats[i].look
+            if std.slice.any(g.seats, { s => s.locked && s.look == look }) && !g.seats[i].locked { continue }
+            g.seats[i].locked = !g.seats[i].locked
+            g.say(if g.seats[i].locked { OK_SOUND } else { NO_SOUND })
+        }
+    }
+    g.previous = masks
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let seat = g.seats[i]
+        if seat.who == .Human && !seat.locked && std.slice.any(g.seats, { s => s.locked && s.look == seat.look }) {
+            g.seats[i].look = g.available(seat.look, 1)
+        }
+    }
+    if std.slice.all(g.seats, { s => s.who != .Human || s.locked }) { g.go(.Arenas) }
+}
+
+fn Game.available(g: Game, from: u8, by: u8) -> u8 {
+    let look = (from + by) % LOOKS
+    while std.slice.any(g.seats, { s => s.locked && s.look == look }) { look = (look + by) % LOOKS }
+    look
+}
+
+test "a held guest pick cannot change the host or repeatedly lock the guest" {
+    let g = Game.new()
+    g.network_match(129, 7)
+    let n = nav(playlet.Input.new())
+    n.ok = true
+    g.pick_fighters(n, [0,0,0,0,0,0,0,2])
+    n.ok = false
+    assert g.seats[0].locked && g.seats[7].look == 1
+    g.pick_fighters(n, [0,0,0,0,0,0,0,2])
+    assert g.seats[7].look == 1 && g.screen == .Join
+    g.pick_fighters(n, [0,0,0,0,0,0,0,32])
+    assert g.screen == .Arenas
+    g.begin()
+    assert g.play.looks[0] == 0 && g.play.looks[7] == 1
 }

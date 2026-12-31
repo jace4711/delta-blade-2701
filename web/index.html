@@ -39,8 +39,11 @@
       <input id="link" type="url" placeholder="Paste a guest or host link" required autofocus autocomplete="off" spellcheck="false">
       <button class="primary">Join lobby</button>
     </div>
-    <p class="hint">Hosting? Use the private host link from the LAN or internet server.</p>
-    <button type="button" class="back">Back</button>
+    <div class="row">
+      <button type="button" class="back">Back</button>
+      <button type="button" id="host" hidden>Create LAN link</button>
+    </div>
+    <p class="hint" role="status">Hosting? Use the private host link from the LAN or internet server.</p>
   </form>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
@@ -51,7 +54,7 @@
   </div>
   <div class="row">
     <button type="button" class="back">Leave lobby</button>
-    <button id="proceed" class="primary" type="button" disabled>Choose arena</button>
+    <button id="proceed" class="primary" type="button" disabled>Choose fighters</button>
   </div>
   <p id="controls"></p>
 </dialog>

@@ -36,7 +36,7 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Play
 
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, each player presses Attack on the arena screen to switch their own fighter.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 Up to six people can play on one computer: two on the keyboard and four with gamepads, which is the most that
@@ -58,26 +58,33 @@ only the three big ones can be chosen, and the camera follows the fight.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
+- **The last kill** of each round is shown again at 80 % speed. Hold attack to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](game/replay.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
 ## Two to eight players on a trusted LAN
 
-After building, run `npm run lan` on the host. Open the host link there.
+After building, run `npm start` and choose **Multiplayer → Create LAN link**.
+This starts one lobby on all network interfaces until you stop the server with Ctrl+C.
+Alternatively, run `npm run lan` and open the private host link.
 Share only the guest link for the network everyone shares. Keep all game tabs
 visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
 
-1. Open the host link and click **Copy link** in the lobby. If several addresses
+1. Click **Copy link** in the lobby. If several addresses
    appear, select the network you share with your friend first.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
-3. When everyone is connected, click **Choose arena**. Use the arrow keys
-   to pick an arena and press Enter to fight.
+3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+   The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
+   Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
+   Press the same confirmation key again to unlock. Reserved colors are skipped.
+4. When everyone is ready, the host chooses an arena and presses Enter to fight
+   or Escape to return to fighter selection.
 
-The host controls blue with WASD and F/G by default. Each guest uses the
-arrows and K/L on their own device. The lobby marks your fighter with **You**.
-Choosing an arena locks the roster. Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
+The host plays with WASD and F/G by default. Each guest uses the
+arrows and K/L on their own device. The lobby marks your seat with **You**.
+Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Browsers render locally
 and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.
