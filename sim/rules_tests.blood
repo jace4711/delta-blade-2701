@@ -272,19 +272,30 @@ test "any unarmed robot can take any loose sword, and an armed one cannot" {
 
 // ---- Shuriken ----
 
-test "shuriken fly only from unarmed robots, three in a row at the same height" {
+test "shuriken fly only from unarmed robots, three in a row" {
     let armed = fight(2)
     let events = play(mut armed, first(ATTACK), 20)
     assert count(events, .Star) == 0 && count(events, .Slash) == 1
 
     let s = fight(2)
     disarm(mut s, 0)
-    // Even when the robot jumps meanwhile.
-    let thrown = play(mut s, first(ATTACK | JUMP), 20)
-    assert count(thrown, .Star) == 3 && feet(s, 0) < FLOOR - 10
+    let thrown = play(mut s, first(ATTACK), 20)
+    assert count(thrown, .Star) == 3
     let gap = speed(320) * tune.STAR_GAP
     for k in 0..3u64 { assert s.stars[k].on && s.stars[k].vx == speed(320) && s.stars[k].vy == 0 && s.stars[k].y == s.stars[0].y }
     assert s.stars[0].x - s.stars[1].x == gap && s.stars[1].x - s.stars[2].x == gap
+}
+
+test "shuriken thrown during a fall come out one below the other, and fly straight" {
+    let s = fight(2)
+    disarm(mut s, 0)
+    put(mut s, 0, 230, 150, 1)
+    s.robots[0].grounded = false
+    let _ = play(mut s, NOTHING, 10)
+    let events = play(mut s, first(ATTACK), 13)
+    assert count(events, .Star) == 3 && !s.robots[0].grounded
+    for k in 0..3u64 { assert s.stars[k].on && s.stars[k].vy == 0 }
+    assert s.stars[1].y - s.stars[0].y > 5 * UNIT && s.stars[2].y - s.stars[1].y > s.stars[1].y - s.stars[0].y
 }
 
 test "without a sword, the throw button throws shuriken like the attack button" {
@@ -851,7 +862,7 @@ test "a step leaves the state that it was given alone" {
 
 test "a saved match has the size that openwiki/server.md says" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false] })
-    assert s.to_bytes().len() == 2576
+    assert s.to_bytes().len() == 2544
 }
 
 test "a match can go to another arena of the chosen size every round" {

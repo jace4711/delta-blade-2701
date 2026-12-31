@@ -370,16 +370,15 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
         s.robots[i].armed = false
         out.push(Event { what: .Throw, who: i.to_i32(), x, y })
     }
-    // Three in a row, which all follow the same line.
+    // Three in a row. Each leaves from where the robot is by then, so they are staggered while it falls or jumps.
     let after = r.act_tick - tune.STAR_WINDUP
     if r.act == .Star && after >= 0 && after % tune.STAR_GAP == 0 && after / tune.STAR_GAP < tune.STAR_ROW {
-        if after == 0 { s.robots[i].star_y = y }
         for k in 0..STARS {
             if s.stars[k].on { continue }
-            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y: s.robots[i].star_y, vx: r.aim_x * speed(tune.STAR_SPEED) }
+            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y, vx: r.aim_x * speed(tune.STAR_SPEED) }
             break
         }
-        out.push(Event { what: .Star, who: i.to_i32(), x, y: s.robots[i].star_y })
+        out.push(Event { what: .Star, who: i.to_i32(), x, y })
     }
 }
 
