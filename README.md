@@ -73,12 +73,16 @@ visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs
    appear, select the network you share with your friend first.
 2. Send the same link to up to seven friends. Opening it joins them automatically.
    The browser loads the game from the host. Guests need no repository access or installation.
-3. When everyone is connected, click **Choose arena**. Use the arrow keys
-   to pick an arena and press Enter to fight.
+3. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+   The host uses A/D for color, W/S for Ronin or Oni, and Enter to lock in.
+   Guests use Left/Right for color, Up/Down for Ronin or Oni, and K to lock in.
+   Press the same confirmation key again to unlock. Reserved colors are skipped.
+4. When everyone is ready, the host chooses an arena and presses Enter to fight
+   or Escape to return to fighter selection.
 
-The host controls blue with WASD and F/G by default. Each guest uses the
-arrows and K/L on their own device. The lobby marks your fighter with **You**.
-Choosing an arena locks the roster. Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
+The host plays with WASD and F/G by default. Each guest uses the
+arrows and K/L on their own device. The lobby marks your seat with **You**.
+Groups of five or more play on large arenas. Spawn positions can switch sides between rounds.
 
 The server runs the match at 60 ticks per second. Browsers render locally
 and predict up to 12 ticks (200 ms) while waiting for the server to confirm inputs.

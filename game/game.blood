@@ -13,6 +13,7 @@ pub struct Seat {
     pub who: Who = .Nobody
     pub device: u8 = 0
     pub level: u8 = 1
+    locked: bool = false
     pub look: u8
     pub oni: bool = false
 }
@@ -40,6 +41,7 @@ pub struct Game {
     guest: bool = false
     selecting: [bool; 8] = [false; 8]
     player: u64 = 8
+    previous: [u8; 8] = [0; 8]
     roster: u64 = 0
     lobby_seat: u64 = 8
     pub live: bool = false
@@ -179,7 +181,7 @@ fn Game.network_match(mut g: Game, players: u64, player: u64) {
             g.seats[i].device = if i == 0 { 0 } else { REMOTE }
         }
     }
-    g.go(.Arenas)
+    g.go(.Join)
 }
 
 // Confirmed masks repeat while Attack is held.
@@ -249,7 +251,9 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                 }
             }
         }
-        .Join => g.press_join(stage.input, n),
+        .Join => if g.online() {
+            g.pick_fighters(n, confirmed_inputs(stage.input))
+        } else { g.press_join(stage.input, n) },
         .Arenas => {
             if g.online() { g.select_online(stage.input) }
             // Two rows of four. Small arenas are left out if there are too many robots.
@@ -264,7 +268,10 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 g.begin()
-            } else if n.back && !g.online() {
+            } else if n.back {
+                for i in 0..delta_blade_2701.sim.PLAYERS { g.seats[i].locked = false }
+                g.previous = confirmed_inputs(stage.input)
+                g.live = false
                 g.say(NO_SOUND)
                 g.go(.Join)
             }
@@ -546,7 +553,13 @@ impl playlet.App for Game {
         }
         if app.online() && advance {
             let s = app.play.now
-            let state = if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
+            let state = if app.screen == .Join || app.screen == .Arenas {
+                let summary = if app.screen == .Join { "pick" } else { "arena,${app.arena}" }
+                for seat in app.seats {
+                    if seat.who == .Human { summary.push(",${if seat.oni { seat.look + LOOKS } else { seat.look }}${if seat.locked { 1i32 } else { 0 }}") }
+                }
+                summary
+            } else if app.live { "${s.tick},${s.robots[0].x},${s.robots[1].x},${s.winner},${s.checksum()}" } else { "lobby" }
             stage.saves.push(("net-state", state))
         }
         if server {
@@ -586,7 +599,7 @@ impl playlet.App for Game {
 test "the guest fighter ignores the host keyboard and accepts only remote controls" {
     let g = Game.new()
     g.network_match(3, 0)
-    assert g.screen == .Arenas
+    assert g.screen == .Join
     assert g.seats[0].who == .Human && g.seats[1].who == .Human
     assert g.seats[0].look != g.seats[1].look
     let local = playlet.Input.new()

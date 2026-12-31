@@ -6,7 +6,7 @@ tags: [game, multiplayer, testing]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:47:42.282Z
+    at: 2026-12-31T05:50:45.883Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -22,7 +22,7 @@ sources:
     resource: repo://web/index.html
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
-generated: { by: "codex", at: "2026-12-31T05:47:42.282Z" }
+generated: { by: "codex", at: "2026-12-31T05:50:45.883Z" }
 ---
 
 # Build, play and test Delta Blade 2701
@@ -37,7 +37,9 @@ After building, run `npm run lan` and open the private host link on that compute
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 
-Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your fighter with **You**. Wait for everyone before choosing **Choose arena**. That locks the roster.
+Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your seat with **You**. Once everyone joins, the host clicks **Choose fighters** to lock the roster.
+
+The host uses A/D for color, W/S for Ronin or Oni and Enter to lock in. Guests use Left/Right for color, Up/Down for Ronin or Oni and K to lock in. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
 The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-friends-over-the-internet).
 

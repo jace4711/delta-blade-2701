@@ -4,7 +4,6 @@ import { begin, bits, confirm, seats } from "./rollback.js";
 export function connect(token, canvas, word, game, host) {
   const url = new URL("/match/" + token, location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  const socket = new WebSocket(url);
   const pending = [];
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
@@ -13,7 +12,7 @@ export function connect(token, canvas, word, game, host) {
   const invite = document.querySelector("#invite");
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
-  let id, players;
+  let id, players, starting;
   document.querySelector("#controls").textContent = host
     ? "WASD to move · F to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
@@ -69,12 +68,15 @@ export function connect(token, canvas, word, game, host) {
     proceed.disabled = players.length < 2;
     const hint = host
       ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
-      : players.includes(0) ? "The host will choose an arena." : "Waiting for the host.";
+      : players.includes(0) ? "Waiting for fighter selection." : "Waiting for the host.";
     notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
 
   if (host) proceed.onclick = () => {
+    if (socket.readyState !== WebSocket.OPEN) return stop();
     proceed.disabled = true;
+    notice.textContent = "Opening fighter selection…";
+    starting = setTimeout(stop, 10000);
     socket.send("start");
   };
 
@@ -86,12 +88,14 @@ export function connect(token, canvas, word, game, host) {
     socket.send(JSON.stringify([++sent, input]));
   }
 
+  const socket = new WebSocket(url);
   socket.onmessage = ({ data }) => {
     try {
       const message = JSON.parse(data);
       if (message.invites) return showInvites(message.invites);
       if (message.players) return roster(message);
       if (message.seed) {
+        clearTimeout(starting);
         running = true;
         game.pause(true);
         lobby.close();
@@ -139,6 +143,7 @@ export function connect(token, canvas, word, game, host) {
   addEventListener("blur", release);
 
   function stop(event) {
+    clearTimeout(starting);
     running = false;
     socket.close();
     lobby.classList.add("offline");
