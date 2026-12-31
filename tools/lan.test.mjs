@@ -218,6 +218,9 @@ test("Cloudflare invites stay local and reuse the configured guest URL", async t
   const server = await room("blue", "orange", [invite], "127.0.0.1", 0);
   t.after(() => server.close());
   const origin = "http://127.0.0.1:" + server.address().port;
+  const forwarded = new WebSocket(origin + "/match/blue", { headers: { "cf-connecting-ip": "" } });
+  t.after(() => forwarded.terminate());
+  await assert.rejects(once(forwarded, "open"), { code: "ECONNRESET" });
   assert.equal((await fetch(origin + "/host", { method: "POST", headers: { origin } })).status, 404);
   const request = headers => fetch(origin + "/cloudflare", { method: "POST", headers });
   assert.equal((await request({ origin: "https://game.example.org" })).status, 403);

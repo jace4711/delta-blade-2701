@@ -27,6 +27,11 @@ export async function hostGame(host, guest) {
   const tunnel = spawn("cloudflared", ["tunnel", "run", "--url", origin, GAME_TUNNEL], {
     stdio: "inherit", env: { HOME: process.env.HOME, PATH: process.env.PATH },
   });
+  tunnel.on("error", error => {
+    console.error(error);
+    server.close();
+    process.exitCode = 1;
+  });
   tunnel.on("exit", (code) => process.exit(code ?? 1));
   process.on("exit", () => tunnel.kill());
   console.log(`Host only: ${origin}/#host=${host}`);
