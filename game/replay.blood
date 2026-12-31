@@ -180,12 +180,25 @@ fn Play.skip_words(m: Play, mut p: Pen, hint: str) {
 
 // ---- Tests ----
 
-/// Four bots at the start of the replay of their first round, where `people` of them count as people from then on.
+/// Record a real finishing blow after the replay buffer has rolled over.
 priv fn last_kill(people: u64) -> Play {
-    let m = demo_play(5, 0)
+    let here = [true, true, false, false, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here, goal: 5, seed: 5 }, here, [1; 8], [0; 8])
     m.replays = true
-    // The bots fight until the round is over; then some of them turn out to be people.
-    for _ in 0..20000 { if !m.replay.on { m.run(1.0 / 60.0, [0; 8]) } }
+    m.steered = true
+    m.now.phase = .Fight
+    for i in 0..2u64 {
+        m.now.robots[i].x = (300 + i.to_i32() * 24) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = 304 * delta_blade_2701.sim.UNIT
+    }
+    m.now.robots[0].facing = 1
+    m.now.robots[1].health = 1
+    for _ in 0..REPLAY_BEFORE * 2 { m.run(1.0 / 60.0, [0; 8]) }
+    m.run(1.0 / 60.0, [delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0])
+    for _ in 0..120 {
+        if m.replay.on { break }
+        m.run(1.0 / 60.0, [0; 8])
+    }
     assert m.replay.on
     for i in 0..people { m.bots[i] = false }
     m

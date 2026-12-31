@@ -144,9 +144,11 @@ fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
 }
 
 fn Play.tick(mut m: Play, press: [u8; 8]) {
-    let bots = m.crew.press(m.now, m.bots)
     let all = press
-    for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] && !m.steered { all[i] = bots[i] } }
+    if !m.steered {
+        let bots = m.crew.press(m.now, m.bots)
+        for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
+    }
     if m.replays { m.replay.keep(m.now, all) }
     m.advance(all, false)
     if m.was.phase == .Fight && m.now.phase == .RoundOver {
