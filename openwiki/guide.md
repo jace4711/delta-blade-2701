@@ -61,10 +61,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:21:28.119Z" }
+generated: { by: "codex", at: "2026-12-31T08:23:13.422Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:21:28.119Z
+    at: 2026-12-31T08:23:13.422Z
 ---
 
 # Delta Blade 2701
@@ -196,10 +196,9 @@ By default, A jumps, X attacks and B throws. The host can pause with Start. The 
 Large arenas suit groups of five or more, but the host can choose any. Spawn positions can switch sides between rounds.
 
 The host browser runs the match at 60 ticks per second. Browsers render locally
-and predict up to 12 ticks (200 ms) while waiting for confirmed inputs.
+and predict up to 12 pending inputs (200 ms at 60 Hz) plus the current input.
 The host controls the shared menus with the mouse, keyboard or gamepad. Switching tabs pauses play.
-Leaving the lobby frees your seat. Disconnecting during a match ends it for
-everyone. Click **Rejoin lobby** to start over.
+Leaving the lobby frees your seat. If you lose the connection, click **Rejoin lobby** to start over.
 
 ## Change how it feels
 
