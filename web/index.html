@@ -7,7 +7,11 @@
 <style>
   html, body { margin: 0; height: 100%; background: #0b0d16; color: #cfd8ff; font: 16px/1.5 ui-monospace, Consolas, monospace; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
-  #stats { position: fixed; top: calc(50vh - min(25vw, 44.44vh)); left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 4px; background: #090e1ecc; color: #e1e7ff; font-size: clamp(10px, 1vw, 13px); white-space: nowrap; pointer-events: none; user-select: none; }
+  #stats { position: fixed; top: calc(50vh - min(25vw, 44.44vh)); left: 50%; transform: translateX(-50%); padding-bottom: .45em; border-bottom: 1px solid #ffffff70; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; font: 600 clamp(10px, min(1vw, 1.78vh), 14px)/1.25 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: pre; pointer-events: none; user-select: none; }
+  #traffic:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; margin-top: .2em; }
+  #traffic span { display: flex; gap: .3em; }
+  #traffic span::before { content: "↓"; border: 1px solid; border-radius: 50%; width: 1.1em; height: 1.1em; text-align: center; line-height: 1; }
+  #traffic span + span::before { content: "↑"; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
   dialog { position: fixed; inset: calc(50% + min(5vw, 8.89vh)) 0 0; margin: 0 auto; width: min(820px, 94vw); max-height: calc(50% - min(5vw, 8.89vh)); border: 0; padding: 0; background: transparent; color: #e6ecff; text-align: center; font-size: clamp(13px, 1.35vw, 18px); }
   dialog::backdrop { background: transparent; }
@@ -33,7 +37,7 @@
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
-<div id="stats" hidden></div>
+<div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">
   <form>

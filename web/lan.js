@@ -91,12 +91,21 @@ export function connect(token, canvas, word, game) {
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
+  function sendInput(input) {
+    const data = JSON.stringify([++sent, input]);
+    socket.send(data);
+    if (canvas.traffic) {
+      canvas.traffic.up += data.length;
+      canvas.traffic.sent++;
+    }
+  }
+
   function sample() {
     if (socket.readyState !== WebSocket.OPEN) return;
     const input = canvas.netInput;
     pending.push(input);
     if (pending.length > 12) pending.shift();
-    socket.send(JSON.stringify([++sent, input]));
+    sendInput(input);
     if (!probe) {
       probe = sent;
       sentAt = performance.now();
@@ -123,7 +132,11 @@ export function connect(token, canvas, word, game) {
       }
       const [masks, goal, sequences, state] = message;
       const outstanding = sent - sequences[id];
-      canvas.outstanding = outstanding;
+      // Match packets contain only ASCII numbers and punctuation, one byte per character.
+      if (canvas.traffic) {
+        canvas.traffic.down += data.length;
+        canvas.traffic.received++;
+      }
       if (probe && sequences[id] >= probe) {
         canvas.ping = Math.round(performance.now() - sentAt);
         probe = 0;
@@ -147,7 +160,7 @@ export function connect(token, canvas, word, game) {
 
   function release() {
     game.tell(12);
-    if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
+    if (running && socket.readyState === WebSocket.OPEN) sendInput(128);
   }
   addEventListener("blur", release);
 

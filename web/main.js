@@ -10,25 +10,39 @@ if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
 const room = roomHash.exec(location.hash);
 const stats = document.querySelector("#stats");
-let frames = 0, since = 0, refresh;
+const rate = document.querySelector("#rate");
+const traffic = document.querySelector("#traffic");
+let frames = 0, refresh;
 canvas.stats = enabled => {
   if (!enabled) {
     if (!stats.hidden) {
       stats.hidden = true;
       clearInterval(refresh);
+      canvas.traffic = null;
     }
     return;
   }
   if (stats.hidden) {
     stats.hidden = false;
-    stats.textContent = "FPS …";
-    since = performance.now();
+    rate.textContent = "FPS …";
+    traffic.hidden = true;
+    if (room) canvas.traffic = { down: 0, up: 0, received: 0, sent: 0 };
+    let since = performance.now();
     frames = 0;
     refresh = setInterval(() => {
       const now = performance.now();
-      const fps = Math.round(frames * 1000 / (now - since));
-      const network = room ? frames ? `PING ${canvas.ping ?? "…"} ms · ${canvas.outstanding ?? 0} pending` : "WAITING" : "LOCAL";
-      stats.textContent = `${fps} FPS · ${network}`;
+      const ms = now - since;
+      const fps = Math.round(frames * 1000 / ms);
+      const net = canvas.traffic;
+      if (net) {
+        rate.textContent = `Ping: ${frames ? canvas.ping ?? "—" : "—"} ms     ${fps} FPS`;
+        traffic.hidden = false;
+        const column = (bytes, messages) =>
+          `${(bytes / ms).toFixed(2)} KB/s\n${Math.round(messages * 1000 / ms)} msgs/s\n— Packet Loss`;
+        traffic.children[0].textContent = column(net.down, net.received);
+        traffic.children[1].textContent = column(net.up, net.sent);
+        net.down = net.up = net.received = net.sent = 0;
+      } else rate.textContent = `${fps} FPS · Local`;
       frames = 0;
       since = now;
     }, 500);
