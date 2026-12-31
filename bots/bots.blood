@@ -26,6 +26,7 @@ struct Skill {
     /// The same for throwing the sword, which is risky.
     toss: u32
     throw_range: i32 = 80
+    attack_interval: i32 = 1
     /// Ticks that it waits after an attack.
     rest: i32
 }
@@ -222,8 +223,9 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if foe < 0 { return 0 }
     let target = foe.to_u64()
     let them = old.robots[target]
-    if (b.level == 3 || b.level == TOP) && !bot[target] && late == k.late.to_i32() {
+    if !bot[target] && late == k.late.to_i32() {
         habits[target].adapt(old, who, target, mut b.weights, mut k)
+        k.balance(old.robots[who].wins, them.wins, b.level, mut b.weights)
     }
     // It guesses that they went on a little.
     let fx = them.middle().0 / UNIT + them.vx * std.num.min(late, 10) / UNIT / 2
@@ -298,7 +300,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     } else if hot(arena, clock, mx + way_x(out) * 14) { out = out & ~(LEFT | RIGHT) }
 
     // ---- Attacks ----
-    if me.act == .Free && b.rest == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if b.level == TOP { 7 } else { 25 }) {
+    if me.act == .Free && b.rest == 0 && clock % k.attack_interval == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if b.level == TOP { 7 } else { 25 }) {
         let hit = b.attack(k, me, them, arena, clock, mx, my, dx, dy)
         if hit != 0 {
             out = if hit & DOWN != 0 { hit } else { hit | (out & JUMP) }

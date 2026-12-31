@@ -2,6 +2,20 @@ namespace delta_blade_2701.bots
 
 const LAST_SWING: i32 = delta_blade_2701.sim.tune.SLASH_WINDUP + delta_blade_2701.sim.tune.SLASH_ACTIVE - 1
 
+const WIN_TARGETS: [i32; 5] = [20, 50, 80, 90, 100]
+
+// Only rounds won by this pair count. A one-win deficit adds 40 percentage points.
+fn Skill.balance(mut k: Skill, wins: i32, losses: i32, level: u8, mut w: [i8; 9]) {
+    let deficit = WIN_TARGETS[level_index(level)] * (wins + losses) - 100 * wins
+    let adjustment = std.num.clamp(deficit * 2 / 5, -60, 60)
+    k.strike = std.num.clamp(k.strike.to_i32() + adjustment, 2, 100).to_u32()
+    k.rest = std.num.max(0, k.rest - adjustment / 2)
+    k.attack_interval = 1 + std.num.max(0, -adjustment) / 4
+    w[7] = std.num.clamp(w[7].to_i32() + adjustment, -128, 127).to_i8()
+    // Impossible starts at the strike cap. Tighten its slash timing after a loss.
+    if level == TOP { w[4] = std.num.min(127, w[4].to_i32() + adjustment).to_i8() }
+}
+
 // One profile per CPU/human pair. Only the CPU's delayed view supplies observations.
 @derive(Copy)
 struct Habits {
@@ -44,7 +58,7 @@ fn Habits.adapt(mut h: Habits, seen: delta_blade_2701.sim.State, who: u64, targe
     k.throw_range -= h.evasions * 5
 }
 
-test "Expert and Impossible learn only from humans after their sight delay" {
+test "all levels learn only from humans after their sight delay" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
@@ -56,11 +70,11 @@ test "Expert and Impossible learn only from humans after their sight delay" {
             assert c.habits[0][1].ranged == 0
         }
         let _ = c.press(s, bots)
-        assert c.habits[0][1].ranged == (if level >= 3 { 2 } else { 0 })
+        assert c.habits[0][1].ranged == 2
         assert c.habits[0][2].ranged == 0
         assert c.brains[0].weights == MODELS[level.to_u64()]
         let _ = c.press(s, [true; 8])
-        assert c.habits[0][1].ranged == (if level >= 3 { 2 } else { 0 })
+        assert c.habits[0][1].ranged == 2
     }
 }
 
@@ -100,4 +114,44 @@ test "Expert adapts to quick projectile responses without learning during freeze
     s.freeze = 0
     h.adapt(s, 0, 1, mut w, mut k)
     assert k.toss < EXPERT.toss && w[5] < MODELS[3][5]
+}
+
+test "human round targets leave on-target play unchanged and correct in both directions" {
+    let expected: [i32; 5] = [2, 5, 8, 9, 10]
+    for level in 0..LEVELS {
+        let i = level.to_u64()
+        let won = expected[i]
+        let k = skill(level)
+        let w = MODELS[i]
+        k.balance(won, 10 - won, level, mut w)
+        assert k.strike == skill(level).strike && k.rest == skill(level).rest && w == MODELS[i]
+        assert k.attack_interval == 1
+        k.balance(won - 1, 11 - won, level, mut w)
+        assert w[7] > MODELS[i][7]
+        if level == TOP {
+            assert w[4] > MODELS[i][4]
+        } else {
+            assert k.strike > skill(level).strike
+            k = skill(level)
+            w = MODELS[i]
+            k.balance(won + 1, 9 - won, level, mut w)
+            assert k.strike < skill(level).strike && w[7] < MODELS[i][7]
+            assert k.attack_interval > 1
+        }
+    }
+}
+
+test "repeated long swings teach earlier slashes and short swings reverse the prediction" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true; 8] })
+    s.phase = .Fight
+    s.robots[1].act = .Slash
+    let h = Habits {}
+    let k = MEDIUM
+    for dx in [50i32, 50, 50, 50, 12, 12, 12, 12] {
+        s.robots[1].x = s.robots[0].x + dx * UNIT
+        let w = MODELS[1]
+        h.adapt(s, 0, 1, mut w, mut k)
+        if dx == 50 { assert w[0] > MODELS[1][0] }
+    }
+    assert h.reach == -2
 }
