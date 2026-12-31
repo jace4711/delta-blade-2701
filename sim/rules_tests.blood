@@ -134,7 +134,7 @@ test "the jetpack lifts, burns its fuel, and fills up on the ground" {
     assert count(events, .Jump) == 1 && s.robots[0].fuel == FUEL_FULL
     let from = feet(s, 0)
     let burning: i32 = 0
-    for _ in 0..80 {
+    for _ in 0..tune.JET_TICKS + 8 {
         let _ = play(mut s, first(JUMP), 1)
         if s.robots[0].jet { burning += 1 }
     }
