@@ -1,0 +1,6 @@
+/// Raijin, the god of thunder.
+namespace delta_blade_2701.game
+
+fn raijin_parts() -> [str; 11] { ronin_parts() }
+fn raijin_rig() -> Rig { Rig {} }
+fn raijin_behind(p: Pose, mut pen: Pen, hip: f32) {}
