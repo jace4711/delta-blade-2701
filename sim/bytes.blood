@@ -5,7 +5,7 @@
 namespace delta_blade_2701.sim
 
 /// Changes whenever the layout does. Bytes with another version are refused.
-pub const VERSION: u8 = 1
+pub const VERSION: u8 = 2
 
 pub struct BadBytes {}
 
@@ -150,17 +150,17 @@ pub fn State.to_bytes(s: State) -> Vec<u8> {
 }
 
 pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
-    let s = begin(Setup { here: [false; 4] })
+    let s = begin(Setup { here: [false; 8] })
     let t = Tape { bytes: bytes.to_vec(), at: 1, writing: false, bad: false }
     if bytes.len() == 0 || bytes[0] != VERSION { fail BadBytes {} }
     s.pass(mut t)
     if t.bad || t.at != bytes.len() { fail BadBytes {} }
     // Numbers that are used as places in lists have to be there.
-    if s.arena >= ARENAS || s.winner < -1 || s.winner > 3 { fail BadBytes {} }
+    if s.arena >= ARENAS || s.winner < -1 || s.winner > 7 { fail BadBytes {} }
     let platforms = mover_count(s.arena).to_i32()
     for r in s.robots { if r.ride < -1 || r.ride >= platforms { fail BadBytes {} } }
-    for w in s.swords { if w.ride < -1 || w.ride >= platforms || w.owner < -1 || w.owner > 3 { fail BadBytes {} } }
-    for w in s.stars { if w.owner < -1 || w.owner > 3 { fail BadBytes {} } }
+    for w in s.swords { if w.ride < -1 || w.ride >= platforms || w.owner < -1 || w.owner > 7 { fail BadBytes {} } }
+    for w in s.stars { if w.owner < -1 || w.owner > 7 { fail BadBytes {} } }
     s
 }
 
