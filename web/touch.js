@@ -94,6 +94,15 @@ export function watchFull(canvas) {
   };
   show();
   document.addEventListener("fullscreenchange", show);
+  // Nothing outside an open dialog can be clicked, so the button moves into it.
+  const dialogs = [...document.querySelectorAll("dialog")], home = full.parentNode;
+  const settle = () => {
+    const place = dialogs.findLast(dialog => dialog.open) ?? home;
+    if (full.parentNode !== place) place.append(full);
+  };
+  const watch = new MutationObserver(settle);
+  for (const dialog of dialogs) watch.observe(dialog, { attributeFilter: ["open"] });
+  settle();
   canvas.addEventListener("fight", event => { fight = event.detail; show(); });
   full.onclick = async () => {
     canvas.focus();
