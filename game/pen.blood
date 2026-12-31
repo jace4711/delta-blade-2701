@@ -108,6 +108,7 @@ void main() {
 "
 
 pub struct Pen {
+    hitboxes: bool = false
     pub art: Art
     font: playlet.Font
     frame: playlet.Frame
