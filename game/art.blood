@@ -1,5 +1,5 @@
 /// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
-/// parts can fly apart. Nothing here comes from another game.
+/// parts can fly apart. The Ronin parts follow the approved concept in docs/shinobi.
 namespace delta_blade_2701.game
 
 /// What tells the looks apart: a colour, and always a shape too.
@@ -14,16 +14,16 @@ pub fn look_color(look: u8) -> u32 {
     values[std.num.min(look, LOOKS - 1).to_u64()]
 }
 
-/// The jetpack burns in a colour that no robot next to it has.
+/// The sash burns in a colour that no robot next to it has.
 pub fn flame_color(look: u8) -> u32 {
     let values: [u32; 8] = [0xff8a2a, 0x2ab8ff, 0xff4ac0, 0x4affa0, 0x5a7aff, 0x3affe0, 0xff5a3a, 0xffd23a]
     values[std.num.min(look, LOOKS - 1).to_u64()]
 }
 
 fn look_palette(look: u8) -> str {
-    let palettes = ["m#1f93e6 l#8adcff d#125a9c", "m#ee7414 l#ffc07a d#9c440c", "m#26bd60 l#98f7bc d#146c3a", "m#e348a6 l#ffb4e2 d#8e2468", "m#e6be1c l#fff39a d#94740c", "m#d9262f l#ff948c d#841420", "m#bcc6dc l#ffffff d#76809a", "m#7f48e4 l#cdaeff d#4a2596"]
+    let palettes = ["m#1f93e6 l#8adcff d#125a9c", "m#ee7414 l#ffc07a d#9c440c", "m#26bd60 l#98f7bc d#146c3a", "m#e348a6 l#ffb4e2 d#8e2468", "m#bb832a l#ffe544 d#70361f", "m#d9262f l#ff948c d#841420", "m#bcc6dc l#ffffff d#76809a", "m#7f48e4 l#cdaeff d#4a2596"]
     let own = palettes[std.num.min(look, LOOKS - 1).to_u64()]
-    "$own k#07080f e#1b1e2c E#2d3145 v#0a0b14 w#ffffff y#ffe27a g#565c70 G#9aa2b6 b#12141f s#eef4ff t#7f8db0"
+    "$own k#18151b b#242426 g#414143 r#d1005c p#ff59ee a#582841 o#b65e4d h#fca956 w#ffffff y#ffe27a s#dfe9ff t#8fa0c4"
 }
 
 pub struct Art {
@@ -32,8 +32,12 @@ pub struct Art {
     pub torsos: [playlet.Sprite; 8]
     pub legs: [playlet.Sprite; 8]
     pub arms: [playlet.Sprite; 8]
-    pub packs: [playlet.Sprite; 8]
+    pub sashes: [playlet.Sprite; 8]
     pub emblems: [playlet.Sprite; 8]
+    pub far_arms: [playlet.Sprite; 8]
+    pub knees: [playlet.Sprite; 8]
+    pub shins: [playlet.Sprite; 8]
+    pub boots: [playlet.Sprite; 8]
     pub sword: playlet.Sprite
     pub star: playlet.Sprite
 }
@@ -41,233 +45,185 @@ pub struct Art {
 pub fn Art.new() -> Art {
     let a = playlet.Atlas.new(512, 256)
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 8], torsos: [none; 8], legs: [none; 8], arms: [none; 8], packs: [none; 8], emblems: [none; 8], sword: none, star: none }
-    let heads = [HEAD_ROUND, HEAD_EARS, HEAD_BOX, HEAD_CREST, HEAD_HORN, HEAD_SPIKES, HEAD_DOME, HEAD_VEIL]
+    let art = Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 8], torsos: [none; 8], legs: [none; 8], arms: [none; 8], sashes: [none; 8], emblems: [none; 8], far_arms: [none; 8], knees: [none; 8], shins: [none; 8], boots: [none; 8], sword: none, star: none }
     let marks = [MARK_RING, MARK_TRIANGLE, MARK_SQUARE, MARK_CROSS, MARK_DIAMOND, MARK_DOWN, MARK_GEAR, MARK_DOT]
     for look in 0..LOOKS {
         let p = look_palette(look)
         let i = look.to_u64()
-        art.heads[i] = a.art(p, heads[i])
+        art.heads[i] = a.art(p, HAT)
         art.torsos[i] = a.art(p, TORSO)
-        art.legs[i] = a.art(p, LEG)
+        art.legs[i] = a.art(p, THIGH)
         art.arms[i] = a.art(p, ARM)
-        art.packs[i] = a.art(p, PACK)
+        art.sashes[i] = a.art(p, SASH)
+        art.far_arms[i] = a.art(p, FAR_ARM)
+        art.knees[i] = a.art(p, KNEE)
+        art.shins[i] = a.art(p, SHIN)
+        art.boots[i] = a.art(p, BOOT)
         art.emblems[i] = a.art(p, marks[i])
     }
-    art.sword = a.art(look_palette(0), SWORD)
+    art.sword = a.art("k#241c30 d#514861 g#9286a6 h#c1b6d9 m#9789b5 w#e8e2ff", SWORD)
     art.star = a.art("k#253448 w#f7f8ef s#bacbd2 m#7699b0 d#46647d", STAR)
     art.atlas = move a
     art
 }
 
-/// A part by its number: head, body, leg, arm or jetpack.
+/// A part by its number: head, body, leg, arm or sash.
 fn Art.part(a: Art, part: u8, look: u8) -> playlet.Sprite {
     let i = std.num.min(look, LOOKS - 1).to_u64()
-    let parts = [a.heads[i], a.torsos[i], a.legs[i], a.arms[i], a.packs[i]]
+    let parts = [a.heads[i], a.torsos[i], a.legs[i], a.arms[i], a.sashes[i]]
     parts[std.num.min(part, 4).to_u64()]
 }
 
-test "unknown looks and parts use the violet jetpack" {
+test "unknown looks and parts use the violet sash" {
     let art = Art.new()
-    let pack = art.part(255, 255)
-    assert(pack.x == art.packs[7].x && pack.y == art.packs[7].y)
+    let sash = art.part(255, 255)
+    assert(sash.x == art.sashes[7].x && sash.y == art.sashes[7].y)
     assert(look_name(255) == "VIOLET" && look_color(255) == look_color(7))
 }
 
-const HEAD_ROUND: str = "
-.....kkkkkkkkk......
-...kkllllllmmmkk....
-..klllmmmmmmmmmdk...
-.kllmmmmmmmmmmmmdk..
-.klmmmmmmmmmmmmmddk.
-.kmmmmmddddddddddddk
-kkkkkkkkkkkkkkkkkkkk
-.kEeeevvvvvvvvvvvvk.
-.kEeeevvvvvllwwvvvk.
-.keeeevvvvvllwwvvvk.
-.keeeevvvvvvvvvvvk..
-..keeeeeeeeeeeeek...
-..kkeEeEeEeEeeek....
-....kkkkkkkkkkk.....
-"
-const HEAD_EARS: str = "
-..kkk.......kkk.....
-..kmdk.....klmdk....
-..klmdk...kllmmdk...
-..kllmmkkkllmmmdk...
-.kllmmmmmmmmmmmmdk..
-.klmmmmmmmmmmmmmdk..
-.kmmddddddddddddddk.
-.kkkkkkkkkkkkkkkkkk.
-.kEeevvvvvvvvvvvvk..
-.kEeevvvvvwwllvvvk..
-.keeevvvvvvwwllvvk..
-..keevvvvvvvvvvvk...
-..kkeeeeeeeeeeek....
-....kkkkkkkkkkk.....
-"
-const HEAD_BOX: str = "
-....k...............
-....k..kkkkkkkkkk...
-.kkkkkkllllllmmmdkk.
-.klllllmmmmmmmmmmdk.
-.klmmmmmmmmmmmmmmdk.
-.kmmmmmmmmmmmmmmddk.
-.kkkkkkkkkkkkkkkkkk.
-.kEeevvvvvvvvvvvvvk.
-.kEeevvllwwwwwwwwvk.
-.keeevvllwwwwwwwwvk.
-.keeevvvvvvvvvvvvvk.
-.keeeeeeeeeeeeeeeek.
-.kEkEkEkEeeeeeeeekk.
-.kkkkkkkkkkkkkkkkk..
-"
-const HEAD_CREST: str = "
-...kkkkkkk..........
-.kkllllmmmkkk.......
-klllkkkmmmmmmkk.....
-kllk..kkmmmmmmdk....
-klk..kkllmmmmmmdk...
-.k..klllmmmmmmmmdk..
-...kllmmmmmmmmmmddk.
-...kkkkkkkkkkkkkkkk.
-...kEeevvvvvvvvvvk..
-...kEeevvvvlwwwwvk..
-...keeevvvvvvlwwvk..
-...keeeevvvvvvvvk...
-....keeeeeeeeeek....
-.....kkkkkkkkkk.....
-"
-const HEAD_HORN: str = "
-................kkk.
-..............kkllk.
-.....kkkkkkkkkllmk..
-...kkllllllmmllmk...
-..klllmmmmmmmmmk....
-.kllmmmmmmmmmmmdk...
-.klmmmmmmmmmmmmmdk..
-.kkkkkkkkkkkkkkkkkk.
-.kEeevvvvvvvvvvvvk..
-.kEeevvvvvvwwwlvvk..
-.keeevvvvvwwwlvvvk..
-..keeevvvvvvvvvvk...
-..kkeeeeeeeeeekk....
-....kkkkkkkkkk......
-"
-const HEAD_SPIKES: str = "
-..k...k...k.........
-.klk.klk.klk.kk.....
-.kllkkllkkllklmk....
-.klmmmlmmmlmmmmmkk..
-..klmmmmmmmmmmmmmdk.
-.kklmmmmmmmmmmmmmdk.
-klmmmddddddddddddddk
-kkkkkkkkkkkkkkkkkkkk
-.kEeevvvvvvvvvvvvk..
-.kEeevvwwvvvwwlvvk..
-.keeevvvwwvwwlvvvk..
-..keevvvvvvvvvvvk...
-..kkeEeEeEeEeEek....
-....kkkkkkkkkkk.....
-"
-const HEAD_DOME: str = "
-......kkkkkkk.......
-....kkssllllmkk.....
-...ksslllllmmmmk....
-..kssllllmmmmmmmk...
-..kslllmmmmmmmmdk...
-.kslllmmmmmmmmmmdk..
-.kkkkkkkkkkkkkkkkk..
-.kEeevvvvvvvvvvvvk..
-.kEeevvvvkkkkkvvvk..
-.keeevvvkwwwwskvvk..
-.keeevvvvkkkkkvvvk..
-..keeevvvvvvvvvvk...
-...keeeeeeeeeeek....
-....kkkkkkkkkkk.....
-"
-const HEAD_VEIL: str = "
-.......kkkkkk.......
-.....kkllmmmmkk.....
-....kllmmmmmmmdk....
-...kllmmmmmmmmmdk...
-..kllmmmmkkkkkkkkk..
-..klmmmkkvvvvvvvvk..
-.kllmmkvvvvvlwwvvk..
-.klmmmkvvvvvlwwvvk..
-.klmmmkvvvvvvvvvvk..
-.klmmmmkkvvvvvvvk...
-kllmmmmmmkkkkkkk....
-klmmmmmmddk.........
-.kmmkkmmdk..........
-..kk..kkk...........
+const HAT: str = "
+..............................
+..............am..............
+..............ahm.............
+............aadhhm............
+..........aaaoohhhm...........
+........aaaaooohhhohh.........
+.....aaaoaaoooohhhhohmm.......
+...aaaaadaoooomhohhhohmmm.....
+.aaaaaooaoooaomhmhhhhhhmmmm...
+.aaaaaooaddddodhohhhhohhmmmmm.
+.........ddddmmmdddddhkhh.....
+.........mmllmmkkaakdm........
+.........mmllmlkkppkdm........
+.........mmllmllkkkdll........
+.........lmmmhllbbbdll........
+.................bdmm.........
 "
 const TORSO: str = "
-..kkkkkkkkkkkk...
-.kllmmkEEeeklmk..
-klllmmkEeeeklmdk.
-klmmmdkeeeekmmdk.
-kmmmddkeeeekmddk.
-.kkkkkbbbbbbkkk..
-..kEekbbbbbbkek..
-..keekbbbbbbkek..
-...kekbbbbbbkk...
-...keeeeeeeeek...
-....kgGgGgGgk....
-....keeeeeeek....
-...kmmmmmmmmdk...
-...kkmmkkkmmdk...
-....kkk...kkk....
+....................
+....bggggg..........
+.bbbbgggggg.........
+.bkkkgmdlll.........
+.bbbbgmdllllgggggg..
+.......rllllgggggg..
+.......allllgggggg..
+.......gbbbggggggg..
+.......gbbbggggggg..
+.......bkbbggggg....
+.......bbbbggggg....
+.......ggkkbbb......
+.......gbbbbbb......
+.......bbbbggg......
+.......bggbbgg......
+.......bgggbgg......
+.......bgggbgg......
+.......rgggkkk......
 "
-const LEG: str = "
-..kkkk..
-.keEek..
-.keEek..
-.keeek..
-..kgk...
-..kgk...
-.kkkkk..
-.kllmdk.
-.klmmdk.
-.klmmdk.
-..kmmdk.
-..kmmdk.
-..kmmdk.
-..kmddk.
-.kkkkkk.
-kEeeeeek
-kkkkkkkk
+const FAR_ARM: str = "
+................
+.ddmmdm.........
+..kdddddm.......
+...kbdddm.......
+.....ddddm......
+........kk......
+........kk......
+.........bb.....
+.........bddd...
+.........bmmm...
+.........bmdmmd.
+..........ddmmd.
+..........ddmmd.
+..........dd.dd.
+..........dd.d..
+................
 "
 const ARM: str = "
-.kkkk..
-kllmdk.
-klmmdk.
-kmmddk.
-.kkkk..
-..kgk..
-..kgk..
-..kgk..
-.kkkkk.
-.klmdk.
-.klmdk.
-.kmmdk.
-.kkkkk.
-kEeeeek
-.kkkkk.
+............
+......bdhhhr
+......llllmg
+.....mmmmmgg
+....llllrmgg
+....llllrbbb
+.....kkbbbgg
+.....bbbbbgg
+...ggkk.....
+...ggg......
+...mmm......
+..lllm......
+.lmllmm.....
+.mlmmmm.....
+lll.llm.....
+....ll......
+....l.......
+............
 "
-const PACK: str = "
-..kkkkk..
-.kEEEEek.
-kEeeeeeek
-kEmmmmdek
-kEmlllmek
-kEmmmmdek
-kEeeeeeek
-keeeeeeek
-kkkkkkkkk
-.kGgkGgk.
-kGggkGggk
-kkkkkkkkk
+const SASH: str = "
+.rr.
+.rr.
+.rr.
+.rr.
+.rr.
+.rr.
+.rr.
+.rr.
+.rr.
+..r.
+..r.
+..r.
+"
+const THIGH: str = "
+.ggggm
+.mmmmm
+.lllll
+.mmmmm
+.lllll
+.lllll
+.lllll
+llllll
+"
+const SHIN: str = "
+..gggg
+..ggg.
+..ggg.
+..gg..
+..g...
+..g...
+..g...
+..g...
+..g...
+..g...
+.ggg..
+.ggg..
+ggggg.
+ggggg.
+"
+const KNEE: str = "
+bbbb......
+bbbbbbbb..
+bbbbbdmmmm
+bbbbddmmmm
+bbbbdkddd.
+.kbbbdmmmm
+....admmmm
+....ddmmmm
+....ddmmmm
+....ddmmmm
+"
+const BOOT: str = "
+.bbb..
+.bbb..
+.bbb..
+.bbb..
+.ddb..
+.ddb..
+.ddb..
+.bbb..
+.bbb..
+.bbb..
+.bbb..
+.bbb..
+.gbbg.
+.ggbg.
 "
 const MARK_RING: str = "
 .wwww.
@@ -326,15 +282,12 @@ const MARK_DOT: str = "
 ......
 "
 const SWORD: str = "
-.....kk.....................................
-....kyyk....................................
-kkkkkyykkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.....
-kggggyykwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwkk...
-kgGGgyyksssssssssssssssssssssssssssssssssskk
-kggggyykttttttttttttttttttttttttttttttttkk..
-kkkkkyykkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk....
-....kyyk....................................
-.....kk.....................................
+.................ddd....
+.............ddddmmmd...
+.......ddddddmmmmmmmmm..
+....dgghmmmmmmmmmmmmmmm.
+kkkkkggwwwwwwwwwwwwwwwww
+....d...................
 "
 const STAR: str = "
 ww.......ssw
