@@ -384,10 +384,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     peers.clear();
     step = backup;
     backup = undefined;
-    if (!step) {
-      for (const seat of [local, ...others]) seat.pick = rosterInfo.picks[rosterInfo.players.indexOf(seat.id)];
-      local.id = 0;
-    }
+    for (const seat of [local, ...others]) seat.pick = rosterInfo.picks[rosterInfo.players.indexOf(seat.id)];
+    if (!step) local.id = 0;
     local.seq = local.held = 0;
     local.mask = undefined;
     peers.set(local.id, local);
