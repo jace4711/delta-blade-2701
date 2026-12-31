@@ -1,6 +1,6 @@
 import { directRoom } from "./peer.js";
 import { watchPads } from "./pads.js";
-import { begin, bits, confirm, seats } from "./rollback.js";
+import { begin, bits, confirm, controls, seats } from "./rollback.js";
 
 export function enableCopy(field, copy, notice) {
   const label = copy.textContent;
@@ -137,7 +137,10 @@ export function connect(token, canvas, word, game, direct) {
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
+  let lastInput, lastSent = 0, lastMasks;
   function sendInput(input) {
+    lastInput = input;
+    lastSent = performance.now();
     const data = JSON.stringify([++sent, input]);
     socket.send(data);
     if (canvas.traffic) {
@@ -155,6 +158,28 @@ export function connect(token, canvas, word, game, direct) {
     if (!probe) {
       probe = sent;
       sentAt = performance.now();
+    }
+  }
+
+  function predict() {
+    for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+  }
+
+  function guestFrame() {
+    if (!running) return;
+    try {
+      // Fill gaps between confirmations without advancing the authoritative match.
+      if (draw && performance.now() - lastSent >= Math.floor(1000 / 60)) {
+        if (lastMasks) controls(game, lastMasks);
+        predict();
+        game.frame(0);
+        sample();
+      }
+      draw = true;
+      requestAnimationFrame(guestFrame);
+    } catch (error) {
+      console.error(error);
+      stop();
     }
   }
 
@@ -215,6 +240,7 @@ export function connect(token, canvas, word, game, direct) {
         begin(game, message.seed, players, id, false, picks);
         game.frame(0);
         sample();
+        if (!host) requestAnimationFrame(guestFrame);
         return;
       }
       const [masks, goal, sequences, state] = message;
@@ -229,16 +255,18 @@ export function connect(token, canvas, word, game, direct) {
         probe = 0;
       }
       pending.splice(0, Math.max(0, pending.length - outstanding));
+      lastMasks = masks;
       confirm(game, masks, goal);
       // Catch up on every server tick, but only draw once per display frame.
-      if (draw) {
-        for (const [i, mask] of pending.entries()) bits(game, 256 + 8 * i, 128 | (mask & 127));
+      const drawn = draw;
+      if (drawn) {
+        predict();
         draw = false;
-        requestAnimationFrame(() => { draw = true; });
+        if (host) requestAnimationFrame(() => { draw = true; });
       } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
-      sample();
+      if (host || drawn || canvas.netInput !== lastInput) sample();
     } catch (error) {
       console.error(error);
       stop();

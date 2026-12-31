@@ -20,12 +20,16 @@ export function begin(game, seed, players, id, server = false, picks) {
   game.frame(0);
 }
 
-export function confirm(game, masks, goal) {
-  bits(game, 32, 1);
+export function controls(game, masks) {
   bits(game, 33, masks[0]);
   if (masks.some(mask => mask & 128)) bits(game, 56, 1);
   for (const [i, mask] of masks.entries()) {
     if (i) bits(game, 352 + 8 * i, mask & 127);
   }
+}
+
+export function confirm(game, masks, goal) {
+  bits(game, 32, 1);
+  controls(game, masks);
   if (goal) bits(game, 224, 16 | goal);
 }
