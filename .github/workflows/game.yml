@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# Queue before building so a slower build cannot publish over a newer one.
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'github-pages' || github.run_id }}
+  queue: max
+
 jobs:
   game:
     runs-on: windows-2025
@@ -66,7 +71,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
-    concurrency: github-pages
     steps:
       - name: Publish game
         id: deploy
