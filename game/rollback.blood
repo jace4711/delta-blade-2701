@@ -55,6 +55,9 @@ fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     for d in 2..DEVICES.to_u64() { mask |= bindings.press(input, d.to_u8()).to_u64() }
     if input.pad.just_pressed(AWAY) { mask = 128 }
     let n = nav(input)
+    // B throws during combat and goes back in menus.
+    if g.screen == .Fight { n.back = input.hit(playlet.key.ESCAPE) || input.hit(playlet.key.BACKSPACE) }
+    if g.guest && g.screen == .Join && n.ok { n.pick = delta_blade_2701.sim.ATTACK }
     if g.screen != .Keys && (!g.guest || g.screen == .Join || g.screen == .Arenas) {
         g.point(stage, mut n)
     }
@@ -231,4 +234,24 @@ test "guest input combines both keyboards and physical gamepads on one seat" {
     g.guest = true
     stage.input = playlet.Input.new()
     assert g.sample(stage) == 0
+}
+
+test "online controller confirms with A and throws with B without pausing" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.guest = true
+    let stage = playlet.Stage.new()
+    stage.input.pad.press(PAD_FIRST)
+    assert g.sample(stage) & 32 != 0
+    g.screen = .Fight
+    assert g.sample(stage) == delta_blade_2701.sim.JUMP.to_u64()
+    g.guest = false
+    stage.input = playlet.Input.new()
+    stage.input.pad.press(PAD_FIRST + 1)
+    assert g.sample(stage) & (8192 | 127) == delta_blade_2701.sim.THROW.to_u64()
+    stage.input.keys.press(playlet.key.ESCAPE)
+    assert g.sample(stage) & 8192 != 0
+    stage.input = playlet.Input.new()
+    stage.input.pad.press(PAD_FIRST + 9)
+    assert g.sample(stage) & 16384 != 0
 }
