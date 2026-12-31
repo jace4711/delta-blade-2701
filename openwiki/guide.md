@@ -47,16 +47,22 @@ sources:
     resource: repo://tools/matches.mjs
   - id: openwiki-source-2b309722e5cb41143b6017f2
     resource: repo://tools/serve.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
+  - id: openwiki-source-dc4c807ba047d15bd25d3b0a
+    resource: repo://web/match.js
+  - id: openwiki-source-21f38f2a50210722e59074f7
+    resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:26:23.003Z" }
+generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:26:23.003Z
+    at: 2026-12-31T06:37:15.301Z
 ---
 
 # Delta Blade 2701
@@ -132,6 +138,18 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 
 ## Two to eight players online
 
+### Direct play with WebRTC
+
+Everyone opens the same game version independently. A static copy works. Keep the game tabs visible.
+
+1. In **Multiplayer**, choose **Host direct** and **Create offer**. Send the code privately to one friend.
+2. They choose **Join direct**, paste the offer, click **Create answer** and send the answer back.
+3. Paste their answer and click **Connect**. Repeat with a fresh offer for each additional friend, up to seven. Choose **Choose fighters** when everyone is connected.
+
+Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. No tunnel or relay is required. If a code fails, reset and exchange fresh codes. If the network blocks direct connections, try a lobby link.
+
+### Play with a lobby link
+
 Use the [Cloudflare setup](#invite-friends-over-the-internet) below. Keep the private local link on the server computer. It does not reserve P1.
 
 The first player to join takes P1 and gets the gold **HOST** badge. If they leave
@@ -168,7 +186,7 @@ everyone. Click **Rejoin lobby** to start over.
 
 ## Invite friends over the internet
 
-By default, `npm run build` downloads `cloudflared` into `node_modules` and reuses it on later builds.
+Only tunnel hosting needs `cloudflared`. It downloads on first use unless you provide `CLOUDFLARED_BIN`.
 After building, run `npm start`.
 Open the local game and choose **Multiplayer → Create Cloudflare link**.
 Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join. Join first to host.

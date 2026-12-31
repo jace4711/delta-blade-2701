@@ -45,12 +45,16 @@ sources:
     resource: repo://web/lan.js
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
+  - id: openwiki-source-dc4c807ba047d15bd25d3b0a
+    resource: repo://web/match.js
+  - id: openwiki-source-21f38f2a50210722e59074f7
+    resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:26:23.003Z" }
+generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:26:23.003Z
+    at: 2026-12-31T06:37:15.301Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -65,7 +69,9 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-By default, `npm run build` downloads `cloudflared` into `node_modules` and reuses it on later builds. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
+**Direct play** works from a static build. Each player opens the game. Choose **Multiplayer → Host direct** and send a private offer to one guest. They choose **Join direct** and send back the answer. Paste it and click **Connect**. Repeat for each guest, then choose fighters. [Direct play](guide.md#direct-play-with-webrtc) uses WebRTC and Cloudflare STUN. Peers can see your IP address. Keep the host connected.
+
+**Lobby links** are an alternative if a network blocks direct play. Tunnel hosting downloads `cloudflared` on first use unless you supply `CLOUDFLARED_BIN`. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
 
 Guests load the game from the host without installing anything. Switching tabs pauses play for everyone.
 

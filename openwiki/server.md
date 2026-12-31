@@ -17,26 +17,32 @@ sources:
     resource: repo://sim/state.blood
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
-  - id: openwiki-source-92cf6c98765b64c2b71fb278
-    resource: repo://tools/lan.mjs
   - id: openwiki-source-eac77bd836193fd71c6cec51
     resource: repo://tools/test.mjs
+  - id: openwiki-source-0e9061c0550ceeed2cb5e23b
+    resource: repo://web/index.html
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
+  - id: openwiki-source-dc4c807ba047d15bd25d3b0a
+    resource: repo://web/match.js
+  - id: openwiki-source-21f38f2a50210722e59074f7
+    resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:16:21.409Z" }
+generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:26:23.003Z
+    at: 2026-12-31T06:37:15.301Z
 ---
 
 # The rules on a server, or on every player's computer
 
-The local launcher and internet hosting command use [one server](../tools/lan.mjs) for two to eight players.
-It runs [the game](../tools/match.mjs) at 60 ticks per second and sends all eight input masks
+Lobby links use [one server](../tools/lan.mjs) for two to eight players.
+It runs [the game](../web/match.js) at 60 ticks per second and sends all eight input masks
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
+
+In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. Each guest exchanges an offer and answer with the host. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
@@ -113,4 +119,4 @@ joins late or lost track.
 
 The same match needs the same arena, seats, goal and seed. The [server](../tools/lan.mjs) distributes match inputs and state checks. Keep bot decisions consistent across clients by using the same input masks for each tick.
 
-The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the WebSocket.
+The [browser client](../web/lan.js) passes events to WebAssembly with `game.tell`. The game reports its input through Playlet as `net-input`. The [build](../tools/build.mjs) routes that report to `canvas.netInput`, which the client sends over the lobby WebSocket or a direct guest’s data channel.
