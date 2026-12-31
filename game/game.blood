@@ -35,6 +35,8 @@ pub struct Game {
     spare: bool = false
     /// The first player sits at the keyboard only because nobody has touched a gamepad yet. The first gamepad gets the seat.
     guessed: bool = false
+    /// F3, for testing: the bots stand still and follow the right half of the keyboard.
+    steer: bool = false
     /// The seat, and the arena, that the cursor is on. The arena after the last one is a random one.
     pub seat: u64 = 0
     pub arena: u8 = 7
@@ -161,8 +163,14 @@ fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
     let .Some(i) = g.alone() else { return false }
     let own = g.seats[i].device
     if g.screen == .Fight {
+        // The arrow keys belong to the bots now.
+        if g.steer && own == 1 {
+            g.seats[i].device = 0
+            return true
+        }
         if g.settings.press(input, own) != 0 { return false }
         for d in 0..DEVICES {
+            if g.steer && d == 1 { continue }
             if g.settings.press(input, d) != 0 {
                 g.seats[i].device = d
                 return true
@@ -663,6 +671,12 @@ impl playlet.App for Game {
                 }
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
+                if stage.input.keys.just_pressed(playlet.key.F3) { app.steer = !app.steer }
+                app.play.steered = app.steer
+                if app.steer {
+                    let keys = app.settings.press(stage.input, 1)
+                    for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Bot { held[i] = keys } }
+                }
                 app.play.run(elapsed, held)
             }
             shake = app.play.fx.shake

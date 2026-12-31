@@ -9,6 +9,7 @@ fn Game.draw(mut g: Game) {
     // Behind the menus there is a fight: the one that is paused or over, or one of bots.
     if g.live { g.play.draw(mut g.pen, g.settings, true) } else { g.demo.draw(mut g.pen, g.settings, false) }
     if g.screen != .Fight { g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, match g.screen { .Title => 0.42, .Paused => 0.6, _ => 0.84 }) }
+    if g.steer && g.screen == .Fight { g.pen.mid("F3: BOTS FOLLOW THE ARROW KEYS", WIDE / 2.0, HIGH - 20.0, 1.0, GOLD, 0.9) }
     match g.screen {
         .Title => g.draw_title(),
         .Multiplayer => g.draw_multiplayer(),

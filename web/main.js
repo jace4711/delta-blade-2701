@@ -76,6 +76,15 @@ function multiplayer(game) {
 }
 try {
   let game = null;
+  // Playlet leaves F3 to the browser's search. Here it is the switch for steering the bots. 60 is its key code.
+  if (!room) {
+    addEventListener("keydown", event => {
+      if (event.key !== "F3") return;
+      event.preventDefault();
+      if (!event.repeat) game?.tell(1, 60);
+    });
+    addEventListener("keyup", event => { if (event.key === "F3") game?.tell(2, 60); });
+  }
   if (!room) watchPads((...words) => game?.tell(...words));
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);

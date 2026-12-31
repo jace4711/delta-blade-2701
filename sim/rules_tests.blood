@@ -155,16 +155,16 @@ test "the jetpack lifts, burns its fuel, and fills up on the ground" {
 // ---- Slash ----
 
 test "a slash hurts in reach, after its windup, and not out of reach" {
-    // The robots' outlines are 20 units apart, and the edge that can be hit is 2 further in.
+    // The robots' outlines are 25 units apart, and the edge that can be hit is 2 further in.
     let s = fight(2)
-    put(mut s, 1, 230 + 16 + 20, FLOOR, 1)
+    put(mut s, 1, 230 + 16 + 25, FLOOR, 1)
     let _ = play(mut s, first(ATTACK), tune.SLASH_WINDUP)
     assert s.robots[1].health == tune.HEALTH
     let events = play(mut s, NOTHING, 1)
     assert s.robots[1].health == tune.HEALTH - tune.SLASH_HURT && count(events, .Hit) == 1
 
     let far = fight(2)
-    put(mut far, 1, 230 + 16 + 23, FLOOR, 1)
+    put(mut far, 1, 230 + 16 + 28, FLOOR, 1)
     let _ = play(mut far, first(ATTACK), 30)
     assert far.robots[1].health == tune.HEALTH
 }

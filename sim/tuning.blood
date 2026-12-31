@@ -52,9 +52,9 @@ pub const HIT_LIFT: i32 = 70
 pub const SLASH_WINDUP: i32 = 3
 pub const SLASH_ACTIVE: i32 = 6
 pub const SLASH_RECOVERY: i32 = 10
-pub const SLASH_REACH: i32 = 24
+pub const SLASH_REACH: i32 = 29
 /// How far the blade goes above the head.
-pub const SLASH_ABOVE: i32 = 4
+pub const SLASH_ABOVE: i32 = 5
 /// A slash still knocks weapons away this long after it stopped being deadly.
 pub const DEFLECT_EXTRA: i32 = 3
 /// An attack pressed this long before the robot is ready still counts.
@@ -69,7 +69,7 @@ pub const CLASH_TICKS: i32 = 14
 pub const THROW_WINDUP: i32 = 4
 pub const THROW_RECOVERY: i32 = 9
 pub const SWORD_SPEED: i32 = 420
-pub const SWORD_SIZE: i32 = 14
+pub const SWORD_SIZE: i32 = 17
 /// A sword that lies or sticks somewhere can be picked up from this far around the robot.
 pub const PICKUP_REACH: i32 = 5
 /// A sword that was knocked away cannot be caught at once.
@@ -95,7 +95,7 @@ pub const STAR_WAIT: i32 = 48
 pub const PLUNGE_WINDUP: i32 = 5
 pub const PLUNGE_SPEED: i32 = 480
 /// How far the blade is below the feet.
-pub const PLUNGE_REACH: i32 = 10
+pub const PLUNGE_REACH: i32 = 12
 pub const PLUNGE_MISS: i32 = 24
 pub const PLUNGE_HIT: i32 = 9
 

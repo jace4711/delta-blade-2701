@@ -124,11 +124,16 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
 }
 
 
+/// How much larger a sword is than it was painted, in the hand and everywhere else.
+const SWORD_LARGE: f32 = 1.2
+
 /// One part that turns around a joint. `ox`, `oy` go from the joint to the middle of the part.
-fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32) {
+fn Pose.part(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32) { p.piece(mut pen, s, jx, jy, turn, ox, oy, shade, 1.0) }
+/// The same for a part that is `large` times its size.
+fn Pose.piece(p: Pose, mut pen: Pen, s: playlet.Sprite, jx: f32, jy: f32, turn: f32, ox: f32, oy: f32, shade: f32, large: f32) {
     let (c, n) = (cos(turn), sin(turn))
     let (lx, ly) = (jx + ox * c - oy * n - 16.0, jy + ox * n + oy * c)
-    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
+    pen.sprite(s, p.x + (16.0 + p.side * lx) * p.scale, p.y + ly * p.scale, p.scale * large, turn * p.side, p.side < 0.0, 0.0, p.a, shade)
 }
 
 pub fn Pose.draw(p: Pose, mut pen: Pen) {
@@ -168,7 +173,7 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     p.part(mut pen, pen.art.arms[i], 16.0 - 5.0 * c + 8.0 * s, hip - 5.0 * s - 8.0 * c, p.back, -5.0, if p.oni { 5.0 } else { 7.0 }, 1.0)
     if p.armed {
         let (u, v) = (cos(p.arm), sin(p.arm))
-        p.part(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5, -0.5, 1.0)
+        p.piece(mut pen, pen.art.sword, ax + 10.0 * (u - v), ay + 10.0 * (u + v), p.sword, 8.5 * SWORD_LARGE, -0.5 * SWORD_LARGE, 1.0, SWORD_LARGE)
     }
 }
 
