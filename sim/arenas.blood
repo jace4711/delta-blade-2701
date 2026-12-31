@@ -231,7 +231,7 @@ pub fn hazard_count(id: u8) -> u64 {
     match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
 }
 pub fn hazard(id: u8, i: u64) -> Hazard {
-    if is_level(id) { return CASTLE_HAZARDS[i] }
+    if is_level(id) { return level_hazard(id, i) }
     if id >= BUILT { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
     if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
 }

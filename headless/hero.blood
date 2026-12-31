@@ -51,7 +51,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
     // When somebody last hit a foe or got farther.
     let moved: u32 = 0
     // It takes longer to fly over something than to jump on it.
-    let (plans, ahead) = if level == 4 { (PLANS, 84u32) } else { (18u64, AHEAD) }
+    let (plans, ahead) = if level >= 4 { (PLANS, 84u32) } else { (18u64, AHEAD) }
     while s.phase != .MatchOver && s.tick < 28800 {
         for i in 0..2u64 {
             if since[i] < STEP || !s.robots[i].alive { continue }

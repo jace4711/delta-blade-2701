@@ -121,10 +121,10 @@ pub const KILLS_PER_ROUND: i32 = 4
 // ---- The campaign ----
 
 /// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist,
-/// tengu, lantern ghost, kite archer. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 11] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2]
+/// tengu, lantern ghost, kite archer, smith, shogun. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
+pub const FOE_HEALTH: [i32; 13] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 54]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 11] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34]
+pub const FOE_CUE: [i32; 13] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26]
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -146,8 +146,8 @@ pub const LEAVE_FAR: i32 = 533
 /// The jetpack of the campaign burns for this much of the usual time, in percent.
 pub const QUEST_FUEL: i32 = 50
 /// Each level is harder than the one before: how long a foe shows its blow, and how long it waits between two, in percent.
-pub const HARDER_CUE: [i32; 4] = [106, 96, 90, 84]
-pub const HARDER_CALM: [i32; 4] = [120, 100, 80, 64]
+pub const HARDER_CUE: [i32; 6] = [106, 96, 90, 84, 82, 80]
+pub const HARDER_CALM: [i32; 6] = [120, 100, 80, 64, 60, 56]
 /// What each step of a skill gives: speed and fuel in percent, ticks between slashes and between throws, and hearts of 60 foes.
 pub const SKILL_SPEED: i32 = 3
 pub const SKILL_FUEL: i32 = 8
@@ -176,8 +176,20 @@ pub const ARROW_SPEED: i32 = 210
 pub const RETURN_SPEED: i32 = 430
 pub const RETURN_HURT: i32 = 6
 pub const LUNGE_SPEED: i32 = 330
+/// Fire that runs along the ground: how fast, and how high above it. It is no arrow, so nobody strikes it back.
+pub const WAVE_SPEED: i32 = 165
+pub const WAVE_HIGH: i32 = 7
+/// The shogun: its dash, how close it has to be for the sword, and how long a block opens it.
+pub const SHOGUN_DASH: i32 = 310
+pub const SHOGUN_NEAR: i32 = 78
+pub const SHOGUN_STAGGER: i32 = 38
+/// How far to the left of its place its hall goes. It never leaves it.
+pub const SHOGUN_HALL: i32 = 380
+/// How close a smith strikes with the hammer itself instead of sending fire.
+pub const SMITH_NEAR: i32 = 42
 /// For two players: the health of an oni, how many hiding places of 100 are taken, and of three foes, how many bring somebody along.
 pub const PAIR_ONI: i32 = 18
+pub const PAIR_SHOGUN: i32 = 81
 pub const PAIR_NESTS: u32 = 75
 pub const PAIR_MORE: u64 = 2
 /// How far the one who comes along stands from the other.
