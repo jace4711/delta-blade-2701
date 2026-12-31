@@ -13,6 +13,11 @@ export async function room(host, guest, invites, address, port) {
   const roles = new Map([["/match/" + host, "host"], ["/match/" + guest, "guest"]]);
   const peers = new Map();
   let step, clock, serial = 0;
+  function startClock() {
+    clock = run(step, peers, broadcast, () => {
+      for (const { ws } of peers.values()) ws.terminate();
+    });
+  }
 
   server.on("upgrade", (req, socket, head) => {
     const role = roles.get(req.url);
@@ -42,11 +47,12 @@ export async function room(host, guest, invites, address, port) {
           if (!next.privateLink) next.ws.send(JSON.stringify({ invites }));
         }
         if (!step) return lobby();
-        if (seat.id !== 0) return;
+        if (peers.size) {
+          if (!clock && seat.id === 0) startClock();
+          return;
+        }
         clock?.();
-        step = null;
-        for (const partner of peers.values()) partner.ws.close(1000, "Host left");
-        peers.clear();
+        clock = step = null;
       });
       ws.on("message", (data, binary) => {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
@@ -60,12 +66,9 @@ export async function room(host, guest, invites, address, port) {
           guest.ws.close(1000, "Removed by the host.");
           return lobby();
         }
-        if (!step || !acceptInput(seat, data)) return ws.close(1008);
-        if (seat.id === 0 && seat.seq === 1) {
-          clock = run(step, peers, broadcast, () => {
-            for (const { ws } of peers.values()) ws.terminate();
-          });
-        }
+        const leader = seats.find(i => peers.has(i));
+        if (!step || !acceptInput(seat, data, leader)) return ws.close(1008);
+        if (!clock && seat.id === leader) startClock();
       });
       if (seat.privateLink || id === 0) ws.send(JSON.stringify({ invites }));
       lobby();

@@ -147,7 +147,7 @@ export function connect(token, canvas, word, game, direct) {
 
   // Time one input until the server confirms it, including the wait for its tick.
   let probe = 0, sentAt = 0;
-  let lastInput, lastSample = 0, lastMasks;
+  let lastInput, lastSample = 0, lastMasks, leader = 0;
   const unconfirmed = [];
   let attempts = 0, firstSent = 0, round = 0;
   function sendInput(input) {
@@ -201,11 +201,11 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function guestFrame() {
-    if (!running) return;
+    if (!running || host) return;
     try {
       // Fill gaps between confirmations without advancing the authoritative match.
       if (draw && performance.now() - lastSample >= Math.floor(1000 / 60)) {
-        if (lastMasks) controls(game, lastMasks);
+        if (lastMasks) controls(game, lastMasks, leader);
         predict();
         game.frame(0);
         sample();
@@ -236,6 +236,13 @@ export function connect(token, canvas, word, game, direct) {
     notice.focus();
     return snapshot;
   };
+  socket.onresume = () => {
+    pending.length = unconfirmed.length = 0;
+    lastInput = lastMasks = undefined;
+    sent = probe = 0;
+    draw = true;
+    round = running && direct === "quick" && !socket.isHost ? 1 : 0;
+  };
   const padCommands = new Map([
     [0, "lock"], [2, "lock"], [9, "lock"],
     [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
@@ -260,10 +267,10 @@ export function connect(token, canvas, word, game, direct) {
       }
       return players && uint(message.seed) && message.seed && !message.invites;
     }
-    if (!Array.isArray(message) || message.length !== 4) return false;
-    const [masks, goal, sequences, state] = message;
-    return Array.isArray(masks) && masks.length === 8 &&
-      masks.every((n, i) => n === null ? i > 0 && i !== id : uint(n) && n < (i ? 256 : 2 ** 26)) &&
+    if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
+    const [masks, goal, sequences, state, owner = 0] = message;
+    return owner === (socket.leader ?? 0) && Array.isArray(masks) && masks.length === 8 &&
+      masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && n < (i === owner ? 2 ** 26 : 256)) &&
       uint(goal) && goal <= 9 && Array.isArray(sequences) && sequences.length === 8 &&
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string";
   }
@@ -279,16 +286,19 @@ export function connect(token, canvas, word, game, direct) {
             !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
         if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
             !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
+        socket.roster?.(message);
         return roster(message);
       }
       if (message.seed) {
         clearTimeout(starting);
         starting = undefined;
         if (direct === "quick" && !host) round++;
+        leader = 0;
         running = true;
         game.pause(true);
         lobby.close();
         canvas.focus();
+        socket.seed?.(message.seed);
         begin(game, message.seed, players, id, false, picks, guests, direct === "quick");
         game.frame(0);
         sample();
@@ -313,7 +323,10 @@ export function connect(token, canvas, word, game, direct) {
       if (index >= 0) pending.splice(0, index + 1);
       else if (pending[0]?.seq === undefined) pending.shift();
       lastMasks = masks;
-      confirm(game, masks, goal);
+      leader = message[4] ?? 0;
+      if (!host && id === leader) draw = true;
+      host = id === leader;
+      confirm(game, masks, goal, leader);
       // Catch up on every server tick, but only draw once per display frame.
       const drawn = draw;
       if (drawn) {
@@ -323,6 +336,7 @@ export function connect(token, canvas, word, game, direct) {
       } else bits(game, 255, 1);
       game.frame(1 / 60);
       if (canvas.netState !== state) throw new Error("Match diverged from server");
+      socket.confirmed?.(message);
       leave.hidden = !state.startsWith("pick,");
       if (direct === "quick" && state === "quick-end") {
         running = false;

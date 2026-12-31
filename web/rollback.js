@@ -22,17 +22,18 @@ export function begin(game, seed, players, id, server = false, picks, guests, qu
   game.frame(0);
 }
 
-export function controls(game, masks) {
-  bits(game, 33, masks[0]);
+export function controls(game, masks, host = 0) {
+  bits(game, 237, host);
+  bits(game, 33, (masks[host] & ~127) | (masks[0] & 127));
   if (masks.some(mask => mask & 128)) bits(game, 56, 1);
   for (const [i, mask] of masks.entries()) {
     // Only the server can mark an absent guest. A player's bit 7 still means pause.
-    if (i) bits(game, 352 + 8 * i, mask === null ? 128 : mask & 127);
+    if (i || mask === null) bits(game, 352 + 8 * i, mask === null ? 128 : mask & 127);
   }
 }
 
-export function confirm(game, masks, goal) {
+export function confirm(game, masks, goal, host = 0) {
   bits(game, 32, 1);
-  controls(game, masks);
+  controls(game, masks, host);
   if (goal) bits(game, 224, 16 | goal);
 }

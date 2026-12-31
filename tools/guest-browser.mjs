@@ -212,6 +212,11 @@ test("host and guest can leave fighter selection for the main menu", async t => 
       await press(player, "Enter");
       await wait(player, "document.querySelector('canvas').netState?.startsWith('arena,')");
       await player.goto(url + "?reset");
+    } else {
+      await wait(friend, "document.querySelector('canvas').netState === 'pick,10'");
+      await friend.shot("build/host-takeover.png");
+      await press(friend, "Enter");
+      await wait(friend, "document.querySelector('canvas').netState === 'arena,7,11'");
     }
   }
 });
