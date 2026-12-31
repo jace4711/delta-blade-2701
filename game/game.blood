@@ -160,10 +160,23 @@ fn Game.begin(mut g: Game) {
 
 // ---- What the buttons do on each screen ----
 
+fn Game.network_match(mut g: Game) {
+    let _ = g.sit(0)
+    let _ = g.sit(REMOTE)
+    g.go(.Arenas)
+}
+
+fn Game.online(g: Game) -> bool { g.seats[1].device == REMOTE }
+
 fn Game.press(mut g: Game, mut stage: playlet.Stage) {
     let n = nav(stage.input)
     match g.screen {
         .Title => {
+            // The browser lobby seats both keyboards together once the guest connects.
+            if stage.input.pad.just_pressed(251) {
+                g.network_match()
+                return
+            }
             g.choose(n, 3)
             if n.ok || n.start {
                 g.say(OK_SOUND)
@@ -202,7 +215,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 g.begin()
-            } else if n.back {
+            } else if n.back && !g.online() {
                 g.say(NO_SOUND)
                 g.go(.Join)
             }
@@ -227,7 +240,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
                     3 => g.open(.Options),
                     _ => {
                         g.live = false
-                        g.go(.Title)
+                        g.go(if g.online() { .Arenas } else { .Title })
                     }
                 }
             }
@@ -235,7 +248,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         .Result => {
             // Someone may still be hitting the buttons of the fight.
             if g.age < 1.0 { return }
-            g.choose(n, 4)
+            g.choose(n, if g.online() { 2 } else { 4 })
             if n.ok || n.start {
                 g.say(OK_SOUND)
                 match g.line {
@@ -470,4 +483,23 @@ impl playlet.App for Game {
         if !app.settings.shake { shake = 0.0 }
         app.pen.close(mut stage, sin(app.time * 91.0) * shake, cos(app.time * 77.0) * shake * 0.7, if app.settings.flash && app.screen == .Fight { app.play.fx.torn } else if app.screen == .Title && app.settings.flash && app.time % 5.3 < 0.16 { 0.5 } else { 0.0 }, app.time)
     }
+}
+
+test "the guest fighter ignores the host keyboard and accepts only remote controls" {
+    let g = Game.new()
+    g.network_match()
+    assert g.screen == .Arenas
+    assert g.seats[0].who == .Human && g.seats[1].who == .Human
+    assert g.seats[0].look != g.seats[1].look
+    let local = playlet.Input.new()
+    local.keys.press(playlet.key.D)
+    local.keys.press(playlet.key.K)
+    local.keys.press(playlet.key.LEFT)
+    assert g.settings.press(local, g.seats[0].device) == delta_blade_2701.sim.RIGHT
+    assert g.settings.press(local, g.seats[1].device) == 0
+    let guest = playlet.Input.new()
+    guest.pad.press(192)
+    guest.pad.press(196)
+    assert g.settings.press(guest, g.seats[0].device) == 0
+    assert g.settings.press(guest, g.seats[1].device) == delta_blade_2701.sim.LEFT | delta_blade_2701.sim.ATTACK
 }

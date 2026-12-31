@@ -4,7 +4,7 @@ import { networkInterfaces } from "node:os";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.mjs";
 
-export function room(host, guest, getServers) {
+export function room(host, guest, getServers, invites = []) {
   const peers = new Map();
   return async (req, res) => {
     const token = req.url.split("/").at(-1);
@@ -17,6 +17,7 @@ export function room(host, guest, getServers) {
       peers.set(token, res);
       res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
       res.flushHeaders();
+      if (token === host && invites.length) res.write(`event: invites\ndata: ${JSON.stringify(invites)}\n\n`);
       // Keep idle event streams open through the tunnel.
       const heartbeat = getServers && setInterval(() => res.write(": keepalive\n\n"), 30000);
       res.on("close", () => {
@@ -62,11 +63,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const host = randomUUID(), guest = randomUUID();
   const folder = fileURLToPath(new URL("../build/web/", import.meta.url));
   await access(new URL("../build/web/lan.js", import.meta.url));
-  const server = await serve(folder, Number(process.env.PORT ?? 0), "0.0.0.0", room(host, guest));
+  const invites = [];
+  const server = await serve(folder, Number(process.env.PORT ?? 0), "0.0.0.0", room(host, guest, undefined, invites));
   const { port } = server.address();
   console.log(`Host only: http://127.0.0.1:${port}/#host=${host}`);
   for (const { address, family, internal } of Object.values(networkInterfaces()).flat()) {
-    if (family === "IPv4" && !internal) console.log(`Guest: http://${address}:${port}/#guest=${guest}`);
+    if (family === "IPv4" && !internal) invites.push(`http://${address}:${port}/#guest=${guest}`);
   }
+  for (const link of invites) console.log(`Guest: ${link}`);
   console.log("Share only the guest link on your trusted LAN. Ctrl+C stops the server.");
 }

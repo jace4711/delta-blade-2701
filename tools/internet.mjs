@@ -38,15 +38,15 @@ async function connectionServers() {
   return [{ urls: ["stun:stun.cloudflare.com:3478"] }];
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+export async function hostGame(host, guest) {
   const { GAME_HOSTNAME, GAME_TUNNEL } = process.env;
   if (!/^[a-z0-9.-]+$/i.test(GAME_HOSTNAME ?? "") || !/^[a-z0-9][a-z0-9-]*$/i.test(GAME_TUNNEL ?? "")) {
     throw new Error("Set GAME_HOSTNAME and GAME_TUNNEL");
   }
-  const host = randomUUID(), guest = randomUUID();
   const folder = fileURLToPath(new URL("../build/web/", import.meta.url));
   await access(new URL("../build/web/lan.js", import.meta.url));
-  const signal = room(host, guest, connectionServers);
+  const invite = `https://${GAME_HOSTNAME}/#guest=${guest}`;
+  const signal = room(host, guest, connectionServers, [invite]);
   const server = await serve(folder, Number(process.env.PORT ?? 0), "127.0.0.1", signal);
   const origin = `http://127.0.0.1:${server.address().port}`;
   const tunnel = spawn("cloudflared", ["tunnel", "run", "--url", origin, GAME_TUNNEL], {
@@ -55,5 +55,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   tunnel.on("exit", (code) => process.exit(code ?? 1));
   process.on("exit", () => tunnel.kill());
   console.log(`Host only: ${origin}/#host=${host}`);
-  console.log(`Guest: https://${GAME_HOSTNAME}/#guest=${guest}`);
+  console.log(`Guest: ${invite}`);
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await hostGame(randomUUID(), randomUUID());

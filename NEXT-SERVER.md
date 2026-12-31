@@ -1,12 +1,13 @@
 # The rules on a server, or on every player's computer
 
 **What is there today:** `npm run lan` and `npm run internet` let one guest join. The host's browser plays the whole
-game and sends it as video, and the guest sends key presses, which become the right half of the host's keyboard.
+game and sends it as video, and the guest sends key presses, which arrive in the game as one more gamepad
+(`REMOTE` in [game/settings.blood](game/settings.blood)). So a guest sees the answer to a press only after it went to the host and the
+picture came back.
 
 **What this page is for:** the rules allow eight players, but that way has room for one guest. For more guests there are two ways:
 
-- *Keep the video.* Give each guest a seat and an input device of their own instead of the keys of the right keyboard. The devices
-  are in [game/settings.blood](game/settings.blood) (`DEVICES`, `button`). The host sends one video to each guest, so its upload has to carry all of them.
+- *Keep the video.* Give each guest a seat and an input device of their own, as `REMOTE` is for the first one. The host sends one video to each guest, so its upload has to carry all of them. The delay stays.
 - *Send only button presses.* Everyone runs the same rules and gets eight bytes for each tick. That needs very little of
   any connection and the picture stays sharp, but it is more work. The rest of this page explains what is in place for it.
 
@@ -80,5 +81,16 @@ The order of the presses is all that has to be the same everywhere. So it is eno
 host's, collects them and tells everyone which eight bytes belong to each tick; the states are only needed for whoever
 joins late or lost track.
 
+## Where it fits into the game
+
 In the game itself, the only place that calls `step` is `Play.tick` in [game/play.blood](game/play.blood). That is where a
-client would be connected.
+client would be connected. It also asks the bots for
+their buttons, so in an online match only the host may do that and has to send them with the others.
+
+The same match needs the same `Setup`, so the host has to send it when a match begins: arena, seats, goal and seed.
+`Game.begin` makes it, and picks the seed and a surprise arena by chance.
+
+Sounds and effects come from `events` in `Play.tick`. Steps that are made again must not show them twice.
+
+The game is WebAssembly and has no network of its own. The page can give it input with `game.tell` (see [web/lan.js](web/lan.js)).
+There is no way yet for the game to hand button bytes or a state to the page; that has to be added.

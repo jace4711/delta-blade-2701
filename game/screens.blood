@@ -163,7 +163,7 @@ fn Game.draw_join(mut g: Game) {
 fn Game.draw_arenas(mut g: Game) {
     g.heading("CHOOSE AN ARENA")
     g.tiles(g.arena, g.taken_seats().to_i32(), 122.0)
-    g.foot("ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK")
+    g.foot(if g.online() { "HOST CHOOSES THE ARENA     ENTER TO FIGHT     BLUE: HOST     ORANGE: GUEST" } else { "ARROWS TO CHOOSE     ENTER OR SPACE TO FIGHT     ESCAPE: BACK" })
 }
 
 /// All arenas in two rows; those without room for everyone are dark.
@@ -215,7 +215,8 @@ fn Game.draw_result(mut g: Game) {
         y += 28.5
     }
     let names = ["REMATCH", "ANOTHER ARENA", "OTHER PLAYERS", "MAIN MENU"]
-    for i in 0..4u64 {
+    let options: u64 = if g.online() { 2 } else { 4 }
+    for i in 0..options {
         let on = i == g.line
         let at = 412.0 + i.to_f32() * 52.0
         g.pen.rect(620.0, at, 590.0, 44.0, if on { 0x7a1430 } else { 0x12141f }, 1.0)
