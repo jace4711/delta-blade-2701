@@ -326,6 +326,24 @@ test "shuriken only go to the left or to the right" {
     }
 }
 
+test "crouching makes a robot smaller, so shuriken from the same floor pass above it" {
+    for low in [false, true] {
+        let s = fight(2)
+        disarm(mut s, 0)
+        let _ = play(mut s, [0, if low { DOWN } else { 0 }, 0, 0, 0, 0, 0, 0], 2)
+        assert s.robots[1].crouching() == low
+        let _ = play(mut s, [ATTACK, if low { DOWN } else { 0 }, 0, 0, 0, 0, 0, 0], 60)
+        assert (s.robots[1].health == tune.HEALTH) == low
+    }
+    // It is as tall as ever as soon as it stands up or does something.
+    let s = fight(2)
+    let tall = s.robots[1].hurt().h
+    s.robots[1].before = DOWN
+    assert s.robots[1].hurt().h * 2 < tall
+    s.robots[1].act = .Slash
+    assert s.robots[1].hurt().h == tall
+}
+
 test "it takes six shuriken to destroy a robot, so two throws that hit" {
     let s = fight(2)
     disarm(mut s, 0)

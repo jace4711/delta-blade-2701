@@ -116,14 +116,14 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
-Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies, cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
+Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies (hidden while crouching), cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
 
 Press **F3** during a local match to make all bots stand still. They then follow the right-hand keyboard controls together: arrow keys to move and jump, K to attack and L to throw. Press F3 again to let them fight. It does nothing online.
 
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**; the bar next to the robot is its fuel.
 - **Attack** slashes. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
-- **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Press it in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.

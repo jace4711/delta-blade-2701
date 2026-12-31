@@ -250,7 +250,8 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     if debug {
         for r in n.robots {
             if !r.here || !r.alive { continue }
-            p.hitbox(r.body(), 0xffdf54)
+            // While it crouches only the small part that can be hit matters.
+            if !r.crouching() { p.hitbox(r.body(), 0xffdf54) }
             if r.guard == 0 { p.hitbox(r.hurt(), 0x00ffff) }
             if r.slash_deadly() { p.hitbox(r.blade(), 0xff3860) }
             if r.plunge_deadly() { p.hitbox(r.spike(), 0xff3860) }

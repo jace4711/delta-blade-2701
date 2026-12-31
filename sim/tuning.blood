@@ -9,6 +9,8 @@ pub const ROBOT_W: i32 = 16
 pub const ROBOT_H: i32 = 24
 /// A robot can be hit a little inside its outline, so a hit always looks like one.
 pub const HURT_INSET: i32 = 2
+/// How far the top of that area is below the top of the robot while it crouches: shuriken from the same floor pass above.
+pub const CROUCH_TOP: i32 = 16
 
 // ---- Running ----
 pub const RUN_SPEED: i32 = 150

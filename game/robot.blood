@@ -44,8 +44,8 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
             p.arm = -0.7
             p.back = 0.55
         }
-    } else if r.before & delta_blade_2701.sim.DOWN != 0 && r.act == .Free {
-        p.low = 1.0
+    } else if r.crouching() {
+        p.low = CROUCH_LOW
         p.lean = 0.32
         p.sword = -0.18
         p.arm = -0.9
@@ -124,6 +124,9 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
 }
 
 
+/// How low a crouch is, where 1.0 is a hard landing.
+const CROUCH_LOW: f32 = 1.6
+
 /// How much larger a sword is than it was painted, in the hand and everywhere else.
 const SWORD_LARGE: f32 = 1.2
 
@@ -178,12 +181,12 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
 }
 
 test "Ronin guards low, crouches and releases the blade" {
-    let r = delta_blade_2701.sim.Robot { grounded: true, armed: true }
+    let r = delta_blade_2701.sim.Robot { alive: true, grounded: true, armed: true }
     let idle = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
     assert(idle.armed && idle.sword > 1.0)
     r.vx = delta_blade_2701.sim.UNIT
     r.before = delta_blade_2701.sim.DOWN
-    assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == 1.0)
+    assert(pose_of(r, 4, 0.0, 0.0, 0.0, 0.0).low == CROUCH_LOW)
     r.act = .Throw
     r.aim_x = 1
     r.act_tick = delta_blade_2701.sim.tune.THROW_WINDUP

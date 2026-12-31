@@ -97,8 +97,15 @@ pub struct Robot {
 pub const FUEL_FULL: i32 = tune.JET_TICKS * tune.JET_REFILL_TICKS
 
 pub fn Robot.body(r: Robot) -> Rect { Rect { x: r.x, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT } }
+/// It keeps low while down is held on the ground, unless it is busy with something else.
+pub fn Robot.crouching(r: Robot) -> bool { r.alive && r.grounded && r.act == .Free && r.before & DOWN != 0 }
 /// Where it can be hit.
-pub fn Robot.hurt(r: Robot) -> Rect { r.body().wider(-tune.HURT_INSET * UNIT) }
+pub fn Robot.hurt(r: Robot) -> Rect {
+    let all = r.body().wider(-tune.HURT_INSET * UNIT)
+    if !r.crouching() { return all }
+    let top = r.y + tune.CROUCH_TOP * UNIT
+    Rect { y: top, h: all.y + all.h - top, ..all }
+}
 pub fn Robot.middle(r: Robot) -> (i32, i32) { (r.x + tune.ROBOT_W * UNIT / 2, r.y + tune.ROBOT_H * UNIT / 2) }
 
 /// Where the blade of a slash is: from the middle of the robot to its reach in front.
