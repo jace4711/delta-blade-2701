@@ -126,10 +126,12 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
-Turn on **Settings → Performance HUD** to see frames per second at the top center.
-The game remembers your choice and starts with the HUD off. Local play shows LOCAL.
+Turn on **Settings → Performance HUD** to see frames per second below the score during fights.
+The game remembers your choice and starts with the HUD off. Local play shows Local.
 In an online match, PING measures how long it takes the server to acknowledge an
-input, including the wait for its next tick. Pending counts inputs awaiting confirmation.
+input, including the wait for its next tick. The arrows show incoming and outgoing
+match data in KB/s (1 KB = 1,000 bytes) and messages per second. A dash means
+the browser cannot report packet loss over WebSockets.
 
 ## Two to eight players online
 
