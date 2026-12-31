@@ -152,7 +152,7 @@ fn Game.draw_result(mut g: Game) {
     g.pen.rect(170.0, 540.0, 320.0, 60.0, color, 0.9)
     g.pen.rect(170.0, 552.0, 320.0, 60.0, 0x1a2344, 1.0)
     let hop = sin(g.time * 7.0).abs() * 18.0
-    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], time: g.time, arm: -2.7 + sin(g.time * 7.0) * 0.12, sword: -1.4, back: 1.0 }
+    let pose = Pose { x: 330.0 - 16.0 * 5.0, y: 296.0 - hop, scale: 5.0, look: g.play.looks[w], time: g.time, arm: 2.75 + sin(g.time * 7.0) * 0.12, sword: -1.75, back: -0.9 }
     pose.draw(mut g.pen)
     g.pen.mid("CHAMPION", 330.0, 566.0, 2.0, GOLD, 1.0)
 

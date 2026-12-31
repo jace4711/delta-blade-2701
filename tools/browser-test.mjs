@@ -61,6 +61,8 @@ async function test(name) {
   check(await result(), "two people on one keyboard finish a match");
   await frames(60); await shot("match-result");
   await tap("Enter"); await frames(50); check(!(await result()), "a rematch starts"); await tap("Escape"); await shot("pause");
+  await tap("Escape"); await frames(20); check(!near(await color(640, 171), "4a5a94"), "escape goes back to the fight");
+  await page.run('dispatchEvent(new Event("blur"))'); await frames(3); check(near(await color(640, 171), "4a5a94"), "the game pauses when the window loses the focus");
   await tap("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
 
   // One person against three bots, once in each arena.
