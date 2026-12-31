@@ -239,7 +239,11 @@ fn Game.draw_multiplayer(mut g: Game) {
                 g.pen.glow(x + 64.0, y + 93.0, 140.0, color, 0.38)
                 g.model(look, false, x + 64.0, y + 47.0, 1.85, 1.0)
             }
-            let label = if mine { "YOU" } else if !here { "OPEN" } else if i == 0 { "HOST" } else { "READY" }
+            if here && i == 0 {
+                g.pen.rect(x + 206.0, y + 13.0, 70.0, 27.0, GOLD, 1.0)
+                g.pen.mid("HOST", x + 241.0, y + 19.0, 1.25, 0x10152a, 1.0)
+            }
+            let label = if mine { "YOU" } else if here { "READY" } else { "OPEN" }
             g.pen.mid(label, x + (if here { 184.0 } else { 144.0 }), y + 80.0, 1.5, if mine { GOLD } else if here { INK } else { DIM }, 1.0)
         }
     }

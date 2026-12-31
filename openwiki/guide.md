@@ -6,7 +6,7 @@ tags: [game, guide]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:04:08.724Z
+    at: 2026-12-31T06:09:12.519Z
 sources:
   - id: openwiki-source-0082cf869525abcd5a68d595
     resource: repo://.github/workflows/game.yml
@@ -36,14 +36,14 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
+  - id: openwiki-source-3431179fd80e2e1c7caf0109
+    resource: repo://tools/cloudflare.mjs
   - id: openwiki-source-1bc778b11a4a4cf48915f5c0
     resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-198a88bcbc5d43fd515f233c
     resource: repo://tools/internet.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
-  - id: openwiki-source-4823faee21a18ff599098408
-    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-2b309722e5cb41143b6017f2
@@ -56,7 +56,7 @@ sources:
     resource: repo://web/main.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:04:08.724Z" }
+generated: { by: "codex", at: "2026-12-31T06:09:12.519Z" }
 ---
 
 # Delta Blade 2701
@@ -128,7 +128,13 @@ many keyboards miss keys when a lot of them are held at once.
 
 After building, run `npm start` and choose **Multiplayer → Create LAN link**.
 This starts one lobby on all network interfaces until you stop the server with Ctrl+C.
-Alternatively, run `npm run lan` and open the private host link.
+Alternatively, run `npm run lan` and share the guest link printed in the terminal.
+The private local link shows the invite controls. It does not reserve P1.
+
+The first player to join takes P1 and gets the gold **HOST** badge. If they leave
+before fighter selection, the player who joined next among those still connected
+moves to P1 and uses the host controls. Everyone else keeps their seat.
+
 Share only the guest link for the network everyone shares. Keep all game tabs
 visible. All browsers need WebSockets, WebGL 2 and WebAssembly. Each guest needs a keyboard.
 
@@ -159,20 +165,27 @@ everyone. Click **Rejoin lobby** to start over.
 
 The launcher serves the build on all IPv4 interfaces and exchanges connection
 details over HTTP. Keep it off public networks. Anyone with the guest URL can
-take a free guest seat. Stop with Ctrl+C. Restart to rotate both links.
+take a free seat, including P1. Stop with Ctrl+C. Restart to rotate both links.
 
 ## Invite friends over the internet
 
-Build first. Use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
+For a temporary link, install `cloudflared` on the host and run `npm start` after building.
+Open the local game and choose **Multiplayer → Create Cloudflare link**.
+Click **Copy link** to share the HTTPS guest URL, then **Open lobby** to join. Join first to host.
+The address may take a minute to work. Repeating the action reuses the running tunnel.
+Anyone with the link can take an open seat. Stop the server with Ctrl+C to end sharing.
+
+For a custom hostname, use a dedicated, locally managed [named Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/create-local-tunnel/)
 with a DNS route to your hostname. Run on the computer with the tunnel credentials.
 
     GAME_HOSTNAME=game.example.com GAME_TUNNEL=your-tunnel npm run internet
 
-Open the private host link locally. Click **Copy link** in the lobby and send
-the copied HTTPS guest link to up to seven friends. Opening the link loads the game and joins
+Share the HTTPS guest link printed in the terminal. All eight players can join
+through it without opening a browser on the server. The first player hosts,
+with the same lobby handoff as LAN play. Opening the link loads the game and joins
 the lobby automatically. Use the same controls as LAN play. Keep the server
 running and all game tabs visible. Ctrl+C stops hosting. Restarting generates new
-links. Anyone with the guest link can claim a free guest seat before the match starts.
+links. Anyone with the guest link can claim a free seat before the match starts.
 
 The tunnel carries the game page and each guest’s secure WebSocket connection.
 All players send controls to the server. No TURN credentials are needed.

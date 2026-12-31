@@ -9,7 +9,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 export function serve(folder, port, address = "127.0.0.1", hostLink) {
   const base = resolve(folder);
   const server = createServer(async (request, response) => {
-    if (hostLink && request.method === "POST" && request.url === "/host") {
+    if (hostLink && request.method === "POST" && ["/host", "/cloudflare"].includes(request.url)) {
       const { headers, socket } = request;
       const local = ["127.0.0.1", "localhost"].some(name => headers.host === name + ":" + socket.localPort);
       if (!local || socket.remoteAddress !== "127.0.0.1" || headers["cf-connecting-ip"] !== undefined ||
@@ -19,7 +19,9 @@ export function serve(folder, port, address = "127.0.0.1", hostLink) {
       }
       response.setHeader("Cache-Control", "no-store");
       try {
-        response.end(await hostLink());
+        const result = await hostLink(request.url === "/cloudflare");
+        if (typeof result === "string") response.end(result);
+        else response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(result));
       } catch (error) {
         console.error(error);
         response.writeHead(503).end();
@@ -50,9 +52,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === normalize(process.argv
   const folder = process.argv[2] ?? join(root, "build", "web");
   let port = Number(process.argv[3] ?? process.env.PORT ?? 8080);
   try { await stat(join(folder, "index.html")); } catch { console.error("There is nothing to play yet. Build the game first: npm run build"); process.exit(1); }
-  let hosting;
-  async function hostLink() {
-    const { startLan } = await import("./lan.mjs");
+  let hosting, internet;
+  async function hostLink(cloudflare) {
+    const { startLan, room } = await import("./lan.mjs");
+    if (cloudflare) {
+      internet ??= room(crypto.randomUUID(), crypto.randomUUID(), [], "127.0.0.1", 0).catch(error => {
+        internet = undefined;
+        throw error;
+      });
+      return (await internet).hostLink(true);
+    }
     hosting ??= startLan(0).catch(error => {
       hosting = undefined;
       throw error;

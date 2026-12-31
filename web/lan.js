@@ -1,7 +1,21 @@
 import { watchPads } from "./pads.js";
 import { begin, bits, confirm, seats } from "./rollback.js";
 
-export function connect(token, canvas, word, game, host) {
+export function enableCopy(field, copy, notice) {
+  field.onclick = () => field.select();
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(field.value);
+      copy.textContent = "Copied!";
+    } catch {
+      copy.textContent = "Copy link";
+      field.select();
+      notice.textContent = "Copy the selected link using your keyboard.";
+    }
+  };
+}
+
+export function connect(token, canvas, word, game) {
   const url = new URL("/match/" + token, location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   const pending = [];
@@ -12,12 +26,9 @@ export function connect(token, canvas, word, game, host) {
   const invite = document.querySelector("#invite");
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
-  let id, players, starting;
-  document.querySelector("#controls").textContent = host
-    ? "WASD to move · F to attack · G to throw"
-    : "Arrows to move · K to attack · L to throw";
+  let id, players, starting, host;
   notice.textContent = "Joining lobby…";
-  proceed.hidden = !host;
+  proceed.hidden = true;
   lobby.onclose = () => {
     if (running) return;
     history.replaceState(null, "", location.pathname + location.search);
@@ -30,7 +41,7 @@ export function connect(token, canvas, word, game, host) {
   word.remove();
 
   function showInvites(links) {
-    if (!host || !links.length) return;
+    if (!links.length) return;
     const field = invite.querySelector("input");
     const copy = invite.querySelector("button");
     field.value = links[0];
@@ -45,34 +56,32 @@ export function connect(token, canvas, word, game, host) {
       invite.prepend(network);
     }
     invite.hidden = false;
-    field.onclick = () => field.select();
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(field.value);
-        copy.textContent = "Copied!";
-      } catch {
-        field.select();
-        notice.textContent = "Copy the selected link using your keyboard.";
-      }
-    };
+    enableCopy(field, copy, notice);
   }
 
   function roster(message) {
+    clearTimeout(starting);
     ({ id, players } = message);
+    host = id === 0;
+    proceed.hidden = !host;
+    document.querySelector("#controls").textContent = host
+      ? "WASD to move · F to attack · G to throw"
+      : "Arrows to move · K to attack · L to throw";
     bits(game, 249, 1);
     seats(game, players, id);
     game.frame(0);
     grid.textContent = names.map((name, i) =>
-      `P${i + 1} ${name}: ${i === id ? "You" : players.includes(i) ? "Connected" : "Open"}`
+      `P${i + 1} ${name}: ${i === id ? "You" : players.includes(i) ? "Connected" : "Open"}${i === 0 ? " (Host)" : ""}`
     ).join(". ");
     proceed.disabled = players.length < 2;
     const hint = host
       ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
-      : players.includes(0) ? "Waiting for fighter selection." : "Waiting for the host.";
+      : "Waiting for fighter selection.";
     notice.textContent = `${players.length}/8 connected · ${hint}`;
   }
 
-  if (host) proceed.onclick = () => {
+  proceed.onclick = () => {
+    if (!host) return;
     if (socket.readyState !== WebSocket.OPEN) return stop();
     proceed.disabled = true;
     notice.textContent = "Opening fighter selection…";
@@ -129,16 +138,14 @@ export function connect(token, canvas, word, game, host) {
     game.tell(12);
     if (running && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([++sent, 128]));
   }
-  if (!host) {
-    const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
-    for (const type of ["keydown", "keyup"]) {
-      addEventListener(type, e => {
-        if (!running || !keys.has(e.code) || e.repeat) return;
-        if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
-        e.preventDefault();
-        game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
-      });
-    }
+  const keys = new Map(Object.entries({ ArrowLeft: 192, ArrowRight: 193, ArrowUp: 194, ArrowDown: 195, KeyK: 196, KeyL: 197 }));
+  for (const type of ["keydown", "keyup"]) {
+    addEventListener(type, e => {
+      if (!running || host || !keys.has(e.code) || e.repeat) return;
+      if (type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey)) return;
+      e.preventDefault();
+      game.tell(type === "keydown" ? 8 : 9, keys.get(e.code));
+    });
   }
   addEventListener("blur", release);
 

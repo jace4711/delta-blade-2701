@@ -1,4 +1,5 @@
 // Starts the game on the page. What browsers alone can do is here and in `pads.js`; the rest is in Blood.
+import { connect, enableCopy } from "./lan.js";
 import { start } from "./playlet.js";
 import { watchPads } from "./pads.js";
 
@@ -24,22 +25,44 @@ function multiplayer(game) {
   if (location.protocol === "http:" && ["localhost", "127.0.0.1"].includes(location.hostname)) {
     const host = menu.querySelector("#host");
     const hint = menu.querySelector(".hint");
-    host.hidden = false;
-    hint.textContent = "Host only on a trusted network. Ctrl+C stops sharing.";
-    host.onclick = async () => {
-      host.disabled = true;
+    const cloud = menu.querySelector("#cloudflare");
+    const share = menu.querySelector("#share");
+    const guest = share.querySelector("input");
+    const copy = share.querySelector("button");
+    enableCopy(guest, copy, hint);
+    host.hidden = cloud.hidden = false;
+    hint.textContent = "LAN is for trusted networks. Cloudflare shares the game publicly until Ctrl+C.";
+    host.onclick = cloud.onclick = async event => {
+      const online = event.currentTarget === cloud;
+      host.disabled = cloud.disabled = true;
+      share.hidden = true;
+      hint.textContent = online ? "Connecting to Cloudflare…" : "Starting LAN lobby…";
       try {
-        const response = await fetch("/host", { method: "POST", redirect: "error" });
-        const url = response.ok && URL.parse(await response.text());
+        const response = await fetch(online ? "/cloudflare" : "/host", { method: "POST", redirect: "error" });
+        if (!response.ok) throw new Error("Hosting unavailable");
+        const links = online ? await response.json() : { host: await response.text() };
+        const url = URL.parse(links.host);
         if (!url || url.protocol !== "http:" || url.hostname !== "127.0.0.1" ||
             url.username || url.password || roomHash.exec(url.hash)?.[1] !== "host") {
-          throw new Error("Hosting unavailable");
+          throw new Error("Invalid host link");
         }
-        if (menu.open) location.assign(url);
+        if (!online) {
+          if (menu.open) location.assign(url);
+          return;
+        }
+        const invite = URL.parse(links.guest);
+        if (!invite || invite.protocol !== "https:" || invite.username || invite.password ||
+            roomHash.exec(invite.hash)?.[1] !== "guest") throw new Error("Invalid guest link");
+        guest.value = invite.href;
+        copy.textContent = "Copy link";
+        share.querySelector("#open-lobby").onclick = () => location.assign(url);
+        share.hidden = false;
+        hint.textContent = "Open your lobby after sharing. New links may take a minute to work.";
       } catch {
-        hint.textContent = "Couldn’t host. Check your network and run npm start.";
+        hint.textContent = online ? "Couldn’t connect. Check that cloudflared is installed and try again."
+          : "Couldn’t host. Check your network and run npm start.";
       } finally {
-        host.disabled = false;
+        host.disabled = cloud.disabled = false;
       }
     };
   }
@@ -71,8 +94,7 @@ try {
   window.game = game;
   canvas.focus();
   if (room) {
-    const { connect } = await import("./lan.js");
-    connect(room[2], canvas, word, game, room[1] === "host");
+    connect(room[2], canvas, word, game);
   } else {
     multiplayer(game);
     word.remove();

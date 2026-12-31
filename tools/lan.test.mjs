@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
 import { match } from "./match.mjs";
 
-async function pair(t) {
+async function pair(t, first = "blue") {
   const server = await room("blue", "orange", ["https://game.test/#guest=orange"], "127.0.0.1", 0);
   const url = `ws://127.0.0.1:${server.address().port}/match/`;
   const clients = [];
@@ -27,8 +27,10 @@ async function pair(t) {
     ws.read = () => queue.length ? Promise.resolve(queue.shift()) : new Promise(resolve => { next = resolve; });
     return ws;
   }
-  const blue = connect("blue");
-  assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
+  const blue = connect(first);
+  if (first === "blue") {
+    assert.deepEqual(await blue.read(), { invites: ["https://game.test/#guest=orange"] });
+  }
   assert.deepEqual(await blue.read(), { id: 0, players: [0] });
   const orange = connect("orange");
   assert.deepEqual(await blue.read(), { id: 0, players: [0, 1] });
@@ -89,6 +91,27 @@ test("the server advances both clients without input and separates movement", { 
   const closed = once(blue, "close");
   orange.close();
   await closed;
+});
+
+test("the first invite hosts and the oldest remaining player inherits start controls", { timeout: 5000 }, async t => {
+  const { blue, orange, connect } = await pair(t, "orange");
+  const third = connect("orange");
+  assert.equal((await third.read()).id, 2);
+  await orange.read();
+  blue.close();
+  assert.deepEqual(await orange.read(), { id: 0, players: [0, 2] });
+  await third.read();
+  const local = connect("blue");
+  assert.ok((await local.read()).invites);
+  assert.equal((await local.read()).id, 1);
+  await third.read();
+  orange.close();
+  assert.deepEqual(await third.read(), { id: 0, players: [0, 1] });
+  await local.read();
+  third.send("start");
+  assert.ok((await third.read()).seed);
+  third.send("[1,4096]");
+  assert.equal((await third.read())[0][0], 4096);
 });
 
 test("invalid links, duplicates and guest start requests are rejected", { timeout: 3000 }, async t => {
@@ -199,4 +222,19 @@ test("only the local game can request the private host link", async t => {
   assert.equal((await request({ origin: "https://game.test" })).status, 403);
   assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
   assert.equal(await (await request({ origin })).text(), origin + "/#host=" + host);
+});
+
+test("Cloudflare invites stay local and reuse the configured guest URL", async t => {
+  const invite = "https://game.example.org/#guest=orange";
+  const server = await room("blue", "orange", [invite], "127.0.0.1", 0);
+  t.after(() => server.close());
+  const origin = "http://127.0.0.1:" + server.address().port;
+  const request = headers => fetch(origin + "/cloudflare", { method: "POST", headers });
+  assert.equal((await request({ origin: "https://game.example.org" })).status, 403);
+  assert.equal((await request({ origin, "cf-connecting-ip": "192.0.2.1" })).status, 403);
+  for (let i = 0; i < 2; i++) {
+    const response = await request({ origin });
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await response.json(), { host: origin + "/#host=blue", guest: invite });
+  }
 });

@@ -19,6 +19,7 @@
   input { flex: 1; min-width: 0; background: #090e20; font-size: .9em; }
   button.primary, button:enabled:hover { background: linear-gradient(90deg,#62152e,#c21640,#62152e); border-color: #8a2444; border-bottom-color: #ffb0c0; color: white; text-shadow: 2px 1px #571030; }
   button:disabled { opacity: .55; cursor: default; }
+  #multiplayer .row:has(#cloudflare) { flex-wrap: wrap; }
   #notice:focus { outline: none; }
   #lobby.offline::backdrop { background: #070a16da; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
@@ -39,11 +40,17 @@
       <input id="link" type="url" placeholder="Paste a guest or host link" required autofocus autocomplete="off" spellcheck="false">
       <button class="primary">Join lobby</button>
     </div>
+    <div class="row" id="share" hidden>
+      <input readonly aria-label="Cloudflare guest link">
+      <button type="button">Copy link</button>
+      <button type="button" class="primary" id="open-lobby">Open lobby</button>
+    </div>
     <div class="row">
       <button type="button" class="back">Back</button>
       <button type="button" id="host" hidden>Create LAN link</button>
+      <button type="button" id="cloudflare" hidden>Create Cloudflare link</button>
     </div>
-    <p class="hint" role="status">Hosting? Use the private host link from the LAN or internet server.</p>
+    <p class="hint" role="status">The first player to join hosts. If they leave the lobby, the next player takes over.</p>
   </form>
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
