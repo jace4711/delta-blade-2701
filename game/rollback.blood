@@ -286,3 +286,15 @@ test "online controller confirms with A and throws with B without pausing" {
     stage.input.pad.press(PAD_FIRST + 9)
     assert g.sample(stage) & 16384 != 0
 }
+
+test "online campaign shortcut leaves Select free for fullscreen" {
+    let g = Game.new()
+    g.network_match(3, 0)
+    g.go(.Arenas)
+    g.deeds.open = 6
+    let stage = playlet.Stage.new()
+    stage.input.pad.press(PAD_FIRST + 8)
+    assert g.sample(stage) >> 20 == 0
+    stage.input.pad.press(PAD_FIRST + 11)
+    assert g.sample(stage) >> 20 == MENU_CAMPAIGN + 5
+}

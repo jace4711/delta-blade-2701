@@ -82,7 +82,7 @@ fn Rows.hit(rows: Rows, y: f32, count: u64) -> Option<u64> {
 /// The right one goes to the next fighter, and Y puts that one into the other team.
 fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
     if g.screen != .Arenas { return }
-    if g.coop_room() && (input.keys.just_pressed(playlet.key.C) || std.slice.any(PADS, { d => button(input, d, 8, true) })) {
+    if g.coop_room() && (input.keys.just_pressed(playlet.key.C) || std.slice.any(PADS, { d => button(input, d, 11, true) })) {
         n.target = MENU_CAMPAIGN + g.deeds.open - 1
         n.ok = true
         return
@@ -448,7 +448,7 @@ fn Game.draw_arenas(mut g: Game) {
         g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK / CLICK TO SWITCH", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
         if g.coop_room() {
             g.pen.panel(980.0, 358.0, 290.0, 34.0, GOLD, 0.96)
-            g.pen.mid(if g.guest { "CAMPAIGN CO-OP" } else { g.tip("C  CAMPAIGN CO-OP", "SELECT  CAMPAIGN CO-OP") }, 1125.0, 365.0, 1.0, GOLD, 1.0)
+            g.pen.mid(if g.guest { "CAMPAIGN CO-OP" } else { g.tip("C  CAMPAIGN CO-OP", "R3  CAMPAIGN CO-OP") }, 1125.0, 365.0, 1.0, GOLD, 1.0)
         }
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
     } else { if g.bar > 0 {
