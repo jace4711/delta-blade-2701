@@ -13,7 +13,7 @@ fn Game.draw(mut g: Game) {
         .Title => g.draw_title(),
         .Join => g.draw_join(),
         .Arenas => g.draw_arenas(),
-        .Fight => {
+        .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
             g.play.score(mut g.pen)
             g.play.words(mut g.pen)
         }

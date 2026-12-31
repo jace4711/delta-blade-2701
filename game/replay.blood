@@ -1,0 +1,215 @@
+/// The last kill of a round once more, a little slower, before the match goes on.
+///
+/// The same presses always give the same match, so only the presses are kept, and a state to begin from.
+/// The match itself waits meanwhile and knows nothing about it.
+namespace delta_blade_2701.game
+
+/// How fast it is shown: 1.0 is the speed of the fight.
+const REPLAY_SPEED: f64 = 0.8
+/// How much is shown before the kill and after it, in ticks of the fight. There are 60 in a second.
+const REPLAY_BEFORE: u64 = 150
+const REPLAY_AFTER: u64 = 60
+/// It is skipped when at least this many of 100 players hold their attack button, for this many seconds.
+const SKIP_PERCENT: i32 = 51
+const SKIP_SECONDS: f64 = 0.4
+
+struct Replay {
+    /// What everyone pressed, bots too, in each tick since `from`.
+    moves: Vec<[u8; 8]> = []
+    from: delta_blade_2701.sim.State
+    /// The state [[REPLAY_BEFORE]] ticks after `from`, which takes its place when there are too many moves.
+    middle: delta_blade_2701.sim.State
+    /// How many moves there were with the one that ended the round, or 0.
+    kill: u64 = 0
+    on: bool = false
+    /// The match, which waits.
+    live: delta_blade_2701.sim.State
+    at: u64 = 0
+    end: u64 = 0
+    /// Who let go of attack since it began. Before that, it is only left over from the fight.
+    ready: [bool; 8] = [false; 8]
+    votes: i32 = 0
+    /// For how many seconds enough players have held attack.
+    held: f64 = 0.0
+}
+
+fn Replay.new(s: delta_blade_2701.sim.State) -> Replay { Replay { from: s, middle: s, live: s } }
+
+/// Remembers one tick: the state before it, and what everyone presses in it.
+fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
+    if now.phase != .Fight && now.phase != .RoundOver { return }
+    let many = r.moves.len()
+    if many == 0 { r.from = now }
+    if now.phase == .Fight {
+        if many == REPLAY_BEFORE { r.middle = now }
+        if many == REPLAY_BEFORE * 2 {
+            let late: Vec<[u8; 8]> = []
+            for i in REPLAY_BEFORE..many { late.push(r.moves[i]) }
+            r.moves = late
+            r.from = r.middle
+            r.middle = now
+        }
+    }
+    r.moves.push(press)
+}
+
+/// How many of these players have to hold attack.
+fn votes_needed(players: i32) -> i32 { std.num.max((players * SKIP_PERCENT + 99) / 100, 1) }
+
+/// The people in this match. Bots have no vote.
+fn Play.people(m: Play) -> i32 {
+    let n: i32 = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS { if m.now.robots[i].here && !m.bots[i] { n += 1 } }
+    n
+}
+
+/// The round is over and everyone has seen who won, so the replay comes next.
+fn Play.replay_due(m: Play) -> bool {
+    m.replays && m.replay.kill > 0 && m.now.phase == .RoundOver && m.now.freeze == 0 && m.now.left <= 1
+}
+
+/// Goes back to shortly before the kill.
+fn Play.rewind(mut m: Play) {
+    m.replay.live = m.now
+    let kill = m.replay.kill
+    let start = if kill > REPLAY_BEFORE { kill - REPLAY_BEFORE } else { 0 }
+    let s = m.replay.from
+    for i in 0..start { s = delta_blade_2701.sim.step(s, m.replay.moves[i]).state }
+    m.now = s
+    m.was = s
+    m.replay.on = true
+    m.replay.at = start
+    m.replay.end = std.num.min(kill + REPLAY_AFTER, m.replay.moves.len())
+    m.replay.ready = [false; 8]
+    m.replay.votes = 0
+    m.replay.held = 0.0
+    m.cut()
+}
+
+/// Another moment is shown from here on: nothing that flew around stays, and the camera jumps.
+fn Play.cut(mut m: Play) {
+    m.fx.sweep()
+    m.fx.shake = 0.0
+    m.fx.flash = 0.0
+    m.fx.torn = 0.0
+    m.zoom = 0.0
+    m.rest = 0.0
+    m.held = [0; 8]
+}
+
+/// Back to the match, which goes on with its next tick.
+fn Play.resume(mut m: Play, press: [u8; 8]) {
+    m.now = m.replay.live
+    m.was = m.now
+    m.replay.on = false
+    m.replay.kill = 0
+    m.replay.moves.clear()
+    m.cut()
+    m.tick(press)
+}
+
+/// Counts who holds attack, and says whether that was enough for long enough.
+fn Play.skipped(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
+    m.replay.votes = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !m.now.robots[i].here || m.bots[i] { continue }
+        if press[i] & delta_blade_2701.sim.ATTACK == 0 { m.replay.ready[i] = true } else if m.replay.ready[i] { m.replay.votes += 1 }
+    }
+    m.replay.held = if m.replay.votes >= votes_needed(m.people()) { m.replay.held + dt } else { 0.0 }
+    m.replay.held >= SKIP_SECONDS
+}
+
+/// Shows `dt` seconds more of the replay.
+fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
+    if m.skipped(dt, press) {
+        m.resume(press)
+        return
+    }
+    m.rest += dt * 60.0 * REPLAY_SPEED
+    while m.rest >= 1.0 - 0.000000001 {
+        if m.replay.at >= m.replay.end {
+            m.resume(press)
+            return
+        }
+        m.rest -= 1.0
+        m.advance(m.replay.moves[m.replay.at], true)
+        m.replay.at += 1
+    }
+    let slow = (dt * REPLAY_SPEED).to_f32()
+    m.time += slow
+    m.watch(slow)
+}
+
+/// Says that this is a replay, and how to skip it. Small, because a kill can be anywhere, also down in a pit.
+fn Play.replay_words(m: Play, mut p: Pen) {
+    p.rect(16.0, 8.0, 204.0, 40.0, 0x05060c, 0.8)
+    p.spot(DISK, 40.0, 28.0, 18.0, 0xff3a4a, 0.65 + sin(m.time * 6.0) * 0.35, 0.0, 0.0)
+    p.bold("LAST KILL", 62.0, 16.0, 2.0, 0xffffff, 1.0)
+    let people = m.people()
+    if people == 0 { return }
+    let need = votes_needed(people)
+    let text = if people == 1 { "HOLD ATTACK TO SKIP" } else { "HOLD ATTACK TO SKIP  ${std.num.min(m.replay.votes, need)}/$need" }
+    let w = wide(text, 1.5) + 32.0
+    p.rect(WIDE / 2.0 - w / 2.0, HIGH - 42.0, w, 36.0, 0x05060c, 0.8)
+    p.mid(text, WIDE / 2.0, HIGH - 36.0, 1.5, if m.replay.votes > 0 { 0xffe27a } else { 0xb8c4e8 }, 1.0)
+    let k = (m.replay.held / SKIP_SECONDS).to_f32().clamp(0.0, 1.0)
+    p.rect(WIDE / 2.0 - w / 2.0, HIGH - 11.0, w * k, 5.0, 0xffe27a, 1.0)
+}
+
+// ---- Tests ----
+
+/// Four bots at the start of the replay of their first round, where `people` of them count as people from then on.
+priv fn last_kill(people: u64) -> Play {
+    let m = demo_play(5, 0)
+    m.replays = true
+    // The bots fight until the round is over; then some of them turn out to be people.
+    for _ in 0..20000 { if !m.replay.on { m.run(1.0 / 60.0, [0; 8]) } }
+    assert m.replay.on
+    for i in 0..people { m.bots[i] = false }
+    m
+}
+
+test "at least 51 percent of the players have to agree" {
+    let need: [i32; 8] = [1, 2, 2, 3, 3, 4, 4, 5]
+    for i in 0..8u64 { assert votes_needed(i.to_i32() + 1) == need[i] }
+}
+
+test "the replay shows the kill again at 80 percent speed, and then the match goes on as it was" {
+    let m = last_kill(0)
+    let live = m.replay.live
+    assert m.now.phase == .Fight && m.now.living() >= 2
+    let ticks = m.replay.end - m.replay.at
+    let frames: u64 = 0
+    let same = false
+    while m.replay.on {
+        m.run(1.0 / 60.0, [0; 8])
+        frames += 1
+        if m.replay.on && m.now.phase == .RoundOver { same = m.now.winner == live.winner && m.now.living() == live.living() }
+    }
+    assert same
+    // 80 pictures for 64 ticks, and one tick more to go back.
+    assert frames >= ticks * 5 / 4 && frames <= ticks * 5 / 4 + 3
+    assert m.now.phase == .Countdown && m.now.tick == live.tick + 1
+}
+
+test "holding attack skips the replay, but only if enough players do" {
+    let hit = delta_blade_2701.sim.ATTACK
+    let m = last_kill(2)
+    m.run(1.0 / 60.0, [0; 8])
+    // One of two is only half.
+    for _ in 0..60 { m.run(1.0 / 60.0, [hit, 0, 0, 0, 0, 0, 0, 0]) }
+    assert m.replay.on && m.replay.votes == 1
+    // A short press by both is not enough either.
+    for _ in 0..10 { m.run(1.0 / 60.0, [hit, hit, 0, 0, 0, 0, 0, 0]) }
+    m.run(1.0 / 60.0, [0; 8])
+    assert m.replay.on && m.replay.held == 0.0
+    for _ in 0..26 { m.run(1.0 / 60.0, [hit, hit, 0, 0, 0, 0, 0, 0]) }
+    assert !m.replay.on && m.now.phase == .Countdown
+}
+
+test "an attack button that is still held from the fight does not skip the replay" {
+    let hit = delta_blade_2701.sim.ATTACK
+    let m = last_kill(1)
+    for _ in 0..60 { m.run(1.0 / 60.0, [hit, 0, 0, 0, 0, 0, 0, 0]) }
+    assert m.replay.on && m.replay.votes == 0
+}
