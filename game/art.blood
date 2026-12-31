@@ -62,7 +62,7 @@ pub fn Art.new() -> Art {
         art.emblems[i] = a.art(p, marks[i])
     }
     art.sword = a.art("k#241c30 d#514861 g#9286a6 h#c1b6d9 m#9789b5 w#e8e2ff", SWORD)
-    art.star = a.art(look_palette(0), STAR)
+    art.star = a.art("k#253448 w#f7f8ef s#bacbd2 m#7699b0 d#46647d", STAR)
     art.atlas = move a
     art
 }
@@ -290,16 +290,16 @@ kkkkkggwwwwwwwwwwwwwwwww
 ....d...................
 "
 const STAR: str = "
-kkk......kkk
-kwwk....kssk
-kwwwk..ksssk
-.kwwwkksssk.
-..kwwwsssk..
-...kwyysk...
-...ksyytk...
-..kssstttk..
-.kssskktttk.
-ksssk..ktttk
-kssk....kttk
-kkk......kkk
+ww.......ssw
+swmm....dmww
+smwmmkkdmwm.
+.dmmmddmmmm.
+..dmdkkdmm..
+..kdk..kdk..
+..kdk..kdk..
+..mmdkkdmd..
+.mmmmddmmmd.
+.mwmdkkmmwms
+wwmd....mmws
+wss.......ww
 "

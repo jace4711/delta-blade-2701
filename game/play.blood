@@ -233,8 +233,7 @@ fn Play.name(m: Play, i: u64) -> str {
 
 /// Who has won how many rounds, along the upper edge.
 fn Play.score(m: Play, mut p: Pen) {
-    let many: f32 = 0.0
-    for r in m.now.robots { if r.here { many += 1.0 } }
+    let many = std.slice.to_vec(m.now.robots).filter({ r => r.here }).len().to_f32()
     let slim = many > 5.0
     let step = if slim { 156.0 } else { 224.0 }
     let w = step - 8.0
