@@ -29,7 +29,14 @@ export function connect(token, canvas, word, game, direct) {
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
-  let id, players, picks, guests, cpus, starting, host, generation, successor;
+  const capacity = document.querySelector("#capacity");
+  const limit = document.querySelector("#guests");
+  const difficulty = document.querySelector("#cpu");
+  if (direct !== "quick") limit.add(new Option("Humans only", 0));
+  for (let n = 1; n < names.length; n++) limit.add(new Option(n, n));
+  limit.value = direct === "quick" ? "7" : "0";
+  if (!direct) limit.onchange = difficulty.onchange = () => choose(`cpus ${limit.value} ${difficulty.selectedIndex}`);
+  let id, players, picks, guests, cpu, cpus, starting, host, generation, successor;
   function choose(command) {
     if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
   }
@@ -100,10 +107,18 @@ export function connect(token, canvas, word, game, direct) {
       game.pause(false);
       lobby.showModal();
     }
+    cpu = message.cpu ?? 1;
+    difficulty.selectedIndex = cpu;
+    // Quick Play has a button for each bot instead.
+    capacity.hidden = !host || direct === "quick";
+    if (!direct) {
+      limit.value = String(guests ?? 0);
+      for (const option of limit.options) option.disabled = option.value !== "0" && Number(option.value) < players.at(-1);
+    }
     const ready = new Set(message.ready);
     choices.hidden = false;
     bits(game, 249, 1);
-    seats(game, players, id, picks, guests, cpus);
+    seats(game, players, id, picks, guests, cpu, cpus);
     for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, picks[index]]));
@@ -115,7 +130,7 @@ export function connect(token, canvas, word, game, direct) {
       const fighter = pick >= names.length ? "Oni" : "Ronin";
       return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
     });
-    grid.textContent = descriptions.join(". ");
+    grid.textContent = descriptions.join(". ") + (guests ? `. CPU difficulty: ${difficulty.value}` : "");
     kicks.hidden = !host || players.length < 2;
     const commands = message.kicks ?? [];
     for (const button of [...kicks.children]) {
@@ -124,9 +139,10 @@ export function connect(token, canvas, word, game, direct) {
         button.remove();
       }
     }
+    const buttons = new Map(Array.from(kicks.children, button => [button.value, button]));
     for (const [index, command] of commands.entries()) {
       const player = players[index + 1];
-      let button = Array.from(kicks.children).find(b => b.value === command);
+      let button = buttons.get(command);
       if (!button) {
         button = document.createElement("button");
         button.value = command;
@@ -302,6 +318,8 @@ export function connect(token, canvas, word, game, direct) {
       if (direct && !socket.isHost && !validHostMessage(message)) throw new Error("Invalid host message");
       if (message.invites) return showInvites(message.invites);
       if (message.players) {
+        if (message.cpu !== undefined && (!Number.isInteger(message.cpu) || message.cpu < 0 ||
+            message.cpu >= difficulty.options.length)) throw new Error("Invalid CPU difficulty");
         if (!Array.isArray(message.picks) || message.picks.length !== message.players.length ||
             !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < 16)) throw new Error("Invalid picks");
         if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
@@ -321,7 +339,7 @@ export function connect(token, canvas, word, game, direct) {
         lobby.close();
         canvas.focus();
         socket.seed?.(message.seed, message.next);
-        begin(game, message.seed, players, id, false, picks, guests, direct === "quick", cpus, message.next);
+        begin(game, message.seed, players, id, false, picks, guests, direct === "quick", cpu, cpus, message.next);
         game.frame(0);
         sample();
         if (!host) requestAnimationFrame(guestFrame);
@@ -402,7 +420,7 @@ export function connect(token, canvas, word, game, direct) {
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
-    choices.hidden = kicks.hidden = true;
+    capacity.hidden = choices.hidden = kicks.hidden = true;
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
     notice.textContent = event?.reason || (direct ? "Disconnected. Rejoin with a room code." : "Disconnected. Rejoin using the same link.");

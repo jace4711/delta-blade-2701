@@ -65,10 +65,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:34:41.507Z" }
+generated: { by: "codex", at: "2026-12-31T08:55:08.666Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:50:00.976Z
+    at: 2026-12-31T08:55:08.666Z
 ---
 
 # Delta Blade 2701
@@ -113,9 +113,11 @@ Whatever you choose PLAY with is player 1. To change to a controller on the join
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin and Oni. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
-Easy, Medium and Hard each use nine signed bytes of weights to decide when to slash, how far to back off after attacking and how to respond to threats. Hard reacts sooner than Easy. All three keep the same rules for avoiding pits and beams.
+Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat, press Up once for Impossible or twice for Expert. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
 
-Run `node tools/train.mjs` locally to train movement and defense against other CPUs while keeping the slash weights fixed. The trainer swaps starting positions and checks the winners against the embedded models on separate seeds.
+In Quick Play, private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
+
+Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
 Refresh the same tab to return to the current screen with your selection intact.
 Local fights resume with the same positions and score. During a replay, refresh skips

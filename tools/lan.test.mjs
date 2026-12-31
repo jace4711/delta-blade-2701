@@ -289,7 +289,7 @@ test("a CPU takes over a departing guest mid-fight and can win", async () => {
 test("a newcomer ends a Quick Play match against CPUs with the round", async () => {
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
   const idle = Array(8).fill(0);
-  const step = match(module, 1, [0], [0], undefined, true, [0, 3, 0, 0, 0, 0, 0, 0], { arena: 8, goal: 3 });
+  const step = match(module, 1, [0], [0], undefined, true, undefined, [0, 3, 0, 0, 0, 0, 0, 0], { arena: 8, goal: 3 });
   // It begins without a choice of the arena.
   assert.match(step(idle, 3), /^\d+,/);
   for (let i = 0; i < 200; i++) assert.match(step(idle, 0), /^\d+,/);
@@ -301,7 +301,7 @@ test("a newcomer ends a Quick Play match against CPUs with the round", async () 
   }
   assert.equal(ended, "quick-next,8");
   // Two people and no CPU: nobody attacks, so nobody loses.
-  const people = match(module, 1, [0, 1], [0, 1], undefined, true, Array(8).fill(0), { arena: 0, goal: 3 });
+  const people = match(module, 1, [0, 1], [0, 1], undefined, true, undefined, Array(8).fill(0), { arena: 0, goal: 3 });
   for (let i = 0; i < 1500; i++) assert.equal(people(idle, i ? 0 : 3).split(",")[3], "-1");
 });
 
@@ -375,4 +375,46 @@ test("LAN rejects forwarded hosts and exposes no tunnel endpoint", async t => {
   await assert.rejects(once(forwarded, "open"), { code: "ECONNRESET" });
   assert.equal((await fetch(origin + "/host", { method: "POST", headers: { origin } })).status, 404);
   assert.equal((await fetch(origin + "/cloudflare", { method: "POST", headers: { origin } })).status, 404);
+});
+
+test("LAN host sets CPU seats and difficulty for both clients", { timeout: 5000 }, async t => {
+  const { blue, orange } = await pair(t);
+  blue.send("cpus 3 4");
+  for (const client of [blue, orange]) {
+    const roster = await client.read();
+    assert.equal(roster.guests, 3);
+    assert.equal(roster.cpu, 4);
+  }
+  await lockAll(blue, orange);
+  const seed = (await blue.read()).seed;
+  assert.equal((await orange.read()).seed, seed);
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  const expected = match(module, seed, [0, 1], [0, 1], 3, false, 4);
+  blue.send(JSON.stringify([1, (1 << 16) | 4096]));
+  for (let i = 0; i < 6; i++) {
+    const [masks, goal, , state] = await blue.read();
+    assert.equal(state, expected(masks, goal));
+    assert.equal((await orange.read())[3], state);
+  }
+});
+
+test("multiplayer uses all five CPU levels and defaults to Medium", async () => {
+  const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
+  function play(level, quick) {
+    const step = match(module, 1, [0], [0], 1, quick, level);
+    const masks = Array(8).fill(0);
+    step([4096, 0, 0, 0, 0, 0, 0, 0], 5);
+    return Array.from({ length: 360 }, () => step(masks, 0)).join(";");
+  }
+  const games = [0, 1, 2, 3, 4].map(level => play(level, false));
+  assert.equal(new Set(games).size, 5);
+  assert.equal(play(undefined, false), games[1]);
+  assert.equal(play(4, true), games[4]);
+});
+
+test("LAN guests cannot change CPU difficulty", { timeout: 3000 }, async t => {
+  const { orange } = await pair(t);
+  const closed = once(orange, "close");
+  orange.send("cpus 3 4");
+  assert.equal((await closed)[0], 1008);
 });

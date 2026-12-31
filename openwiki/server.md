@@ -37,11 +37,13 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T08:50:00.976Z" }
+generated: { by: "codex", at: "2026-12-31T08:55:08.666Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:50:00.976Z
+    at: 2026-12-31T08:55:08.666Z
 ---
+The host chooses one CPU level for the room. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–5, with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
+
 
 # The rules on a server, or on every player's computer
 

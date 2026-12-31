@@ -8,8 +8,10 @@ export function bits(game, base, value) {
   }
 }
 
-// `cpus` has a number for each seat: 0 for no bot, or 1 to 5 for how good it is.
-export function seats(game, players, id, picks = players, guests = 0, cpus = []) {
+// `cpu` is how good the bots on the guest seats are. `cpus` has a number for each seat: 0 for no bot, or 1 to 5.
+export function seats(game, players, id, picks = players, guests = 0, cpu = 1, cpus = []) {
+  // P1 lobby bits above the ready flag. Zero means the legacy Medium default.
+  bits(game, 357, cpu + 1);
   bits(game, 241, guests);
   for (const [i, level] of cpus.entries()) if (i) bits(game, 357 + 8 * i, level);
   for (const [index, player] of players.entries()) {
@@ -19,7 +21,7 @@ export function seats(game, players, id, picks = players, guests = 0, cpus = [])
   bits(game, 237, id);
 }
 
-export function begin(game, seed, players, id, server = false, picks, guests, quick, cpus, next) {
+export function begin(game, seed, players, id, server = false, picks, guests, quick, cpu, cpus, next) {
   if (next) {
     bits(game, 245, 1);
     bits(game, 224, next.arena);
@@ -27,7 +29,7 @@ export function begin(game, seed, players, id, server = false, picks, guests, qu
   }
   if (quick) bits(game, 244, 1);
   bits(game, 251, server || id ? 3 : 1);
-  seats(game, players, id, picks, guests, cpus);
+  seats(game, players, id, picks, guests, cpu, cpus);
   bits(game, 160, seed);
   game.frame(0);
 }

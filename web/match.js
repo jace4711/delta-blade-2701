@@ -2,7 +2,7 @@ import { begin, bits, confirm, NEWS } from "./rollback.js";
 
 // Use Playlet's existing WASM entry point and the same confirmed frames as both clients.
 // Button 254 skips drawing and sound. The only output is the net-state save.
-export function match(module, seed, players, picks, guests, quick, cpus, next) {
+export function match(module, seed, players, picks, guests, quick, cpu, cpus, next) {
   const w = new WebAssembly.Instance(module).exports;
   w.__wasm_call_ctors?.();
   const decoder = new TextDecoder();
@@ -30,7 +30,7 @@ export function match(module, seed, players, picks, guests, quick, cpus, next) {
       return text(40, length);
     },
   };
-  begin(game, seed, players, 0, true, picks, guests, quick, cpus, next);
+  begin(game, seed, players, 0, true, picks, guests, quick, cpu, cpus, next);
   return (masks, goal, host = 0) => {
     confirm(game, masks, goal, host);
     return game.frame(1 / 60);

@@ -44,17 +44,12 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   // The bots of Quick Play by seat: 0 for none, or a place in `LEVELS`.
   const cpus = Array(seats.length).fill(0);
   let news = false;
-  const capacity = document.querySelector("#capacity");
-  const guests = capacity.querySelector("select");
+  const guests = document.querySelector("#guests");
+  const difficulty = document.querySelector("#cpu");
+  difficulty.onchange = guests.onchange = () => {
+    if (host && !step && !closed) roster();
+  };
   if (quick) setUpBots();
-  else {
-    guests.add(new Option("Humans only", 0));
-    for (const n of seats.slice(1)) guests.add(new Option(n, n));
-    guests.value = "0";
-    guests.onchange = () => {
-      if (host && !step && !closed) roster();
-    };
-  }
   const panel = document.querySelector("#direct");
   const outgoing = panel.querySelector("#outgoing");
   const invite = document.querySelector("#invite");
@@ -90,8 +85,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     },
     seed(seed, next) {
       if (host) return;
-      const { players, picks, guests, cpus } = rosterInfo;
-      backup = match(module, seed, players, picks, guests, quick, cpus, next);
+      const { players, picks, guests, cpu, cpus } = rosterInfo;
+      backup = match(module, seed, players, picks, guests, quick, cpu, cpus, next);
       frame = 0;
     },
     confirmed(message) {
@@ -226,11 +221,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function roster(next) {
     const choices = lineup(peers);
     choices.links = choices.players.map(id => id ? peers.get(id).channel.peer : null);
-    capacity.hidden = quick;
     const last = choices.players.at(-1);
     for (const option of guests.options) option.disabled = option.value !== "0" && Number(option.value) < last;
-    const limit = Number(guests.value);
+    const limit = quick ? 0 : Number(guests.value);
     if (limit) choices.guests = limit;
+    choices.cpu = difficulty.selectedIndex;
     if (quick) {
       for (const i of choices.players) cpus[i] = 0;
       if (peers.size === 1 && !cpus.some(Boolean)) cpus[1] = 2;
@@ -250,7 +245,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
-      step = match(module, seed, choices.players, choices.picks, choices.guests, quick, choices.cpus, next);
+      step = match(module, seed, choices.players, choices.picks, choices.guests, quick, choices.cpu, choices.cpus, next);
       if (!quick) peer.disconnect();
       broadcast({ seed, next });
     } catch {

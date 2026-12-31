@@ -5,12 +5,13 @@ import { acceptInput } from "../web/match.js";
 const noop = () => {};
 const element = {
   children: [], querySelector: () => element, querySelectorAll: () => [],
-  addEventListener: noop, showModal: noop, close: noop, remove: noop,
+  add: noop, options: [], addEventListener: noop, showModal: noop, close: noop, remove: noop,
   classList: { contains: () => false, add: noop },
 };
 globalThis.document = { querySelector: () => ({ ...element }), hasFocus: () => false };
 globalThis.location = { href: "http://localhost/" };
 globalThis.addEventListener = noop;
+globalThis.Option = class {};
 const { connect } = await import("../web/lan.js");
 
 // Reliable ordered delivery. A lost packet stalls subsequent packets until retransmission.
