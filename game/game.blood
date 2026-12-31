@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq, std.Json)
-pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Skills, Music }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Skills, Music, Saves, Slots, ConfirmSave }
 
 /// Who plays in a slot.
 @derive(Copy, Eq, std.Json)
@@ -100,6 +100,9 @@ pub struct Game {
     pair: bool = false
     heroes: [u8; 2] = [0, 1]
     deeds: Deeds = Deeds {}
+    saving: bool = false
+    slot: u64 = 0
+    slots: Vec<str> = []
     record: bool = false
 }
 
@@ -130,9 +133,13 @@ struct Page {
     state: Vec<u8>
 }
 
+fn Screen.campaign(screen: Screen) -> bool {
+    match screen { .Levels | .Skills | .Saves | .Slots | .ConfirmSave => true, _ => false }
+}
+
 fn Game.page(g: Game) -> str {
     // A level begins again from the title.
-    if g.quest > 0 || g.screen == .Levels { return Game.new().page() }
+    if g.quest > 0 || g.screen.campaign() { return Game.new().page() }
     let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Music || g.screen == .Help)
     let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
     std.json.encode(Page {
@@ -143,7 +150,7 @@ fn Game.page(g: Game) -> str {
 
 fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
-    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
+    if p.screen.campaign() || p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
     let lines = match p.screen {
         .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, .Music => MUSIC_LINES, _ => 1,
     }
@@ -691,6 +698,7 @@ fn Game.press(mut g: Game, mut stage: playlet.Stage) {
         }
         .Levels => g.press_levels(stage.input, n),
         .Skills => g.press_skills(mut stage, n),
+        .Saves | .Slots | .ConfirmSave => g.press_saves(mut stage, n),
         .Join => if g.online() {
             g.pick_fighters(n, confirmed_inputs(stage.input))
         } else { g.press_join(stage.input, n) },

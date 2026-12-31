@@ -1,0 +1,149 @@
+namespace delta_blade_2701.game
+
+const MANUAL_SLOTS: u64 = 14
+const SAVE_LAYOUT: Rows = Rows { top: 260.0, step: 58.0, height: 40.0 }
+const SLOT_LAYOUT: Rows = Rows { top: 116.0, step: 37.0, height: 34.0 }
+
+fn Deeds.summary(d: Deeds) -> str {
+    "LEVEL ${d.open}   /   ${d.earned} POINTS EARNED"
+}
+
+fn Game.press_saves(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    let confirming = g.screen == .ConfirmSave
+    let count = match g.screen { .Saves => 4u64, .Slots => g.slots.len(), _ => 2 }
+    g.choose(n, count)
+    if !n.back && !n.ok && !n.start { return }
+    if n.back || g.line == (if confirming { 0 } else { count - 1 }) {
+        g.say(NO_SOUND)
+        if g.screen == .Saves {
+            g.go(.Levels)
+            g.line = SAVES_LINE
+        } else if confirming && g.slot > 0 {
+            g.go(.Slots)
+            g.line = g.slot - 1
+        } else {
+            g.go(.Saves)
+            g.line = if confirming { 2 } else if g.saving { 0 } else { 1 }
+        }
+        return
+    }
+    if g.screen == .Saves {
+        g.slot = 0
+        if g.line == 2 {
+            g.go(.ConfirmSave)
+        } else {
+            g.saving = g.line == 0
+            g.slots.clear()
+            for i in 1..=MANUAL_SLOTS {
+                if stage.saved.get_view("campaign-slot-$i") is .Some(text) {
+                    let d = Deeds.from_text(text)
+                    g.slots.push(if d.to_text() == text { d.summary() } else { "UNREADABLE" })
+                } else { g.slots.push("EMPTY") }
+            }
+            g.slots.push("BACK")
+            g.go(.Slots)
+        }
+        g.say(OK_SOUND)
+        return
+    }
+    if g.screen == .Slots { g.slot = g.line + 1 }
+    let key = "campaign-slot-${g.slot}"
+    let d = Deeds {}
+    if g.slot > 0 && !g.saving {
+        let text = stage.saved.get(key) ?? ""
+        d = Deeds.from_text(text)
+        if d.to_text() != text {
+            g.say(NO_SOUND)
+            return
+        }
+    }
+    if g.screen == .Slots && stage.saved.contains(key) {
+        g.go(.ConfirmSave)
+        return
+    }
+    g.go(.Levels)
+    if g.slot > 0 && g.saving {
+        stage.save(key, g.deeds.to_text())
+        g.note = "SAVED TO SLOT ${g.slot}"
+        g.line = SAVES_LINE
+    } else {
+        g.deeds = d
+        stage.save("campaign-done", g.deeds.to_text())
+        g.note = if g.slot == 0 { "NEW CAMPAIGN" } else { "LOADED SLOT ${g.slot}" }
+        g.line = g.deeds.open - 1
+    }
+    g.say(OK_SOUND)
+}
+
+fn Game.draw_saves(mut g: Game) {
+    g.heading(if g.screen != .Slots { "CAMPAIGN SAVES" } else if g.saving { "SAVE GAME" } else { "LOAD GAME" })
+    g.pen.mid("MAIN AUTOSAVE   /   ${g.deeds.summary()}", WIDE / 2.0, 86.0, 1.5, GOLD, 1.0)
+    if g.screen == .Slots {
+        for i in 0..g.slots.len() {
+            let y = SLOT_LAYOUT.at(i)
+            let on = g.line == i
+            g.pen.panel(300.0, y, 680.0, SLOT_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+            if on { g.pen.streak(302.0, y + 2.0, 676.0, 30.0) }
+            if i < MANUAL_SLOTS { g.pen.bold("SLOT ${i + 1}", 324.0, y + 7.0, 1.5, GOLD, 1.0) }
+            g.pen.mid(g.slots[i], if i < MANUAL_SLOTS { 700.0 } else { 640.0 }, y + 7.0, 1.5, if on { INK } else { DIM }, 1.0)
+        }
+    } else if g.screen == .Saves {
+        g.pen.mid("LEVELS AND SKILLS SAVE AUTOMATICALLY. MANUAL SLOTS KEEP A COPY.", 640.0, 168.0, 1.5, INK, 1.0)
+        g.lines(["SAVE GAME", "LOAD GAME", "NEW GAME", "BACK"], SAVE_LAYOUT)
+    } else {
+        let prompt = if g.slot == 0 { "START OVER AND REPLACE THE MAIN AUTOSAVE?" } else if g.saving { "OVERWRITE SLOT ${g.slot}?" } else { "LOAD SLOT ${g.slot} AND REPLACE THE MAIN AUTOSAVE?" }
+        g.pen.mid(prompt, 640.0, 168.0, 1.5, INK, 1.0)
+        g.lines(["CANCEL", "CONFIRM"], SAVE_LAYOUT)
+    }
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(1)}: BACK"))
+}
+
+test "campaign slots keep independent copies and protect the main autosave" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    let ok = nav(stage.input)
+    ok.ok = true
+    g.go(.Saves)
+    let _ = g.deeds.finish(1, 601, 1)
+    let first = g.deeds.to_text()
+    g.press_saves(mut stage, ok)
+    assert g.screen == .Slots && g.slots.len() == 15
+    for i in 0..15u64 { assert SLOT_LAYOUT.hit(SLOT_LAYOUT.at(i) + 10.0, 15) is .Some(j) && j == i }
+    g.line = 13
+    g.press_saves(mut stage, ok)
+    assert g.screen == .Levels && (stage.saved.get("campaign-slot-14") ?? "") == first
+    g.go(.Skills)
+    g.line = 1
+    g.press_skills(mut stage, ok)
+    let main = g.deeds.to_text()
+    assert main != first && (stage.saved.get("campaign-done") ?? "") == main
+    g.go(.Saves)
+    g.press_saves(mut stage, ok)
+    g.line = 13
+    g.press_saves(mut stage, ok)
+    assert g.screen == .ConfirmSave && g.line == 0
+    g.press_saves(mut stage, ok)
+    assert g.screen == .Slots && (stage.saved.get("campaign-slot-14") ?? "") == first
+    stage.save("campaign-slot-2", "broken")
+    g.go(.Saves)
+    g.line = 1
+    g.press_saves(mut stage, ok)
+    for i in 0..2u64 {
+        g.line = i
+        g.press_saves(mut stage, ok)
+        assert g.screen == .Slots && (stage.saved.get("campaign-done") ?? "") == main
+    }
+    g.line = 13
+    g.press_saves(mut stage, ok)
+    assert g.screen == .ConfirmSave && g.line == 0 && g.deeds.to_text() == main
+    g.line = 1
+    g.press_saves(mut stage, ok)
+    assert g.deeds.to_text() == first && (stage.saved.get("campaign-done") ?? "") == first
+    g.go(.Saves)
+    g.line = 2
+    g.press_saves(mut stage, ok)
+    assert g.screen == .ConfirmSave && g.deeds.open == 2
+    g.line = 1
+    g.press_saves(mut stage, ok)
+    assert g.deeds.open == 1 && (stage.saved.get("campaign-slot-14") ?? "") == first
+}

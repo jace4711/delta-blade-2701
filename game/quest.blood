@@ -2,11 +2,12 @@
 /// The rules are in `sim/quest.blood`, and the look of the world is in `land.blood`.
 namespace delta_blade_2701.game
 
-const LEVEL_LAYOUT: Rows = Rows { top: 224.0, step: 51.0, height: 47.0 }
-/// The lines of the campaign screen: the six levels, the skills, and the way back.
-const LEVEL_LINES: u64 = 8
+const LEVEL_LAYOUT: Rows = Rows { top: 224.0, step: 46.0, height: 44.0 }
+/// The lines of the campaign screen: the six levels, skills, saves and back.
+const LEVEL_LINES: u64 = 9
 const SKILLS_LINE: u64 = 6
-const LEAVE_LINE: u64 = 7
+const SAVES_LINE: u64 = 7
+const LEAVE_LINE: u64 = 8
 const SKILL_LAYOUT: Rows = Rows { top: 158.0, step: 70.0, height: 62.0 }
 /// What the next step of each skill costs.
 const SKILL_COST: [[i32; 3]; 5] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4]]
@@ -132,9 +133,9 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
 
 fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
     g.choose(n, LEVEL_LINES)
-    if g.line == SKILLS_LINE && (n.ok || n.start) {
+    if (g.line == SKILLS_LINE || g.line == SAVES_LINE) && (n.ok || n.start) {
         g.say(OK_SOUND)
-        g.go(.Skills)
+        g.go(if g.line == SKILLS_LINE { .Skills } else { .Saves })
         return
     }
     if g.joiner(input) is .Some(d) {
@@ -284,17 +285,17 @@ fn Game.draw_levels(mut g: Game) {
             4 => "SMITHS, AND FIRE ALONG THE GROUND"
             _ => "UP THROUGH THE GIANT, TO THE IRON SHOGUN"
         }
-        g.pen.text(what, 360.0, y + 28.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(what, 360.0, y + 25.0, 1.0, if open { GOLD } else { DIM }, 1.0)
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS"
         g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 6.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 28.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + 25.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
     for k in SKILLS_LINE..LEVEL_LINES {
         let y = LEVEL_LAYOUT.at(k)
         let skills = k == SKILLS_LINE
         if g.line == k { g.pen.streak(400.0, y, 480.0, 42.0) }
-        g.pen.mid(if skills { "SKILLS: ${g.deeds.points()} POINTS" } else { "BACK" }, WIDE / 2.0, y + 6.0, 2.0, if g.line == k { INK } else if skills && g.deeds.points() > 1 { GOLD } else { DIM }, 1.0)
+        g.pen.mid(if skills { "SKILLS: ${g.deeds.points()} POINTS" } else if k == SAVES_LINE { "SAVES" } else { "BACK" }, WIDE / 2.0, y + 6.0, 2.0, if g.line == k { INK } else if skills && g.deeds.points() > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
     for i in 0..2u64 {
@@ -684,6 +685,8 @@ test "keys and mouse reach the six levels, the skills and the way back" {
     enter.input.keys.press(playlet.key.ENTER)
     g.press(mut up)
     assert g.line == LEAVE_LINE
+    g.press(mut up)
+    assert g.line == SAVES_LINE
     g.press(mut up)
     g.press(mut enter)
     assert g.screen == .Skills
