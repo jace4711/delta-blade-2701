@@ -126,6 +126,11 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
 
+Turn on **Settings → Performance HUD** to see frames per second at the top center.
+The game remembers your choice and starts with the HUD off. Local play shows LOCAL.
+In an online match, PING measures how long it takes the server to acknowledge an
+input, including the wait for its next tick. Pending counts inputs awaiting confirmation.
+
 ## Two to eight players online
 
 Use the [Cloudflare setup](#invite-friends-over-the-internet) below. Keep the private local link on the server computer. It does not reserve P1.
