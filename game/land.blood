@@ -546,6 +546,19 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
         p.glow(x, y, 100.0, 0xff4a7a, 0.6)
         heart(mut p, x, y, 24.0, 0xff4a6a, 1.0)
     }
+    // A fallen player waits for the partner, on one knee and pale.
+    for i in 0..delta_blade_2701.sim.HEROES {
+        let r = n.robots[i]
+        if !r.here || r.alive || !n.robots[1 - i].alive || n.phase != .Fight { continue }
+        let (x, y) = (r.x.to_f32() / 128.0, r.y.to_f32() / 128.0)
+        let done = n.quest.lift[i].to_f32() / delta_blade_2701.sim.tune.REVIVE.to_f32()
+        p.glow(x + 16.0, y + 34.0, 130.0, look_color(m.looks[i]), 0.35 + sin(time * 0.08) * 0.15)
+        let pose = Pose { x, y, look: m.looks[i], build: m.builds[i], time: m.time, low: 1.0, lean: 0.5, arm: 0.6, armed: false, a: 0.55 + done * 0.4 }
+        pose.draw(mut p)
+        p.rect(x - 16.0, y - 8.0, 64.0, 8.0, 0x05060c, 0.85)
+        p.rect(x - 14.0, y - 6.0, 60.0 * done, 4.0, 0xffe27a, 1.0)
+        p.mid("HOLD DOWN HERE", x + 16.0, y - 28.0, 1.0, 0xffe27a, 0.95)
+    }
 }
 
 // ---- Foes ----

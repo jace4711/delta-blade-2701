@@ -1143,6 +1143,81 @@ test "an arrow that is struck back beats the archer, and an open duelist falls t
     assert !t.robots[2].alive
 }
 
+test "an ambusher takes two slashes, but one thrown sword" {
+    let s = alone(1, false)
+    face(mut s, AMBUSHER, 24)
+    let _ = play(mut s, first(ATTACK), 12)
+    assert s.robots[2].alive && s.robots[2].health == tune.FOE_HEALTH[3] - tune.SLASH_HURT
+    put(mut s, 2, s.robots[0].middle().0 / UNIT + 24, 312, -1)
+    let _ = play(mut s, NOTHING, 30)
+    put(mut s, 2, s.robots[0].middle().0 / UNIT + 24, 312, -1)
+    let _ = play(mut s, first(ATTACK), 12)
+    assert !s.robots[2].alive
+    let t = alone(2, false)
+    t.quest.tools = THROW_SCROLL
+    face(mut t, AMBUSHER, 80)
+    let _ = play(mut t, first(THROW), 40)
+    assert !t.robots[2].alive
+}
+
+test "whoever crouches next to a fallen partner brings them back with one heart" {
+    let s = alone(1, true)
+    put(mut s, 0, 100, 312, 1)
+    put(mut s, 1, 110, 312, 1)
+    s.robots[1].alive = false
+    let _ = play(mut s, first(DOWN), tune.REVIVE / 2)
+    assert !s.robots[1].alive && s.quest.lift[1] > 0
+    let _ = play(mut s, NOTHING, tune.REVIVE)
+    assert s.quest.lift[1] == 0
+    let _ = play(mut s, first(DOWN), tune.REVIVE + 5)
+    assert s.robots[1].alive && s.robots[1].health == tune.REVIVE_HEALTH && s.robots[1].armed && feet(s, 1) == 312
+    // Whoever falls into a pit lies where they last stood.
+    put(mut s, 0, 540, 312, 1)
+    put(mut s, 1, 530, 312, 1)
+    s.robots[1].guard = 0
+    let _ = play(mut s, NOTHING, 5)
+    put(mut s, 1, 595, 330, 1)
+    let _ = play(mut s, NOTHING, 60)
+    assert !s.robots[1].alive && feet(s, 1) == 312 && (s.robots[1].middle().0 / UNIT - 530).abs() < 6
+}
+
+/// How many foes come while the players stand here, with nobody to hurt them.
+fn comers(two: bool, down: bool) -> i32 {
+    let s = begin_quest(2, two, 5)
+    s.quest.nest = nest_count(s.arena).to_u8()
+    s.quest.next = 0
+    if down { s.robots[1].alive = false }
+    put(mut s, 0, 160, 312, 1)
+    put(mut s, 1, 150, 312, 1)
+    let _ = play(mut s, NOTHING, 3)
+    s.living() - (if two && !down { 2 } else { 1 })
+}
+
+test "two players meet more foes, but not while one of them is down" {
+    assert comers(false, false) == 1 && comers(true, false) == 2 && comers(true, true) == 1
+    assert begin_quest(3, true, 5).foe_health(ONI) == tune.PAIR_ONI && begin_quest(3, false, 5).foe_health(ONI) == tune.FOE_HEALTH[5]
+}
+
+test "foes share the players, and a heart is only for whoever takes it and needs it" {
+    let s = alone(1, true)
+    face(mut s, RONIN, 200)
+    put(mut s, 0, 60, 312, 1)
+    put(mut s, 1, 120, 312, 1)
+    s.robots[3] = s.robots[2]
+    assert s.rival(2) == 0 && s.rival(3) == 1
+    put(mut s, 2, 150, 312, -1)
+    assert s.rival(2) == 1
+    s.robots[2].alive = false
+    s.robots[3].alive = false
+    s.quest.hearts[0] = Heart { on: true, x: 120 * UNIT, y: 300 * UNIT, left: 700 }
+    s.robots[0].health = 2
+    let _ = play(mut s, NOTHING, 5)
+    assert s.quest.hearts[0].on && s.robots[1].health == s.full_health()
+    s.robots[1].health = 2
+    let _ = play(mut s, NOTHING, 5)
+    assert !s.quest.hearts[0].on && s.robots[1].health == 4 && s.robots[0].health == 2
+}
+
 test "a player loses a third at a time, and falls into a pit without dying" {
     let s = alone(1, false)
     s.stars[0] = Star { on: true, owner: 2, x: 90 * UNIT, y: 300 * UNIT, vx: -speed(200) }

@@ -142,7 +142,7 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 | Ronin | One slash beats it |
 | Shield monk | Stops slashes from the front until its own blow is stopped |
 | Archer | Shoots arrows |
-| Ambusher | Hides, often above you. Its hiding place shakes just before it comes |
+| Ambusher | Takes two slashes, but only one thrown sword or dive. Hides, often above you. Its hiding place shakes just before it comes |
 | Star thrower | Throws shuriken |
 | Oni captain | Takes four slashes and hits hard |
 | Lancer | Lunges from far away |
@@ -157,7 +157,11 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
-For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. A partner who falls comes back at the next gate. Co-op is on one computer for now, not online.
+For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
+
+Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, and an oni takes six slashes instead of four. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
+
+Co-op is on one computer for now, not online.
 
 ## Play
 

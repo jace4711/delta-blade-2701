@@ -348,7 +348,7 @@ fn foe_words(kind: u8) -> (str, str) {
     match kind {
         delta_blade_2701.sim.MONK => ("SHIELD MONK", "STOP ITS BLOW, THEN CUT. OR COME FROM ABOVE"),
         delta_blade_2701.sim.ARCHER => ("ARCHER", "STRIKE THE ARROW BACK"),
-        delta_blade_2701.sim.AMBUSHER => ("AMBUSHER", "QUICK, AND SELDOM ALONE"),
+        delta_blade_2701.sim.AMBUSHER => ("AMBUSHER", "TAKES TWO CUTS. A THROWN SWORD OR A DIVE BEATS IT AT ONCE"),
         delta_blade_2701.sim.THROWER => ("STAR THROWER", "CUT THE STARS, OR GO BELOW THEM"),
         delta_blade_2701.sim.ONI => ("ONI CAPTAIN", "STOP ITS CLUB, AND EVERY CUT COUNTS TWICE"),
         delta_blade_2701.sim.LANCER => ("LANCER", "IT RUNS YOU THROUGH FROM FAR AWAY. MEET THE SPEAR"),
@@ -376,7 +376,8 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.rect(x, 53.0, 196.0, 3.0, look_color(m.looks[i]), 1.0)
         p.badge(m.looks[i], x + 22.0, 35.0, 18.0, if r.alive { 1.0 } else { 0.4 })
         if !r.alive {
-            p.text(if n.robots[1 - i].alive { "BACK AT THE GATE" } else { "FALLEN" }, x + 46.0, 30.0, 1.0, 0xff9aa8, 1.0)
+            p.text(if n.robots[1 - i].alive { "HELP THEM UP" } else { "FALLEN" }, x + 46.0, 30.0, 1.0, 0xff9aa8, 1.0)
+            p.rect(x + 46.0, 48.0, 140.0 * (q.lift[i].to_f32() / delta_blade_2701.sim.tune.REVIVE.to_f32()), 4.0, GOLD, 1.0)
             continue
         }
         for k in 0..n.full_health() / 2 {
