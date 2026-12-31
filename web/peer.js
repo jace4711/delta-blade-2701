@@ -16,31 +16,6 @@ export function inputChannel(channel) {
   }
 }
 
-export const LIVE_TICKS = 3, RECOVERY_TICKS = 12;
-
-// The live window repairs short gaps. Reliable batches cover longer outages and match boundaries.
-export function serverUpdates(round, reliable) {
-  let tick = 0, recovered = 0;
-  const history = [];
-  return (frame, channel) => {
-    tick++;
-    history.push(frame);
-    if (history.length > RECOVERY_TICKS) history.shift();
-    const fast = channel?.readyState === "open" && channel.bufferedAmount <= 65536;
-    const end = frame[3] === "quick-end";
-    if (fast && !end) {
-      try {
-        channel.send(JSON.stringify({ round, tick, frames: history.slice(-LIVE_TICKS) }));
-        if (tick % RECOVERY_TICKS !== 0) return;
-      } catch (error) {
-        if (error.name !== "OperationError" && error.name !== "InvalidStateError") throw error;
-      }
-    }
-    reliable(JSON.stringify({ round, tick, frames: history.slice(recovered - tick) }));
-    recovered = tick;
-  };
-}
-
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const quick = role === "quick";
   let host = quick || role === "host";
@@ -119,10 +94,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function broadcast(message) {
     const data = JSON.stringify(message);
-    for (const seat of peers.values()) {
-      if (seat !== local && Array.isArray(message)) seat.update(message, seat.fast);
-      else send(seat, data);
-    }
+    for (const seat of peers.values()) send(seat, data);
     if (quick && message[3] === "quick-end") queueMicrotask(returnToLobby);
   }
 
@@ -156,7 +128,6 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
       for (const seat of peers.values()) {
         if (quick) seat.round = (seat.round ?? 0) + 1;
-        if (seat !== local) seat.update = serverUpdates(seat.round ?? 0, data => send(seat, data));
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
@@ -202,8 +173,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     const inputs = inputChannel(channel);
     if (inputs) inputs.onmessage = ({ data }) => {
       if (peers.get(id) !== seat || closed || !step) return;
-      if (!acceptGuestInputs(seat, data, true)) return channel.close();
-      seat.fast = inputs;
+      if (!acceptGuestInputs(seat, data, true)) channel.close();
     };
     if (returning) seat.pick = channel.metadata.pick;
     (step ? waiting : peers).set(id, seat);
@@ -225,7 +195,6 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function migrate() {
     resume = socket.migrate();
     if (!resume) return fail();
-    if (socket.inputs) socket.inputs.onmessage = null;
     joining = local.channel = socket.inputs = undefined;
     local.seated = false;
     local.pick = resume.pick;
