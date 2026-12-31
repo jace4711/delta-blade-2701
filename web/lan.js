@@ -16,7 +16,7 @@ export function connect(token, canvas, word, game, host) {
   const other = document.querySelector(host ? "#guest-state" : "#host-state");
   document.querySelector(host ? "#host-state" : "#guest-state").textContent = "You";
   document.querySelector("#controls").textContent = host
-    ? "WASD to move · F to attack · G to throw"
+    ? "WASD to move · F or Space to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
   other.textContent = "Waiting";
   other.parentElement.classList.add("waiting");

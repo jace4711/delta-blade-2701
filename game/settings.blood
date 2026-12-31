@@ -5,12 +5,13 @@ namespace delta_blade_2701.game
 pub const DEVICES: u8 = 6
 
 // The slots of a set of controls, in the order of the controls screen.
-const SLOTS: u64 = 8
+const SLOTS: u64 = 9
+const SLOT_ATTACK_TOO: u64 = 8
 const SLOT_JUMP: u64 = 4
 const SLOT_JUMP_TOO: u64 = 5
 const SLOT_ATTACK: u64 = 6
 const SLOT_THROW: u64 = 7
-fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", _ => "THROW SWORD" } }
+fn slot_name(i: u64) -> str { match i { 0 => "LEFT", 1 => "RIGHT", 2 => "UP (AIM)", 3 => "DOWN (AIM)", 4 => "JUMP / JETPACK", 5 => "JUMP, 2ND KEY", 6 => "ATTACK", 7 => "THROW SWORD", _ => "ATTACK, 2ND KEY" } }
 /// No key at all.
 const NOTHING: u16 = 999
 
@@ -31,20 +32,20 @@ pub struct Settings {
     /// Rounds that win a match.
     pub goal: i32 = 5
     /// For the left and the right half of the keyboard, and for all gamepads.
-    pub binds: [[u16; 8]; 3]
+    pub binds: [[u16; 9]; 3]
 }
 
 pub fn Settings.new() -> Settings {
     Settings { binds: [
-        [playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S, playlet.key.W, playlet.key.SPACE, playlet.key.F, playlet.key.G],
-        [playlet.key.LEFT, playlet.key.RIGHT, playlet.key.UP, playlet.key.DOWN, playlet.key.UP, NOTHING, playlet.key.K, playlet.key.L],
-        [14, 15, 12, 13, 0, NOTHING, 2, 1],
+        [playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S, playlet.key.W, NOTHING, playlet.key.F, playlet.key.G, playlet.key.SPACE],
+        [playlet.key.LEFT, playlet.key.RIGHT, playlet.key.UP, playlet.key.DOWN, playlet.key.UP, NOTHING, playlet.key.K, playlet.key.L, NOTHING],
+        [14, 15, 12, 13, 0, NOTHING, 2, 1, NOTHING],
     ] }
 }
 
 /// Everything as numbers with commas between them.
 fn Settings.to_text(s: Settings) -> str {
-    let out: Vec<str> = ["1,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
+    let out: Vec<str> = ["2,${s.music},${s.effects},${if s.shake { 1i32 } else { 0 }},${if s.flash { 1i32 } else { 0 }},${s.goal}"]
     for set in s.binds { for k in set { out.push("$k") } }
     std.text.join(out, ",")
 }
@@ -53,20 +54,29 @@ fn Settings.to_text(s: Settings) -> str {
 fn Settings.from_text(text: str) -> Settings {
     let n = text.split(",").map(number)
     let s = Settings.new()
-    if n.len() != 30 || n[0] != 1 { return s }
+    let legacy = n.len() == 30 && n[0] == 1
+    if !legacy && (n.len() != 6 + 3 * SLOTS || n[0] != 2) { return s }
     if n.any({ v => v < 0 || v > 999 }) { return s }
     s.music = std.num.min(n[1], 10)
     s.effects = std.num.min(n[2], 10)
     s.shake = n[3] == 1
     s.flash = n[4] == 1
     s.goal = std.num.clamp(n[5], 1, 9)
-    for i in 0..3u64 { for k in 0..SLOTS { s.binds[i][k] = n[6 + i * SLOTS + k].to_u16() } }
+    let width = if legacy { 8u64 } else { SLOTS }
+    for i in 0..3u64 { for k in 0..width { s.binds[i][k] = n[6 + i * width + k].to_u16() } }
+    if legacy {
+        if s.binds[0][SLOT_JUMP_TOO] == playlet.key.SPACE {
+            s.binds[0][SLOT_JUMP_TOO] = NOTHING
+        } else {
+            s.binds[0][SLOT_ATTACK_TOO] = NOTHING
+        }
+    }
     s
 }
 
 /// Digits as a number, or -1.
 fn number(text: str) -> i32 {
-    if text.len() == 0 || text.len() > 3 { return -1 }
+    if text.is_empty() || text.len() > 3 { return -1 }
     if std.text.skip_bytes(text, 0, std.text.is_ascii_digit) != text.len() { return -1 }
     let value = std.num.parse_u16(text) catch { std.Malformed | std.Overflow => return -1 }
     value.to_i32()
@@ -74,7 +84,7 @@ fn number(text: str) -> i32 {
 
 /// Which slot already has this key, as (set, slot). Up and jump of one player may share a key.
 fn Settings.taken(s: Settings, set: u64, slot: u64, key: u16) -> Option<(u64, u64)> {
-    let slots = [0u64, 1, 2, 3, 4, 5, 6, 7]
+    let slots = [0u64, 1, 2, 3, 4, 5, 6, 7, 8]
     let start = if set == 2 { 2u64 } else { 0u64 }
     let end = if set == 2 { 3u64 } else { 2u64 }
     for i in start..end {
@@ -99,7 +109,7 @@ fn button(input: playlet.Input, d: u8, code: u16, fresh: bool) -> bool {
 /// What a device does now, as the rules want it.
 fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
     // The network guest has a dedicated pad after the four physical pads.
-    let set = if d == REMOTE { [0u16, 1, 2, 3, 2, NOTHING, 4, 5] } else { s.binds[std.num.min(d, 2).to_u64()] }
+    let set = if d == REMOTE { [0u16, 1, 2, 3, 2, NOTHING, 4, 5, NOTHING] } else { s.binds[std.num.min(d, 2).to_u64()] }
     let out: u8 = 0
     for k in 0..SLOTS {
         // The stick always works as well.
@@ -107,7 +117,7 @@ fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
     }
     out
 }
-fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
+fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 | 8 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
 
 fn key_name(set: u64, k: u16) -> str {
     if k == NOTHING { return "-" }
@@ -184,4 +194,16 @@ test "settings accept only one to three decimal digits" {
     assert(number("001") == 1)
     assert(number("1_2") == -1)
     assert(number("1234") == -1)
+}
+
+test "space attacks without jumping and respects saved controls" {
+    let input = playlet.Input.new()
+    input.keys.press(playlet.key.SPACE)
+    assert Settings.new().press(input, 0) == delta_blade_2701.sim.ATTACK
+    let old = "1,6,8,1,1,5,65,68,87,83,87,${playlet.key.SPACE},70,71,37,39,38,40,38,999,75,76,14,15,12,13,0,999,2,1"
+    let s = Settings.from_text(old)
+    assert s.press(input, 0) == delta_blade_2701.sim.ATTACK
+    s.binds[0][5] = playlet.key.SPACE
+    s.binds[0][SLOT_ATTACK_TOO] = NOTHING
+    assert Settings.from_text(s.to_text()).press(input, 0) == delta_blade_2701.sim.JUMP
 }

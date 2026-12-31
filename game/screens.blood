@@ -263,7 +263,7 @@ fn Game.draw_keys(mut g: Game) {
         let x = 330.0 + set.to_f32() * 306.0
         g.pen.mid(set_name(set), x + 141.0, 104.0, 1.0, look_color(set.to_u8()), 1.0)
         for k in 0..SLOTS {
-            let y = 130.0 + k.to_f32() * 48.0
+            let y = 130.0 + k.to_f32() * 44.0
             let on = g.line == set * SLOTS + k
             if set == 0 { g.pen.text(slot_name(k), 60.0, y + 12.0, 1.0, INK, 1.0) }
             g.pen.rect(x, y, 282.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)

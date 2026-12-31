@@ -40,7 +40,7 @@ async function test(name) {
 
   await start(values.match ? 31 : 11);
   await tap("Space"); await frames(60); await shot("duel-countdown");
-  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, "duel");
+  await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "Space", "KeyG"]], shot, "duel");
   check(await result(), "Space starts a duel against a bot that runs to completion");
   await shot("duel-result");
 
@@ -58,12 +58,12 @@ async function test(name) {
   // Another volume, no shaking, no flashes, and three rounds; then another key.
   await tap("ArrowLeft", "ArrowDown", "ArrowDown", "Enter", "ArrowDown", "Enter", "ArrowDown", "ArrowLeft", "ArrowLeft", "ArrowDown", "Enter");
   await shot("controls");
-  await tap("ArrowUp", "ArrowUp", "Enter", "KeyF"); await shot("controls-key-taken");
+  await tap("ArrowUp", "ArrowUp", "ArrowUp", "Enter", "KeyF"); await shot("controls-key-taken");
   await tap("KeyH"); await frames(2); await shot("controls-changed");
   const saved = await page.run("Object.entries(localStorage).map(String).join()");
   await page.goto(url + 7); await page.run("game.pause(true)"); await frames(3);
   await tap("ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
-  check(/1,5,8,0,0,3/.test(saved), "settings are saved");
+  check(/2,5,8,0,0,3/.test(saved), "settings are saved");
   check((await near(712, 270, "ffffff")) && (await near(712, 334, "ffffff")), "settings are still there after loading the page again");
   await page.run("localStorage.clear()");
 

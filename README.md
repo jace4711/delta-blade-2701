@@ -44,8 +44,8 @@ only the three big ones can be chosen, and the camera follows the fight.
 |                 | Left keyboard | Right keyboard | Gamepad            |
 |-----------------|---------------|----------------|--------------------|
 | Move and aim    | W A S D       | Arrow keys     | Left stick or D-pad |
-| Jump, jetpack   | W or Space    | Up             | A                  |
-| Attack          | F             | K              | X                  |
+| Jump, jetpack   | W             | Up             | A                  |
+| Attack          | F or Space    | K              | X                  |
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
