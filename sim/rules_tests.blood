@@ -309,7 +309,7 @@ test "without a sword, the throw button throws shuriken like the attack button" 
     }
 }
 
-test "shuriken can be thrown again after 0.7 seconds, and not before" {
+test "shuriken can be thrown again after 0.8 seconds, and not before" {
     let s = fight(2)
     disarm(mut s, 0)
     put(mut s, 1, 600, 176, 1)
@@ -322,7 +322,7 @@ test "shuriken can be thrown again after 0.7 seconds, and not before" {
         if s.robots[0].act == .Star && was != .Star { throws.push(t) }
     }
     assert throws.len() == 4
-    assert throws[0] >= 41 && throws[0] <= 42 && throws[1] - throws[0] >= 42 && throws[1] - throws[0] <= 43
+    assert throws[0] >= 47 && throws[0] <= 48 && throws[1] - throws[0] >= 48 && throws[1] - throws[0] <= 49
 }
 
 test "shuriken only go to the left or to the right" {

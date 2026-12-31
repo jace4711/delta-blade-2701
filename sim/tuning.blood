@@ -87,8 +87,8 @@ pub const STAR_SIZE: i32 = 8
 /// One throw is three shuriken, one behind the other: so many, and so many ticks apart.
 pub const STAR_ROW: i32 = 3
 pub const STAR_GAP: i32 = 4
-/// The next throw is possible after 0.7 seconds.
-pub const STAR_WAIT: i32 = 42
+/// The next throw is possible after 0.8 seconds.
+pub const STAR_WAIT: i32 = 48
 
 // ---- Plunge ----
 /// The robot hangs in the air this long first, as a warning.

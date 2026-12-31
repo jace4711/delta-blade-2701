@@ -123,7 +123,7 @@ and the big ones for five to eight, but any arena can be chosen. The camera foll
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left.
 - **Hold Down or S** on the ground to crouch, even while moving. Press it in the air to dive. With a sword, you destroy anyone you hit below you. An unarmed dive deals no damage. A miss leaves you stuck for a moment.
 - **Throw** your sword the way you aim. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
-- **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.7 seconds.
+- **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken.
 - **The last kill** of each round is shown again at 70 % speed. Hold attack or throw to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 
