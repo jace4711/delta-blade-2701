@@ -29,7 +29,7 @@ export function connect(token, canvas, word, game, direct) {
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
-  let id, players, picks, guests, starting, host;
+  let id, players, picks, guests, starting, host, generation, successor;
   function choose(command) {
     if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
   }
@@ -59,7 +59,7 @@ export function connect(token, canvas, word, game, direct) {
     history.replaceState(null, "", location.pathname + location.search);
     location.reload();
   }
-  lobby.onclose = () => { if (!running) leaveRoom(); };
+  lobby.onclose = () => { if (!running && !lobby.open) leaveRoom(); };
   leave.onclick = leaveRoom;
   addEventListener("keydown", event => {
     if (event.key === "Escape" && !event.repeat && !leave.hidden) {
@@ -93,7 +93,7 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function roster(message) {
-    ({ id, players, picks, guests } = message);
+    ({ id, players, picks, guests, generation, successor } = message);
     host = id === 0;
     const ready = new Set(message.ready);
     choices.hidden = false;
@@ -224,6 +224,18 @@ export function connect(token, canvas, word, game, direct) {
     return new WebSocket(url);
   }
   const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
+  if (direct === "quick") socket.migrate = () => {
+    if (running || !players || host) return;
+    const snapshot = { generation, guests, pick: picks[players.indexOf(id)], first: successor === id };
+    clearTimeout(starting);
+    starting = players = undefined;
+    round = 0;
+    choices.hidden = true;
+    grid.textContent = "";
+    notice.textContent = "Host left · Reconnecting lobby…";
+    notice.focus();
+    return snapshot;
+  };
   const padCommands = new Map([
     [0, "lock"], [2, "lock"], [9, "lock"],
     [12, "fighter"], [13, "fighter"], [14, "previous"], [15, "next"],
@@ -243,6 +255,7 @@ export function connect(token, canvas, word, game, direct) {
           list.every((n, i) => uint(n) && n < 8 && (!i || n > list[i - 1])) &&
           ((direct !== "quick" && message.guests === undefined) ||
             (uint(message.guests) && message.guests < 8 && message.guests >= list.at(-1))) &&
+          (direct !== "quick" || (uint(message.generation) && message.successor > 0 && list.includes(message.successor))) &&
           message.id > 0 && list.includes(message.id) && !message.invites;
       }
       return players && uint(message.seed) && message.seed && !message.invites;
@@ -270,6 +283,7 @@ export function connect(token, canvas, word, game, direct) {
       }
       if (message.seed) {
         clearTimeout(starting);
+        starting = undefined;
         if (direct === "quick" && !host) round++;
         running = true;
         game.pause(true);
@@ -317,6 +331,7 @@ export function connect(token, canvas, word, game, direct) {
         lastInput = lastMasks = undefined;
         draw = true;
         players = undefined;
+        choices.hidden = true;
         game.pause(false);
         lobby.showModal();
         return;
