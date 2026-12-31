@@ -130,6 +130,12 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
+        .Levels if g.points_of > 0 => { n.back = n.back || click; return },
+        .Levels if click && x >= 700.0 && x < 980.0 && LEVEL_LAYOUT.hit(y, SKILLS_LINE).is_some() => {
+            g.line = LEVEL_LAYOUT.hit(y, SKILLS_LINE) ?? 0
+            n.right = true
+            return
+        },
         .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, LEVEL_LINES),
         .Saves if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 4),
         .ConfirmSave if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 2),

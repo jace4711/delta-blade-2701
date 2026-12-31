@@ -1,0 +1,75 @@
+/// What the skill points of a level are for, and how to get the ones that are missing.
+namespace delta_blade_2701.game
+
+/// How often a level must still be finished for all of its points: with deaths, and without any.
+fn Deeds.runs_left(d: Deeds, i: u64) -> (i32, i32) {
+    let left = LEVEL_POINTS - d.got[i]
+    if left <= 0 { return (0, 0) }
+    if d.best[i] > 0 { return ((left + 1) / 2, (left + 2) / 3) }
+    // The first time gives two more.
+    (1 + (std.num.max(left - 4, 0) + 1) / 2, 1 + (std.num.max(left - 5, 0) + 2) / 3)
+}
+
+fn times(n: i32, again: bool) -> str { if n == 1 { if again { "ONCE MORE" } else { "ONCE" } } else if again { "$n MORE TIMES" } else { "$n TIMES" } }
+
+fn Game.draw_points(mut g: Game, i: u64) {
+    let mid = WIDE / 2.0
+    let got = g.deeds.got[i]
+    g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x05060e, 0.78)
+    g.pen.panel(250.0, 130.0, 780.0, 440.0, 0xffe27a, 0.96)
+    g.pen.mid(delta_blade_2701.sim.level_name(i.to_u8() + 1), mid, 152.0, 3.0, INK, 1.0)
+    g.pen.mid("$got OF $LEVEL_POINTS SKILL POINTS", mid, 206.0, 2.0, if got == LEVEL_POINTS { 0x5affa0 } else { GOLD }, 1.0)
+    for k in 0..LEVEL_POINTS.to_u64() {
+        g.pen.rect(mid - 178.0 + k.to_f32() * 36.0, 248.0, 32.0, 14.0, if k.to_i32() < got { 0x5affa0 } else { 0x2a3558 }, 1.0)
+    }
+    for k in 0..3u64 {
+        let y = 292.0 + k.to_f32() * 50.0
+        let done = k == 0 && g.deeds.best[i] > 0
+        let (what, gives) = match k {
+            0 => ("FINISH IT FOR THE FIRST TIME", if done { "DONE" } else { "+4" })
+            1 => ("FINISH IT AGAIN", "+2 EACH TIME")
+            _ => ("FINISH IT WITHOUT DYING", "+1 MORE")
+        }
+        g.pen.rect(290.0, y - 8.0, 700.0, 40.0, 0x1a2142, 0.9)
+        g.pen.text(what, 308.0, y, 1.5, if done { DIM } else { INK }, 1.0)
+        g.pen.text(gives, 972.0 - wide(gives, 1.5), y, 1.5, if done { 0x5affa0 } else { GOLD }, 1.0)
+    }
+    let (runs, clean) = g.deeds.runs_left(i)
+    let again = g.deeds.best[i] > 0
+    let how = if runs == 0 { "YOU HAVE ALL OF THEM" } else if i >= g.deeds.open && !g.settings.dev { "FINISH THE LEVEL BEFORE IT FIRST" } else if runs == clean { "FOR THE REST: FINISH IT ${times(runs, again)}" } else { "FOR THE REST: FINISH IT ${times(runs, again)}, OR ${times(clean, false)} WITHOUT DYING" }
+    g.pen.mid(how, mid, 462.0, 1.5, if runs == 0 { 0x5affa0 } else { GOLD }, 1.0)
+    g.pen.mid(g.tip("CLICK OR ESC: BACK", "${g.settings.pad(1)}: BACK"), mid, 524.0, 1.5, INK, 1.0)
+}
+
+test "the points of a level can be looked up, and the way to the missing ones is right" {
+    let g = Game.new()
+    g.go(.Levels)
+    let right = playlet.Stage.new()
+    right.input.keys.press(playlet.key.RIGHT)
+    g.press(mut right)
+    assert g.points_of == 1 && g.screen == .Levels
+    let back = playlet.Stage.new()
+    back.input.keys.press(playlet.key.ESCAPE)
+    g.press(mut back)
+    assert g.points_of == 0 && g.screen == .Levels
+    // A click on the points explains them, and does not start the level.
+    let click = playlet.Stage.new()
+    click.input.mouse_x = 900.0
+    click.input.mouse_y = LEVEL_LAYOUT.at(0) + 10.0
+    click.input.mouse.press(0)
+    g.press(mut click)
+    assert g.points_of == 1 && g.screen == .Levels
+    // As many runs as it says are enough, and one less is not.
+    for clean in [false, true] {
+        let d = Deeds {}
+        let (often, best) = d.runs_left(0)
+        let runs = if clean { best } else { often }
+        for n in 0..runs {
+            assert d.got[0] < LEVEL_POINTS
+            let _ = d.finish(1, 600, if clean { 0 } else { 2 })
+            let (a, b) = d.runs_left(0)
+            assert (if clean { b } else { a }) == runs - n - 1
+        }
+        assert d.got[0] == LEVEL_POINTS
+    }
+}

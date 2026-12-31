@@ -132,7 +132,16 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
 }
 
 fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
+    if g.points_of > 0 {
+        if n.ok || n.back || n.start || n.left { g.points_of = 0; g.say(NO_SOUND) }
+        return
+    }
     g.choose(n, LEVEL_LINES)
+    if n.right && g.line < SKILLS_LINE {
+        g.points_of = g.line + 1
+        g.say(OK_SOUND)
+        return
+    }
     if (g.line == SKILLS_LINE || g.line == SAVES_LINE) && (n.ok || n.start) {
         g.say(OK_SOUND)
         g.go(if g.line == SKILLS_LINE { .Skills } else { .Saves })
@@ -276,7 +285,7 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.panel(300.0, y, 680.0, LEVEL_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
         if on { g.pen.streak(302.0, y + 3.0, 676.0, LEVEL_LAYOUT.height - 6.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
-        g.pen.bold("${i + 1}  $name", 324.0, y + 6.0, 1.5, if open { INK } else { DIM }, 1.0)
+        g.pen.bold("${i + 1}  $name", 324.0, y + 3.0, 1.5, if open { INK } else { DIM }, 1.0)
         let what = match i {
             0 => "THE SWORD, AND THE DIVE"
             1 => "THROW THE SWORD"
@@ -285,11 +294,11 @@ fn Game.draw_levels(mut g: Game) {
             4 => "SMITHS, AND FIRE ALONG THE GROUND"
             _ => "UP THROUGH THE GIANT, TO THE IRON SHOGUN"
         }
-        g.pen.text(what, 360.0, y + 25.0, 1.0, if open { GOLD } else { DIM }, 1.0)
-        let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS"
-        g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 6.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(what, 360.0, y + 27.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS  ?"
+        g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 3.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 25.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + 27.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
     for k in SKILLS_LINE..LEVEL_LINES {
         let y = LEVEL_LAYOUT.at(k)
@@ -312,7 +321,8 @@ fn Game.draw_levels(mut g: Game) {
         }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
-    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: PLAY     ${g.settings.pad(1)}: BACK"))
+    if g.points_of > 0 { g.draw_points(g.points_of - 1); return }
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     RIGHT / CLICK THE POINTS: HOW TO GET THEM     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     RIGHT: HOW TO GET THE POINTS     ${g.settings.pad(1)}: BACK"))
 }
 
 /// What a scroll teaches: its name, the buttons, and what it is good for.

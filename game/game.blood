@@ -40,6 +40,8 @@ pub struct Game {
     /// The seat, and the arena, that the cursor is on. The arena after the last one is a random one.
     pub seat: u64 = 0
     pub arena: u8 = 7
+    /// The level whose skill points are being explained, from 1 on, or 0.
+    points_of: u64 = 0
     /// The match, which only means something while `live`.
     pub play: Play
     guest: bool = false
@@ -214,6 +216,7 @@ fn Game.go(mut g: Game, to: Screen) {
     g.age = 0.0
     g.waiting = false
     g.note = ""
+    g.points_of = 0
     if to == .Join {
         g.reserve_player()
         g.guessed = g.alone() is .Some(i) && g.seats[i].device == 0
