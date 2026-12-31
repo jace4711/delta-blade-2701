@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4191cac660b6c76db3e80cec0232f8ad23f91a3125d33de0632ad3a88de330ab",
+  "pageVersion": "sha256:c216dc2565353182da1cef7b3a93c78b1860b00bfceffdcb26b3d3d1bd656cfc",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
       "statement": "Use Node.js 24 or newer and nix develop on Apple Silicon. Install dependencies with npm ci --ignore-scripts before building and starting. A rebuild replaces build/web/.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L22-L25",
+          "resource": "repo://.github/workflows/game.yml#L23-L26",
           "version": "repo-lines-v1:sha256:daa3db6ccb064f2e52b6c25a4956875c4c5a3675a8e30e85fa741f95deeb4e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3YzI5NTM5MTYzYjYxZTUxZGE1NzJhZTVmOTNkMjc1MWFlMjk4MjM3YTM2ZTVmOWYwZmY0ZjE4NDMyYzNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFhNDJjYTUyYzIxZDUyMzRjNWYyNTcwODZlNTVjZDJjZWExMWU5NWM4Yjk2NGFlYWE0MjRmYWI5YzA2N2YzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNkN2M4YzM3YzcwZmYxNWQ4OTNmMDdjNThiYWJjOTFhMDhjNTA5YzVkZmEyZGU2YjcyZjIwNGFjODI3YzBhZSJ9"
         },
         {
@@ -19,7 +19,7 @@
           "version": "repo-lines-v1:sha256:3f3e8ff5350845d6d3c623a21f45a8703011359ab86ac11b7a5f1222023fa160:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWY2MDE1NTQxMjJlZmU4NTVkNTZlMTBjYzliYWYyMDMxY2EzZjRhYjExY2RiYTIyZjFlYmM1ZDM5YTc1NTgyNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTZhNTkzOTg3NzI5MjZiMmVmNGMyOTljZGFkYTliNmE4NjQyYjc1NWUyOTJkMTRjM2YyY2VmMDRiMGRiZjI2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjVlYmFmNDRmZGMwZDNiZDlkMDczMTUzNmU2OGFkNDZiNDhmZGVjNWI4NmVjYTg4NGY5Y2NjMzNkYmE1NTE0NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTVlNDdjYWYxZTQ4M2FlZDMwNDI0MzdiMzRmNzEzZDVhNGY1OWU4M2RjZWU4NjI0ZTczZDRkNTFkOTRiMDEzMCJ9"
         },
         {
-          "resource": "repo://tools/build.mjs#L7-L13",
+          "resource": "repo://tools/build.mjs#L8-L14",
           "version": "repo-lines-v1:sha256:6ec2962499fcf6f2a63e424d9d110e7d7448c2994ec03fcd1a1ae5934784c7fd:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUxNDJlYzJiMjQ1ODkyY2RjMWZmZDA1MjhlYmFhNGM0NTYxNzQ4ZDg4NzRkMTcyYzhiM2ViNTA3YjNkODRmOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTBkZWYyZTBmZWRjYjhmMDM1Mzg5NjQzMjEzMTMzMWM2NjFhN2FiMjA2YzgxOTJkYzdkN2JiOWZhNmIzNzI4OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjcwZDg5ZDQ2MWNhZDI0MTU0ZTRlMzM4Y2MzZjk2MmViMjJkMjZiZTZjZWMzZDFiOGZiZGMwYjg3NzRkYzY4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWY5MzAxMTk5ZDkzZWRjYzU2YmVmM2UyYjIzY2RhZGRhZjkwZTUxOWI4YWMwMDUyMTI2NzlmNTE5YWQyNzgyNyJ9"
         }
       ]
@@ -70,7 +70,7 @@
       "evidence": [
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d302f9187a2bc654548f0b79116242f7c8b4e9be4b74062139333d9f6d6777d3"
+          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -78,7 +78,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
+          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
         }
       ]
     },
@@ -120,7 +120,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
+          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -138,7 +138,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d302f9187a2bc654548f0b79116242f7c8b4e9be4b74062139333d9f6d6777d3"
+          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -146,7 +146,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
+          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
         }
       ]
     },
@@ -260,7 +260,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d302f9187a2bc654548f0b79116242f7c8b4e9be4b74062139333d9f6d6777d3"
+          "version": "repo-file-v1:sha256:1e4823b60ab71e963d1ead9730251bfa791df7660e2d6c96597835399bd79f53"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -268,7 +268,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
+          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
         },
         {
           "resource": "repo://web/main.js",
@@ -278,19 +278,23 @@
     },
     {
       "id": "claim_01c5e017603947bb8fa6dd07db5e8a2e",
-      "statement": "Direct multiplayer uses a private offer and answer per guest, Cloudflare STUN and WebRTC data channels with the host browser running the match for up to seven guests.",
+      "statement": "A six-digit code connects guests through PeerJS Cloud. The host admits each guest and runs the match for up to seven guests over WebRTC with Cloudflare STUN.",
       "evidence": [
         {
-          "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:df004ec78d44122395667b84f05565e96bc0afb8fc31cdaa478ff1ed1da1aac5"
+          "resource": "repo://web/index.html#L76-L92",
+          "version": "repo-lines-v1:sha256:9684dbd8b5b420d86d1f8bcb80990d4d0a7c30b8927f2aad4b027debc0ebf437:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJiNDE2MzY3NmY2OWViOTE4NTRlNTgyODEyZTE5YTQ3MTE2ZTExNTgyNjBjNjI0YzFmNjJkNzQ0ZDAzOTg1M2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU4MGZiN2M3NTVkYWFkZGVhOTJjOWQwNjExMGVjNWEyNDQyZGU2MmJlM2U1OTkyYTU1YWIyMDcwNzg3ZDliYWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5NjZhNDJkYmFkYWEyNzdmY2UwZmEyMzAzYzMyZDRkZDRmN2I4NGFjNzg1NTVlNmYwYmEwMmNiODIxNjJjOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiYzA3YWU0YWI1Y2Q0MjFmODIyZTJiZGQ0ZGMyY2RhY2FmMDhhMmFkOTE4NjcwYjljZTc2NGJlNWQyMGE5ZTAifQ"
         },
         {
-          "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:c1c08340037c1336b1eeaaa302e8e68d9c1b9f68a88d5766605a48a690838843"
+          "resource": "repo://web/peer.js#L130-L190",
+          "version": "repo-lines-v1:sha256:19f4a9428d6535f7c0ee6d23af84c2cdefcc4229b1a2d68d9054ca1be1ba4a52:eyJzZWxlY3RlZExpbmVDb3VudCI6NjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyNDIxMzcxNTQzZDE3MjFiNjJlMGY2MDZhMDI5ZTRhMjc3OTAxZGYxZmFlMDllZDBhODZkOTFhZmYxZTI0MWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlMzJiYjk1MTM4MDFlNmRmN2JjZTA5ZmM5OGQwM2ZlMTg4MjkzZjM0ZjliY2EwNmYwMDhkYzU1YjFkZjNmOTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhYjQ4NTVlZWUzNjQ5NDE1MDI2MmMwYTQzYTcxY2Q2NjMzYWM2NGYwZDcwZjliNWM3NWE1YWNkNGUyODM4NmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVmMDQxMDcyM2UwOTkzODc2NzM0MzVjMjkwZWE3ZjU2YWU0YzZjMDkwMWY0YzZlNGEwZWQxYjcyZjMwYThhZTgifQ"
         },
         {
-          "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:9abd2f614d35fd789a6902ea07fe2a542506b5c018243f162d3e3c24ff89b2b4"
+          "resource": "repo://web/peer.js#L15-L39",
+          "version": "repo-lines-v1:sha256:441044752ff2b19c0f198be31d4b431e9040d3f0ede5d0d7d0532b097bb17a88:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiNzZjMzJmYzIzMGMyZDE5NDAyNjA5NmYwZmQ3Mzg4YmY5Njk4YjEyMGU2ZDI4NGI2MTYyNTQ0YzdmOTMxZDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFmNjNiYTg1YWJiMjAwMTcyMDY5Yzc5Mzk3OWUyZTI3NWY4Y2NiODFjMDUzMjY5NWEyZTIzNjM3NDIwNjNiNmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZkZDUyNjVmMzcyMmQ5YjU0ODhkYTYzZTU2YTM3ZmEzOWUwNzgwYWQ2ZjRiNjAyYjg4OGZiOTZlYzc2OTM3NzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA1MDYzN2FlY2M2YmFhM2IwZGY1YjQwNGJjOTY5MTE1MmViZjQ3ZjhhYTczNTlhNjNiMWQ4NzY0YWU1YTNkZGUifQ"
+        },
+        {
+          "resource": "repo://web/peer.js#L85-L118",
+          "version": "repo-lines-v1:sha256:06235fda2043c6b32b7873951a919a53a02fd2ea5ec26b94c55c18d437af0cef:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyMzNlMDc5MWVmNjI2MGViNmRlMjdiZWJiODE0ZjNkZDc0OGI4NDhiNzRlY2QxNjNlYzQ0Mjc5ZmFjMWZkOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4YWFjMjNhMzM1MWYzZWQxZjk0NzMwMmVlMDAzYmU3OWM3ZmY0ZGUyOWE4Mzc2MWI1MTI1ZmFkYmUxMDhjMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwMTA1ZDRhNTAwZTg0OGYzNDY4NDYzYjg2NGI4MjVlNGY3M2I0YzliYzA4YzUyYTJkMmYwMDUzNzcyYjZlZGYifQ"
         }
       ]
     },
@@ -304,7 +308,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5b138043352310a14dc87f9a920a9e2802520767a448d49730461a4cf96b7b8d"
+          "version": "repo-file-v1:sha256:50ed67e596adafd2a9307b57e8f37a6f104294529814c70ee399b40473449591"
         },
         {
           "resource": "repo://web/match.js",
@@ -312,13 +316,23 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:9abd2f614d35fd789a6902ea07fe2a542506b5c018243f162d3e3c24ff89b2b4"
+          "version": "repo-file-v1:sha256:9c3a1e09e5b731ec5aa84c8152668f621e307726a87576984b5a878b0fbc1745"
+        }
+      ]
+    },
+    {
+      "id": "claim_5050666aa12d480382d61c7c586b978d",
+      "statement": "The Game workflow packages build/web for GitHub Pages after successful checks on main and uses a separate deployment job.",
+      "evidence": [
+        {
+          "resource": "repo://.github/workflows/game.yml#L1-L53",
+          "version": "repo-lines-v1:sha256:baafc50af422a98f9c2771f0c1f15bb9cc47eefa22c0b5147c14cdae64b6cad5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkN2YwNmY5NmVjZmJiNGQ0YzM5ZGQ3Yjk4MjdiYTQ2YWNlMWMyNWNhZGNkZmMwN2U1ZDgzODgyNWYwMDYzNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZWQ3NDA5N2Y5NTE5YTVhN2ZiYTRmYjYwYjkxYWM2NmU5ZTYwN2JjNWE4NjExZDhiMDEzMDk4ZDRjMjA4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T06:40:46.000Z"
+    "at": "2026-12-31T06:53:01.384Z"
   }
 }

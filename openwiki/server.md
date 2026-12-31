@@ -29,10 +29,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:37:15.301Z" }
+generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:40:46.000Z
+    at: 2026-12-31T06:53:01.384Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -42,7 +42,7 @@ It runs [the game](../web/match.js) at 60 ticks per second and sends all eight i
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
-In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. Each guest exchanges an offer and answer with the host. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
+In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host approves each guest before assigning a seat. Signaling disconnects when the match starts. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.

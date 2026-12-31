@@ -59,10 +59,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:40:46.000Z" }
+generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:40:46.000Z
+    at: 2026-12-31T06:53:01.384Z
 ---
 
 # Delta Blade 2701
@@ -147,11 +147,13 @@ Your picks carry over when the host confirms the roster.
 
 Everyone opens the same game version independently. A static copy works. Keep the game tabs visible.
 
-1. In **Multiplayer**, choose **Host direct** and **Create offer**. Send the code privately to one friend.
-2. They choose **Join direct**, paste the offer, click **Create answer** and send the answer back.
-3. Paste their answer and click **Connect**. Repeat with a fresh offer for each additional friend, up to seven. Click **Confirm fighters** when everyone is connected.
+1. Choose **Multiplayer → Host game**. Share the six-digit room code privately with up to seven friends.
+2. Guests choose **Join with code**, enter all six digits and click **Join**.
+3. Compare the guest ID on the request with the one your friend sees. Click **Allow** for each expected guest and **Decline** for anyone else. Click **Confirm fighters** when everyone is connected.
 
-Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. No tunnel or relay is required. If a code fails, reset and exchange fresh codes. If the network blocks direct connections, try a lobby link.
+PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. If the network blocks direct connections, try a lobby link.
+
+The [Game workflow](../.github/workflows/game.yml) packages `build/web` after checks pass on `main`. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
 
 ### Play with a lobby link
 

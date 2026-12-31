@@ -51,10 +51,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T06:40:46.000Z" }
+generated: { by: "codex", at: "2026-12-31T06:53:01.384Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T06:40:46.000Z
+    at: 2026-12-31T06:53:01.384Z
 ---
 
 # Build, play and test Delta Blade 2701
@@ -69,7 +69,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Play online
 
-**Direct play** works from a static build. Each player opens the game. Choose **Multiplayer → Host direct** and send a private offer to one guest. They choose **Join direct** and send back the answer. Paste it and click **Connect**. Repeat for each guest, then choose fighters. [Direct play](guide.md#direct-play-with-webrtc) uses WebRTC and Cloudflare STUN. Peers can see your IP address. Keep the host connected.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game** and privately share the six-digit code. Guests select **Join with code**. Check each guest ID with your friend before clicking **Allow**. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. Keep the host connected.
 
 **Lobby links** are an alternative if a network blocks direct play. Tunnel hosting downloads `cloudflared` on first use unless you supply `CLOUDFLARED_BIN`. Run `npm start` and choose **Multiplayer → Create Cloudflare link**. Use **Copy link** to copy the public guest URL and **Open lobby** to join. Join first to host. The current host can copy the link again after a handoff.
 
