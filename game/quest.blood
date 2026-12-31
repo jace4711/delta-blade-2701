@@ -32,7 +32,9 @@ const LEVEL_POINTS: i32 = 10
 /// The points that are left.
 fn Deeds.points(d: Deeds) -> i32 {
     let left = d.earned
-    for k in 0..5u64 { for n in 0..d.skills[k].to_u64() { left -= SKILL_COST[k][n] } }
+    for k in 0..5u64 {
+        left = std.slice.to_vec(SKILL_COST[k][0..d.skills[k].to_u64()]).fold(left) { points, cost => points - cost }
+    }
     left
 }
 /// What the next step costs, or 0 if there is none.
@@ -45,8 +47,8 @@ fn Deeds.learn(mut d: Deeds, k: u64) -> bool {
 }
 
 fn Deeds.to_text(d: Deeds) -> str {
-    let out: Vec<str> = ["${d.open}"]
-    for t in d.best { out.push("${t / 60}") }
+    let out: Vec<str> = ["v2", "${d.open}"]
+    for t in d.best { out.push("$t") }
     for n in d.falls { out.push("$n") }
     out.push("${d.earned}")
     for n in d.skills { out.push("$n") }
@@ -55,17 +57,23 @@ fn Deeds.to_text(d: Deeds) -> str {
 }
 /// Reads them back, also from the time when there were three or four levels.
 fn Deeds.from_text(text: str) -> Deeds {
+    // Version 2 adds a leading field and stores ticks instead of whole seconds.
+    let parts = text.split(",")
+    let exact = parts.len() == 26 && parts[0] == "v2"
     let n: Vec<i32> = []
-    for part in text.split(",") {
-        if part.len() == 0 || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Deeds {} }
-        n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Deeds {} }).to_i32())
+    let start: u64 = if exact { 1 } else { 0 }
+    for part in parts[start..parts.len()] {
+        if part.is_empty() || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Deeds {} }
+        let value = std.num.parse_i32(part) catch { std.Malformed | std.Overflow => return Deeds {} }
+        if value > 65535 && (!exact || n.is_empty() || n.len() > 12) { return Deeds {} }
+        n.push(value)
     }
     // Times and deaths come first. Then, in saves that are not as old, the points and skills, and what each level gave.
     let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, _ => 0 }
     if many == 0 { return Deeds {} }
     let d = Deeds { open: std.num.clamp(n[0], 1, 6).to_u64() }
     for i in 0..many {
-        d.best[i] = n[1 + i] * 60
+        d.best[i] = n[1 + i] * (if exact { 1 } else { 60 })
         d.falls[i] = n[1 + many + i]
         // Whoever finished what was the last level then can go on now.
         if d.best[i] > 0 { d.open = std.num.min(std.num.max(d.open, i + 2), 6) }
@@ -78,7 +86,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         if d.points() < 0 { d.skills = [0; 5] }
     } else {
         // Whoever finished levels before there were points gets them now.
-        for i in 0..many { if d.best[i] > 0 { d.earned += 4 } }
+        d.earned = std.slice.to_vec(d.best).filter({ t => t > 0 }).len().to_i32() * 4
     }
     if n.len() > at + 6 {
         for i in 0..many { d.got[i] = std.num.clamp(n[at + 6 + i], 0, LEVEL_POINTS) }
@@ -631,6 +639,8 @@ test "deeds come back as they were saved, and only finished levels open the next
     assert d.finish(1, 6000, 3) && d.open == 2 && d.best[0] == 6000
     assert !d.finish(1, 7000, 1) && d.best[0] == 6000 && d.falls[0] == 1
     assert d.finish(2, 9000, 0) && d.open == 3 && d.finish(4, 600, 0)
+    let exact = Deeds { best: [61, 4000000, 0, 0, 0, 0], falls: [70000, 0, 0, 0, 0, 0] }
+    assert Deeds.from_text(exact.to_text()).best == exact.best && Deeds.from_text(exact.to_text()).falls == exact.falls
     let back = Deeds.from_text(d.to_text())
     assert back.open == 5 && back.best[1] == 9000 && back.falls[0] == 1 && back.best[3] == 600
     let old = Deeds.from_text("3,90,120,130,1,2,5")
