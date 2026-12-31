@@ -28,6 +28,9 @@ pub struct Play {
     replay: Replay
     log: Record = Record {}
     rumble: Rumble = Rumble {}
+    /// Who beat whom, and what everyone did, for the awards at the end. Only in arena matches.
+    feed: Feed = Feed {}
+    tally: Tally = Tally {}
     /// Buttons that went down since the last step, so that none gets lost.
     held: [u8; 8] = [0; 8]
     settle: [i32; 8] = [0; 8]
@@ -126,7 +129,9 @@ fn Play.skip_cpu(mut m: Play, dt: f64, press: [u8; 8]) -> bool {
         m.settle()
         let buttons = m.crew.press(m.now, m.bots)
         let before = m.now
-        m.now = delta_blade_2701.sim.step(m.now, buttons).state
+        let next = delta_blade_2701.sim.step(m.now, buttons)
+        m.now = next.state
+        if m.replays { m.tally.note(next.events, before, m.now) }
         m.record(before, buttons)
         if m.now.phase != .Fight {
             m.replay.moves.clear()
@@ -195,6 +200,11 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     let next = delta_blade_2701.sim.step(m.now, all)
     m.now = next.state
     if !again { m.rumble.hear(next.events) }
+    // A replay shows what was already counted.
+    if m.replays && !again {
+        m.feed.note(next.events, m.was, m.now)
+        m.tally.note(next.events, m.was, m.now)
+    }
     if m.now.arena != m.was.arena {
         // The next round is somewhere else.
         m.was = m.now
@@ -277,6 +287,11 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     m.fx.draw(mut p, false, s.flash)
     let (clock, along) = (if moving { m.was.clock } else { n.clock }, if moving && n.clock != m.was.clock { part } else { 0.0 })
     if level == 0 { stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) } else { moving_parts(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) }
+    if tags && level == 0 {
+        p.flat()
+        m.draw_feed(mut p)
+        p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
+    }
     beams(mut p, n.arena, n.clock, 0.0, s.flash)
 
     for i in 0..delta_blade_2701.sim.PLAYERS {

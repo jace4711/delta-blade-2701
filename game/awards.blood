@@ -1,0 +1,229 @@
+/// What everyone did in an arena match, and the awards for it on the result screen. All of it comes from what
+/// the rules report, and none of it has any influence on the match.
+namespace delta_blade_2701.game
+
+/// What is counted for everyone.
+const STAR_HITS: u64 = 0
+const BLOCKS: u64 = 1
+const SLASH_KILLS: u64 = 2
+const THROW_KILLS: u64 = 3
+const DIVE_KILLS: u64 = 4
+const KILLS_IN_A_ROW: u64 = 5
+const SWORDS_TAKEN: u64 = 6
+const FEW_DEATHS: u64 = 7
+const PIT_FALLS: u64 = 8
+const BEAM_DEATHS: u64 = 9
+const FIRST_KILL: u64 = 10
+const DEEDS: u64 = 11
+/// The least of each that is worth an award.
+const DEED_LEAST: [i32; 11] = [3, 3, 3, 2, 1, 3, 2, 1, 2, 2, 1]
+/// How many of each are equally remarkable. It decides which awards are shown if there are too many.
+const DEED_PAR: [i32; 11] = [8, 8, 6, 3, 2, 4, 4, 4, 3, 2, 3]
+const MOST_AWARDS: u64 = 4
+
+struct Tally {
+    /// The last tick that was counted. When some are missing, because the page was loaded again, nobody gets an award.
+    seen: u32 = 0
+    whole: bool = true
+    /// How often each player did each of the deeds.
+    did: [[i32; 8]; 11] = [[0; 8]; 11]
+    deaths: [i32; 8] = [0; 8]
+    /// Kills since the last death.
+    row: [i32; 8] = [0; 8]
+    /// When each player blocked for the last time, and when somebody was destroyed for the first time.
+    guarded: [u32; 8] = [0; 8]
+    first: u32 = 0
+    /// Who had each of the swords in their hand for the last time.
+    holder: [i32; 8] = [-1; 8]
+}
+
+@derive(Copy)
+struct Award { deed: u64, who: u64, n: i32, worth: i32 }
+
+/// One tick of the match, with all that happened in it.
+fn Tally.note(mut t: Tally, events: Vec<delta_blade_2701.sim.Event>, was: delta_blade_2701.sim.State, now: delta_blade_2701.sim.State) {
+    if was.tick != t.seen { t.whole = false }
+    t.seen = now.tick
+    for e in events {
+        let guards = blockers(e, now)
+        for i in 0..delta_blade_2701.sim.PLAYERS {
+            // All that one slash stops is one block.
+            if (guards >> i.to_u8()) & 1 == 0 || (t.guarded[i] > 0 && now.tick - t.guarded[i] < SAME_BLOCK) { continue }
+            t.guarded[i] = now.tick
+            t.did[BLOCKS][i] += 1
+        }
+        if e.what == .Hit && e.other >= 0 && how_of(e, was, now) == .Star { t.did[STAR_HITS][e.other.to_u64()] += 1 }
+        if e.what == .Pickup {
+            for k in 0..delta_blade_2701.sim.PLAYERS {
+                let w = now.swords[k]
+                let from = t.holder[k]
+                if w.mode != .Held || w.owner != e.who || was.swords[k].mode == .Held || from < 0 || from == e.who || now.allied(from, e.who) { continue }
+                t.did[SWORDS_TAKEN][e.who.to_u64()] += 1
+            }
+        }
+        if e.what == .Death { t.count_death(e, how_of(e, was, now)) }
+    }
+    for k in 0..delta_blade_2701.sim.PLAYERS { if now.swords[k].mode == .Held { t.holder[k] = now.swords[k].owner } }
+}
+
+fn Tally.count_death(mut t: Tally, e: delta_blade_2701.sim.Event, how: How) {
+    let v = e.who.to_u64()
+    t.deaths[v] += 1
+    t.row[v] = 0
+    if e.other < 0 {
+        t.did[if how == .Pit { PIT_FALLS } else { BEAM_DEATHS }][v] += 1
+        return
+    }
+    let k = e.other.to_u64()
+    t.did[match how { .Star => STAR_HITS, .Throw => THROW_KILLS, .Dive => DIVE_KILLS, _ => SLASH_KILLS }][k] += 1
+    t.row[k] += 1
+    t.did[KILLS_IN_A_ROW][k] = std.num.max(t.did[KILLS_IN_A_ROW][k], t.row[k])
+    // Two at the same moment are both the first, and then nobody gets the award.
+    if t.first == 0 { t.first = t.seen }
+    if t.first == t.seen { t.did[FIRST_KILL][k] = 1 }
+}
+
+/// Who gets something, and only whoever did more of it than everybody else. The most remarkable come first, but
+/// people come before bots, and nobody gets a second award before everybody else got one.
+fn Tally.awards(t: Tally, s: delta_blade_2701.sim.State, bots: [bool; 8]) -> Vec<Award> {
+    let out: Vec<Award> = []
+    if !t.whole || t.seen != s.tick { return out }
+    let (many, worst) = (0i32, 0i32)
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !s.robots[i].here { continue }
+        many += 1
+        worst = std.num.max(worst, t.deaths[i])
+    }
+    let all: Vec<Award> = []
+    for deed in 0..DEEDS {
+        // In a duel, whoever died less often is only the winner once more.
+        if deed == FEW_DEATHS && many < 3 { continue }
+        let (most, who, clear) = (0i32, 0u64, false)
+        for i in 0..delta_blade_2701.sim.PLAYERS {
+            if !s.robots[i].here { continue }
+            let n = if deed == FEW_DEATHS { worst - t.deaths[i] } else { t.did[deed][i] }
+            if n == most { clear = false }
+            if n > most {
+                most = n
+                who = i
+                clear = true
+            }
+        }
+        if !clear || most < DEED_LEAST[deed] { continue }
+        all.push(Award { deed, who, n: if deed == FEW_DEATHS { t.deaths[who] } else { most }, worth: most * 100 / DEED_PAR[deed] })
+    }
+    all.sort_by { a, b => b.worth.cmp(a.worth) }
+    for turn in 0..3u64 {
+        for a in all {
+            if out.len() == MOST_AWARDS || out.any({ o => o.deed == a.deed }) { continue }
+            if turn == 2 || (!out.any({ o => o.who == a.who }) && (turn == 1 || !bots[a.who])) { out.push(a) }
+        }
+    }
+    out
+}
+
+/// What an award is called, and what it is for.
+fn Award.words(a: Award) -> (str, str) {
+    let n = a.n
+    match a.deed {
+        STAR_HITS => ("SHARPSHOOTER", "$n STAR HITS"),
+        BLOCKS => ("IRON GUARD", "$n BLOCKS"),
+        SLASH_KILLS => ("BLADE MASTER", "$n SLASH KILLS"),
+        THROW_KILLS => ("LONG ARM", "$n THROWN KILLS"),
+        DIVE_KILLS => ("DIVE BOMBER", if n == 1 { "A DIVE KILL" } else { "$n DIVE KILLS" }),
+        KILLS_IN_A_ROW => ("UNSTOPPABLE", "$n IN A ROW"),
+        SWORDS_TAKEN => ("SWORD THIEF", "$n SWORDS TAKEN"),
+        FEW_DEATHS => ("SURVIVOR", if n == 0 { "NEVER BEATEN" } else if n == 1 { "ONLY 1 DEATH" } else { "ONLY $n DEATHS" }),
+        PIT_FALLS => ("MIND THE GAP", "$n PIT FALLS"),
+        BEAM_DEATHS => ("MOTH", "BURNED $n TIMES"),
+        _ => ("FIRST BLOOD", "FIRST KILL"),
+    }
+}
+
+/// Up to four small cards below the buttons of the result screen, one after another.
+fn Game.draw_awards(mut g: Game) {
+    let all = g.play.tally.awards(g.play.now, g.play.bots)
+    let w: f32 = 141.5
+    for i in 0..all.len() {
+        let a = all[i]
+        let k = ((g.age - 0.4 - i.to_f32() * 0.25) * 4.0).clamp(0.0, 1.0)
+        if k == 0.0 { continue }
+        let (name, told) = a.words()
+        let look = g.play.looks[a.who]
+        let who = g.play.name(a.who)
+        let (x, y) = (620.0 + i.to_f32() * (w + 8.0), 619.0 + (1.0 - k) * 10.0)
+        let middle = x + w / 2.0
+        g.pen.rect(x, y, w, 61.0, 0x12141f, k)
+        g.pen.rect(x, y, w, 3.0, g.play.side_color(a.who), k)
+        g.pen.mid(name, middle, y + 6.0, 1.0, GOLD, k)
+        g.pen.badge(look, middle - wide(who, 1.0) / 2.0 - 2.0, y + 32.0, 12.0, k)
+        g.pen.mid(who, middle + 9.0, y + 24.0, 1.0, look_color(look), k)
+        g.pen.mid(told, middle, y + 42.0, 1.0, INK, k)
+    }
+}
+
+// ---- Tests ----
+
+priv fn three_here() -> delta_blade_2701.sim.State {
+    delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, true, false, false, false, false, false], seed: 3 })
+}
+
+test "only who did more than everybody else gets an award, and everybody gets one before anybody gets two" {
+    let s = three_here()
+    let t = Tally {}
+    t.did[STAR_HITS] = [9, 4, 0, 0, 0, 0, 0, 0]
+    t.did[SLASH_KILLS] = [8, 2, 1, 0, 0, 0, 0, 0]
+    t.did[BLOCKS] = [5, 5, 1, 0, 0, 0, 0, 0]
+    t.did[PIT_FALLS] = [0, 0, 2, 0, 0, 0, 0, 0]
+    t.did[DIVE_KILLS] = [0, 1, 0, 0, 0, 0, 0, 0]
+    t.deaths = [4, 4, 4, 0, 0, 0, 0, 0]
+    let all = t.awards(s, [false; 8])
+    assert all.len() == 4
+    assert all[0].who == 0 && all[0].deed == SLASH_KILLS
+    assert all[1].who == 2 && all[1].deed == PIT_FALLS
+    assert all[2].who == 1 && all[2].deed == DIVE_KILLS
+    assert all[3].who == 0 && all[3].deed == STAR_HITS
+    assert !all.any({ a => a.deed == BLOCKS || a.deed == FEW_DEATHS })
+    // Bots come after the only person here.
+    let person = t.awards(s, [true, false, true, true, true, true, true, true])
+    assert person.len() == 4 && person[0].who == 1 && person[1].who == 0
+    t.deaths = [4, 4, 1, 0, 0, 0, 0, 0]
+    assert t.awards(s, [false; 8]).any({ a => a.deed == FEW_DEATHS && a.who == 2 && a.n == 1 })
+    s.robots[2].here = false
+    assert !t.awards(s, [false; 8]).any({ a => a.deed == FEW_DEATHS || a.who == 2 })
+}
+
+test "nobody gets an award for a match of which a part is missing" {
+    let s = three_here()
+    let t = Tally {}
+    let kill = delta_blade_2701.sim.Event { what: .Death, who: 1, other: 0 }
+    let next = s
+    next.tick = 1
+    t.note([kill], s, next)
+    assert t.awards(next, [false; 8]).any({ a => a.deed == FIRST_KILL && a.who == 0 })
+    // The page was loaded again, and the match went on from a later tick.
+    s.tick = 50
+    next.tick = 51
+    t.note([], s, next)
+    assert t.awards(next, [false; 8]).len() == 0
+}
+
+test "all that one slash stops is one block, and thrown swords that meet are nobody's" {
+    let was = three_here()
+    let now = was
+    let t = Tally {}
+    for tick in 1..=3u32 {
+        now.tick = tick
+        was.tick = tick - 1
+        t.note([delta_blade_2701.sim.Event { what: .StarBroken, who: 0, other: 1 }], was, now)
+    }
+    assert t.did[BLOCKS][0] == 1
+    let met = delta_blade_2701.sim.Event { what: .Clash, who: 0, other: 1 }
+    assert blockers(met, now) == 0
+    now.robots[0].act = .Recoil
+    now.robots[1].act = .Recoil
+    assert blockers(met, now) == 3
+    // In the campaign only the foe staggers back.
+    now.robots[0].act = .Free
+    assert blockers(met, now) == 1
+}

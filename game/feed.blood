@@ -1,0 +1,236 @@
+/// Who beat whom and how: a few short lines in the upper right corner of an arena match, and larger words
+/// for whoever beats several at once. They are only for the eye, so the match knows nothing about them.
+namespace delta_blade_2701.game
+
+/// How long a line stays, and how long it takes to fade at the end. There are 60 ticks in a second.
+const LINE_TICKS: i32 = 240
+const LINE_FADE: i32 = 45
+const MOST_LINES: u64 = 4
+/// Kills of one player within this time belong together, and for how long the larger words say so.
+const TOGETHER: u32 = 180
+const LOUD_TICKS: i32 = 110
+/// Where the first line is, how high one is, and how large its letters are.
+const LINE_TOP: f32 = 62.0
+const LINE_HIGH: f32 = 24.0
+const LINE_SIZE: f32 = 1.25
+
+/// What somebody was hit with, or what the arena did.
+@derive(Copy, Eq)
+enum How { Slash, Star, Throw, Dive, Pit, Beam }
+
+/// `who` fell to `by`, or to the arena if that is -1.
+@derive(Copy)
+struct Line {
+    who: u64
+    by: i32
+    how: How
+    age: i32 = 0
+    /// Its place from above. It moves up when older ones go.
+    y: f32
+}
+
+struct Feed {
+    lines: Vec<Line> = []
+    /// Who beat somebody in the last moments, and in which tick.
+    kills: Vec<(i32, u32)> = []
+    /// Who beat several at once, how many, and for how many ticks everyone has been told.
+    loud: u64 = 0
+    many: u64 = 0
+    loud_age: i32 = LOUD_TICKS
+}
+
+/// How `who` of this event was hit. The rules only say by whom, but what did it is still where it was.
+fn how_of(e: delta_blade_2701.sim.Event, was: delta_blade_2701.sim.State, now: delta_blade_2701.sim.State) -> How {
+    let v = now.robots[e.who.to_u64()]
+    if e.other < 0 { return if v.y > (delta_blade_2701.sim.arena_h(now.arena) + 8) * delta_blade_2701.sim.UNIT { .Pit } else { .Beam } }
+    let k = e.other.to_u64()
+    let bit = 1u8 << e.who.to_u8()
+    // The same order as in the rules, where the last one counts.
+    if now.robots[k].cut & bit != 0 && was.robots[k].cut & bit == 0 { return .Slash }
+    if was.robots[k].act == .Plunge && now.robots[k].act != .Landed && now.robots[k].spike().meets(v.hurt()) { return .Dive }
+    if std.slice.any(now.swords, { w => w.mode == .Flying && w.owner == e.other && w.edge().meets(v.hurt()) }) { return .Throw }
+    .Star
+}
+
+/// One tick of the match, with all that happened in it.
+fn Feed.note(mut f: Feed, events: Vec<delta_blade_2701.sim.Event>, was: delta_blade_2701.sim.State, now: delta_blade_2701.sim.State) {
+    if now.phase == .Countdown {
+        // A new round begins without the old lines.
+        f.lines.clear()
+        f.kills.clear()
+        f.loud_age = LOUD_TICKS
+        return
+    }
+    f.loud_age = std.num.min(f.loud_age + 1, LOUD_TICKS)
+    for i in 0..f.lines.len() {
+        f.lines[i].age += 1
+        f.lines[i].y += (i.to_f32() - f.lines[i].y) * 0.25
+    }
+    f.lines.retain { l => l.age < LINE_TICKS }
+    f.kills.retain { k => now.tick - k.1 <= TOGETHER }
+    for e in events {
+        if e.what != .Death { continue }
+        // Below the last one, also while that is still on its way up.
+        let y = if f.lines.len() == 0 { 0.0 } else { f.lines[f.lines.len() - 1].y + 1.0 }
+        if f.lines.len() == MOST_LINES { let _ = f.lines.try_remove(0) }
+        f.lines.push(Line { who: e.who.to_u64(), by: e.other, how: how_of(e, was, now), y })
+        if e.other < 0 { continue }
+        f.kills.push((e.other, now.tick))
+        let many = f.kills.count({ k => k.0 == e.other })
+        if many < 2 { continue }
+        f.loud = e.other.to_u64()
+        f.many = many
+        f.loud_age = 0
+    }
+}
+
+/// How it was done, in a place 40 wide and 20 high.
+fn Pen.how(mut p: Pen, how: How, x: f32, y: f32, a: f32) {
+    match how {
+        .Slash => {
+            p.arc(x + 1.0, y, 27.0, 1.0, 0xffffff, a * 0.9, 1.0)
+            p.sprite(p.art.sword, x - 1.0, y, 1.2, -0.7, false, 0.35, a, 1.0)
+        }
+        .Star => p.sprite(p.art.star, x, y, 1.6, 0.3, false, 0.0, a, 1.0),
+        .Throw => {
+            // It flies to the right, away from whoever threw it.
+            for k in 0..3u64 { p.shape(FADE_LEFT, x - 20.0 + (k % 2).to_f32() * 4.0, y - 6.0 + k.to_f32() * 5.0, 14.0, 2.0, 0xffffff, a * 0.9, 0.0, 0.0) }
+            p.sprite(p.art.sword, x + 6.0, y, 1.1, 0.0, false, 0.35, a, 1.0)
+        }
+        .Dive => {
+            p.sprite(p.art.sword, x - 4.0, y, 0.9, std.f32.HALF_PI, false, 0.35, a, 1.0)
+            p.spot(TRIANGLE, x + 9.0, y - 4.0, 9.0, 0xffffff, a * 0.6, std.f32.PI, 0.0)
+            p.spot(TRIANGLE, x + 9.0, y + 4.0, 9.0, 0xffffff, a, std.f32.PI, 0.0)
+        }
+        .Pit | .Beam => {}
+    }
+}
+
+/// The lines and the larger words. They are drawn behind the robots, so that they never cover anybody.
+fn Play.draw_feed(m: Play, mut p: Pen) {
+    if m.replay.on || (m.now.phase != .Fight && m.now.phase != .RoundOver) { return }
+    for l in m.feed.lines {
+        let come = (l.age.to_f32() / 8.0).min(1.0)
+        let a = come * ((LINE_TICKS - l.age).to_f32() / LINE_FADE.to_f32()).min(1.0)
+        let who = m.name(l.who)
+        let first = if l.by < 0 { who } else { m.name(l.by.to_u64()) }
+        let last = if l.by >= 0 { who } else if l.how == .Pit { "FELL" } else { "BURNED" }
+        let gap: f32 = if l.by < 0 { 12.0 } else { 48.0 }
+        let one = if l.by < 0 { l.who } else { l.by.to_u64() }
+        let w = 24.0 + wide(first, LINE_SIZE) + gap + wide(last, LINE_SIZE)
+        // In from the right.
+        let x = WIDE - 12.0 - w + (1.0 - come) * 60.0
+        let y = LINE_TOP + l.y * (LINE_HIGH + 4.0)
+        p.rect(x, y, w, LINE_HIGH, 0x07080f, a * 0.66)
+        p.rect(x, y, 3.0, LINE_HIGH, m.side_color(one), a)
+        p.rect(x + w - 3.0, y, 3.0, LINE_HIGH, m.side_color(l.who), a)
+        p.bold(first, x + 12.0, y + 2.0, LINE_SIZE, look_color(m.looks[one]), a)
+        p.how(l.how, x + 12.0 + wide(first, LINE_SIZE) + gap / 2.0, y + LINE_HIGH / 2.0, a)
+        p.bold(last, x + w - 12.0 - wide(last, LINE_SIZE), y + 2.0, LINE_SIZE, if l.by < 0 { DIM } else { look_color(m.looks[l.who]) }, a)
+    }
+    if m.feed.loud_age >= LOUD_TICKS { return }
+    let color = look_color(m.looks[m.feed.loud])
+    let come = (m.feed.loud_age.to_f32() / 9.0).min(1.0)
+    let a = come * ((LOUD_TICKS - m.feed.loud_age).to_f32() / 24.0).min(1.0)
+    let size = 3.0 + (1.0 - come) * 1.5
+    p.mid(match m.feed.many { 2 => "DOUBLE KILL", 3 => "TRIPLE KILL", _ => "${m.feed.many} KILLS" }, WIDE / 2.0, 116.0 - size * 8.0, size, 0xffe27a, a)
+    p.mid(m.name(m.feed.loud), WIDE / 2.0, 144.0, 1.5, color, a)
+}
+
+/// The colour of a team, or of a robot alone.
+fn Play.side_color(m: Play, i: u64) -> u32 { if m.now.second != 0 { team_color(m.now.second, i) } else { look_color(m.looks[i]) } }
+
+// ---- Tests ----
+
+/// Three robots on the floor of the Foundry, in a match that counts. The second one is next to the first, and hurt.
+priv fn trio() -> Play {
+    let here = [true, true, true, false, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here, goal: 5, seed: 7 }, here, [1; 8], [0, 1, 2, 3, 4, 5, 6, 7])
+    m.replays = true
+    m.steered = true
+    m.now.phase = .Fight
+    let at: [i32; 3] = [240, 264, 600]
+    for i in 0..3u64 {
+        m.now.robots[i].x = at[i] * delta_blade_2701.sim.UNIT
+        m.now.robots[i].y = (328 - delta_blade_2701.sim.tune.ROBOT_H) * delta_blade_2701.sim.UNIT
+        m.now.robots[i].facing = if i == 0 { 1 } else { -1 }
+        m.now.robots[i].guard = 0
+    }
+    m.now.robots[1].health = 1
+    m
+}
+
+/// Goes on with these buttons for the first robot until a line says how somebody was beaten.
+priv fn Play.until_line(mut m: Play, buttons: u8) -> Line {
+    for _ in 0..240u64 {
+        m.tick([buttons, 0, 0, 0, 0, 0, 0, 0])
+        if m.feed.lines.len() > 0 { break }
+    }
+    m.feed.lines[0]
+}
+
+test "each line of the kill feed says who did it, and with what" {
+    let slash = trio()
+    let line = slash.until_line(delta_blade_2701.sim.ATTACK)
+    assert line.by == 0 && line.who == 1 && line.how == .Slash
+    let throw = trio()
+    throw.now.robots[1].x += 80 * delta_blade_2701.sim.UNIT
+    assert throw.until_line(delta_blade_2701.sim.THROW).how == .Throw
+    let star = trio()
+    star.now.robots[0].armed = false
+    star.now.swords[0] = delta_blade_2701.sim.Sword { mode: .Stuck, x: 600 * delta_blade_2701.sim.UNIT, y: 60 * delta_blade_2701.sim.UNIT }
+    star.now.robots[1].x += 80 * delta_blade_2701.sim.UNIT
+    assert star.until_line(delta_blade_2701.sim.ATTACK).how == .Star
+    let dive = trio()
+    dive.now.robots[0].x = dive.now.robots[1].x
+    dive.now.robots[0].y -= 90 * delta_blade_2701.sim.UNIT
+    dive.now.robots[0].grounded = false
+    assert dive.until_line(delta_blade_2701.sim.DOWN | delta_blade_2701.sim.ATTACK).how == .Dive
+}
+
+test "the kill feed says when nobody did it but the arena" {
+    let pit = trio()
+    pit.now.robots[1].y = (delta_blade_2701.sim.arena_h(0) + 20) * delta_blade_2701.sim.UNIT
+    let line = pit.until_line(0)
+    assert line.by == -1 && line.who == 1 && line.how == .Pit
+    for arena in 0..delta_blade_2701.sim.ARENAS {
+        if delta_blade_2701.sim.hazard_count(arena) == 0 { continue }
+        let beam = trio()
+        beam.now.arena = arena
+        let h = delta_blade_2701.sim.hazard(arena, 0)
+        beam.now.robots[1].x = h.area.fine().x
+        beam.now.robots[1].y = h.area.fine().y
+        while h.at(beam.now.clock + 1).0 != .Deadly { beam.now.clock += 1 }
+        assert beam.until_line(0).how == .Beam
+        return
+    }
+    assert false
+}
+
+test "a kill that is shown again adds no second line and counts only once" {
+    let m = last_kill(0)
+    assert m.feed.lines.len() == 1 && m.tally.did[SLASH_KILLS][0] == 1 && m.tally.deaths[1] == 1
+    let kept = m.feed.lines[0].age
+    while m.replay.on {
+        m.run(1.0 / 60.0, [0; 8])
+        if m.replay.on { assert m.feed.lines.len() == 1 && m.feed.lines[0].age == kept }
+    }
+    assert m.tally.did[SLASH_KILLS][0] == 1 && m.tally.deaths[1] == 1 && m.tally.whole
+    // The next round begins without it.
+    assert m.now.phase == .Countdown && m.feed.lines.len() == 0
+}
+
+test "two kills within three seconds are a double kill, and later ones are not" {
+    let blow = delta_blade_2701.sim.Event { what: .Death, who: 1, other: 0 }
+    let now = trio().now
+    let (quick, slow) = (Feed {}, Feed {})
+    quick.note([blow], now, now)
+    slow.note([blow], now, now)
+    assert quick.loud_age == LOUD_TICKS
+    now.tick = TOGETHER
+    quick.note([blow], now, now)
+    assert quick.many == 2 && quick.loud == 0 && quick.loud_age == 0
+    now.tick += 1
+    slow.note([blow], now, now)
+    assert slow.loud_age == LOUD_TICKS && slow.lines.len() == 2
+}

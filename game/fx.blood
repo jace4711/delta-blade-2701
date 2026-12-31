@@ -232,7 +232,7 @@ fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.
     f.ring(x, y, 190.0, 16.0, color)
     f.ring(x, y, 110.0, 11.0, 0xffffff)
     f.light(x, y, 620.0, 16.0, color)
-    f.shake = 9.0
+    f.shake = f.shake.max(9.0)
     f.flash = 1.0
     f.torn = 1.0
     f.noise(DEATH_SOUND, 1.0, x)

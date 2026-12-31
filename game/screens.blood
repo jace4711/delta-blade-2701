@@ -517,6 +517,7 @@ fn Game.draw_result(mut g: Game) {
         y += 28.5
     }
     g.draw_rating()
+    g.draw_awards()
     let names = ["REMATCH", "ANOTHER ARENA", "OTHER PLAYERS", "MAIN MENU"]
     let options: u64 = if g.online() { 2 } else { 4 }
     for i in 0..options {

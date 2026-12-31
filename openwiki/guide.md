@@ -230,6 +230,8 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Ghost** is about as strong as you, so an even match is likely, and it gets stronger as your skill goes up. It plays like one of the two bots next to your skill for a second or two at a time, and more often like the better one the better you are. It cannot be weaker than Baby or stronger than Impossible. `node tools/ghost.mjs` checks how strong it really is.
 - **Impossible** looks 0.6 seconds ahead: it plays out what it could do with the real rules, and does what ends best.
 - **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
+- **Who beat whom** is in the upper right corner for four seconds, in the colours of the players. The picture between the names shows how: a slash, a shuriken, a thrown sword or a dive. FELL means a pit, and BURNED a beam. If one player beats two or three within three seconds, everyone reads DOUBLE KILL or TRIPLE KILL.
+- **Awards** below the result go to whoever did more of something than everybody else, such as shuriken hits, blocks, dives or kills in a row. There are up to four, for as many different players as possible, and people come before bots. A tie wins nothing. If the page was loaded again during the match, there are none. The numbers are at the top of [game/awards.blood](../game/awards.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.
