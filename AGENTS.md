@@ -46,13 +46,13 @@ observable behavior, as in `test "the square goes to the right"` in
 boundaries. For browser changes, rebuild and verify controls and rendering
 in the browser. No coverage threshold is configured.
 
-## Commits and Pull Requests
+## Commits
 
-Commit and push often.
+Commit and push directly to `main` often. Do not open pull requests.
 
 The initial commit uses an imperative summary. Sign commits and use
 Conventional Commit subjects such as `fix(game): clamp movement at arena edges`.
-Use the same format for PR titles. Describe the behavior change, list checks
+In your final report, describe the behavior change, list checks
 run, link relevant issues, and include a screenshot for visible changes.
 
 ## Maintaining OpenWiki
