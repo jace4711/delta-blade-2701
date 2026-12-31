@@ -121,8 +121,8 @@ pub const KILLS_PER_ROUND: i32 = 4
 // ---- The campaign ----
 
 /// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist,
-/// tengu, lantern ghost, kite archer.
-pub const FOE_HEALTH: [i32; 11] = [3, 3, 1, 2, 2, 12, 6, 6, 3, 2, 2]
+/// tengu, lantern ghost, kite archer. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
+pub const FOE_HEALTH: [i32; 11] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
 pub const FOE_CUE: [i32; 11] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34]
 /// After a block a foe stands open for so long, and every blow counts twice.
@@ -176,6 +176,18 @@ pub const ARROW_SPEED: i32 = 210
 pub const RETURN_SPEED: i32 = 430
 pub const RETURN_HURT: i32 = 6
 pub const LUNGE_SPEED: i32 = 330
+/// For two players: the health of an oni, how many hiding places of 100 are taken, and of three foes, how many bring somebody along.
+pub const PAIR_ONI: i32 = 18
+pub const PAIR_NESTS: u32 = 75
+pub const PAIR_MORE: u64 = 2
+/// How far the one who comes along stands from the other.
+pub const PAIR_APART: i32 = 40
+/// A foe goes for its own player, unless the other one is closer than this.
+pub const PAIR_NEAR: i32 = 60
+/// Ticks that somebody has to crouch next to a fallen partner, how close, and the health that the partner has then.
+pub const REVIVE: i32 = 120
+pub const REVIVE_NEAR: i32 = 26
+pub const REVIVE_HEALTH: i32 = 2
 /// How far the two players can be apart.
 pub const LEASH: i32 = 500
 pub const LEVEL_OVER: i32 = 150

@@ -755,7 +755,10 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         s.robots[v].jet = false
         if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 }
         s.freeze = if quest { tune.KILL_FREEZE / 2 } else { tune.KILL_FREEZE }
-        if quest { if v < HEROES { s.quest.deaths += 1 } else { s.leave(v, x, y) } }
+        if quest { if v < HEROES {
+            s.quest.deaths += 1
+            s.lie_down(v)
+        } else { s.leave(v, x, y) } }
         out.push(Event { what: .Death, who: v.to_i32(), other: by[v], x, y })
         if !s.robots[v].armed { continue }
         s.robots[v].armed = false
