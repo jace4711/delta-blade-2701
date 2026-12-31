@@ -47,15 +47,15 @@ fn clang(pitch: f32, seconds: f32, volume: f32, after: f32) -> [playlet.Tone; 4]
 }
 
 fn load_sounds(mut f: playlet.Frame) {
-    f.sound(JUMP_SOUND, playlet.synth([beep(.Square, 210.0, 480.0, 0.13, 0.35, 0.0), hiss(1500.0, 500.0, 0.08, 0.2, 0.0)]))
-    f.sound(LAND_SOUND, playlet.synth([beep(.Triangle, 150.0, 60.0, 0.09, 0.7, 0.0), hiss(900.0, 200.0, 0.07, 0.4, 0.0)]))
-    f.sound(JET_SOUND, playlet.synth([playlet.Tone { swell: 0.04, ..hiss(900.0, 500.0, 0.26, 0.8, 0.0) }, beep(.Saw, 80.0, 70.0, 0.2, 0.15, 0.0)]))
+    f.sound(JUMP_SOUND, playlet.synth([hiss(2600.0, 500.0, 0.11, 0.55, 0.0), beep(.Triangle, 170.0, 330.0, 0.1, 0.45, 0.0)]))
+    f.sound(LAND_SOUND, playlet.synth([beep(.Sine, 120.0, 44.0, 0.13, 0.9, 0.0), hiss(1400.0, 200.0, 0.06, 0.5, 0.0), beep(.Square, 1300.0, 900.0, 0.012, 0.15, 0.0)]))
+    f.sound(JET_SOUND, playlet.synth([playlet.Tone { swell: 0.05, ..hiss(1500.0, 420.0, 0.3, 0.9, 0.0) }, playlet.Tone { swell: 0.04, ..beep(.Saw, 62.0, 55.0, 0.28, 0.3, 0.0) }]))
     f.sound(EMPTY_SOUND, playlet.synth([beep(.Square, 220.0, 90.0, 0.1, 0.4, 0.0), beep(.Square, 160.0, 60.0, 0.12, 0.4, 0.11)]))
-    f.sound(SLASH_SOUND, playlet.synth([playlet.Tone { swell: 0.05, ..hiss(5200.0, 900.0, 0.17, 0.9, 0.02) }, beep(.Sine, 900.0, 300.0, 0.12, 0.2, 0.04)]))
-    f.sound(THROW_SOUND, playlet.synth([playlet.Tone { swell: 0.03, ..hiss(3000.0, 1200.0, 0.3, 0.8, 0.0) }, playlet.Tone { wobble: 22.0, wobble_by: 0.25, ..beep(.Triangle, 520.0, 380.0, 0.3, 0.4, 0.0) }]))
+    f.sound(SLASH_SOUND, playlet.synth([playlet.Tone { swell: 0.04, ..hiss(8500.0, 700.0, 0.2, 1.0, 0.0) }, beep(.Saw, 1500.0, 180.0, 0.14, 0.2, 0.02), beep(.Sine, 3400.0, 2700.0, 0.26, 0.12, 0.04)]))
+    f.sound(THROW_SOUND, playlet.synth([playlet.Tone { swell: 0.02, ..hiss(6500.0, 900.0, 0.34, 0.9, 0.0) }, playlet.Tone { wobble: 26.0, wobble_by: 0.3, ..beep(.Saw, 420.0, 260.0, 0.34, 0.25, 0.0) }, beep(.Sine, 2600.0, 2200.0, 0.3, 0.12, 0.02)]))
     f.sound(STAR_SOUND, playlet.synth([hiss(7000.0, 3500.0, 0.09, 0.7, 0.0), playlet.Tone { wobble: 40.0, wobble_by: 0.2, ..beep(.Triangle, 1500.0, 1900.0, 0.14, 0.3, 0.0) }]))
     f.sound(PLUNGE_SOUND, playlet.synth([beep(.Saw, 900.0, 160.0, 0.34, 0.35, 0.0), playlet.Tone { swell: 0.1, ..hiss(4000.0, 900.0, 0.36, 0.6, 0.04) }]))
-    f.sound(SLAM_SOUND, playlet.synth([beep(.Sine, 130.0, 38.0, 0.3, 0.9, 0.0), hiss(2200.0, 200.0, 0.22, 0.7, 0.0), beep(.Square, 420.0, 200.0, 0.05, 0.3, 0.0)]))
+    f.sound(SLAM_SOUND, playlet.synth([beep(.Sine, 150.0, 30.0, 0.5, 1.0, 0.0), hiss(3200.0, 150.0, 0.34, 0.9, 0.0), beep(.Saw, 210.0, 50.0, 0.16, 0.35, 0.0)]))
     f.sound(DEFLECT_SOUND, playlet.synth(clang(1180.0, 0.55, 0.42, 0.0)))
     f.sound(BREAK_SOUND, playlet.synth([beep(.Square, 2400.0, 900.0, 0.06, 0.4, 0.0), hiss(8000.0, 3000.0, 0.12, 0.6, 0.0), beep(.Sine, 2900.0, 2700.0, 0.2, 0.3, 0.02)]))
     f.sound(CLASH_SOUND, playlet.synth([clang(740.0, 0.8, 0.36, 0.0)[0], clang(740.0, 0.8, 0.36, 0.0)[1], clang(740.0, 0.8, 0.36, 0.0)[2], clang(1090.0, 0.6, 0.3, 0.015)[0], clang(1090.0, 0.6, 0.3, 0.015)[2], hiss(6000.0, 800.0, 0.12, 0.6, 0.0)]))
@@ -64,21 +64,21 @@ fn load_sounds(mut f: playlet.Frame) {
     f.sound(PICKUP_SOUND, playlet.synth([beep(.Triangle, 660.0, 660.0, 0.08, 0.5, 0.0), beep(.Triangle, 990.0, 990.0, 0.16, 0.5, 0.06)]))
     f.sound(LOST_SOUND, playlet.synth([beep(.Sine, 700.0, 180.0, 0.45, 0.5, 0.0)]))
     f.sound(BACK_SOUND, playlet.synth([beep(.Sine, 523.0, 523.0, 0.2, 0.4, 0.0), beep(.Sine, 784.0, 784.0, 0.2, 0.4, 0.08), beep(.Sine, 1046.0, 1046.0, 0.4, 0.4, 0.16)]))
-    f.sound(DEATH_SOUND, playlet.synth([beep(.Sine, 190.0, 28.0, 0.6, 1.0, 0.0), hiss(5000.0, 160.0, 0.7, 0.9, 0.0), beep(.Saw, 520.0, 50.0, 0.32, 0.3, 0.0), hiss(7000.0, 2500.0, 0.12, 0.3, 0.22), hiss(7000.0, 2500.0, 0.1, 0.25, 0.36)]))
-    f.sound(COUNT_SOUND, playlet.synth([beep(.Square, 440.0, 440.0, 0.13, 0.4, 0.0)]))
-    f.sound(GO_SOUND, playlet.synth([beep(.Square, 880.0, 880.0, 0.35, 0.4, 0.0), beep(.Square, 1318.0, 1318.0, 0.35, 0.25, 0.0)]))
-    f.sound(DRAW_SOUND, playlet.synth([beep(.Triangle, 392.0, 392.0, 0.2, 0.5, 0.1), beep(.Triangle, 370.0, 370.0, 0.2, 0.5, 0.3), beep(.Triangle, 349.0, 330.0, 0.5, 0.5, 0.5)]))
-    f.sound(ROUND_SOUND, playlet.synth([beep(.Square, 523.0, 523.0, 0.12, 0.3, 0.2), beep(.Square, 659.0, 659.0, 0.12, 0.3, 0.32), beep(.Square, 784.0, 784.0, 0.4, 0.3, 0.44), beep(.Triangle, 392.0, 392.0, 0.4, 0.4, 0.44)]))
+    f.sound(DEATH_SOUND, playlet.synth([beep(.Sine, 230.0, 24.0, 1.0, 1.0, 0.0), hiss(9000.0, 120.0, 1.0, 1.0, 0.0), beep(.Saw, 640.0, 40.0, 0.4, 0.4, 0.0), hiss(5200.0, 1400.0, 0.14, 0.45, 0.24), hiss(7600.0, 2500.0, 0.1, 0.35, 0.4), playlet.Tone { wobble: 34.0, wobble_by: 0.5, ..beep(.Square, 1200.0, 160.0, 0.3, 0.2, 0.06) }]))
+    f.sound(COUNT_SOUND, playlet.synth([beep(.Saw, 138.6, 138.6, 0.2, 0.5, 0.0), beep(.Sine, 69.3, 60.0, 0.3, 0.8, 0.0), hiss(4000.0, 900.0, 0.05, 0.4, 0.0)]))
+    f.sound(GO_SOUND, playlet.synth([beep(.Saw, 277.2, 277.2, 0.5, 0.35, 0.0), beep(.Saw, 415.3, 415.3, 0.5, 0.3, 0.0), beep(.Sine, 160.0, 34.0, 0.7, 0.9, 0.0), hiss(9000.0, 700.0, 0.5, 0.5, 0.0)]))
+    f.sound(DRAW_SOUND, playlet.synth([beep(.Saw, 207.6, 207.6, 0.25, 0.35, 0.1), beep(.Saw, 196.0, 196.0, 0.25, 0.35, 0.35), beep(.Saw, 185.0, 120.0, 0.8, 0.4, 0.6), beep(.Sine, 92.0, 40.0, 0.9, 0.7, 0.6)]))
+    f.sound(ROUND_SOUND, playlet.synth([beep(.Saw, 277.2, 277.2, 0.16, 0.3, 0.2), beep(.Saw, 329.6, 329.6, 0.16, 0.3, 0.36), beep(.Saw, 415.3, 415.3, 0.6, 0.35, 0.52), beep(.Sine, 138.6, 138.6, 0.6, 0.6, 0.52), hiss(9000.0, 2000.0, 0.5, 0.25, 0.52)]))
     let tune: Vec<playlet.Tone> = []
-    for n in [(523.0f32, 0.0f32, 0.14f32), (523.0, 0.15, 0.14), (523.0, 0.3, 0.14), (698.0, 0.45, 0.3), (659.0, 0.75, 0.14), (698.0, 0.9, 0.14), (784.0, 1.05, 0.3), (1046.0, 1.35, 0.8)] {
-        tune.push(beep(.Square, n.0, n.0, n.2 * 1.3, 0.28, n.1))
+    for n in [(277.2f32, 0.0f32, 0.18f32), (277.2, 0.2, 0.09), (329.6, 0.3, 0.18), (415.3, 0.5, 0.28), (370.0, 0.8, 0.18), (415.3, 1.0, 0.18), (493.9, 1.2, 0.18), (554.4, 1.4, 1.3)] {
+        tune.push(playlet.Tone { dull: 3500.0, dull_to: 1200.0, ..beep(.Saw, n.0, n.0, n.2 * 1.3, 0.3, n.1) })
         tune.push(beep(.Triangle, n.0 / 2.0, n.0 / 2.0, n.2 * 1.3, 0.4, n.1))
         tune.push(beep(.Square, n.0 * 0.75, n.0 * 0.75, n.2 * 1.2, 0.14, n.1))
     }
     f.sound(MATCH_SOUND, playlet.synth(tune))
-    f.sound(MOVE_SOUND, playlet.synth([beep(.Square, 520.0, 560.0, 0.05, 0.3, 0.0)]))
-    f.sound(OK_SOUND, playlet.synth([beep(.Square, 620.0, 620.0, 0.06, 0.3, 0.0), beep(.Square, 930.0, 930.0, 0.1, 0.3, 0.05)]))
-    f.sound(NO_SOUND, playlet.synth([beep(.Square, 420.0, 280.0, 0.1, 0.3, 0.0)]))
+    f.sound(MOVE_SOUND, playlet.synth([hiss(6000.0, 2500.0, 0.03, 0.5, 0.0), beep(.Triangle, 415.0, 380.0, 0.05, 0.4, 0.0)]))
+    f.sound(OK_SOUND, playlet.synth([hiss(9000.0, 1500.0, 0.16, 0.6, 0.0), beep(.Sine, 2900.0, 2500.0, 0.25, 0.2, 0.01), beep(.Sine, 140.0, 60.0, 0.16, 0.6, 0.0)]))
+    f.sound(NO_SOUND, playlet.synth([beep(.Saw, 180.0, 90.0, 0.14, 0.4, 0.0), hiss(1500.0, 400.0, 0.08, 0.4, 0.0)]))
     f.sound(WARN_SOUND, playlet.synth([beep(.Square, 880.0, 880.0, 0.09, 0.25, 0.0), beep(.Square, 740.0, 740.0, 0.09, 0.25, 0.12)]))
     f.sound(BEAM_SOUND, playlet.synth([playlet.Tone { wobble: 30.0, wobble_by: 0.06, swell: 0.03, fade: 1.0, ..beep(.Saw, 110.0, 104.0, 1.0, 0.4, 0.0) }, playlet.Tone { swell: 0.02, fade: 1.0, ..hiss(1800.0, 900.0, 1.0, 0.4, 0.0) }]))
     f.sound(MENU_MUSIC, menu_music())
@@ -97,70 +97,96 @@ fn looped(tones: Vec<playlet.Tone>, seconds: f32) -> Vec<f32> {
     out
 }
 
-/// A quiet loop of eight bars for the menus.
-fn menu_music() -> Vec<f32> {
-    let beat: f32 = 60.0 / 96.0
-    let t: Vec<playlet.Tone> = []
-    let roots: [i32; 8] = [0, 0, -4, -4, 3, 3, -2, -2]
-    let lead: [i32; 16] = [12, 15, 19, 22, 24, 22, 19, 15, 12, 15, 19, 24, 27, 24, 19, 17]
-    for bar in 0..8u64 {
-        let at = bar.to_f32() * 4.0 * beat
-        let root = roots[bar]
-        for n in [0i32, 7, 12] { t.push(playlet.Tone { wave: .Triangle, from: note(root + n), to: note(root + n), seconds: beat * 3.9, swell: 0.3, volume: 0.13, after: at, fade: 1.0 }) }
-        for k in 0..4u64 { t.push(playlet.Tone { from: note(root - 12), to: note(root - 12), seconds: beat * 0.7, volume: 0.3, after: at + k.to_f32() * beat }) }
-        for k in 0..8u64 {
-            let n = lead[(bar * 3 + k) % 16] + root
-            if (k + bar) % 3 != 2 { t.push(playlet.Tone { wave: .Square, from: note(n), to: note(n), seconds: 0.24, volume: 0.065, after: at + k.to_f32() * beat / 2.0, dull: 2400.0, dull_to: 900.0 }) }
-            if k % 2 == 1 { t.push(hiss(9000.0, 7000.0, 0.04, 0.07, at + k.to_f32() * beat / 2.0)) }
-        }
-    }
-    looped(t, beat * 32.0)
+/// Both pieces are in C sharp minor at 150 beats a minute, but the snare comes only every other beat,
+/// so that they feel half as fast: heavy and in a hurry at once.
+const BEAT: f32 = 60.0 / 150.0
+
+fn kick(when: f32, volume: f32) -> [playlet.Tone; 2] {
+    [playlet.Tone { from: 170.0, to: 36.0, seconds: 0.26, volume, after: when, swell: 0.001 }, playlet.Tone { wave: .Triangle, from: 900.0, to: 120.0, seconds: 0.02, volume: volume * 0.5, after: when, swell: 0.001 }]
+}
+fn snare(when: f32, volume: f32) -> [playlet.Tone; 3] {
+    [hiss(5200.0, 900.0, 0.24, volume, when), playlet.Tone { wave: .Triangle, from: 240.0, to: 130.0, seconds: 0.13, volume: volume * 0.9, after: when, swell: 0.001 }, hiss(1800.0, 500.0, 0.34, volume * 0.35, when + 0.02)]
+}
+/// A growling bass: a low sine that one feels, and two saws, a little apart, that one hears.
+fn growl(n: i32, when: f32, seconds: f32, volume: f32, open: f32) -> [playlet.Tone; 3] {
+    let f = note(n)
+    [
+        playlet.Tone { from: f, to: f, seconds, volume: volume * 1.6, after: when, fade: 0.8 }
+        playlet.Tone { wave: .Saw, from: f * 1.006, to: f * 1.006, seconds, volume: volume * 0.42, after: when, dull: open, dull_to: 170.0, fade: 1.0 }
+        playlet.Tone { wave: .Saw, from: f * 0.994, to: f * 0.994, seconds, volume: volume * 0.42, after: when, dull: open * 0.7, dull_to: 150.0, fade: 1.0 }
+    ]
 }
 
-/// A fast loop of sixteen bars for the fight: drums, a running bass and a tune.
-fn fight_music() -> Vec<f32> {
-    let beat: f32 = 60.0 / 148.0
+/// Dark and slow, for the menus: a deep drone, a far away heartbeat and a few cold notes.
+fn menu_music() -> Vec<f32> {
     let t: Vec<playlet.Tone> = []
-    let roots: [i32; 16] = [0, 0, 3, 3, -2, -2, 5, 7, 0, 0, 3, 3, -4, -2, 0, 7]
-    // Half tones above the root for each eighth of two bars; 99 is a rest.
-    let tune: [i32; 16] = [24, 99, 27, 24, 99, 31, 29, 27, 24, 99, 22, 24, 99, 19, 22, 99]
-    let answer: [i32; 16] = [31, 99, 29, 31, 34, 99, 31, 29, 27, 99, 29, 27, 24, 99, 22, 19]
-    for bar in 0..16u64 {
-        let at = bar.to_f32() * 4.0 * beat
+    let roots: [i32; 8] = [-20, -20, -20, -20, -24, -24, -22, -13]
+    let cold: [i32; 16] = [16, 99, 99, 19, 99, 23, 99, 99, 21, 99, 99, 19, 99, 14, 99, 99]
+    for bar in 0..8u64 {
+        let at = bar.to_f32() * 4.0 * BEAT
         let root = roots[bar]
+        for x in growl(root, at, BEAT * 3.95, 0.20, 420.0) { t.push(x.clone()) }
+        for n in [12i32, 19, 24] { t.push(playlet.Tone { wave: .Triangle, from: note(root + n), to: note(root + n), seconds: BEAT * 3.95, swell: 0.6, volume: 0.075, after: at, fade: 1.0, dull: 900.0, dull_to: 500.0 }) }
+        for x in kick(at, 0.34) { t.push(x.clone()) }
+        for x in kick(at + BEAT * 0.75, 0.2) { t.push(x.clone()) }
         for k in 0..8u64 {
-            let when = at + k.to_f32() * beat / 2.0
-            let low = root - 12 + (if k % 4 == 3 { 12 } else if k == 6 { 7 } else { 0 })
-            t.push(playlet.Tone { wave: .Saw, from: note(low), to: note(low), seconds: beat * 0.44, volume: 0.24, after: when, dull: 900.0, dull_to: 260.0, fade: 1.0 })
-            // Hi-hat, louder off the beat.
-            t.push(hiss(10000.0, 8000.0, 0.035, if k % 2 == 1 { 0.12 } else { 0.06 }, when))
-            let line = if bar % 8 < 4 { tune } else { answer }
-            let n = line[(bar % 2) * 8 + k]
-            if n != 99 && bar >= 2 {
-                let high = n + (if bar % 4 >= 2 { 3 } else { 0 }) - 12
-                t.push(playlet.Tone { wave: .Square, from: note(high + 12), to: note(high + 12), seconds: beat * 0.48, volume: 0.085, after: when, dull: 3800.0, dull_to: 1200.0 })
-                t.push(playlet.Tone { wave: .Triangle, from: note(high), to: note(high), seconds: beat * 0.6, volume: 0.07, after: when })
+            let n = cold[(bar % 2) * 8 + k]
+            let when = at + k.to_f32() * BEAT / 2.0
+            if n != 99 {
+                // The same note three times, softer each time, like in an empty hall.
+                for echo in 0..3u64 {
+                    let late = when + echo.to_f32() * BEAT * 0.75
+                    if late < BEAT * 31.0 { t.push(playlet.Tone { wave: .Triangle, from: note(n), to: note(n), seconds: 0.5, volume: 0.09 / (1.0 + echo.to_f32() * 1.4), after: late }) }
+                }
             }
         }
-        for k in 0..4u64 {
-            let when = at + k.to_f32() * beat
-            if k % 2 == 0 { t.push(playlet.Tone { from: 150.0, to: 40.0, seconds: 0.17, volume: 0.6, after: when }) } else {
-                t.push(hiss(5000.0, 1500.0, 0.13, 0.32, when))
-                t.push(playlet.Tone { wave: .Triangle, from: 220.0, to: 140.0, seconds: 0.09, volume: 0.25, after: when })
-            }
-        }
-        // One more kick before every second bar, and a roll before the loop begins again.
-        if bar % 2 == 1 { t.push(playlet.Tone { from: 150.0, to: 40.0, seconds: 0.15, volume: 0.5, after: at + 3.5 * beat }) }
-        if bar == 15 { for k in 0..4u64 { t.push(hiss(4000.0, 1500.0, 0.08, 0.2 + k.to_f32() * 0.04, at + (3.0 + k.to_f32() * 0.25) * beat)) } }
+        if bar % 4 == 3 { t.push(playlet.Tone { swell: BEAT * 2.4, ..hiss(500.0, 5000.0, BEAT * 2.6, 0.10, at + BEAT * 1.4) }) }
     }
-    looped(t, beat * 64.0)
+    looped(t, BEAT * 32.0)
+}
+
+/// For the fight, sixteen bars: heavy half time drums and a growling bass. The first four bars hold
+/// back, then the hats and the riff come in, and the last eight are full.
+fn fight_music() -> Vec<f32> {
+    let t: Vec<playlet.Tone> = []
+    let roots: [i32; 16] = [-20, -20, -20, -17, -20, -20, -24, -22, -20, -20, -17, -15, -24, -24, -22, -13]
+    // Half tones above the root for each sixteenth of a bar; 99 is a rest.
+    let bass: [i32; 16] = [0, 99, 0, 99, 99, 0, 99, 12, 0, 99, 99, 0, 10, 99, 12, 99]
+    let riff: [i32; 32] = [16, 99, 99, 16, 99, 99, 19, 99, 16, 99, 14, 99, 11, 99, 14, 99, 16, 99, 99, 16, 99, 99, 21, 99, 22, 99, 21, 99, 19, 99, 14, 99]
+    let sixteenth = BEAT / 4.0
+    for bar in 0..16u64 {
+        let at = bar.to_f32() * 4.0 * BEAT
+        let root = roots[bar]
+        for k in 0..16u64 {
+            let when = at + k.to_f32() * sixteenth
+            if bass[k] != 99 { for x in growl(root + bass[k], when, sixteenth * 1.7, 0.25, if bar >= 8 { 1700.0 + (k % 5).to_f32() * 260.0 } else { 750.0 + bar.to_f32() * 90.0 }) { t.push(x.clone()) } }
+            if bar >= 4 && k % 2 == 0 { t.push(hiss(10500.0, 8000.0, if k % 8 == 4 { 0.09 } else { 0.03 }, if k % 4 == 2 { 0.17 } else { 0.10 }, when)) }
+            if bar >= 8 && k % 4 == 3 { t.push(hiss(10500.0, 9000.0, 0.02, 0.04, when)) }
+            let n = riff[(bar % 2) * 16 + k]
+            if n != 99 && bar >= 4 {
+                let loud = if bar >= 8 { 0.085 } else { 0.055 }
+                for apart in [1.004f32, 0.996] { t.push(playlet.Tone { wave: .Saw, from: note(n) * apart, to: note(n) * apart, seconds: sixteenth * 2.2, volume: loud, after: when, dull: 3200.0, dull_to: 700.0 }) }
+                if bar >= 12 { t.push(playlet.Tone { wave: .Square, from: note(n + 12), to: note(n + 12), seconds: sixteenth * 1.4, volume: 0.035, after: when, dull: 4200.0, dull_to: 1500.0 }) }
+            }
+        }
+        for k in [0.0f32, 0.75, 2.5] { for x in kick(at + k * BEAT, 0.72) { t.push(x.clone()) } }
+        if bar >= 8 { for x in kick(at + 3.25 * BEAT, 0.42) { t.push(x.clone()) } }
+        // One snare for two beats of the fast pulse, that is on the third.
+        for x in snare(at + 2.0 * BEAT, if bar < 4 { 0.26 } else { 0.4 }) { t.push(x.clone()) }
+        if bar % 4 == 0 { t.push(hiss(9000.0, 3000.0, 1.1, 0.14, at)) }
+        if bar % 8 == 7 {
+            for k in 0..8u64 { t.push(hiss(3800.0, 1200.0, 0.08, 0.10 + k.to_f32() * 0.025, at + (2.0 + k.to_f32() * 0.25) * BEAT)) }
+            t.push(playlet.Tone { swell: BEAT * 1.7, ..hiss(700.0, 8000.0, BEAT * 1.9, 0.12, at + BEAT * 2.0) })
+        }
+    }
+    looped(t, BEAT * 64.0)
 }
 
 /// The beams are part of the arena and make no events, so their sounds follow the clock.
 fn beam_noise(now: delta_blade_2701.sim.State, was: delta_blade_2701.sim.State, mut f: Fx) {
     if now.clock == was.clock { return }
     for i in 0..delta_blade_2701.sim.hazard_count(now.arena) {
-        let h = delta_blade_2701.sim.hazard(i)
+        let h = delta_blade_2701.sim.hazard(now.arena, i)
         let (state, since) = h.at(now.clock)
         let x = (h.area.x + h.area.w / 2).to_f32() * 2.0
         if state == .Warning && since % 30 == 0 { f.noise(WARN_SOUND, 0.4, x) }

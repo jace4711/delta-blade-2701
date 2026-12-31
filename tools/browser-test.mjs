@@ -32,8 +32,14 @@ async function test(name) {
   const start = async (chance) => { await page.goto(url + chance); await page.run("game.pause(true)"); await frames(5); };
   // The colour of a place in the picture, which says what screen this is.
   const color = (x, y) => page.run(`(() => { const c = document.querySelector("canvas"), g = game.gl, p = new Uint8Array(4), s = c.width / 1280; g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(${x} * s, c.height - 1 - ${y} * s, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join(""); })()`);
-  const near = (a, b) => [0, 2, 4].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) < 10);
-  const result = async () => (await color(200, 606)) === "1a2344" && (await color(1205, 200)) === "10162a";
+  // The picture gets darker towards its corners, as `game/pen.blood` does it.
+  const near = async (x, y, want) => {
+    const got = await color(x, y), dark = 0.975 * (1 - 0.5 * ((x / 1280 - 0.5) ** 2 + (y / 720 - 0.5) ** 2));
+    return [0, 2, 4].every((k) => Math.abs(parseInt(got.slice(k, k + 2), 16) - parseInt(want.slice(k, k + 2), 16) * dark) < 14);
+  };
+  const EDGE = "8a2444";
+  const result = async () => (await near(900, 125, EDGE)) && (await near(900, 392, EDGE));
+  const paused = async () => (await near(640, 171, EDGE)) && (await near(640, 548, EDGE));
 
   // Every screen.
   await start(7);
@@ -49,7 +55,7 @@ async function test(name) {
   await page.goto(url + 7); await page.run("game.pause(true)"); await frames(3);
   await tap("ArrowDown", "ArrowDown", "Enter"); await shot("settings-after-reload");
   check(/1,5,8,0,0,3/.test(saved), "settings are saved");
-  check((await color(705, 270)) === "ffffff" && (await color(705, 334)) === "ffffff", "settings are still there after loading the page again");
+  check((await near(712, 270, "ffffff")) && (await near(712, 334, "ffffff")), "settings are still there after loading the page again");
   await page.run("localStorage.clear()");
 
   // Two people on one keyboard play a whole match. Both press things like people who are in a hurry.
@@ -61,8 +67,8 @@ async function test(name) {
   check(await result(), "two people on one keyboard finish a match");
   await frames(60); await shot("match-result");
   await tap("Enter"); await frames(50); check(!(await result()), "a rematch starts"); await tap("Escape"); await shot("pause");
-  await tap("Escape"); await frames(20); check(!near(await color(640, 171), "4a5a94"), "escape goes back to the fight");
-  await page.run('dispatchEvent(new Event("blur"))'); await frames(3); check(near(await color(640, 171), "4a5a94"), "the game pauses when the window loses the focus");
+  await tap("Escape"); await frames(20); check(!(await paused()), "escape goes back to the fight");
+  await page.run('dispatchEvent(new Event("blur"))'); await frames(3); check(await paused(), "the game pauses when the window loses the focus");
   await tap("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
 
   // One person against three bots, once in each arena.
@@ -75,21 +81,33 @@ async function test(name) {
     check(await result(), `one person and three bots finish a match in arena ${arena + 1}`);
   }
 
+  // One person against seven bots in each big arena.
+  const eight = async (chance) => { await start(chance); await tap("Enter"); for (let i = 0; i < 6; i++) await tap("ArrowRight", ...(i ? ["ArrowDown"] : [])); await tap("ArrowRight", "ArrowDown"); };
+  for (let arena = 5; arena < 8; arena++) {
+    await eight(60 + arena); if (arena === 5) await shot("join-eight");
+    await tap("Enter"); if (arena === 5) await shot("arenas-eight");
+    for (let i = 5; i <= arena; i++) await tap("ArrowRight");
+    await tap("Enter"); await frames(110);
+    await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, `seven-bots-arena-${arena}`);
+    check(await result(), `one person and seven bots finish a match in arena ${arena}`);
+    if (arena === 5) { await frames(60); await shot("match-result-eight"); }
+  }
+
   // A pretended gamepad, as the browser would show a real one.
   await start(41);
   await page.run(`window.pad = { connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }; navigator.getGamepads = () => [window.pad, null, null, null];`);
   const pad = async (b) => { await page.run(`pad.buttons[${b}].pressed = true; new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))`); await frames(2); await page.run(`pad.buttons[${b}].pressed = false; new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))`); await frames(2); };
   await pad(0); await shot("join-gamepad"); await pad(9); await pad(0); await frames(130);
   await page.run("pad.axes[0] = 1; new Promise((d) => requestAnimationFrame(() => requestAnimationFrame(d)))"); await frames(20); await shot("fight-gamepad");
-  await pad(9); check(near(await color(640, 171), "4a5a94"), "a gamepad (pretended) goes through the menus, fights and pauses");
+  await pad(9); check(await paused(), "a gamepad (pretended) goes through the menus, fights and pauses");
   await shot("pause-gamepad");
 
-  // The real speed, with four robots, in real time.
-  await start(51);
-  await tap("Enter", "KeyG", "ArrowDown", "ArrowRight", "ArrowRight", "ArrowDown", "ArrowRight", "ArrowDown", "Enter", "ArrowRight", "ArrowLeft", "Enter");
+  // The real speed, with eight robots in a big arena, in real time.
+  await eight(51);
+  await tap("Enter", "ArrowRight", "Enter");
   await frames(130);
   const work = await page.run(`(() => { const t = []; for (let i = 0; i < 600; i++) { const a = performance.now(); game.frame(1 / 60); game.gl.readPixels(0, 0, 1, 1, game.gl.RGBA, game.gl.UNSIGNED_BYTE, new Uint8Array(4)); t.push(performance.now() - a); } t.sort((a, b) => a - b); return [t[300], t[594], t[599]]; })()`);
-  console.log(`  a picture with four robots takes ${work.map((v) => v.toFixed(2)).join(" / ")} ms (middle, 99 %, slowest); 16.7 ms are allowed`);
+  console.log(`  a picture with eight robots takes ${work.map((v) => v.toFixed(2)).join(" / ")} ms (middle, 99 %, slowest); 16.7 ms are allowed`);
   await page.run("game.pause(false)");
   const rate = await page.run("new Promise((done) => { let n = 0; const from = performance.now(); const look = (now) => { n++; if (now - from > 5000) done(n / (now - from) * 1000); else requestAnimationFrame(look); }; requestAnimationFrame(look); })");
   console.log(`  ${rate.toFixed(1)} pictures a second in real time`);

@@ -1,19 +1,23 @@
-/// Draws the arenas: the background, what is solid, the platforms and the beams.
+/// Draws the arenas: the background, what is solid, the platforms and the beams. They are halls of dark
+/// machines with coloured haze behind them; what one can stand on is light grey everywhere.
 namespace delta_blade_2701.game
 
-/// The colours of an arena: the sky from top to bottom, what is far away, and what is solid.
+/// The colours of an arena: the air from top to bottom, two lights in it, the machines far away and
+/// close, and the edge of what is solid.
 @derive(Copy)
-struct Theme { top: u32, low: u32, far: u32, near: u32, face: u32, dark: u32, edge: u32 }
+struct Theme { top: u32, low: u32, haze: u32, haze_too: u32, far: u32, near: u32, edge: u32 }
 
 fn theme(arena: u8) -> Theme {
     match arena {
-        0 => Theme { top: 0x1a1428, low: 0x5a2c30, far: 0x2a1c30, near: 0x3a2434, face: 0x4c4458, dark: 0x2c2638, edge: 0xffb45a },
-        1 => Theme { top: 0x0c1838, low: 0x3c6a94, far: 0x1a3258, near: 0x24466e, face: 0x46608a, dark: 0x263a5c, edge: 0xbfe6ff },
-        2 => Theme { top: 0x14241e, low: 0x5a5a34, far: 0x20352a, near: 0x30482f, face: 0x5c5438, dark: 0x343020, edge: 0xffe08a },
-        _ => Theme { top: 0x120e26, low: 0x2c2458, far: 0x221c44, near: 0x30285c, face: 0x403a6a, dark: 0x25203f, edge: 0x7ef0d8 },
+        0 => Theme { top: 0x0b0a1c, low: 0x5c1230, haze: 0xff2a5a, haze_too: 0xff7a2a, far: 0x2c1230, near: 0x140c1e, edge: 0xffa15a },
+        1 => Theme { top: 0x070d20, low: 0x1c3f6e, haze: 0x2a8aff, haze_too: 0x8a5aff, far: 0x14284a, near: 0x0a1428, edge: 0x9fdcff },
+        2 => Theme { top: 0x0c1016, low: 0x5a4414, haze: 0xffa92a, haze_too: 0x4ad09a, far: 0x2a2818, near: 0x131510, edge: 0xffd873 },
+        3 => Theme { top: 0x0a081c, low: 0x3a1560, haze: 0xa03aff, haze_too: 0x2affd0, far: 0x22143e, near: 0x0f0a1e, edge: 0x7dffe0 },
+        4 => Theme { top: 0x0a0b1a, low: 0x6a1a3c, haze: 0xff3a7a, haze_too: 0x3a7aff, far: 0x2e1734, near: 0x130d1e, edge: 0xff9ab8 },
+        5 => Theme { top: 0x06101a, low: 0x0f5560, haze: 0x2ae0d0, haze_too: 0xff4a9a, far: 0x103440, near: 0x081a22, edge: 0x9ffff0 },
+        _ => Theme { top: 0x100818, low: 0x6a1420, haze: 0xff3a2a, haze_too: 0xb03aff, far: 0x341424, near: 0x160a14, edge: 0xffb48a },
     }
 }
-pub fn arena_sky(arena: u8) -> u32 { theme(arena).top }
 
 /// A part of an arena. `k` makes all of it smaller, for the pictures on the arena screen.
 @derive(Copy)
@@ -21,88 +25,157 @@ struct Place { x: f32, y: f32, k: f32 }
 fn Place.rect(o: Place, mut p: Pen, kind: f32, x: f32, y: f32, w: f32, h: f32, color: u32, a: f32, turn: f32, q: f32) {
     p.shape(kind, o.x + x * o.k, o.y + y * o.k, w * o.k, h * o.k, color, a, turn, q)
 }
+/// A bar from one point to another.
+fn Place.bar(o: Place, mut p: Pen, x0: f32, y0: f32, x1: f32, y1: f32, wide: f32, color: u32, a: f32) {
+    let long = ((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)).sqrt()
+    o.rect(mut p, RECT, (x0 + x1 - long) / 2.0, (y0 + y1 - wide) / 2.0, long, wide, color, a, std.f32.atan2(y1 - y0, x1 - x0), 0.0)
+}
+fn Place.light(o: Place, mut p: Pen, x: f32, y: f32, size: f32, color: u32, a: f32) { if o.k > 0.9 { p.glow(x, y, size, color, a) } }
 
-/// Everything behind the robots. `time` is in ticks.
-fn backdrop(mut p: Pen, o: Place, arena: u8, time: f32) {
+/// A beam of steel with a zigzag in it.
+fn truss(mut p: Pen, o: Place, x: f32, y: f32, w: f32, h: f32, color: u32) {
+    o.rect(mut p, RECT, x, y, w, 7.0, color, 1.0, 0.0, 0.0)
+    o.rect(mut p, RECT, x, y + h - 7.0, w, 7.0, color, 1.0, 0.0, 0.0)
+    let n = (w / h).to_u64()
+    for i in 0..n {
+        let at = x + i.to_f32() * h
+        if i % 2 == 0 { o.bar(mut p, at, y + h - 4.0, at + h, y + 4.0, 5.0, color, 1.0) } else { o.bar(mut p, at, y + 4.0, at + h, y + h - 4.0, 5.0, color, 1.0) }
+    }
+}
+
+/// A pillar with a foot, a head and plates.
+fn pillar(mut p: Pen, o: Place, x: f32, w: f32, color: u32) {
+    o.rect(mut p, RECT, x, 0.0, w, HIGH, color, 1.0, 0.0, 0.0)
+    for y in [0.0f32, 170.0, 420.0, 640.0] { o.rect(mut p, RECT, x - 9.0, y, w + 18.0, 26.0, color, 1.0, 0.0, 0.0) }
+}
+
+/// A machine that hangs from the ceiling on chains: a shell with ribs, arms and one dull lamp.
+fn hanging(mut p: Pen, o: Place, x: f32, y: f32, size: f32, color: u32, lamp: u32, time: f32) {
+    let sway = sin(time * 0.012 + x) * 5.0
+    for side in [-0.3f32, 0.3] { o.bar(mut p, x + side * size, 0.0, x + side * size * 0.8 + sway, y, 4.0, color, 1.0) }
+    let at = x + sway
+    o.rect(mut p, DIAMOND, at - size * 0.5, y - size * 0.22, size, size * 0.9, color, 1.0, 0.0, 0.0)
+    o.rect(mut p, RECT, at - size * 0.42, y, size * 0.84, size * 0.34, color, 1.0, 0.0, 0.0)
+    o.rect(mut p, RECT, at - size * 0.16, y + size * 0.3, size * 0.32, size * 0.52, color, 1.0, 0.0, 0.0)
+    for side in [-1.0f32, 1.0] {
+        o.bar(mut p, at + side * size * 0.4, y + size * 0.14, at + side * size * 0.62, y + size * 0.62, size * 0.13, color, 1.0)
+        o.bar(mut p, at + side * size * 0.62, y + size * 0.6, at + side * size * 0.5, y + size * 1.02, size * 0.09, color, 1.0)
+        o.bar(mut p, at + side * size * 0.1, y + size * 0.78, at + side * size * 0.16, y + size * 1.2, size * 0.12, color, 1.0)
+    }
+    o.rect(mut p, RECT, at - size * 0.13, y + size * 0.09, size * 0.26, size * 0.05, lamp, 0.55 + sin(time * 0.04 + x) * 0.25, 0.0, 0.0)
+}
+
+/// Everything behind the robots. `time` is in ticks, and `shift` how far the camera went to the side:
+/// what is far away moves less.
+fn backdrop(mut p: Pen, o: Place, arena: u8, time: f32, shift: f32) {
     let t = theme(arena)
     o.rect(mut p, RECT, 0.0, 0.0, WIDE, HIGH, t.top, 1.0, 0.0, 0.0)
-    o.rect(mut p, FADE_UP, 0.0, 0.0, WIDE, HIGH, t.low, 0.9, 0.0, 0.0)
+    o.rect(mut p, FADE_UP, 0.0, 0.0, WIDE, HIGH, t.low, 1.0, 0.0, 0.0)
+    o.light(mut p, 330.0 + sin(time * 0.004) * 90.0 - shift * 0.05, 400.0, 1100.0, t.haze, 0.30)
+    o.light(mut p, 980.0 + sin(time * 0.003 + 2.0) * 110.0 - shift * 0.05, 270.0, 900.0, t.haze_too, 0.20)
+    let s = -shift * 0.12
     match arena {
-        0 => {
-            // Chimneys with a fire behind them.
-            o.rect(mut p, FADE_UP, 0.0, 360.0, WIDE, 360.0, 0xff7a30, 0.28 + sin(time * 0.03) * 0.04, 0.0, 0.0)
-            for i in 0..9u64 {
-                let n = i.to_f32()
-                let h = 200.0 + (i * 137 % 190).to_f32()
-                o.rect(mut p, RECT, n * 150.0 - 30.0, HIGH - h, 84.0, h, t.far, 1.0, 0.0, 0.0)
-                o.rect(mut p, RECT, n * 150.0 - 38.0, HIGH - h, 100.0, 16.0, t.near, 1.0, 0.0, 0.0)
-                for k in 0..3u64 {
-                    let rise = ((time * 0.35 + (i * 71 + k * 60).to_f32()) % 180.0) / 180.0
-                    o.rect(mut p, DISK, n * 150.0 - 12.0 + sin(rise * 5.0 + n) * 14.0, HIGH - h - 20.0 - rise * 150.0, 30.0 + rise * 50.0, 30.0 + rise * 50.0, 0x8a7084, 0.14 * (1.0 - rise), 0.0, 0.0)
-                }
+        0 | 4 => {
+            // Tall windows with the glow of the furnaces outside.
+            for i in 0..8u64 {
+                let x = i.to_f32() * 190.0 - 70.0 + s
+                o.rect(mut p, RECT, x, 150.0, 110.0, 420.0, t.haze, 0.13 + sin(time * 0.02 + i.to_f32() * 1.7) * 0.04, 0.0, 0.0)
+                o.rect(mut p, FADE_UP, x, 150.0, 110.0, 420.0, t.haze_too, 0.35, 0.0, 0.0)
+                for k in 1..5u64 { o.rect(mut p, RECT, x, 150.0 + k.to_f32() * 84.0, 110.0, 6.0, t.far, 1.0, 0.0, 0.0) }
+                o.rect(mut p, RECT, x + 52.0, 150.0, 6.0, 420.0, t.far, 1.0, 0.0, 0.0)
             }
-            for i in 0..5u64 { o.rect(mut p, RECT, 120.0 + i.to_f32() * 240.0, 420.0, 40.0, 60.0, 0xffa040, 0.5 + sin(time * 0.05 + i.to_f32()) * 0.12, 0.0, 0.0) }
         }
-        1 => {
-            // The moon, clouds, and towers that stand far below.
-            for i in 0..40u64 { o.rect(mut p, RECT, (i * 397 % 1280).to_f32(), (i * 211 % 380).to_f32(), 3.0, 3.0, 0xffffff, 0.25 + sin(time * 0.02 + i.to_f32()) * 0.2, 0.0, 0.0) }
-            o.rect(mut p, DISK, 900.0, 70.0, 150.0, 150.0, 0xe8f4ff, 0.95, 0.0, 0.0)
-            o.rect(mut p, DISK, 940.0, 100.0, 34.0, 34.0, 0xb8d0e8, 0.7, 0.0, 0.0)
-            o.rect(mut p, DISK, 985.0, 150.0, 22.0, 22.0, 0xb8d0e8, 0.7, 0.0, 0.0)
-            for i in 0..11u64 {
-                let h = 120.0 + (i * 173 % 210).to_f32()
-                o.rect(mut p, RECT, i.to_f32() * 122.0 - 20.0, HIGH - h, 76.0, h, if i % 2 == 0 { t.far } else { t.near }, 1.0, 0.0, 0.0)
-                for k in 0..6u64 { if (i * 5 + k * 3) % 4 != 0 { o.rect(mut p, RECT, i.to_f32() * 122.0 - 8.0 + (k % 3).to_f32() * 20.0, HIGH - h + 16.0 + (k / 3).to_f32() * 26.0, 8.0, 12.0, 0xffe6a0, 0.5, 0.0, 0.0) } }
-            }
-            for i in 0..7u64 {
-                let n = i.to_f32()
-                let x = (n * 230.0 + time * (0.12 + n * 0.03)) % 1520.0 - 220.0
-                let y = 200.0 + (i * 97 % 330).to_f32()
-                for k in 0..4u64 { o.rect(mut p, DISK, x + k.to_f32() * 38.0, y + (k % 2).to_f32() * -16.0, 90.0, 46.0, 0xdcecff, 0.12, 0.0, 0.0) }
+        1 | 5 => {
+            // A city in the rain, with a moon behind it.
+            o.rect(mut p, DISK, 860.0 + s * 0.5, 80.0, 210.0, 210.0, 0xdcecff, 0.85, 0.0, 0.0)
+            o.rect(mut p, DISK, 900.0 + s * 0.5, 120.0, 46.0, 46.0, 0xa9c0de, 0.6, 0.0, 0.0)
+            o.rect(mut p, DISK, 985.0 + s * 0.5, 185.0, 30.0, 30.0, 0xa9c0de, 0.6, 0.0, 0.0)
+            o.light(mut p, 965.0 + s * 0.5, 185.0, 620.0, t.haze, 0.35)
+            for i in 0..14u64 {
+                let h = 190.0 + (i * 173 % 300).to_f32()
+                let x = i.to_f32() * 104.0 - 60.0 + s
+                o.rect(mut p, RECT, x, HIGH - h, 84.0, h, t.far, 1.0, 0.0, 0.0)
+                o.rect(mut p, RECT, x + 38.0, HIGH - h - 40.0, 4.0, 40.0, t.far, 1.0, 0.0, 0.0)
+                for k in 0..12u64 { if (i * 5 + k * 7) % 5 < 2 { o.rect(mut p, RECT, x + 12.0 + (k % 3).to_f32() * 22.0, HIGH - h + 18.0 + (k / 3).to_f32() * 34.0, 12.0, 5.0, if k % 2 == 0 { t.haze } else { t.haze_too }, 0.75, 0.0, 0.0) } }
             }
         }
         2 => {
-            // Wheels that turn into each other.
-            for g in [(180.0f32, 210.0f32, 330.0f32, 16.0f32, 1.0f32), (452.0, 330.0, 260.0, 12.0, -1.33), (760.0, 200.0, 420.0, 20.0, 0.8), (1110.0, 330.0, 360.0, 18.0, -0.9), (640.0, 560.0, 300.0, 14.0, 1.14), (240.0, 600.0, 280.0, 14.0, -1.2)] {
-                o.rect(mut p, GEAR, g.0 - g.2 / 2.0, g.1 - g.2 / 2.0, g.2, g.2, if g.4 > 0.0 { t.near } else { t.far }, 1.0, time * 0.006 * g.4, g.3)
-            }
-            for i in 0..14u64 {
-                let rise = ((time * 0.4 + (i * 53).to_f32()) % 400.0) / 400.0
-                o.rect(mut p, RECT, (i * 313 % 1280).to_f32() + sin(rise * 8.0) * 20.0, HIGH - rise * HIGH, 4.0, 4.0, 0xffe9a0, 0.5 * (1.0 - rise), 0.0, 0.0)
+            for g in [(180.0f32, 210.0f32, 400.0f32, 18.0f32, 1.0f32), (498.0, 330.0, 280.0, 12.0, -1.5), (820.0, 220.0, 460.0, 20.0, 0.9), (1170.0, 380.0, 340.0, 15.0, -1.2), (620.0, 610.0, 330.0, 14.0, 1.28), (240.0, 620.0, 300.0, 13.0, -1.38)] {
+                o.rect(mut p, GEAR, g.0 - g.2 / 2.0, g.1 - g.2 / 2.0, g.2, g.2, t.far, 1.0, time * 0.006 * g.4, g.3)
             }
         }
         _ => {
-            // The core, and pipes that lead to it.
-            for i in 0..6u64 {
-                let y = 80.0 + i.to_f32() * 96.0
-                o.rect(mut p, RECT, 0.0, y, WIDE, 26.0, t.far, 1.0, 0.0, 0.0)
-                o.rect(mut p, RECT, 0.0, y, WIDE, 5.0, t.near, 1.0, 0.0, 0.0)
-                o.rect(mut p, RECT, (time * (1.0 + (i % 3).to_f32() * 0.5) + (i * 331).to_f32()) % 1400.0 - 100.0, y + 10.0, 70.0, 6.0, 0x7a5ad0, 0.4, 0.0, 0.0)
-            }
+            // The core, with rings around it that beat like a heart.
             let beat = sin(time * 0.05) * 0.5 + 0.5
-            o.rect(mut p, RECT, 500.0, 0.0, 280.0, HIGH, t.near, 1.0, 0.0, 0.0)
-            o.rect(mut p, RECT, 520.0, 0.0, 240.0, HIGH, 0x181236, 1.0, 0.0, 0.0)
-            for i in 0..4u64 { o.rect(mut p, RING, 640.0 - 100.0, 260.0 - 100.0, 200.0, 200.0, t.edge, 0.10 + beat * 0.05, 0.0, 0.5 + i.to_f32() * 0.12) }
-            o.rect(mut p, DISK, 640.0 - 40.0 - beat * 5.0, 260.0 - 40.0 - beat * 5.0, 80.0 + beat * 10.0, 80.0 + beat * 10.0, 0xc8fff0, 0.55, 0.0, 0.0)
+            o.light(mut p, 640.0 + s, 300.0, 760.0, t.haze_too, 0.35 + beat * 0.15)
+            for i in 0..4u64 {
+                let size = 210.0 + i.to_f32() * 125.0 + beat * 8.0
+                o.rect(mut p, RING, 640.0 + s - size / 2.0, 300.0 - size / 2.0, size, size, if i % 2 == 0 { t.haze } else { t.haze_too }, 0.34 - i.to_f32() * 0.06, 0.0, 0.94)
+                o.rect(mut p, GEAR, 640.0 + s - size / 2.0 + 14.0, 300.0 - size / 2.0 + 14.0, size - 28.0, size - 28.0, t.far, 0.4, time * 0.004 * (if i % 2 == 0 { 1.0 } else { -1.0 }), 10.0 + i.to_f32() * 6.0)
+            }
+            o.rect(mut p, DISK, 640.0 + s - 52.0 - beat * 6.0, 300.0 - 52.0 - beat * 6.0, 104.0 + beat * 12.0, 104.0 + beat * 12.0, 0xfff0f4, 0.9, 0.0, 0.0)
         }
     }
-    // What is far away has less colour, so that the robots stand out.
-    o.rect(mut p, RECT, 0.0, 0.0, WIDE, HIGH, t.top, 0.32, 0.0, 0.0)
+    // The hall itself: steel far away, and machines that nobody finished.
+    truss(mut p, o, -120.0 + s, 86.0, 1560.0, 60.0, t.far)
+    for i in 0..5u64 { pillar(mut p, o, i.to_f32() * 330.0 - 60.0 + s, 34.0, t.far) }
+    hanging(mut p, o, 250.0 - shift * 0.2, 230.0, 170.0, t.near, t.haze, time)
+    hanging(mut p, o, 1010.0 - shift * 0.2, 190.0, 210.0, t.near, t.haze, time)
+    if arena % 2 == 0 { hanging(mut p, o, 660.0 - shift * 0.2, 130.0, 120.0, t.near, t.haze_too, time) }
+    let n = -shift * 0.3
+    truss(mut p, o, -200.0 + n, 14.0, 1760.0, 80.0, t.near)
+    for i in 0..4u64 { pillar(mut p, o, i.to_f32() * 480.0 - 130.0 + n, 62.0, t.near) }
+    // Light falls in from above.
+    for i in 0..4u64 {
+        let x = 60.0 + i.to_f32() * 370.0 + n * 0.6
+        let a = 0.05 + sin(time * 0.013 + i.to_f32() * 2.1) * 0.018
+        o.rect(mut p, RECT, x, -260.0, 74.0 + (i % 2).to_f32() * 60.0, 1300.0, if i % 2 == 0 { t.haze } else { 0xcfe0ff }, a, 0.5, 0.0)
+    }
+    if arena == 1 || arena == 5 || arena == 0 {
+        for i in 0..70u64 {
+            let y = ((i * 197).to_f32() + time * (17.0 + (i % 5).to_f32() * 2.0)) % 900.0 - 120.0
+            let x = ((i * 331).to_f32() - y * 0.18 + 1500.0) % 1400.0 - 60.0
+            o.rect(mut p, RECT, x, y, 2.0, 34.0 + (i % 4).to_f32() * 8.0, 0xbfd6ff, 0.16, 0.18, 0.0)
+        }
+    } else {
+        for i in 0..46u64 {
+            let rise = ((time * (0.25 + (i % 5).to_f32() * 0.09) + (i * 53).to_f32()) % 760.0)
+            o.rect(mut p, RECT, (i * 313 % 1280).to_f32() + sin(rise * 0.02 + i.to_f32()) * 26.0, HIGH - rise, 3.0, 3.0, if i % 3 == 0 { t.haze } else { t.edge }, 0.55 * (1.0 - rise / 760.0), 0.0, 0.0)
+        }
+    }
+    // A veil, so that the robots stand out.
+    o.rect(mut p, RECT, 0.0, 0.0, WIDE, HIGH, t.top, 0.30, 0.0, 0.0)
 }
 
-/// A solid block, with plates and a bright upper edge.
+/// What one can stand on: light grey plates on a dark carrier.
 fn block(mut p: Pen, o: Place, t: Theme, x: f32, y: f32, w: f32, h: f32) {
-    o.rect(mut p, RECT, x, y, w, h, t.dark, 1.0, 0.0, 0.0)
-    o.rect(mut p, RECT, x + 2.0, y + 2.0, w - 4.0, h - 4.0, t.face, 1.0, 0.0, 0.0)
+    if h <= 26.0 {
+        o.rect(mut p, RECT, x + 8.0, y + h * 0.5, w - 16.0, h * 0.62, 0x3c4152, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x + 8.0, y + h * 1.06, w - 16.0, 3.0, 0x0a0b12, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x, y, w, h * 0.66, 0x8a90a4, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x, y, w, 4.0, 0xe4e8f4, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x, y + h * 0.66 - 3.0, w, 3.0, 0x565c70, 1.0, 0.0, 0.0)
+        let n = (w / 56.0).ceil().max(1.0)
+        for i in 0..n.to_u64() {
+            let at = x + i.to_f32() * w / n
+            if i > 0 { o.rect(mut p, RECT, at - 1.0, y + 4.0, 2.0, h * 0.66 - 4.0, 0x565c70, 1.0, 0.0, 0.0) }
+            o.rect(mut p, RECT, at + w / n / 2.0 - 7.0, y + h * 0.78, 14.0, 4.0, t.edge, 0.9, 0.0, 0.0)
+        }
+        return
+    }
+    o.rect(mut p, RECT, x, y, w, h, 0x6c7286, 1.0, 0.0, 0.0)
+    o.rect(mut p, RECT, x + 4.0, y + 4.0, w - 8.0, h - 8.0, 0x343949, 1.0, 0.0, 0.0)
     if w > h {
-        let n = (w / 64.0).ceil().max(1.0)
-        for i in 1..n.to_u64() { o.rect(mut p, RECT, x + i.to_f32() * w / n - 1.0, y + 6.0, 2.0, h - 8.0, t.dark, 1.0, 0.0, 0.0) }
-        if h > 30.0 { o.rect(mut p, FADE_UP, x + 2.0, y + 2.0, w - 4.0, h - 4.0, t.dark, 0.9, 0.0, 0.0) } else { o.rect(mut p, RECT, x + 2.0, y + h - 7.0, w - 4.0, 5.0, t.dark, 0.7, 0.0, 0.0) }
-        o.rect(mut p, RECT, x, y, w, 4.0, t.edge, 1.0, 0.0, 0.0)
+        o.rect(mut p, FADE_UP, x + 4.0, y + 12.0, w - 8.0, h - 16.0, 0x12141e, 1.0, 0.0, 0.0)
+        let n = (w / 80.0).ceil().max(1.0)
+        for i in 1..n.to_u64() { o.rect(mut p, RECT, x + i.to_f32() * w / n - 1.5, y + 10.0, 3.0, h - 14.0, 0x1a1d29, 1.0, 0.0, 0.0) }
+        o.rect(mut p, RECT, x, y, w, 10.0, 0x9aa0b4, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x, y, w, 4.0, 0xe4e8f4, 1.0, 0.0, 0.0)
+        o.rect(mut p, RECT, x, y + 10.0, w, 3.0, 0x1a1d29, 1.0, 0.0, 0.0)
     } else {
         let n = (h / 90.0).ceil().max(1.0)
-        for i in 1..n.to_u64() { o.rect(mut p, RECT, x + 3.0, y + i.to_f32() * h / n - 1.0, w - 6.0, 2.0, t.dark, 1.0, 0.0, 0.0) }
-        o.rect(mut p, RECT, x, y, w, 4.0, t.edge, if y > 1.0 { 1.0 } else { 0.0 }, 0.0, 0.0)
+        for i in 1..n.to_u64() { o.rect(mut p, RECT, x + 4.0, y + i.to_f32() * h / n - 1.5, w - 8.0, 3.0, 0x1a1d29, 1.0, 0.0, 0.0) }
+        if y > 1.0 { o.rect(mut p, RECT, x, y, w, 4.0, 0xe4e8f4, 1.0, 0.0, 0.0) }
     }
 }
 
@@ -114,13 +187,13 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
         block(mut p, o, t, r.x.to_f32() * 2.0, r.y.to_f32() * 2.0, r.w.to_f32() * 2.0, r.h.to_f32() * 2.0)
     }
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
-        let m = delta_blade_2701.sim.mover(i)
+        let m = delta_blade_2701.sim.mover(arena, i)
         let (a, b) = (m.at(clock), m.at(clock + 1))
         let x = (a.x.to_f32() + (b.x - a.x).to_f32() * part) / 128.0
         let y = (a.y.to_f32() + (b.y - a.y).to_f32() * part) / 128.0
         // The rail it runs on.
         let (x0, y0, x1, y1) = (m.x0.to_f32() * 2.0 + m.w.to_f32(), m.y0.to_f32() * 2.0 + 12.0, m.x1.to_f32() * 2.0 + m.w.to_f32(), m.y1.to_f32() * 2.0 + 12.0)
-        o.rect(mut p, RECT, x0.min(x1) - 2.0, y0.min(y1) - 2.0, (x1 - x0).abs() + 4.0, (y1 - y0).abs() + 4.0, t.dark, 0.8, 0.0, 0.0)
+        o.rect(mut p, RECT, x0.min(x1) - 2.0, y0.min(y1) - 2.0, (x1 - x0).abs() + 4.0, (y1 - y0).abs() + 4.0, t.near, 0.9, 0.0, 0.0)
         block(mut p, o, t, x, y, m.w.to_f32() * 2.0, m.h.to_f32() * 2.0)
         for side in [10.0f32, m.w.to_f32() * 2.0 - 34.0] { o.rect(mut p, GEAR, x + side, y + 2.0, 24.0, 24.0, t.edge, 1.0, (x + y) * 0.06, 8.0) }
     }
@@ -129,7 +202,7 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
 /// The beams: a frame that is always there, a warning, and the beam itself.
 fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
-        let h = delta_blade_2701.sim.hazard(i)
+        let h = delta_blade_2701.sim.hazard(arena, i)
         let (x, y, w, tall) = (h.area.x.to_f32() * 2.0, h.area.y.to_f32() * 2.0, h.area.w.to_f32() * 2.0, h.area.h.to_f32() * 2.0)
         let (now, since) = h.at(clock)
         let t = since.to_f32() + part
@@ -154,20 +227,24 @@ fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
             p.rect(x + w * (1.0 - open) / 2.0, y, w * open, tall, 0xff4060, 0.75)
             p.rect(x + w / 2.0 - w * open * 0.3 - hum, y, w * open * 0.6 + hum * 2.0, tall, 0xffb0a0, 0.9)
             p.rect(x + w / 2.0 - w * open * 0.12, y, w * open * 0.24, tall, 0xffffff, 1.0)
-            for k in 0..6u64 { p.glow(x + w / 2.0, y + k.to_f32() * 124.0 + 20.0, 220.0, 0xff3050, 0.4 * open) }
+            for k in 0..(tall / 120.0).to_u64() + 1 { p.glow(x + w / 2.0, y + k.to_f32() * 124.0 + 20.0, 260.0, 0xff3050, 0.4 * open) }
         }
     }
 }
 
-/// An arena as a small picture.
-fn miniature(mut p: Pen, x: f32, y: f32, k: f32, arena: u8, time: f32) {
-    let o = Place { x, y, k }
-    p.inside(x, y, WIDE * k, HIGH * k)
-    backdrop(mut p, o, arena, time)
+/// An arena as a small picture, `w` wide.
+fn miniature(mut p: Pen, x: f32, y: f32, w: f32, arena: u8, time: f32) {
+    let k = w / WIDE
+    p.inside(x, y, w, HIGH * k)
+    backdrop(mut p, Place { x, y, k }, arena, time, 0.0)
+    let o = Place { x, y, k: w / world(arena).0 }
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
-        let h = delta_blade_2701.sim.hazard(i).area
+        let h = delta_blade_2701.sim.hazard(arena, i).area
         o.rect(mut p, RECT, h.x.to_f32() * 2.0, h.y.to_f32() * 2.0, h.w.to_f32() * 2.0, h.h.to_f32() * 2.0, 0xff4060, 0.3 + sin(time * 0.06) * 0.12, 0.0, 0.0)
     }
     stage_set(mut p, o, arena, time.to_i32(), 0.0)
     p.inside(0.0, 0.0, WIDE, HIGH)
 }
+
+/// How large an arena is, in points.
+pub fn world(arena: u8) -> (f32, f32) { (delta_blade_2701.sim.arena_w(arena).to_f32() * 2.0, delta_blade_2701.sim.arena_h(arena).to_f32() * 2.0) }
