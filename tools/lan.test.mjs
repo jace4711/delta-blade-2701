@@ -233,7 +233,7 @@ test("the server shows the last kill again, and two of three players can skip it
     assert.fail("no replay");
   }
   function untilOver(...three) {
-    for (let i = 1; i < 400; i++) if (frame(...three) > 50) return i;
+    for (let i = 1; i < 400; i++) if (frame(...three) > 20) return i;
     assert.fail("the replay does not end");
   }
   for (const step of games) {

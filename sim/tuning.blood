@@ -107,6 +107,6 @@ pub const PLUNGE_HIT: i32 = 9
 pub const SPAWN_GUARD: i32 = 60
 /// Three, two, one: half a second and a bit each.
 pub const COUNTDOWN: i32 = 120
-pub const ROUND_OVER: i32 = 130
+pub const ROUND_OVER: i32 = 65
 /// Everything stands still this long when a robot is destroyed.
 pub const KILL_FREEZE: i32 = 7
