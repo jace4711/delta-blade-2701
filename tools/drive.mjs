@@ -17,7 +17,9 @@ export async function open(name, { width = 1280, height = 720 } = {}) {
   const executable = find(name);
   if (!executable) throw new Error(`Cannot find ${name} browser executable`);
   const profile = mkdtempSync(join(tmpdir(), "delta-blade-"));
-  const child = spawn(executable, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "--disable-extensions", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", `--window-size=${width},${height}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  // Hosted Linux runners have no GPU. Enable software WebGL only for these isolated game tests.
+  const graphics = process.env.GITHUB_ACTIONS && process.platform === "linux" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : [];
+  const child = spawn(executable, ["--headless=new", ...graphics, "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "--disable-extensions", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", `--window-size=${width},${height}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
   process.on("exit", () => child.kill());
   const address = await new Promise((done, fail) => {
     let text = "";
