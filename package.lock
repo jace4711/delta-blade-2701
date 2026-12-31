@@ -1,0 +1,21 @@
+Lock {
+  deps: [
+    LockedDep {
+      name: "playlet"
+      url: "https://github.com/bbarker/playlet.git"
+      version: "0.1.0"
+      commit: "41c93287ca3caa513bfbf2d5ab5bb036b5b470df"
+      hash: "blake3:06535f83740c8190d9f24e95139fc1a7b05009896956e0e3dc268eac66a91296"
+      path: "engine"
+    }
+    LockedDep {
+      name: "playlet.web"
+      url: "https://github.com/bbarker/playlet.git"
+      version: "0.1.0"
+      commit: "41c93287ca3caa513bfbf2d5ab5bb036b5b470df"
+      hash: "blake3:9eb7eceedb3d65fc24805e12c3fb73040e84758211910848eb98752ce55cc246"
+      path: "web"
+      deps: ["playlet"]
+    }
+  ]
+}

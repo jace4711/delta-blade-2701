@@ -1,0 +1,7 @@
+/// The rules of the game and nothing else: no drawing, sound, keys, browser or clock.
+Package {
+    name: "brawl.sim"
+    version: "0.1.0"
+    deps: []
+    caps: []
+}

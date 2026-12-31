@@ -1,0 +1,14 @@
+{
+  "name": "robot-brawl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A sword fight for up to four robots on one screen, written in Blood",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node tools/test.mjs",
+    "matches": "node tools/matches.mjs"
+  }
+}

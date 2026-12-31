@@ -1,0 +1,32 @@
+/// A square in an empty arena, to see that everything works together.
+namespace brawl.game
+
+const FILL: u32 = 1
+
+pub struct Game { x: f32, y: f32 }
+
+pub fn Game.new() -> Game { Game { x: 320.0, y: 300.0 } }
+
+impl playlet.App for Game {
+    fn frame(mut app: Game, mut stage: playlet.Stage) {
+        if stage.fresh { stage.frame.shader(FILL, playlet.FILL_SHADER) }
+        let (right, down) = stage.input.arrows(playlet.key.A, playlet.key.D, playlet.key.W, playlet.key.S)
+        app.x = (app.x + right * 150.0 * stage.dt.to_f32()).clamp(16.0, 608.0)
+        app.y = (app.y + down * 150.0 * stage.dt.to_f32()).clamp(16.0, 320.0)
+        let scale = (stage.width / 640.0).min(stage.height / 360.0)
+        let (left, top) = ((stage.width - 640.0 * scale) / 2.0, (stage.height - 360.0 * scale) / 2.0)
+        stage.frame.target(0, .Some(0x0b0d16ff))
+        stage.frame.begin(FILL, [0, 0, 0, 0], .Mix)
+        stage.frame.quad(playlet.Quad { x: left, y: top, w: 640.0 * scale, h: 360.0 * scale }.tint(0x1d2440, 1.0))
+        stage.frame.quad(playlet.Quad { x: left, y: top + 336.0 * scale, w: 640.0 * scale, h: 24.0 * scale }.tint(0x4a5a8a, 1.0))
+        stage.frame.quad(playlet.Quad { x: left + app.x * scale, y: top + app.y * scale, w: 16.0 * scale, h: 24.0 * scale }.tint(0x4fd8ff, 1.0))
+    }
+}
+
+test "the square goes to the right" {
+    let game = Game.new()
+    let stage = playlet.Stage.new()
+    stage.hear(.Down(playlet.key.D))
+    for _ in 0..60u64 { stage.run(mut game, 1.0 / 60.0) }
+    assert game.x > 460.0 && game.x < 480.0
+}

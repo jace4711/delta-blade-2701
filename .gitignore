@@ -1,0 +1,8 @@
+# Tools that `npm run build` downloads, and what it makes
+/.tools/
+/build/
+/node_modules/
+# Things that belong to one computer only
+/.claude/
+.env
+*.log

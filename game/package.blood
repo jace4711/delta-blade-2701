@@ -1,0 +1,11 @@
+/// What people see, hear and press: screens, drawing, sound and settings.
+Package {
+    name: "brawl.game"
+    version: "0.1.0"
+    deps: [
+        Dep { name: "brawl.sim" },
+        Dep { name: "brawl.bots" },
+        Dep { name: "playlet", source: .Git { url: "https://github.com/bbarker/playlet.git", rev: "41c93287ca3caa513bfbf2d5ab5bb036b5b470df", path: "engine" } },
+    ]
+    caps: []
+}

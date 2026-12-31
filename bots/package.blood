@@ -1,0 +1,7 @@
+/// Players made of code. They look at the game's state and press the same buttons as people.
+Package {
+    name: "brawl.bots"
+    version: "0.1.0"
+    deps: [Dep { name: "brawl.sim" }]
+    caps: []
+}

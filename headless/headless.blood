@@ -1,0 +1,4 @@
+namespace brawl.headless
+
+@export("brawl")
+pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 { op.to_u64() + handle + data.len() + out.len() }

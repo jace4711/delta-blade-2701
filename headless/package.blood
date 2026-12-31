@@ -1,0 +1,8 @@
+/// Matches without a screen, for Node.js: replays, saves and a thousand games between bots.
+Package {
+    name: "brawl.headless"
+    version: "0.1.0"
+    deps: [Dep { name: "brawl.sim" }, Dep { name: "brawl.bots" }]
+    caps: []
+    ffi: Ffi { symbols: ["brawl"] }
+}
