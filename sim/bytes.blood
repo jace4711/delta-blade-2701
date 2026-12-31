@@ -162,7 +162,7 @@ pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
     s.pass(mut t)
     if t.bad || t.at != bytes.len() { fail BadBytes {} }
     // Numbers that are used as places in lists have to be there.
-    if s.arena >= ARENAS || s.rotate > 3 || s.winner < -1 || s.winner > 7 { fail BadBytes {} }
+    if !is_arena(s.arena) || s.rotate > 4 || s.winner < -1 || s.winner > 7 { fail BadBytes {} }
     let platforms = mover_count(s.arena).to_i32()
     for r in s.robots { if r.ride < -1 || r.ride >= platforms { fail BadBytes {} } }
     for w in s.swords { if w.ride < -1 || w.ride >= platforms || w.owner < -1 || w.owner > 7 { fail BadBytes {} } }

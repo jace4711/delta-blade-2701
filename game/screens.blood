@@ -47,6 +47,7 @@ const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
 const SEATS_LAYOUT: Rows = Rows { top: 100.0, step: 214.0, height: 200.0 }
 /// The choices for a new arena every round, below the arenas.
 const ROTATE_LAYOUT: Rows = Rows { top: 640.0, step: 60.0, height: 34.0 }
+const CHOICE_LAYOUT: Rows = Rows { top: 326.0, step: 233.0, height: 221.0 }
 const TEAM_LAYOUT: Rows = Rows { top: 552.0, step: 42.0, height: 36.0 }
 const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
 
@@ -71,7 +72,7 @@ fn Game.mode_key(g: Game, input: playlet.Input, mut n: Nav) {
 }
 
 fn Game.can_pick(g: Game, arena: u8) -> bool {
-    arena <= delta_blade_2701.sim.ARENAS + 3
+    arena <= delta_blade_2701.sim.ARENAS + 4
 }
 
 fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
@@ -139,12 +140,12 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                 n.ok = n.target != 0
                 return
             }
-            let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
             let arena: u8 = 0
             if ROTATE_LAYOUT.hit(y, 1).is_some() {
-                if col == 0 { return }
-                arena = 7 + col.to_u8()
+                let .Some(i) = CHOICE_LAYOUT.hit(x, 4) else { return }
+                arena = 8 + i.to_u8()
             } else {
+                let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
                 let .Some(r) = TILES_LAYOUT.hit(y, 2) else { return }
                 arena = (r * 4 + col).to_u8()
             }
@@ -407,12 +408,12 @@ fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
     }
     let y = ROTATE_LAYOUT.at(0)
     g.pen.bold("NEW MAP EVERY ROUND", 30.0, y + 5.0, 1.5, if chosen >= 8 { GOLD } else { INK }, 1.0)
-    for i in 0..3u64 {
+    for i in 0..4u64 {
         let on = chosen.to_u64() == 8 + i
-        let x = COLUMNS_LAYOUT.at(i + 1)
-        if on { g.pen.rect(x - 4.0, y - 4.0, 304.0, 42.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
-        g.pen.rect(x, y, 296.0, 34.0, if on { 0x7a1430 } else { 0x1a1f33 }, 1.0)
-        g.pen.mid(match i { 0 => "4-PLAYER MAPS", 1 => "8-PLAYER MAPS", _ => "ALL MAPS" }, x + 148.0, y + 5.0, 1.5, if on { 0xffffff } else { INK }, 1.0)
+        let x = CHOICE_LAYOUT.at(i)
+        if on { g.pen.rect(x - 4.0, y - 4.0, 229.0, 42.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
+        g.pen.rect(x, y, 221.0, 34.0, if on { 0x7a1430 } else { 0x1a1f33 }, 1.0)
+        g.pen.mid(match i { 0 => "4-PLAYER MAPS", 1 => "8-PLAYER MAPS", 2 => "ALL MAPS", _ => "GENERATED MAPS" }, x + 110.0, y + 5.0, 1.5, if on { 0xffffff } else { INK }, 1.0)
     }
 }
 

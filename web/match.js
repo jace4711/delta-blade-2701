@@ -45,8 +45,8 @@ export function acceptInput(seat, data, host = 0) {
   const input = packet[1];
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
-  // Targets 1 to 7 are the teams and 59 is the mode, above the arenas. 49 to 55 do not exist.
-  if (seat.id === host ? goal > 9 || target > 59 || (target > 48 && target < 56) : input > 255) return false;
+  // Targets 1 to 7 are the teams and 60 is the mode, above the arenas. 49 to 55 do not exist.
+  if (seat.id === host ? goal > 9 || target > 60 || (target > 48 && target < 56) : input > 255) return false;
   if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.

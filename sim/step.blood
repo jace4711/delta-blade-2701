@@ -17,8 +17,8 @@ pub fn step(from: State, inputs: [u8; 8]) -> Stepped {
 // ---- Rounds ---------------------------------------------------------------------------------------
 
 pub fn begin(setup: Setup) -> State {
-    let arena = setup.arena % ARENAS
-    let s = State { arena, rotate: setup.rotate % 4, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
+    let arena = if is_arena(setup.arena) { setup.arena } else { setup.arena % ARENAS }
+    let s = State { arena, rotate: setup.rotate % 5, goal: setup.goal, rng: setup.seed, robots: [Robot {}; 8], swords: [Sword {}; 8], stars: [Star {}; 72] }
     // Seeds that are close to each other should not begin alike.
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
     let everyone: u8 = 0

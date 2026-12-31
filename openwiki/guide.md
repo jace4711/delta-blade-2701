@@ -84,6 +84,8 @@ Above the arenas you choose how to play. Click the button, or press T or the lef
 - **Deathmatch:** robots come back after 1.5 seconds with a new sword. The first to four kills for each round that would win another match wins, so 20 kills with the normal setting of 5.
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
+Below the arenas you can choose a new one for every round. **Generated maps** puts together small arenas from parts: four floors, four low levels, three middle levels and five features make 239 of them. They are best for two to four.
+
 Online the host chooses, and everyone sees it.
 the round, and the first to win five rounds wins the match. It runs in a web browser and is written in
 [Blood](https://github.com/anomalyco/blood) with the game engine [Playlet](https://github.com/bbarker/playlet).

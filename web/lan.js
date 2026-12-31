@@ -301,7 +301,7 @@ export function connect(token, canvas, word, game, direct) {
       }
       const next = message.next;
       return players && uint(message.seed) && message.seed && !message.invites &&
-        (next === undefined || (uint(next?.arena) && next.arena <= 10 && uint(next.goal) && next.goal >= 1 && next.goal <= 9));
+        (next === undefined || (uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 9));
     }
     if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
     const [masks, goal, sequences, state, owner = 0] = message;

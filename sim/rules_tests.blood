@@ -733,7 +733,8 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 // ---- Arenas ----
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
-    for a in 0..ARENAS {
+    for a in 0..BUILT_END {
+        if !is_arena(a) { continue }
         for i in 0..PLAYERS {
             let p = spawn(a, i)
             let body = Rect { x: p.x - tune.ROBOT_W / 2, y: p.y - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
@@ -883,7 +884,7 @@ test "a saved match has the size that openwiki/server.md says" {
 }
 
 test "a match can go to another arena of the chosen size every round" {
-    for rotate in 0..4u8 {
+    for rotate in 0..5u8 {
         let (first, end) = arenas_of(rotate)
         let s = begin(Setup { arena: first, rotate, here: [true, true, false, false, false, false, false, false], goal: 9, seed: 6 })
         for _ in 0..12 {
@@ -964,4 +965,8 @@ test "in a deathmatch robots come back with a sword until a team has enough kill
         assert held == 3
     }
     assert s.phase == .RoundOver && s.winner == 0 && s.robots[1].wins == 1
+}
+
+test "the same input gives the same match in an arena made of parts" {
+    assert same_twice(BUILT + 1 + 48)
 }

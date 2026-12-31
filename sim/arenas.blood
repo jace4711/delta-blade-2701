@@ -19,12 +19,17 @@ pub struct Spawn { pub x: i32, pub y: i32, pub facing: i32 }
 pub const ARENAS: u8 = 7
 /// The first arenas are small.
 pub const SMALL_ARENAS: u8 = 4
-pub fn arena_w(id: u8) -> i32 { if id < SMALL_ARENAS { 640 } else { 864 } }
-pub fn arena_h(id: u8) -> i32 { if id < SMALL_ARENAS { 360 } else { 486 } }
+/// From this number on the arenas are put together from parts, and small as well. See the end of the file.
+pub const BUILT: u8 = 16
+pub const BUILT_END: u8 = 255
+pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id >= BUILT }
+pub fn is_arena(id: u8) -> bool { id < ARENAS || (id >= BUILT && id < BUILT_END) }
+pub fn arena_w(id: u8) -> i32 { if small(id) { 640 } else { 864 } }
+pub fn arena_h(id: u8) -> i32 { if small(id) { 360 } else { 486 } }
 /// Which arenas a match with a new one every round goes through: the first, and the one after the last.
-pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), _ => (0, ARENAS) } }
+pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), 4 => (BUILT, BUILT_END), _ => (0, ARENAS) } }
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
-pub fn spawns(id: u8, robots: i32) -> u64 { if id < SMALL_ARENAS && robots <= 4 { 4 } else { 8 } }
+pub fn spawns(id: u8, robots: i32) -> u64 { if small(id) && robots <= 4 { 4 } else { 8 } }
 /// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
 pub fn roomy(id: u8, robots: i32) -> bool { id < ARENAS && (robots <= 4 || id >= SMALL_ARENAS) }
 
@@ -188,21 +193,99 @@ const CORE_SAFE: [(i32, i32); 3] = [(395, 386), (240, 386), (624, 386)]
 
 // ---- Which list belongs to which arena ------------------------------------------------------------
 
-pub fn arena_name(id: u8) -> str { match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", _ => "CORE" } }
+pub fn arena_name(id: u8) -> str {
+    if id >= BUILT { return "GENERATED" }
+    match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", _ => "CORE" }
+}
 pub fn arena_hint(id: u8) -> str {
+    if id >= BUILT { return "Put together from parts" }
     match id {
         0 => "Solid ground, fair and simple", 1 => "Mind the gaps", 2 => "The platforms never stand still", 3 => "Leave the beam when it glows"
         4 => "Many floors, no pits", 5 => "Lifts, trams and long falls", _ => "Five beams, one after another"
     }
 }
 
-pub fn solid_count(id: u8) -> u64 { match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), _ => CORE.len() } }
-pub fn solid(id: u8, i: u64) -> Rect { match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] } }
-pub fn mover_count(id: u8) -> u64 { match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 } }
-pub fn mover(id: u8, i: u64) -> Mover { if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] } }
-pub fn hazard_count(id: u8) -> u64 { match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 } }
-pub fn hazard(id: u8, i: u64) -> Hazard { if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] } }
-pub fn spawn(id: u8, i: u64) -> Spawn { match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], _ => CORE_SPAWNS[i] } }
+pub fn solid_count(id: u8) -> u64 {
+    if id >= BUILT { return built_count(id - BUILT) }
+    match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), _ => CORE.len() }
+}
+pub fn solid(id: u8, i: u64) -> Rect {
+    if id >= BUILT { return built_solid(id - BUILT, i) }
+    match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] }
+}
+pub fn mover_count(id: u8) -> u64 {
+    if id >= BUILT { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
+    match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 }
+}
+pub fn mover(id: u8, i: u64) -> Mover {
+    if id >= BUILT { return BUILT_MOVER }
+    if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] }
+}
+pub fn hazard_count(id: u8) -> u64 {
+    if id >= BUILT { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
+    match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
+}
+pub fn hazard(id: u8, i: u64) -> Hazard {
+    if id >= BUILT { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
+    if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
+}
+pub fn spawn(id: u8, i: u64) -> Spawn {
+    if id >= BUILT { return built_spawn(id - BUILT, i) }
+    match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], _ => CORE_SPAWNS[i] }
+}
 /// Solid places where a lost sword can come back: points on top of a platform.
 pub const SAFE_SPOTS: u64 = 3
-pub fn safe_spot(id: u8, i: u64) -> (i32, i32) { match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], _ => CORE_SAFE[i] } }
+pub fn safe_spot(id: u8, i: u64) -> (i32, i32) {
+    if id >= BUILT {
+        let at = built_spawn(id - BUILT, i + 2)
+        return (at.x, at.y)
+    }
+    match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], _ => CORE_SAFE[i] }
+}
+
+// ---- Arenas that are put together from parts -----------------------------------------------------
+//
+// The number says which parts: one of four floors, four low levels, three middle levels and five features.
+// Everything is the same on both sides, and each level is 72 above the one below, so any of them fit together.
+
+const FLOORS: [[(i32, i32); 3]; 4] = [
+    [(0, 640), (0, 0), (0, 0)],
+    [(0, 170), (240, 160), (470, 170)],
+    [(0, 250), (390, 250), (0, 0)],
+    [(0, 190), (270, 100), (450, 190)],
+]
+const FLOOR_PARTS: [u64; 4] = [1, 3, 2, 3]
+/// The left platform of a level: where it begins, how wide it is, and where one stands on it.
+const LOW: [(i32, i32, i32); 4] = [(92, 120, 152), (12, 96, 60), (230, 90, 270), (150, 80, 190)]
+const MIDDLE: [(i32, i32, i32); 3] = [(12, 96, 60), (130, 100, 180), (220, 100, 270)]
+const BUILT_MOVER: Mover = Mover { w: 60, h: 12, x0: 130, y0: 112, x1: 450, y1: 112, ticks: 200, rest: 30 }
+const BUILT_BEAM: Hazard = Hazard { area: Rect { x: 305, y: 0, w: 30, h: 328 }, late: 200, quiet: 300, warn: 90, deadly: 60 }
+const BUILT_BEAMS: [Hazard; 2] = [
+    Hazard { area: Rect { x: 210, y: 0, w: 30, h: 328 }, late: 150, quiet: 330, warn: 90, deadly: 60 },
+    Hazard { area: Rect { x: 400, y: 0, w: 30, h: 328 }, late: 390, quiet: 330, warn: 90, deadly: 60 },
+]
+
+fn low_of(k: u8) -> (i32, i32, i32) { LOW[(k / 4 % 4).to_u64()] }
+fn middle_of(k: u8) -> (i32, i32, i32) { MIDDLE[(k / 16 % 3).to_u64()] }
+/// 0 is a platform in the middle of the top, 1 one that moves there, 2 a beam, 3 two beams, and 4 two high platforms.
+fn feature(k: u8) -> u8 { k / 48 }
+
+fn built_count(k: u8) -> u64 { 6 + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
+fn built_solid(k: u8, i: u64) -> Rect {
+    if i < 2 { return Rect { x: if i == 0 { 0 } else { 628 }, y: 0, w: 12, h: 328 } }
+    if i < 6 {
+        let (x, w, _) = if i < 4 { low_of(k) } else { middle_of(k) }
+        return Rect { x: if i % 2 == 0 { x } else { 640 - x - w }, y: if i < 4 { 256 } else { 184 }, w, h: 12 }
+    }
+    let parts = FLOOR_PARTS[(k % 4).to_u64()]
+    if i < 6 + parts {
+        let (x, w) = FLOORS[(k % 4).to_u64()][i - 6]
+        return Rect { x, y: 328, w, h: 32 }
+    }
+    if feature(k) == 0 { return Rect { x: 270, y: 112, w: 100, h: 12 } }
+    Rect { x: if i == 6 + parts { 90 } else { 470 }, y: 112, w: 80, h: 12 }
+}
+fn built_spawn(k: u8, i: u64) -> Spawn {
+    let (x, y): (i32, i32) = match i / 2 { 0 => (60i32, 328i32), 1 => (middle_of(k).2, 184i32), 2 => (low_of(k).2, 256i32), _ => (150i32, 328i32) }
+    if i % 2 == 0 { Spawn { x, y, facing: 1 } } else { Spawn { x: 640 - x, y, facing: -1 } }
+}
