@@ -153,7 +153,7 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 **Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
 
-**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. In co-op both players have these skills.
+**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. In co-op both players have these skills.
 
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 

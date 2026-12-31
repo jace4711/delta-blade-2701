@@ -18,7 +18,12 @@ struct Deeds {
     /// All skill points that were ever earned, and what was learned with them.
     earned: i32 = 0
     skills: [u8; 5] = [0; 5]
+    /// How many of the points came from each level.
+    got: [i32; 4] = [0; 4]
 }
+
+/// The most points that one level gives.
+const LEVEL_POINTS: i32 = 10
 
 /// The points that are left.
 fn Deeds.points(d: Deeds) -> i32 {
@@ -35,7 +40,7 @@ fn Deeds.learn(mut d: Deeds, k: u64) -> bool {
     true
 }
 
-fn Deeds.to_text(d: Deeds) -> str { "${d.open},${d.best[0] / 60},${d.best[1] / 60},${d.best[2] / 60},${d.best[3] / 60},${d.falls[0]},${d.falls[1]},${d.falls[2]},${d.falls[3]},${d.earned},${d.skills[0]},${d.skills[1]},${d.skills[2]},${d.skills[3]},${d.skills[4]}" }
+fn Deeds.to_text(d: Deeds) -> str { "${d.open},${d.best[0] / 60},${d.best[1] / 60},${d.best[2] / 60},${d.best[3] / 60},${d.falls[0]},${d.falls[1]},${d.falls[2]},${d.falls[3]},${d.earned},${d.skills[0]},${d.skills[1]},${d.skills[2]},${d.skills[3]},${d.skills[4]},${d.got[0]},${d.got[1]},${d.got[2]},${d.got[3]}" }
 fn Deeds.from_text(text: str) -> Deeds {
     let n: Vec<i32> = []
     for part in text.split(",") {
@@ -43,7 +48,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Deeds {} }).to_i32())
     }
     // Three levels and their deaths are from before the fourth level.
-    if n.len() != 7 && n.len() != 9 && n.len() != 15 { return Deeds {} }
+    if n.len() != 7 && n.len() != 9 && n.len() != 15 && n.len() != 19 { return Deeds {} }
     let many = std.num.min((n.len() - 1) / 2, 4)
     let d = Deeds { open: std.num.clamp(n[0], 1, 4).to_u64() }
     for i in 0..many {
@@ -51,7 +56,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         d.falls[i] = n[1 + many + i]
     }
     if d.best[2] > 0 { d.open = 4 }
-    if n.len() == 15 {
+    if n.len() >= 15 {
         d.earned = n[9]
         for k in 0..5u64 { d.skills[k] = std.num.clamp(n[10 + k], 0, delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
         // Nobody has more than they paid for.
@@ -60,14 +65,31 @@ fn Deeds.from_text(text: str) -> Deeds {
         // Whoever finished levels before there were points gets them now.
         for i in 0..4u64 { if d.best[i] > 0 { d.earned += 4 } }
     }
+    if n.len() == 19 {
+        for i in 0..4u64 { d.got[i] = std.num.clamp(n[15 + i], 0, LEVEL_POINTS) }
+    } else {
+        // Older saves only know the sum: four for each finished level, and the rest from the first one on.
+        let rest = d.earned
+        for most in [4i32, LEVEL_POINTS] {
+            for i in 0..4u64 {
+                if d.best[i] > 0 {
+                    let more = std.num.min(rest, most - d.got[i])
+                    d.got[i] += more
+                    rest -= more
+                }
+            }
+        }
+    }
     d
 }
 /// Counts a level that was finished. Returns whether it was the best so far.
 fn Deeds.finish(mut d: Deeds, level: u64, ticks: i32, deaths: i32) -> bool {
     let i = level - 1
     d.open = std.num.min(std.num.max(d.open, level + 1), 4)
-    // Two points each time, two more for the first time, and one for not falling once.
-    d.earned = std.num.min(d.earned + 2 + (if d.best[i] == 0 { 2 } else { 0 }) + (if deaths == 0 { 1 } else { 0 }), 999)
+    // Two points each time, two more for the first time, and one for not falling once, until the level has given all it has.
+    let more = std.num.min(2 + (if d.best[i] == 0 { 2 } else { 0 }) + (if deaths == 0 { 1 } else { 0 }), LEVEL_POINTS - d.got[i])
+    d.got[i] += more
+    d.earned = std.num.min(d.earned + more, 999)
     let time = std.num.max(ticks, 60)
     let better = d.best[i] == 0 || time < d.best[i]
     d.falls[i] = if d.best[i] == 0 { deaths } else { std.num.min(d.falls[i], deaths) }
@@ -233,6 +255,8 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.bold("${i + 1}  $name", 324.0, y + 8.0, 2.0, if open { INK } else { DIM }, 1.0)
         let what = match i { 0 => "THE SWORD, AND THE DIVE", 1 => "THROW THE SWORD", 2 => "SHURIKEN, AND PUTTING THE SWORD DOWN", _ => "THE JETPACK, AND FOES THAT FLY" }
         g.pen.text(what, 372.0, y + 41.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS"
+        g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 11.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
         g.pen.text(right, 956.0 - wide(right, 1.0), y + 41.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
@@ -506,6 +530,12 @@ test "deeds come back as they were saved, and only finished levels open the next
     assert back.open == 4 && back.best[1] == 9000 && back.falls[0] == 1 && back.best[3] == 600
     let old = Deeds.from_text("3,90,120,130,1,2,5")
     assert old.earned == 12 && back.earned > 4 && back.earned == d.earned
+    // Each level gives ten points at most, and older saves keep all of theirs.
+    assert back.got == d.got && d.got[0] == 6 && d.got[1] == 5 && old.got == [4, 4, 4, 0]
+    for _ in 0..5 { let _ = d.finish(1, 6000, 0) }
+    assert d.got[0] == 10 && d.earned == back.earned + 4
+    let before = Deeds.from_text("3,90,120,0,0,1,2,0,0,13,0,1,0,0,0")
+    assert before.earned == 13 && before.got == [9, 4, 0, 0] && before.skills[1] == 1
     // A heart costs ten, and only once.
     let rich = Deeds { earned: 13 }
     assert rich.learn(0) && !rich.learn(0) && rich.points() == 3 && rich.learn(2) && !rich.learn(2) && rich.points() == 1
