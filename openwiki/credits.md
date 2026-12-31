@@ -6,7 +6,7 @@ tags: [game, credits]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T08:06:18.174Z
+    at: 2026-12-31T09:17:06.914Z
 sources:
   - id: openwiki-source-74c5f351439e7180259b5fb5
     resource: repo://game/package.blood

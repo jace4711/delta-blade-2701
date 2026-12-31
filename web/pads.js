@@ -1,6 +1,6 @@
 // Tells the game about up to four gamepads. Playlet only knows one, so each pad gets button numbers of
 // its own: 64 for the first pad, 96 for the second and so on. The sticks become the buttons 20 to 23.
-import { touchPad } from "./touch.js";
+import { realPad, touchPad } from "./touch.js";
 
 const FIRST = 64, EACH = 32, PADS = 4;
 // "Button" 250 says that the window lost the focus or a gamepad was unplugged, so that the game can pause.
@@ -24,6 +24,8 @@ export function watchPads(tell) {
     requestAnimationFrame(look);
     if (!document.hasFocus()) return;
     const pads = navigator.getGamepads?.() ?? [];
+    const there = Array.from(pads).filter(pad => pad?.connected);
+    realPad(there.length > 0, there.some(pad => pad.buttons.some(b => b.pressed) || pad.axes.slice(0, 2).some(n => Math.abs(n) > 0.5)));
     for (let i = 0; i < PADS; i++) {
       const base = FIRST + i * EACH, pad = pads[i] ?? (i === PADS - 1 ? touchPad() : null);
       if (!pad?.connected) { for (let b = 0; b < EACH; b++) set(base + b, false); continue; }

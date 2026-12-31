@@ -9,6 +9,19 @@ let used = false;
 /// The gamepad on the screen, once somebody has touched it.
 export const touchPad = () => used ? pad : null;
 
+// The buttons fade after a while without a touch: soon if somebody plays with a real gamepad. They still work,
+// so the touch that brings them back also counts. Outside of a fight the way back stays.
+const SOON = 1000, LATE = 10000;
+const fingers = new Set();
+let real = false, last = 0;
+function fade() {
+  if (fingers.size) last = performance.now();
+  const away = (real || root.classList.contains("fight")) && performance.now() - last > (real ? SOON : LATE);
+  root.classList.toggle("away", away);
+}
+/// Whether a real gamepad is there, and whether somebody uses it right now.
+export function realPad(there, busy) { real = there && (real || busy); }
+
 function steer(x, y) {
   const far = Math.max(1, Math.hypot(x, y));
   x /= far; y /= far;
@@ -44,9 +57,22 @@ function hold(element, on, off) {
 }
 
 export function watchTouch(canvas, tell) {
-  const show = () => { root.hidden = false; };
+  const show = () => {
+    if (!root.hidden) return;
+    root.hidden = false;
+    root.dispatchEvent(new Event("change"));
+  };
   if (matchMedia("(pointer: coarse)").matches) show();
-  addEventListener("pointerdown", event => { if (event.pointerType === "touch") show(); }, true);
+  addEventListener("pointerdown", event => {
+    if (event.pointerType !== "touch") return;
+    show();
+    fingers.add(event.pointerId);
+    fade();
+  }, true);
+  for (const kind of ["pointerup", "pointercancel"]) addEventListener(kind, event => {
+    if (fingers.delete(event.pointerId)) last = performance.now();
+  }, true);
+  setInterval(fade, 100);
   root.addEventListener("contextmenu", event => event.preventDefault());
 
   hold(stick, event => {
@@ -57,8 +83,17 @@ export function watchTouch(canvas, tell) {
     const button = pad.buttons[b.dataset.pad];
     hold(b, () => { button.pressed = true; }, () => { button.pressed = false; });
   }
-  // Pauses the fight, and goes back in the menus.
-  root.querySelector(".menu").onclick = () => { tell(1, ESCAPE); setTimeout(() => tell(2, ESCAPE), 80); };
+  // Pauses the fight, and goes back in the menus. In a dialog it does what its button to go back does.
+  const menu = document.querySelector("#menu"), settle = () => { menu.hidden = root.hidden; };
+  menu.onclick = () => {
+    const dialog = menu.closest("dialog");
+    if (dialog) { dialog.querySelector(".back").click(); return; }
+    tell(1, ESCAPE);
+    setTimeout(() => tell(2, ESCAPE), 80);
+  };
+  root.addEventListener("change", settle);
+  settle();
+  followDialogs(menu);
   // The menus of the game know only the mouse.
   const real = new DataView(new ArrayBuffer(4)), bits = x => { real.setFloat32(0, x); return real.getUint32(0); };
   const point = event => {
@@ -74,9 +109,22 @@ export function watchTouch(canvas, tell) {
   // The game says when a fight is on the screen.
   canvas.addEventListener("fight", event => {
     root.classList.toggle("fight", event.detail);
+    last = performance.now();
     if (!event.detail) release();
   });
-  addEventListener("blur", release);
+  addEventListener("blur", () => { fingers.clear(); release(); });
+}
+
+/// Nothing outside an open dialog can be clicked, so a button that has to work everywhere moves into it.
+function followDialogs(button) {
+  const dialogs = [...document.querySelectorAll("dialog")], home = button.parentNode;
+  const settle = () => {
+    const place = dialogs.findLast(dialog => dialog.open) ?? home;
+    if (button.parentNode !== place) place.append(button);
+  };
+  const watch = new MutationObserver(settle);
+  for (const dialog of dialogs) watch.observe(dialog, { attributeFilter: ["open"] });
+  settle();
 }
 
 /// The button that fills the screen. With a mouse it says so in the menus, and is only a faint sign in a fight.
@@ -94,15 +142,8 @@ export function watchFull(canvas) {
   };
   show();
   document.addEventListener("fullscreenchange", show);
-  // Nothing outside an open dialog can be clicked, so the button moves into it.
-  const dialogs = [...document.querySelectorAll("dialog")], home = full.parentNode;
-  const settle = () => {
-    const place = dialogs.findLast(dialog => dialog.open) ?? home;
-    if (full.parentNode !== place) place.append(full);
-  };
-  const watch = new MutationObserver(settle);
-  for (const dialog of dialogs) watch.observe(dialog, { attributeFilter: ["open"] });
-  settle();
+  root.addEventListener("change", show);
+  followDialogs(full);
   canvas.addEventListener("fight", event => { fight = event.detail; show(); });
   full.onclick = async () => {
     canvas.focus();

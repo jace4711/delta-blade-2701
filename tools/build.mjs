@@ -48,6 +48,13 @@ writeFileSync(join(assets, "playlet.js"), player.replace(load,
 const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{TITLE}}", () => safe));
 for (const file of ["icon.svg", "main.js", "pads.js", "touch.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
+for (const file of ["game/actors.js", "game/landscape.js", "game/campaign.js", "sim/campaign.js", "sim/missions.js", "web/coop.js", "web/campaign.js", "web/campaign.html"]) {
+  cpSync(join(root, file), join(assets, file));
+}
+// Keep the campaign shinobi in the same hat as the arena fighters.
+const hat = readFileSync(join(root, "game/art.blood"), "utf8").match(/const HAT: str = "([^"]+)"/);
+if (!hat) throw new Error("Missing arena hat sprite");
+writeFileSync(join(assets, "game/hat.js"), "export default " + JSON.stringify(hat[1].trim().split(/\r?\n/)) + ";\n");
 const peerjs = join(root, "node_modules", "peerjs");
 cpSync(join(peerjs, "dist", "peerjs.min.js"), join(assets, "peerjs.min.js"));
 cpSync(join(peerjs, "LICENSE"), join(assets, "peerjs-license.txt"));
