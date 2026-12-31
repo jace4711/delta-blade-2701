@@ -584,7 +584,7 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         }
         let got = NOTHING
         if set < 2 {
-            for c in playlet.key.CODES { if stage.input.keys.just_pressed(c.1) { got = c.1 } }
+            got = std.slice.to_vec(playlet.key.CODES).fold(got) { prev, c => if stage.input.keys.just_pressed(c.1) { c.1 } else { prev } }
             // The browser wants these for itself.
             if std.slice.any([playlet.key.CTRL, playlet.key.RIGHT_CTRL, playlet.key.ALT, playlet.key.RIGHT_ALT, playlet.key.F1, playlet.key.F2, playlet.key.F3, playlet.key.F11], { k => k == got }) {
                 g.note = "THE BROWSER USES THAT KEY. PRESS ANOTHER ONE."
@@ -592,7 +592,10 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
                 return
             }
         } else {
-            for d in 2..DEVICES { for b in 0..17u16 { if b != 9 && button(stage.input, d, b, true) { got = b } } }
+            let buttons = [16u16, 15, 14, 13, 12, 11, 10, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+            got = std.slice.to_vec(PADS).fold(got) { prev, d =>
+                if std.slice.find_index(buttons, { b => button(stage.input, d, b, true) }) is .Some(i) { buttons[i] } else { prev }
+            }
         }
         if got == NOTHING { return }
         match g.settings.taken(set, slot, got) {
