@@ -1,8 +1,20 @@
-import { acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
+import { acceptGuestInputs, acceptInput, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
 
 // The build puts every release in its own UUID directory.
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
+
+// PeerJS uses the first in-band stream. Both ends reserve a separate negotiated stream.
+export function inputChannel(channel) {
+  try {
+    return channel.peerConnection.createDataChannel("inputs", {
+      negotiated: true, id: 2, ordered: false, maxRetransmits: 0,
+    });
+  } catch (error) {
+    console.warn("Using reliable input delivery", error);
+    return null;
+  }
+}
 
 export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const quick = role === "quick";
@@ -101,6 +113,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     try {
       const seed = crypto.getRandomValues(new Uint32Array(1))[0] || 1;
       for (const seat of peers.values()) {
+        if (quick) seat.round = (seat.round ?? 0) + 1;
         seat.seq = seat.held = 0;
         seat.mask = undefined;
       }
@@ -114,9 +127,13 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function receive(seat, data) {
     if (lobbyPick(peers, seat, data, step)) return step ? undefined : roster();
-    // Ordered inputs already in flight can precede a guest's next lock.
-    const draining = quick && !step && seat.seq > 0;
-    if ((!step && !draining) || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
+    // A reliable recovery batch can still arrive after Quick Play returned to the lobby.
+    if (seat !== local && (step || seat.round)) {
+      if (acceptGuestInputs(seat, data)) return;
+      if (!step) return seat.channel.close();
+      return fail("Invalid player input.");
+    }
+    if (!step || typeof data !== "string" || data.length > 64 || !acceptInput(seat, data)) {
       if (!step && seat !== local) return seat.channel.close();
       return fail("Invalid player input.");
     }
@@ -136,6 +153,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     }
     channel.send(version);
     const seat = { id, channel, seq: 0, held: 0, kick: "kick " + ++serial };
+    const inputs = inputChannel(channel);
+    if (inputs) inputs.onmessage = ({ data }) => {
+      if (peers.get(id) !== seat || closed || !step) return;
+      if (!acceptGuestInputs(seat, data, true)) fail("Invalid player input.");
+    };
     (step ? waiting : peers).set(id, seat);
     channel.on("close", () => {
       if (closed || waiting.delete(id) || !peers.delete(id)) return;
@@ -189,6 +211,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         clearTimeout(timeout);
         local.channel = channel;
         document.querySelector("#notice").focus();
+        socket.inputs = inputChannel(channel);
         panel.hidden = true;
         peer.disconnect();
       }
