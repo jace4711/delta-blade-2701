@@ -55,10 +55,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:41:24.685Z" }
+generated: { by: "codex", at: "2026-12-31T07:44:36.525Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:41:24.685Z
+    at: 2026-12-31T07:44:36.525Z
 ---
 
 # Delta Blade 2701
@@ -156,10 +156,10 @@ Your picks carry over when the host confirms the roster.
 
 ### Direct play with WebRTC
 
-Everyone opens the same game version independently. A static copy works. Keep the game tabs visible.
+Use the same game version and keep the game tabs visible. A static copy works.
 
-1. Choose **Multiplayer → Host game**. Share the six-digit room code privately with up to seven friends.
-2. Guests choose **Join with code**, enter all six digits and click **Join**.
+1. Choose **Multiplayer → Host game**, click **Copy link** and share it privately with up to seven friends. Make sure they can reach the game address in the link.
+2. Guests open the link to join automatically. To share just the six digits, click **Copy code**. Guests then choose **Join with code**, enter the code and click **Join**.
 3. Guests on the same build join automatically. If the lobby reports different versions, refresh both pages, host a new room and share its new code. A guest on another build cannot take a seat. In either a direct or LAN lobby, the host can click **Kick P2** to remove player 2, or use the corresponding button for another guest. Removed players can rejoin. Click **Confirm fighters** when everyone is connected.
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. The host browser runs the match and must stay connected. Restrictive networks may prevent direct connections.

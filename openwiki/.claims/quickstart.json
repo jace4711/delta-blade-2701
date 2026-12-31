@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0e270a98e445e1ef6bb2d506b893ee3baa00df18e8ad4de65494b0d902c25580",
+  "pageVersion": "sha256:ee559c79e16adddeadec9f47508f978acba3e72d81d29c96821fbd98d6d148d6",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -41,8 +41,8 @@
           "version": "repo-lines-v1:sha256:f57353800a6796e868ec98e85c5381d73ac6b1f6a47f04d14fe46edaaac3a5d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEyNmJlOTY1NmIzMTExNzBlODE2Nzc0OGFjMzk2NDdjMGE0NmY0MDdhZTEwZmU5MTYzYzhlYWM5MTVkNjhiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg5M2NhMjVhODgxZmM2OTMyMTkyMDA5NDRkYjcxODI2Yjk4NmUyNzhhMGE4NDAwMmUwOTVmMWViNmUzMjg0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBmNzY1YzZiOWMzZDM4YjRmYzRiYzc4OWNmOTA1MzdjYWE5ZWIzNGU1MDAzNTI3YzFhMWNlMDljMGJmMTJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQzOTRmMjlmZDM2MDllMGMxNGQ3YTVjNzZiZWI5ZWExZDgwYjRkMjBkMGFiZDY3NzU0ZmU3NmE2ODJiZWM1NyJ9"
         },
         {
-          "resource": "repo://web/main.js#L79-L116",
-          "version": "repo-lines-v1:sha256:d14cd1bac81af2a95a3c9fde37361cfa279c23252dfde9a8d828609f2f6d867b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
+          "resource": "repo://web/main.js#L80-L118",
+          "version": "repo-lines-v1:sha256:12c9420ca5ed98141752500d450a4e2ae032cac4eccf85b1eeed695028e7e5bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOWQwZDJhZGJlZmE5MGQwZGYxMjJkMDE1MGI2ZDc4YTU4ZWM0MTgwMDQ3NDc1MzRlMzQwMmFmYjdlM2EyOTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0YmZkMzU2ZjA0MzA5MWU0Y2Q4MmJhMzE3MmE5Y2E5YWMzN2MyZjIyYWU4ODBhMTI1N2QxMWYyYzJmZTRlNjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkMDA3YjhmNDViMTM4ZmJmOGU5MWEzZjVmYjA5YTU1OTAxZDhiMTc1YjhmNDJmOGU0YWE0ZGEzNmU3NDJjZDYifQ"
         }
       ]
     },
@@ -88,7 +88,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:7bd954f5c2f5f4cf0e21711cef188d33f0acb8fa79af3cdb74342489a9faa016"
+          "version": "repo-file-v1:sha256:debdf4ce18c4f3c98c61f525154474cb3cc07ef51bc4b094af93d14ef093bc0e"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:7bd954f5c2f5f4cf0e21711cef188d33f0acb8fa79af3cdb74342489a9faa016"
+          "version": "repo-file-v1:sha256:debdf4ce18c4f3c98c61f525154474cb3cc07ef51bc4b094af93d14ef093bc0e"
         }
       ]
     },
@@ -174,7 +174,7 @@
         },
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:1909ad0d205d6aa2bd1aeda3d8e1db33c4fc5b508d7262c0fd26bed0e48026a3"
+          "version": "repo-file-v1:sha256:f809a7c8428a155848cee6cc1b303df1262bb50a8cea4845809d356fc56ddef7"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -182,11 +182,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:7bd954f5c2f5f4cf0e21711cef188d33f0acb8fa79af3cdb74342489a9faa016"
+          "version": "repo-file-v1:sha256:debdf4ce18c4f3c98c61f525154474cb3cc07ef51bc4b094af93d14ef093bc0e"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:215f0fad41d3f0047fc8c4fc016211d0f51928b3b9bc958f06c9dea2a6a8a697"
+          "version": "repo-file-v1:sha256:6434c59636b060ad03a4c1b19ca722ded2f9fd42fb7759260385635b0ee9de8f"
         }
       ]
     },
@@ -200,7 +200,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:7bd954f5c2f5f4cf0e21711cef188d33f0acb8fa79af3cdb74342489a9faa016"
+          "version": "repo-file-v1:sha256:debdf4ce18c4f3c98c61f525154474cb3cc07ef51bc4b094af93d14ef093bc0e"
         },
         {
           "resource": "repo://web/match.js",
@@ -208,13 +208,35 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:215f0fad41d3f0047fc8c4fc016211d0f51928b3b9bc958f06c9dea2a6a8a697"
+          "version": "repo-file-v1:sha256:6434c59636b060ad03a4c1b19ca722ded2f9fd42fb7759260385635b0ee9de8f"
+        }
+      ]
+    },
+    {
+      "id": "claim_fafdee8ce6324ac0a7ec4d170bcbcb21",
+      "statement": "Guests can open the host’s copied invite link to join automatically or enter the six-digit code manually.",
+      "evidence": [
+        {
+          "resource": "repo://tools/direct-browser.mjs#L36-L45",
+          "version": "repo-lines-v1:sha256:a89ed894fabfe40e618163e04469b736d235739800e2816930daed760d25ab9c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2MGY5NTdlZTE5NmU1NjI4MTU4MTA2MWE3NmQ2YWU5MTRjYTVhOTYxM2ZiYTBhMjI1ZmVmNTZkYTc0Nzg0NTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2ZjViNDBiMTU4NDU3ZDE3ODY0ZjIxNzkwNzg2ZGQ1YTJlY2RiNjRiNjZhNjUxZjc4OGQ0ZTI1Y2QzMzAzZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2OGU5MjE2Zjc4NDk5ZGYzYjMwMzViNjZiNTdlNjRlMzcyODg5NDQ2ZTNkNDAxYzI2MDNlZjhkYzI5ZDY1ZmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImIxNjFjYzM3OTFjN2E2N2FhYmQ4NjFkZWRlMGRiZTJjMzU5OGVjZGRkODYyYTIzMjNjNTMxNDdjZjFjNzU0ODgifQ"
+        },
+        {
+          "resource": "repo://web/lan.js#L61-L78",
+          "version": "repo-lines-v1:sha256:d72df341f4bd455a694124ed13c6d95ddcc56c4c3e52cf7318ff44a6677f6289:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNGQwMzRjZjU4NDNkMDQ4NGIwNDE5NWQ4NjhlMGE3NjVmNGQ5M2ZlMWY1YzY0Zjk3YWEyMDgzODBiOTk4MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0M2M4YTA4ODYzYzJlZjc1Y2E2NjY1N2Y5Y2VkYzRmZDg2MDJiZmE0OTIxZDllOGE1MTYwYjgyNTc0YTY4YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmZDAzYzBlMzRiNjJlYmJiM2IxZmM5YTk2ZDgxYmFjMzE4M2JkNzIzYzUzN2M5YTIyODI5M2ZjOTAwMGIwZTIifQ"
+        },
+        {
+          "resource": "repo://web/main.js#L12-L14",
+          "version": "repo-lines-v1:sha256:781977b25c5fd5e386e9e17c62ddb5bf09fd74563deac90be19de51686f98c1a:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmU0Zjc5N2IyYzM4Njk1NTU3OTBhMjRhZmVkZGM3NDA4MjQxMjI2NTIzZjAzNTJmOTgzNWM5ZmJlMGRmZjU2NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmZkYmUwODdkOTRmYjRlYzJiOWE5NjVkYjk0YWE3NzI4OTQ3NmExNTJmMmQwZTllNTNlZjk0NmM2NTg3NTNiNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWU5NWViYTZkNGIwOGI0ODYyN2UzYjMxODllODY2ZmViMzIwNTFhNDZkY2U5NmNkZTUxZGExYjc4YTNjYWI0ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDA0NmJjZDNmMWM3ZmQxYjg3MmU0ODcxMDFmZmQ5NWVhZWQwYjYzYjZjNjAwMDc4ZjI4ZWYwYjkzOTEwNDZhMyJ9"
+        },
+        {
+          "resource": "repo://web/peer.js#L171-L190",
+          "version": "repo-lines-v1:sha256:ee1ffb0eaa6eff92faf6a400128752e7ef72bdb82d21b23c07bd7d189a1872e4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZjhmZGFmNWE4YWIwMzk0YjE3OWIyZGRkMDQyYzZiOGE3NGJhNzk5MDlhZjA5MGNkMmFmZTk2MWQzNjNhMDUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyZDExY2FmNDNlOTdlZjM2OWU2YmVlZDFhMjY4YmQwNTgzOGYyOWI5ZGQyNTRiZjY5YmE2NDg4NDE0NzIzNGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY1YmJhZDdhZGU3ZmUyMTEyNmZmNzQ3MGM3NzhlNTg5OTYzZGRhMDU3Y2NjMmM3MjgwMWEwMjFiYzVkNmZhN2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBiNjZiODU2YzQ3OWI5YTFmODk3OTNmZTJlM2YwM2ZkYWNhYzJjMDBjNTNjNGY4ZTczMDBkMzRkYzk2ZjE4MDYifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T07:41:24.685Z"
+    "at": "2026-12-31T07:44:36.525Z"
   }
 }

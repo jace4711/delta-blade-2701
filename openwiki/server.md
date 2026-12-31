@@ -25,16 +25,18 @@ sources:
     resource: repo://tools/test.mjs
   - id: openwiki-source-fe4ab5066d891f36f5924b2a
     resource: repo://web/lan.js
+  - id: openwiki-source-6bd55789d9525d96ad868f5f
+    resource: repo://web/main.js
   - id: openwiki-source-dc4c807ba047d15bd25d3b0a
     resource: repo://web/match.js
   - id: openwiki-source-21f38f2a50210722e59074f7
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T07:37:48.943Z" }
+generated: { by: "codex", at: "2026-12-31T07:44:36.525Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T07:41:24.685Z
+    at: 2026-12-31T07:44:36.525Z
 ---
 
 # The rules on a server, or on every player's computer
@@ -44,7 +46,9 @@ It runs [the game](../web/match.js) at 60 ticks per second and sends all eight i
 and a state check to each browser every tick. Browsers predict up to 12 ticks
 and replay confirmed inputs. The designs below discuss other ways to synchronize the match.
 
-In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. Both direct and LAN hosts can kick guests before confirming fighters. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Signaling disconnects when the match starts. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
+In [direct play](guide.md#direct-play-with-webrtc), the host browser runs that same match loop. A six-digit room code identifies the host on PeerJS Cloud. The host’s **Copy link** button puts the code in the URL fragment (for example, `#direct-join=000042`). The guest browser submits the code through the same form as manual entry once PeerJS is ready.
+
+Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. Both direct and LAN hosts can kick guests before confirming fighters. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Signaling disconnects when the match starts. [WebRTC](../web/peer.js) uses Cloudflare STUN for address discovery and a data channel per guest. Closing the host ends the session.
 
 The rules are a function that takes a match and eight small numbers, one for what each
 player presses, and gives back the match one sixtieth of a second later. Use the same simulation version, initial state and inputs on each computer.
