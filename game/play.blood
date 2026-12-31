@@ -94,10 +94,31 @@ fn Play.watch(mut m: Play, dt: f32) {
     m.eye_y = m.eye_y.clamp(half_h.min(h / 2.0), (h - half_h).max(h / 2.0))
 }
 
+fn Play.cpu_battle(m: Play) -> bool {
+    if m.now.phase != .Fight || m.steered || m.people() == 0 { return false }
+    let slots: [u64; 8] = [0, 1, 2, 3, 4, 5, 6, 7]
+    !std.slice.any(slots, { i => m.now.robots[i].here && !m.bots[i] && m.now.robots[i].alive })
+}
+
 /// Goes on for `dt` seconds. `press` is what the players do now.
 fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
     if m.replay.on {
         m.rerun(dt, press)
+        return
+    }
+    if m.cpu_battle() && (m.replay.held >= SKIP_SECONDS || m.skipped(dt, press)) {
+        // Bound work per frame even if the bots take a long time to finish.
+        for _ in 0..120 {
+            let buttons = m.crew.press(m.now, m.bots)
+            m.now = delta_blade_2701.sim.step(m.now, buttons).state
+            if m.now.phase != .Fight {
+                m.replay.moves.clear()
+                m.cut()
+                break
+            }
+        }
+        m.was = m.now
+        m.watch(dt.to_f32())
         return
     }
     for i in 0..delta_blade_2701.sim.PLAYERS { m.held[i] = m.held[i] | press[i] }
@@ -123,7 +144,10 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
     for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] && !m.steered { all[i] = bots[i] } }
     if m.replays { m.replay.keep(m.now, all) }
     m.advance(all, false)
-    if m.was.phase == .Fight && m.now.phase == .RoundOver { m.replay.kill = m.replay.moves.len() }
+    if m.was.phase == .Fight && m.now.phase == .RoundOver {
+        m.reset_skip()
+        m.replay.kill = m.replay.moves.len()
+    }
 }
 
 /// One step of the rules, with its sounds and effects. `again` is for a replay.

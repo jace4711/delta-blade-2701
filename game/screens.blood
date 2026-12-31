@@ -18,6 +18,9 @@ fn Game.draw(mut g: Game) {
         .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
             g.play.score(mut g.pen)
             g.play.words(mut g.pen)
+            if !g.online() && g.play.cpu_battle() {
+                g.play.skip_words(mut g.pen, "HOLD ATTACK OR THROW TO SKIP CPU BATTLE")
+            }
         }
         .Paused => {
             g.pen.panel(440.0, 170.0, 400.0, 380.0, 0x8a2444, 0.96)

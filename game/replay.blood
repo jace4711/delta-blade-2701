@@ -45,9 +45,7 @@ fn Replay.keep(mut r: Replay, now: delta_blade_2701.sim.State, press: [u8; 8]) {
     if now.phase == .Fight {
         if many == REPLAY_BEFORE { r.middle = now }
         if many == REPLAY_BEFORE * 2 {
-            let late: Vec<[u8; 8]> = []
-            for i in REPLAY_BEFORE..many { late.push(r.moves[i]) }
-            r.moves = late
+            r.moves = r.moves[REPLAY_BEFORE..many].to_vec()
             r.from = r.middle
             r.middle = now
         }
@@ -82,14 +80,18 @@ fn Play.rewind(mut m: Play) {
     m.replay.on = true
     m.replay.at = start
     m.replay.end = std.num.min(kill + REPLAY_AFTER, m.replay.moves.len())
+    m.cut()
+}
+
+fn Play.reset_skip(mut m: Play) {
     m.replay.ready = [false; 8]
     m.replay.votes = 0
     m.replay.held = 0.0
-    m.cut()
 }
 
 /// Another moment is shown from here on: nothing that flew around stays, and the camera jumps.
 fn Play.cut(mut m: Play) {
+    m.reset_skip()
     m.fx.sweep()
     m.fx.shake = 0.0
     m.fx.flash = 0.0
@@ -158,10 +160,14 @@ fn Play.replay_words(m: Play, mut p: Pen) {
     p.rect(16.0, 8.0, 204.0, 40.0, 0x05060c, 0.8)
     p.spot(DISK, 40.0, 28.0, 18.0, 0xff3a4a, 0.65 + sin(m.time * 6.0) * 0.35, 0.0, 0.0)
     p.bold("LAST KILL", 62.0, 16.0, 2.0, 0xffffff, 1.0)
+    m.skip_words(mut p, "HOLD ATTACK OR THROW TO SKIP")
+}
+
+fn Play.skip_words(m: Play, mut p: Pen, hint: str) {
     let people = m.people()
     if people == 0 { return }
     let need = votes_needed(people)
-    let text = if people == 1 { "HOLD ATTACK OR THROW TO SKIP" } else { "HOLD ATTACK OR THROW TO SKIP  ${std.num.min(m.replay.votes, need)}/$need" }
+    let text = if people == 1 { hint } else { "$hint  ${std.num.min(m.replay.votes, need)}/$need" }
     let w = wide(text, 1.5) + 32.0
     p.rect(WIDE / 2.0 - w / 2.0, HIGH - 42.0, w, 36.0, 0x05060c, 0.8)
     p.mid(text, WIDE / 2.0, HIGH - 36.0, 1.5, if m.replay.votes > 0 { 0xffe27a } else { 0xb8c4e8 }, 1.0)
@@ -265,4 +271,24 @@ priv fn online_replay() -> delta_blade_2701.sim.State {
 
 test "online, the replay needs both votes, and every computer leaves it with the same match" {
     assert online_replay() == online_replay()
+}
+
+test "a fallen player can skip the CPU battle after releasing attack" {
+    let m = demo_play(5, 0)
+    m.now.phase = .Fight
+    m.bots[0] = false
+    assert !m.cpu_battle()
+    m.now.robots[0].alive = false
+    m.bots[1] = false
+    assert !m.cpu_battle()
+    m.bots[1] = true
+    assert m.cpu_battle()
+    m.replays = true
+    let hit: [u8; 8] = [delta_blade_2701.sim.ATTACK, 0, 0, 0, 0, 0, 0, 0]
+    m.run(0.5, hit)
+    assert m.now.phase == .Fight
+    m.run(0.01, [0; 8])
+    m.run(0.4, hit)
+    for _ in 0..120 { if m.now.phase == .Fight { m.run(1.0 / 60.0, [0; 8]) } }
+    assert m.now.phase == .RoundOver && m.replay.kill == 0
 }
