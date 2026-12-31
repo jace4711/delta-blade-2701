@@ -116,6 +116,8 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
+On a phone or tablet, tap the menus. In a fight, buttons appear on the screen: a stick to move, crouch and dive, and JUMP (hold for the jetpack), ATTACK and THROW. ☰ pauses or goes back, and ⛶ fills the screen where the browser allows it. Turn the phone sideways for a larger picture.
+
 Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines show bodies (hidden while crouching), cyan shows where a robot can take damage, and red marks active attacks, projectiles and deadly hazards. The overlay starts off.
 
 Press **F3** during a local match to make all bots stand still. They then follow the right-hand keyboard controls together: arrow keys to move and jump, K to attack and L to throw. Press F3 again to let them fight. It does nothing online.

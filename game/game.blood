@@ -752,6 +752,8 @@ impl playlet.App for Game {
         }
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
+        // The page shows the buttons for fingers only in a fight.
+        stage.saves.push(("fight", if app.screen == .Fight { "1" } else { "0" }))
         stage.saves.push(("stats", if app.settings.stats && app.screen == .Fight { "1" } else { "0" }))
         app.pen.open(mut stage, 0x0a0e1c)
         if app.online() && app.screen == .Fight && !app.play.replay.on {

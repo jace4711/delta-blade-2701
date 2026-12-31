@@ -2,6 +2,7 @@
 import { connect } from "./lan.js";
 import { start } from "./playlet.js";
 import { watchPads } from "./pads.js";
+import { watchTouch } from "./touch.js";
 
 const word = document.getElementById("word"), canvas = document.querySelector("canvas");
 const asked = new URLSearchParams(location.search);
@@ -85,6 +86,7 @@ try {
     });
     addEventListener("keyup", event => { if (event.key === "F3") game?.tell(2, 60); });
   }
+  watchTouch(canvas, (...words) => game?.tell(...words));
   if (!room) watchPads((...words) => game?.tell(...words));
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>{{TITLE}}</title>
 <link rel="icon" href="./{{VERSION}}/icon.svg" sizes="any" type="image/svg+xml">
 <style>
@@ -32,6 +32,19 @@
   #lobby.offline::backdrop { background: #070a16da; }
   :focus-visible { outline: 2px solid #ffe27a; outline-offset: 2px; }
   .hint { color: #b9c3e5; font-size: .9em; }
+  #touch { --s: clamp(54px, min(17vh, 15vw), 104px); position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #touch[hidden], #touch:not(.fight) .fighting { display: none; }
+  #touch > * { position: absolute; pointer-events: auto; touch-action: none; padding: 0; min-height: 0; -webkit-tap-highlight-color: transparent; }
+  #touch .round { width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid #ffffff60; background: #10162a80; color: #ffffffd0; font-size: calc(var(--s) * .19); text-shadow: 0 1px 3px #000; letter-spacing: 0; }
+  #touch .round.down { background: #c21640b0; border-color: #ffb0c0; }
+  #touch .stick { left: calc(env(safe-area-inset-left) + 3vw); bottom: calc(env(safe-area-inset-bottom) + 4vh); width: calc(var(--s) * 1.9); height: calc(var(--s) * 1.9); border-radius: 50%; border: 2px solid #ffffff40; background: #10162a60; }
+  #touch .stick i { position: absolute; inset: 27%; border-radius: 50%; background: #ffffff70; }
+  #touch .jump { right: calc(env(safe-area-inset-right) + 3vw + var(--s) * .1); bottom: calc(env(safe-area-inset-bottom) + 4vh); }
+  #touch .attack { right: calc(env(safe-area-inset-right) + 3vw + var(--s) * 1.2); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--s) * .35); }
+  #touch .throw { right: calc(env(safe-area-inset-right) + 3vw + var(--s) * .3); bottom: calc(env(safe-area-inset-bottom) + 4vh + var(--s) * 1.12); }
+  #touch .small { top: calc(env(safe-area-inset-top) + 8px); width: 44px; height: 44px; background: #10162a90; border: 2px solid #ffffff40; font-size: 20px; }
+  #touch .menu { left: calc(env(safe-area-inset-left) + 8px); }
+  #touch .full { right: calc(env(safe-area-inset-right) + 8px); }
   @media (max-height: 550px), (max-width: 580px) {
     dialog { font-size: 13px; }
     dialog p, #notice, label { margin: 2px 0; }
@@ -40,6 +53,14 @@
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
+<div id="touch" hidden>
+  <div class="stick fighting" aria-label="Move"><i></i></div>
+  <button type="button" tabindex="-1" class="round jump fighting" data-pad="0">Jump</button>
+  <button type="button" tabindex="-1" class="round attack fighting" data-pad="2">Attack</button>
+  <button type="button" tabindex="-1" class="round throw fighting" data-pad="1">Throw</button>
+  <button type="button" tabindex="-1" class="small menu" aria-label="Pause or go back">☰</button>
+  <button type="button" tabindex="-1" class="small full" aria-label="Full screen">⛶</button>
+</div>
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
 <dialog id="multiplayer" aria-label="Multiplayer">
