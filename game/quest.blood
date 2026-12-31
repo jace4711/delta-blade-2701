@@ -275,6 +275,15 @@ fn Game.end_level(mut g: Game) {
     g.note = done
 }
 
+const LEVEL_HINTS: [str; 6] = [
+    "THE SWORD, AND THE DIVE",
+    "THROW THE SWORD",
+    "SHURIKEN, AND PUTTING THE SWORD DOWN",
+    "THE JETPACK, AND FOES THAT FLY",
+    "SMITHS, AND FIRE ALONG THE GROUND",
+    "UP THROUGH THE GIANT, TO THE IRON SHOGUN",
+]
+
 fn Game.draw_levels(mut g: Game) {
     let level = std.num.min(g.line, 5).to_u8() + 1
     g.pen.flat()
@@ -290,15 +299,7 @@ fn Game.draw_levels(mut g: Game) {
         if on { g.pen.streak(302.0, y + 3.0, 676.0, LEVEL_LAYOUT.height - 6.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
         g.pen.bold("${i + 1}  $name", 324.0, y + 6.0, 1.5, if open { INK } else { DIM }, 1.0)
-        let what = match i {
-            0 => "THE SWORD, AND THE DIVE"
-            1 => "THROW THE SWORD"
-            2 => "SHURIKEN, AND PUTTING THE SWORD DOWN"
-            3 => "THE JETPACK, AND FOES THAT FLY"
-            4 => "SMITHS, AND FIRE ALONG THE GROUND"
-            _ => "UP THROUGH THE GIANT, TO THE IRON SHOGUN"
-        }
-        g.pen.text(what, 360.0, y + 25.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(LEVEL_HINTS[i], 360.0, y + 25.0, 1.0, if open { GOLD } else { DIM }, 1.0)
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS"
         g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 6.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
