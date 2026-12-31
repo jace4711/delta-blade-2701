@@ -36,9 +36,31 @@ test("a fresh browser joins as P8 using the same link as six other guests", asyn
     t.after(() => guestSocket.close());
     await once(guestSocket, "open");
   }
-  await friend.goto(await player.run(field));
-  await waitFor(friend, 'document.querySelector("#players div:first-of-type span").textContent', "Connected");
-  await waitFor(friend, 'document.querySelector(".mine b")?.textContent', "P8 · Violet");
+  await friend.goto(url);
+  async function tap(code) {
+    await friend.key(code, true);
+    await friend.run("game.frame(1 / 60)");
+    await friend.key(code, false);
+    await friend.run("game.frame(1 / 60)");
+  }
+  await tap("ArrowDown");
+  await tap("Enter");
+  const menu = 'document.querySelector("#multiplayer").open';
+  await waitFor(friend, menu, true);
+  await tap("Escape");
+  await waitFor(friend, menu, false);
+  await friend.run("new Promise(resolve => requestAnimationFrame(() => resolve(true)))");
+  await tap("Enter");
+  await waitFor(friend, menu, true);
+  await friend.send("Input.insertText", { text: "https://example.org/" });
+  const join = 'document.querySelector("#multiplayer .primary").click()';
+  await friend.run(join);
+  assert.equal(await friend.run('document.querySelector("#link").validity.customError'), true);
+  await friend.run('document.querySelector("#link").select()');
+  await friend.send("Input.insertText", { text: await player.run(field) });
+  await friend.run(join);
+  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P1 Blue: Connected")', true);
+  await waitFor(friend, 'document.querySelector("#players").textContent.includes("P8 Violet: You")', true);
   await waitFor(player, 'document.querySelector("#proceed").disabled', false);
   await player.run('document.querySelector("#proceed").click()');
   for (const page of [player, friend]) {

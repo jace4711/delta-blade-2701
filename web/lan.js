@@ -1,5 +1,5 @@
 import { watchPads } from "./pads.js";
-import { begin, bits, confirm } from "./rollback.js";
+import { begin, bits, confirm, seats } from "./rollback.js";
 
 export function connect(token, canvas, word, game, host) {
   const url = new URL("/match/" + token, location.href);
@@ -12,23 +12,21 @@ export function connect(token, canvas, word, game, host) {
   const proceed = document.querySelector("#proceed");
   const invite = document.querySelector("#invite");
   const grid = document.querySelector("#players");
-  const colors = ["#73d6ff", "#ffac60", "#3fe57e", "#ff89cf", "#ffe03a", "#ff747d", "#e4ecff", "#bd98ff"];
-  const cards = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"].map((name, i) => {
-    const card = grid.querySelector("template").content.firstElementChild.cloneNode(true);
-    card.style.color = colors[i];
-    card.querySelector("b").textContent = `P${i + 1} · ${name}`;
-    grid.append(card);
-    return card;
-  });
+  const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   let id, players;
   document.querySelector("#controls").textContent = host
     ? "WASD to move · F to attack · G to throw"
     : "Arrows to move · K to attack · L to throw";
   notice.textContent = "Joining lobby…";
   proceed.hidden = !host;
-  lobby.oncancel = (event) => event.preventDefault();
-  // Playlet listens on window, including while the dialog has focus.
-  lobby.onkeydown = lobby.onkeyup = (event) => event.stopPropagation();
+  lobby.onclose = () => {
+    if (running) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    location.reload();
+  };
+  bits(game, 249, 1);
+  game.frame(0);
+  game.pause(false);
   lobby.showModal();
   word.remove();
 
@@ -45,7 +43,7 @@ export function connect(token, canvas, word, game, host) {
         field.value = network.value;
         copy.textContent = "Copy link";
       };
-      invite.before(network);
+      invite.prepend(network);
     }
     invite.hidden = false;
     field.onclick = () => field.select();
@@ -62,12 +60,12 @@ export function connect(token, canvas, word, game, host) {
 
   function roster(message) {
     ({ id, players } = message);
-    cards.forEach((card, i) => {
-      const here = players.includes(i);
-      card.classList.toggle("mine", i === id);
-      card.classList.toggle("waiting", !here);
-      card.querySelector("span").textContent = i === id ? "You" : here ? "Connected" : "Open";
-    });
+    bits(game, 249, 1);
+    seats(game, players, id);
+    game.frame(0);
+    grid.textContent = names.map((name, i) =>
+      `P${i + 1} ${name}: ${i === id ? "You" : players.includes(i) ? "Connected" : "Open"}`
+    ).join(". ");
     proceed.disabled = players.length < 2;
     const hint = host
       ? proceed.disabled ? "Share this link with up to seven friends." : "Start when everyone is here."
@@ -95,6 +93,7 @@ export function connect(token, canvas, word, game, host) {
       if (message.players) return roster(message);
       if (message.seed) {
         running = true;
+        game.pause(true);
         lobby.close();
         canvas.focus();
         begin(game, message.seed, players, id);
@@ -142,8 +141,10 @@ export function connect(token, canvas, word, game, host) {
   function stop(event) {
     running = false;
     socket.close();
+    lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
-    grid.hidden = true;
+    grid.textContent = "";
+    invite.hidden = true;
     notice.textContent = event?.reason || "Disconnected. Rejoin using the same link.";
     proceed.hidden = proceed.disabled = false;
     proceed.textContent = "Rejoin lobby";

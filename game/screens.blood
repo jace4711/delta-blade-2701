@@ -11,6 +11,7 @@ fn Game.draw(mut g: Game) {
     if g.screen != .Fight { g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, match g.screen { .Title => 0.42, .Paused => 0.6, _ => 0.84 }) }
     match g.screen {
         .Title => g.draw_title(),
+        .Multiplayer => g.draw_multiplayer(),
         .Join => g.draw_join(),
         .Arenas => g.draw_arenas(),
         .Fight => {
@@ -94,8 +95,40 @@ fn Game.draw_title(mut g: Game) {
         g.pen.shape(RECT, left + (i * 379 % 1000).to_f32() / 1000.0 * w, y + 28.0 + (i * 61 % 90).to_f32(), 46.0 + (n % 4.0) * 16.0, 2.5, 0x070a1c, 0.9, -0.5 + (n % 3.0) * 0.12, 0.0)
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
-    g.lines(["PLAY", "HOW TO PLAY", "SETTINGS"], 396.0, 54.0)
+    g.lines(["PLAY", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS"], 378.0, 54.0)
     g.foot("SPACE / START: VS CPU     ENTER / A: SET UP     ARROWS / STICK: CHOOSE")
+}
+
+fn Game.draw_multiplayer(mut g: Game) {
+    g.heading("MULTIPLAYER")
+    if g.roster == 0 {
+        g.pen.mid("ONLINE   /   2 TO 8 PLAYERS", WIDE / 2.0, 114.0, 1.5, GOLD, 1.0)
+    }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let look = i.to_u8()
+        let color = look_color(look)
+        if g.roster == 0 {
+            let x = 115.0 + i.to_f32() * 150.0
+            g.pen.glow(x, 275.0, 214.0, color, 0.3)
+            g.model(look, x, 184.0, 3.4, 1.0)
+            g.pen.badge(look, x, 380.0, 22.0, 1.0)
+        } else {
+            let here = g.roster & (1u64 << i) != 0
+            let mine = i == g.lobby_seat
+            let x = 42.0 + (i % 4).to_f32() * 302.0
+            let y = 96.0 + (i / 4).to_f32() * 164.0
+            if mine { g.pen.rect(x - 4.0, y - 4.0, 296.0, 156.0, GOLD, 1.0) }
+            g.pen.panel(x, y, 288.0, 148.0, if here { color } else { 0x303957 }, 1.0)
+            g.pen.badge(look, x + 30.0, y + 28.0, 18.0, 1.0)
+            g.pen.bold("P${i + 1}  ${look_name(look)}", x + 52.0, y + 16.0, 1.5, color, 1.0)
+            if here {
+                g.pen.glow(x + 64.0, y + 93.0, 140.0, color, 0.38)
+                g.model(look, x + 64.0, y + 47.0, 1.85, 1.0)
+            }
+            let label = if mine { "YOU" } else if !here { "OPEN" } else if i == 0 { "HOST" } else { "READY" }
+            g.pen.mid(label, x + (if here { 184.0 } else { 144.0 }), y + 80.0, 1.5, if mine { GOLD } else if here { INK } else { DIM }, 1.0)
+        }
+    }
 }
 
 /// A robot that stands and moves a little.
