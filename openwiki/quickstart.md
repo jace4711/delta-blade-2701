@@ -6,10 +6,12 @@ tags: [game, multiplayer, testing]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T05:40:39.305Z
+    at: 2026-12-31T05:49:01.446Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
+  - id: openwiki-source-d1e452b189844b2922aace60
+    resource: repo://game/rollback.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
   - id: openwiki-source-5b54a58d1b51cd490b0e7162
@@ -20,7 +22,7 @@ sources:
     resource: repo://web/index.html
   - id: openwiki-source-6bd55789d9525d96ad868f5f
     resource: repo://web/main.js
-generated: { by: "codex", at: "2026-12-31T05:40:39.305Z" }
+generated: { by: "codex", at: "2026-12-31T05:49:01.446Z" }
 ---
 
 # Build, play and test Delta Blade 2701
@@ -34,6 +36,8 @@ Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix
 After building, run `npm run lan` and open the private host link on that computer. Use **Copy link** to share the same guest link with up to seven friends. Keep the game tabs visible.
 
 Players can open the link directly or select **Multiplayer** below **Play**, paste the link and choose **Join lobby**. The lobby marks your fighter with **You**. Wait for everyone before choosing **Choose arena**. That locks the roster.
+
+Each browser uses its own Player 1 bindings for your fighter. The defaults are WASD to move, F to attack and G to throw.
 
 The launcher uses HTTP on all IPv4 interfaces. Anyone with the guest link can take an open seat. Restart the launcher to rotate the links. For remote play, follow the [internet setup](../README.md#invite-friends-over-the-internet).
 
