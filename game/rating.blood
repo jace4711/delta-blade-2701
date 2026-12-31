@@ -1,0 +1,195 @@
+/// How well the person at this browser plays. It goes up with a won match and down with a lost one, and only this
+/// browser knows it.
+///
+/// Inside it works like the Elo numbers of chess: whoever beats somebody stronger gets more. On the screen it is a
+/// percentage: Baby is at 1%, Easy at 10% and Impossible at 100%. Whoever beats Impossible most of the time is above that.
+namespace delta_blade_2701.game
+
+/// How many points an even match between two is worth, times two.
+const STAKES: i32 = 32
+/// The first matches count more, to find out quickly where somebody belongs.
+const FIRST_STAKES: i32 = 96
+const FIRST_MATCHES: i32 = 10
+/// By level: Easy, Medium, Hard, Expert, Impossible, Ghost Jace, Ghost Rodman, Baby. Output of `node tools/rate.mjs`
+/// plus 1000. Run it again after every change to the bots.
+const BOT_RATINGS: [i32; 8] = [1000, 1266, 1385, 1481, 1792, 1792, 1792, 699]
+const HISTORY: u64 = 60
+
+pub struct Rating {
+    pub wins: i32 = 0
+    pub losses: i32 = 0
+    /// The newest is the last. Everybody begins as strong as Medium.
+    pub past: Vec<i32> = [1266]
+}
+
+pub fn Rating.now(r: Rating) -> i32 { r.past[r.past.len() - 1] }
+
+/// In tenths of a percent.
+fn tenths(v: i32) -> i32 {
+    let (baby, easy, top) = (BOT_RATINGS[delta_blade_2701.bots.BABY.to_u64()], BOT_RATINGS[0], BOT_RATINGS[4])
+    std.num.max(if v < easy { 10 + (v - baby) * 90 / (easy - baby) } else { 100 + (v - easy) * 900 / (top - easy) }, 10)
+}
+fn percent(t: i32) -> str { "${t / 10}.${t.abs() % 10}%" }
+
+fn Rating.to_text(r: Rating) -> str {
+    let out: Vec<str> = ["${r.wins}", "${r.losses}"]
+    for v in r.past { out.push("$v") }
+    std.text.join(out, ",")
+}
+
+fn Rating.from_text(text: str) -> Rating {
+    let n: Vec<i32> = []
+    for part in text.split(",") {
+        if part.len() == 0 || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Rating {} }
+        n.push((std.num.parse_u16(part) catch { std.Malformed | std.Overflow => return Rating {} }).to_i32())
+    }
+    if n.len() < 3 || n.len() > HISTORY + 2 { return Rating {} }
+    Rating { wins: n[0], losses: n[1], past: n[2..n.len()].to_vec() }
+}
+
+/// How many of 100 matches somebody wins against an opponent who is `lead` stronger.
+fn expected(lead: i32) -> i32 {
+    let odds: [i32; 13] = [50, 57, 64, 70, 76, 81, 85, 88, 91, 93, 95, 96, 97]
+    let far = std.num.min(lead.abs(), 599)
+    let i = (far / 50).to_u64()
+    let p = odds[i] + (odds[i + 1] - odds[i]) * (far % 50) / 50
+    if lead > 0 { 100 - p } else { p }
+}
+
+/// Counts a match against `sides` opponents or teams. `strength` is that of all of them after a win, and of the winner after a loss.
+fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32) {
+    let e = expected(strength - r.now())
+    let stakes = if r.wins + r.losses < FIRST_MATCHES { FIRST_STAKES } else { STAKES }
+    let by = if won {
+        r.wins = std.num.min(r.wins + 1, 65535)
+        std.num.max((stakes * (100 - e) + 50) / 100, 1)
+    } else {
+        // With many opponents most matches are lost, so each loss costs less.
+        r.losses = std.num.min(r.losses + 1, 65535)
+        -std.num.max((stakes * e / std.num.max(sides, 1) + 50) / 100, 1)
+    }
+    r.past.push(std.num.clamp(r.now() + by, 500, 9999))
+    if r.past.len() > HISTORY { r.past = r.past[r.past.len() - HISTORY..r.past.len()].to_vec() }
+}
+
+/// The seat of the one person whom the rating is about, if the match says something about them.
+fn Game.rated_seat(g: Game) -> Option<u64> {
+    if g.steer { return .None }
+    if g.online() { return if g.player < 8 && g.play.now.robots[g.player].here && !g.play.bots[g.player] { .Some(g.player) } else { .None } }
+    let who: Option<u64> = .None
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !g.play.now.robots[i].here || g.play.bots[i] { continue }
+        // Two people at one computer: nobody knows whose rating it is.
+        if who is .Some(_) { return .None }
+        who = .Some(i)
+    }
+    who
+}
+
+/// Counts the match that just ended. Returns whether it did.
+fn Game.rate(mut g: Game) -> bool {
+    g.rated = 0
+    let me: u64 = 0
+    if g.rated_seat() is .Some(i) { me = i } else { return false }
+    let n = g.play.now
+    if n.winner < 0 { return false }
+    let won = n.winner == me.to_i32() || n.allied(n.winner, me.to_i32())
+    let sum: i32 = 0
+    let many: i32 = 0
+    let people: i32 = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS { if n.robots[i].here && !g.play.bots[i] { people += 1 } }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if i == me || !n.robots[i].here || n.allied(i.to_i32(), me.to_i32()) { continue }
+        // With several people in the match the bots adjust to them, so those results say little.
+        if g.play.bots[i] && people > 1 { return false }
+        // Without teams a loss is about the winner alone.
+        many += 1
+        if won || n.second != 0 || n.winner == i.to_i32() { sum += g.strength(i) }
+    }
+    if many == 0 { return false }
+    let strength = if won || n.second != 0 { sum / many } else { sum }
+    let before = g.rating.now()
+    g.rating.count(won, strength, if n.second != 0 { 1 } else { many })
+    g.rated = g.rating.now() - before
+    true
+}
+
+fn Game.strength(g: Game, i: u64) -> i32 {
+    // Nobody tells the ratings of other people yet, so they count as equally strong.
+    if !g.play.bots[i] { return g.rating.now() }
+    BOT_RATINGS[g.play.crew.brains[i].level.to_u64()]
+}
+
+fn Game.draw_rating(mut g: Game) {
+    if g.rated == 0 { return }
+    let r = g.rating
+    let now = tenths(r.now())
+    let by = now - tenths(r.past[r.past.len() - 2])
+    let change = if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
+    g.pen.mid("YOUR SKILL ${percent(now)} ($change)", 330.0, 622.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
+    let least = r.past.fold(r.now()) { a, b => std.num.min(a, b) }
+    let most = r.past.fold(r.now()) { a, b => std.num.max(a, b) }
+    let high = std.num.max(most - least, 40).to_f32()
+    let step = 320.0 / HISTORY.to_f32()
+    for i in 0..r.past.len() {
+        let up = 3.0 + (r.past[i] - least).to_f32() / high * 24.0
+        g.pen.rect(170.0 + i.to_f32() * step, 676.0 - up, step - 1.0, up, if i + 1 == r.past.len() { GOLD } else { 0x4a64a8 }, 1.0)
+    }
+}
+
+test "the rating goes up with a win and down with a loss, and more against somebody stronger" {
+    let begin = Rating {}.now()
+    let (even, lost) = (Rating {}, Rating {})
+    even.count(true, begin, 1)
+    lost.count(false, begin, 1)
+    assert even.now() == begin + FIRST_STAKES / 2 && even.wins == 1
+    assert lost.now() == begin - FIRST_STAKES / 2 && lost.losses == 1
+    let (strong, weak, crowd) = (Rating {}, Rating {}, Rating {})
+    strong.count(true, begin + 400, 1)
+    weak.count(true, begin - 400, 1)
+    crowd.count(false, begin, 7)
+    assert strong.now() > even.now() && weak.now() > begin && weak.now() < begin + 15
+    assert crowd.now() < begin && crowd.now() > lost.now()
+    for i in 0..200u64 { even.count(i % 2 == 0, begin, 1) }
+    assert even.past.len() == HISTORY
+    let back = Rating.from_text(even.to_text())
+    assert back.now() == even.now() && back.wins == 101 && back.losses == 100 && back.past.len() == HISTORY
+    for text in ["", "1,2", "a,1,1000", "1,2,", "1,2,99999"] { assert Rating.from_text(text).now() == begin }
+}
+
+test "the rating settles where the wins and losses belong" {
+    // Somebody as good as Impossible, who wins every second match against it.
+    let r = Rating {}
+    for i in 0..200u64 { r.count(i % 2 == 0, BOT_RATINGS[4], 1) }
+    assert tenths(r.now()) > 950 && tenths(r.now()) < 1050
+    // Six of ten lost matches against an equally strong ghost cost a little, and then nothing more.
+    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
+    let low = r.now()
+    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
+    assert (r.now() - low).abs() < 12 && tenths(r.now()) > 850
+}
+
+test "Baby is one percent, Easy ten and Impossible a hundred" {
+    assert tenths(BOT_RATINGS[7]) == 10 && tenths(BOT_RATINGS[0]) == 100 && tenths(BOT_RATINGS[4]) == 1000
+    assert Rating {}.now() == BOT_RATINGS[1]
+    assert tenths(500) == 10 && tenths(BOT_RATINGS[4] + 100) > 1000
+    assert percent(1234) == "123.4%"
+    for i in 1..delta_blade_2701.bots.IN_ORDER.len() - 2 {
+        assert BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i - 1].to_u64()] < BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i].to_u64()]
+    }
+}
+
+test "only the one person at this browser is rated, and a teammate's win counts" {
+    let g = Game.new()
+    let here = [true, true, true, false, false, false, false, false]
+    g.play = Play.new(delta_blade_2701.sim.Setup { here, second: 4, seed: 3 }, [false, true, true, false, false, false, false, false], [5; 8], [0; 8])
+    g.play.now.winner = 1
+    assert g.rate() && g.rated > 0 && g.rating.wins == 1
+    g.play.now.winner = 2
+    assert g.rate() && g.rated < 0 && g.rating.losses == 1
+    g.play.bots[1] = false
+    assert !g.rate() && g.rating.losses == 1
+    g.play.bots[1] = true
+    g.steer = true
+    assert !g.rate()
+}

@@ -60,6 +60,11 @@ pub struct Game {
     crowd: u64 = 0
     /// The fighter that a gamepad switches to the other team, or 0 for none.
     mark: u64 = 0
+    pub rating: Rating = Rating {}
+    /// What the last match did to it.
+    rated: i32 = 0
+    /// How often the settings were put back to normal in a row while F4 was held.
+    resets: u64 = 0
     /// F4: matches are recorded.
     recording: bool = false
     pub live: bool = false
@@ -118,7 +123,7 @@ fn Game.page(g: Game) -> str {
 
 fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
-    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level >= delta_blade_2701.bots.LEVELS }) { return }
+    if p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
     let lines = match p.screen {
         .Title => 5u64, .Result => 4, .Paused => 5, .Options => OPTIONS, .Keys => SLOTS * 3 + 1, _ => 1,
     }
@@ -679,12 +684,14 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
     }
     if n.up || n.down {
         if s.who == .Human { g.recolor(g.seat, if n.down { 1 } else { LOOKS - 1 }) } else {
-            let many = delta_blade_2701.bots.LEVELS + 1
+            let order = delta_blade_2701.bots.IN_ORDER
+            let many = (if g.settings.dev { order.len() } else { order.len() - 2 }) + 1
             g.spare = false
-            let at: u8 = if s.who == .Nobody { 0 } else { s.level + 1 }
-            let to = (at + (if n.down { 1 } else { many - 1 })) % many
+            let at: u64 = 0
+            if s.who != .Nobody { for i in 0..order.len() { if order[i] == s.level { at = i + 1 } } }
+            let to = if at >= many { many - 1 } else { (at + (if n.down { 1 } else { many - 1 })) % many }
             g.seats[g.seat].who = if to == 0 { .Nobody } else { .Bot }
-            if to > 0 { g.seats[g.seat].level = to - 1 }
+            if to > 0 { g.seats[g.seat].level = order[to - 1] }
         }
     }
     if n.left || n.right || n.up || n.down { g.say(MOVE_SOUND) }
@@ -766,8 +773,17 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.age = 0.0
     } else if g.line == 7 && n.ok {
         g.say(OK_SOUND)
+        let dev = g.settings.dev
         if g.guest { g.settings.goal = Settings.new().goal } else { g.settings = Settings.new() }
+        g.settings.dev = dev
         g.note = "EVERYTHING IS BACK TO NORMAL"
+        // Ten times while F4 is held: 61 is its key code.
+        g.resets = if stage.input.keys.is_down(61) { g.resets + 1 } else { 0 }
+        if g.resets == 10 && !g.guest {
+            g.resets = 0
+            g.settings.dev = !dev
+            g.note = if dev { "DEVELOPER OPTIONS ARE OFF" } else { "DEVELOPER OPTIONS ARE ON: THE GHOSTS ARE AMONG THE BOTS" }
+        }
         if !g.guest { stage.save("settings", g.settings.to_text()) }
     }
 }
@@ -877,6 +893,7 @@ impl playlet.App for Game {
             load_music(mut stage.frame)
             app.jukebox.playing = 0
             app.settings = Settings.from_text(stage.saved.get("settings") ?? "")
+            app.rating = Rating.from_text(stage.saved.get("rating") ?? "")
         }
         if !app.lucky && !server {
             let page = stage.saved.get("page") ?? ""
@@ -944,7 +961,10 @@ impl playlet.App for Game {
             shake = app.play.fx.shake
             if !server { for s in app.play.fx.noises { stage.frame.play(s.id, s.volume * app.settings.effects.to_f32() / 100.0, s.pan, s.speed) } }
             app.play.fx.noises.clear()
-            if app.play.now.phase == .MatchOver && app.play.now.left <= 0 { app.go(.Result) }
+            if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
+                if !server && app.rate() { stage.save("rating", app.rating.to_text()) }
+                app.go(.Result)
+            }
         }
         let calm = app.screen != .Fight && !app.live
         if calm && !app.online() {
@@ -1248,4 +1268,24 @@ test "generated maps are different from match to match" {
         looks[style(a).to_u64()] = true
     }
     assert std.slice.all(kinds, { k => k }) && std.slice.all(looks, { k => k })
+}
+
+test "ten resets in a row with F4 held show the ghosts, and only then" {
+    let g = Game.new()
+    let stage = playlet.Stage.new()
+    g.screen = .Options
+    let n = nav(stage.input)
+    n.ok = true
+    for i in 0..12u64 {
+        g.line = 7
+        g.press_options(mut stage, n)
+    }
+    assert !g.settings.dev
+    stage.input.keys.press(61)
+    for i in 0..10u64 {
+        assert !g.settings.dev
+        g.line = 7
+        g.press_options(mut stage, n)
+    }
+    assert g.settings.dev && Settings.from_text(g.settings.to_text()).dev
 }
