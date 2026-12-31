@@ -123,10 +123,10 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 
 ## Campaign
 
-Four levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine** and **Sky Castle**.
+Six levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine**, **Sky Castle**, **Ember Forge** and **Iron Colossus**.
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. That jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 and 6 begin with every move. The jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
 **A thrown sword falls** after about three quarters of the picture, and stays where it lands. Beaten foes with a sword leave it for you in 30 of 100 cases while yours is in your hand, and up to 60 the farther away yours is. If you get to a checkpoint without a sword, you get a new one and your old one is gone.
@@ -150,6 +150,10 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 | Tengu | Flies above you and swoops down. A slash in time stops it |
 | Lantern ghost | Floats above you and drops fire |
 | Kite archer | Shoots from the air |
+| Smith | Beats the ground, and fire runs along it until it meets a wall or a pit. Jump over the fire or cut it. Takes two slashes, but only one thrown sword or dive |
+| Iron shogun | Waits at the end of level 6. Parries slashes until its own blow is stopped |
+
+**The iron shogun** has a health bar along the lower edge. From afar it sends fire along the ground, and up close it dashes at you with its sword. Stop that sword, and it stands open for a moment. At half of its health it stops parrying, but its fire runs both ways, with an arrow above it that you can strike back, and it leaps at you. When it falls, everybody who serves it falls too, and the last gate opens.
 
 **Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
 
@@ -159,7 +163,7 @@ You have three hearts. A pit costs one. Hearts lie in a few places, and foes sel
 
 For **co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 
-Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, and an oni takes six slashes instead of four. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
+Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
 
 Co-op is on one computer for now, not online.
 
