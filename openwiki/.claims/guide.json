@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a8df1184de7618d26ac992407004df8c7ec6746987bb78365b51df433b091a83",
+  "pageVersion": "sha256:88afd23e1c300e0535fb79f696cd3379c6ef475665273e30e885c7889b8b7faf",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -69,7 +69,7 @@
       "statement": "Space or gamepad Y changes the selected local fighter. Online players choose fighters before arena selection.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L798-L815",
+          "resource": "repo://game/game.blood#L806-L823",
           "version": "repo-lines-v1:sha256:095579652c43dd30b81f113de59f13d4356ec24596d369962fefd2eaebab2433:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZjU4NmU4NzIyYWU4YzM5OTA0YjUwYmQ3ZmI1YmVjNTI2ZjBiYmE2N2NiOTgwM2Y2ZTgxNzNmYmQ3MzcxYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYWVhMjZkODZmMDIyYWVlN2NjZDNmZjcxODhlYjQ3OWJiMzdmZGI3YWEyYjc0NjNjNDgyNWI3ZjhkZWVhNTUifQ"
         },
         {
@@ -84,7 +84,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://web/lan.js",
@@ -102,11 +102,11 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:c40ba78e40bb927ccead9766d969156c242b106c20b4276e9e6fe70cb4d425be"
+          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:7fd185851b3b34dc0e9f6367e778a15cd0652cd1ba3d4b65d116496cded8dbbe"
+          "version": "repo-file-v1:sha256:c6e33bb619376226e74cf7432d2ac3269da4d599b2129dcb8039e3b2e7e309eb"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -148,7 +148,7 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:c40ba78e40bb927ccead9766d969156c242b106c20b4276e9e6fe70cb4d425be"
+          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
         },
         {
           "resource": "repo://web/lan.js",
@@ -188,11 +188,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:7fd185851b3b34dc0e9f6367e778a15cd0652cd1ba3d4b65d116496cded8dbbe"
+          "version": "repo-file-v1:sha256:c6e33bb619376226e74cf7432d2ac3269da4d599b2129dcb8039e3b2e7e309eb"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -260,7 +260,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://game/pen.blood",
@@ -274,19 +274,19 @@
     },
     {
       "id": "claim_f00b9ad279de4252bb8dce5f253817a6",
-      "statement": "Reloading the same tab restores the local screen, selection and match through session storage. Replays return to live state and room connections bypass local restoration.",
+      "statement": "Same-tab refresh restores local arena play from session storage and skips replays to live state. Local campaign levels and campaign menus return to the title screen. Room connections bypass local restoration.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "resource": "repo://game/game.blood#L137-L154",
+          "version": "repo-lines-v1:sha256:831d271096423b739f3e782785d9bdd6b4e3799610d5c412e8d53999dda73b51:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMTZhM2U5Zjg1OGYwZTcyMTA2ZjIxYmIyYTFhMTk2NmNjZmMxMmE2MjA2NjFlMDg2NzgwZTI0ZGFiOWY1ZDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiM2Y1NjlmZjdiM2JiM2I0ZjBmZjY1MDc0NzQ1ODMzODIwZTE1NWJjMWUwODJlNTYzZjBjMjE2YWUyNGIxZDkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM3OTAzYWVhYTYzYzM5YWIxYmU2NzY4YTRiMTg0ZTQ4YzM2MTQ2MTk2NTUzOWVhNWFhYmQ2NTgwNjk2Yjk5OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0ZGY5MjE3NTlkN2NlODM4YzVlOWNlNzA0N2ZiM2RjYjI2OTgxZTdiZjYzMDBlNjliODEwNzMyOTk0NzBlZGEifQ"
         },
         {
-          "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:4466d41b3b9fc51eeaa5788862dbca3759c0bc216fbfdb7f9c6c830befe4e708"
+          "resource": "repo://web/main.js#L130-L130",
+          "version": "repo-lines-v1:sha256:b6a7ce7641e8d182852ae3897bf15d60bd770d0f546013519eb85595afa0683f:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZhN2NlNzY0MWU4ZDE4Mjg1MmFlMzg5N2JmMTVkNjBiZDc3MGQwZjU0NjAxMzUxOWViODU1OTVhZmEwNjgzZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZhN2NlNzY0MWU4ZDE4Mjg1MmFlMzg5N2JmMTVkNjBiZDc3MGQwZjU0NjAxMzUxOWViODU1OTVhZmEwNjgzZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDIxYmI1YWEzMGUzZDc2OGU2MGE2MjVjNWEyNWE0N2QyNGMwMzJjMTJhOTE4YWI0Y2IzYWIxNWI0Y2M2OWE3MCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzg5ZTFhZTA2OTNjNmY0NzFiZjU5YzgyY2RhOTNjNTkzYjFjOWFmMGE4NWNmNDNlYjYwMDY0ZGFmOGZjNTkyYSJ9"
         },
         {
-          "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:9b19470f64c8f7f8b660e6fde7aeda16009fcf891bae0fc344fea0cf0c1c6388"
+          "resource": "repo://web/main.js#L98-L99",
+          "version": "repo-lines-v1:sha256:a4c01e02792e008ae0af63eb269780b960da37cf97f857cae1fcc8bc8755127d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGMxMTYwNjdiMjU3Y2E1YzU1Y2E5ODc1MzhjYjBhOTA4OWIyYTZkY2ZlNjNiZmMwOGVkOWM1ZmI5NGQ3NGQwMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2ZkM2VjNzBjOTI2MWM1YmZhOWI1MzA3NWMxMjExNGJjYzllMGEwMzAwOGFlNjI0OGFjZTBiZWZjY2Y2NjFmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThhM2Q1NDRhODI2ZWUwZjc5ZGVmYjVlNWM5OTU0YTA3OGRkZWVkY2I2NDZmMGY3YWNjYTI2MzExZDQyZTUwOCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUwNzc4NDI5YTVmYWY0MmQ3MzU4N2Y4YWY0YWFmMTE2YWVlMGEzMTg3MGEwMDg1MDE2YWM0ZjU5ZTU1NDczZSJ9"
         }
       ]
     },
@@ -314,7 +314,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://web/peer.js",
@@ -327,11 +327,11 @@
       "statement": "In arena matches, private and LAN departures trigger CPU takeover while Quick Play leaves fighters idle. A new host retains their own fighter.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L1300-L1332",
+          "resource": "repo://game/game.blood#L1308-L1340",
           "version": "repo-lines-v1:sha256:1436ea546d1bbf5e616a6b094005765cf28438b453206ce6610c58812ca236c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZDAwOWI2ZTc3NjA1YzZmN2E5NjViMGMxOTlkYjgzNTlhOTI2ZmY5ZTRjMjEyZDdhNzU3ZWJjZDljMjM5OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2VkNjFmOTk1ZTc5M2ZlZWM1YTAzODhmOTg2ZDAyMDRkMGRjNzU1ZTljYWIwYmMwNWMwMjBhNTZjZDM3MjEifQ"
         },
         {
-          "resource": "repo://game/game.blood#L552-L574",
+          "resource": "repo://game/game.blood#L559-L581",
           "version": "repo-lines-v1:sha256:2584d250e6104dac69acff8f937587ac19ab3f11f01cb26014db3356ee63c49e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjQ1N2E0M2U1OTBmYzdhYjc5NmIyMGQwYWIwNTJlZDUxMWZiOWMxNWQ5NWQxZWJiMGMxNTViYTM2Nzg4Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5Y2FjZmJhZDllMjMxN2NhMWE0NmY1YWU1MWY4ZWJiODlkZWM2ZTU0MmNlMGMzODI0NTQwYzU5ZDQyZTBiNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYTdhMWYwMWJjYTU0OTY5ZWYxNzJkYWMyODUwOTg0MWZlZWMxY2NlM2RjYmY1MTIyNTJhMWFmMjZkZDdhZmYifQ"
         }
       ]
@@ -457,34 +457,34 @@
       "statement": "Two humans in a private or LAN room can select the host’s unlocked campaign levels, play with base skills and save progress on each client. A departure returns the remaining player to arena selection.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L1221-L1226",
+          "resource": "repo://game/game.blood#L1229-L1234",
           "version": "repo-lines-v1:sha256:4bcfee323fdc530e78e45b940500c3977d2c7947850d6bf317f95689933efcc6:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiN2JjOWU3MjI0OGY3MDQzNzM2OTUyOGNlMGI0N2NlMDVmM2NlMTViMjVmY2EwOGY4ZWFhMDkwMzUzMzJmNTAyOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzlhZDYyZTcyMTkxOWYxYmYxM2EyZDMzZDU0NWZiZjAzZGU2YTdmNmE1YzU2Yjc1YjA4ZjdiN2MyYmMwNTcyMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmJhNThhZjBkN2RiMjVjY2RkY2I2YWMzNWRkZjg1ZjgxN2IxNjEzYzVhZWU1ODhiNzBkMzE3ZTVkOWVlOGIyNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmYxNWY4NjI5ZDgxNDMzMmExZDMzY2U3YjRhNjAxYmYwMjU4MTQ2YjExMTI0ZGM0MDc0NGE4Y2RjNWIzMWZlNyJ9"
         },
         {
-          "resource": "repo://game/game.blood#L421-L429",
+          "resource": "repo://game/game.blood#L428-L436",
           "version": "repo-lines-v1:sha256:3c267b51141d3321ccbe6a480a976ea30923223fcc01414580cf1f47886c5846:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmY3ZjA2ZGY2MDI5ZWMyM2I2ODg0ZGI3YmMyNTc0ODYwZGFkOTc1OGZkY2VkNzcyZGQ4NDhmMzgzMGRhMWRhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2Y5YzExN2I4MWUxNGMzYTk2ZjE2ZmQ2NDJhYzAxNTg3NWZjYThlNDlhZjQzOTY5OWI0YmUwNGQ3MzgzMzdjNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzk2NTQ2NzQ5ZTNjOTU3Yzg1Njc2MmFkZWU0ZGRlMWU0YTI2YzhmMjAyMmFjMGQ1ZjYxNTE5MmNmNzk0OWNmZiJ9"
         },
         {
-          "resource": "repo://game/game.blood#L567-L574",
+          "resource": "repo://game/game.blood#L574-L581",
           "version": "repo-lines-v1:sha256:d464d3a3c350744ec8f609543fc0596cde7a62ffb7a534219b214e62e75c7795:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWQ5MjdmZTRjNjM4YjExYTY3MDUzZGMyNjU4NzgxMWI5NjcyMjAxYTQ1ZGEyYTk1NDc5N2Q0MTc5NTgyYjgzZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMTljYWNmYmFkOWUyMzE3Y2ExYTQ2ZjVhZTUxZjhlYmI4OWRlYzZlNTQyY2UwYzM4MjQ1NDBjNTlkNDJlMGI2YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjNjMjY5Nzg0NTAwNWNkNmYwNzZlMjJiNmJmM2JhNDllOGEyYjFmOTcyM2Y3MmIwMDg1NzZkZjA1N2UyZTcxOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGVhN2ExZjAxYmNhNTQ5NjllZjE3MmRhYzI4NTA5ODQxZmVlYzFjY2UzZGNiZjUxMjI1MmExYWYyNmRkN2FmZiJ9"
         },
         {
-          "resource": "repo://game/quest.blood#L133-L148",
+          "resource": "repo://game/quest.blood#L134-L149",
           "version": "repo-lines-v1:sha256:b0d1ddc8c302fe5066bc2399d5fb4084045ca4043d240bee0e78b4614018518b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OWVjOTQxZGI5ZWFjMjRkYjQ0ZWU5YWVkNTlkMGI5ZTI3YzU2NTI0NWRmZWMxZTJiYzhmM2QyMTdmM2JjYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NmI3OTEzN2Q5YjUwMGZjM2YyZWQ5M2U1YTc1M2RlMzI4N2NlMTBmMmU5YTQyOTUyMGNmNTlkY2M3OWE0Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjMDU1OGMxYzJlMDQ4OTZhMjQzOGFiYjc2YmI5MjQzYjc0NTVjN2JlMDRhZWEwMGE4M2ZjOGEyYjg5NTk0MzgifQ"
         },
         {
-          "resource": "repo://game/quest.blood#L232-L245",
+          "resource": "repo://game/quest.blood#L233-L246",
           "version": "repo-lines-v1:sha256:6d87cdf54359c52cb38c594f38f3a74b37ab83f2d4820222eac07c304569673e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2NWU3YjE2OTU2ZjMwMmYxMzc0MWU2M2UzZmIxM2U1OWJmMGRkODRlNWI1NWYyNTUxMzAyZjVhY2U1MTQ2ZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0OTU1ZjYxZTdkZjRlNDllM2Y5NGFiNjNjMTEyYzMzOTM3MDhiZDhjYmVmYTljNjUwZTNiNDAzNWFkYmQ0ZmUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFjMzQ5MjMzMTkxYzlmMDgwMGUzNDRlOGZlZTc2ZjhkOTk0ZGRlZTZkYWYwZjZiMGIzNzM4ZjlkYjlmMWNlMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYzYjRhNWQwZjA4ZjQ4MjA1YmNjYzg3M2Y0MmIwMGI4YmY3ZWZiNTk4MmQ2YTVkYzc4MzBmNzcxYjIwMGNhNjMifQ"
         },
         {
-          "resource": "repo://game/screens.blood#L82-L89",
-          "version": "repo-lines-v1:sha256:644d6c0069fec5686c2bc7e4eb0cfee2fe84526e36715bd7124d421df884cb17:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk1NmFmZGRiNTVhNjdmOTMzMDc3ZDY5MWNlZDg0OTE5ZTY5NDI3OTFkMzBjNGEzMmZkNTE5OGViNTliOWZiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgzYWU0ZjdkNWI0ZmZjMzA3MWY3OGE2ZTI4MzI4YjJkMWQ2ZjkzZTM1YzNhZTg2YzY5YmMwYjdkOGMxYmRkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzkxZmIxZDc1MTNkNjI5MTNlY2IyY2I5YzQ3NjU2MzNkOWVlZmYwNGE0YjZjOWNiMjRiNTY5YmYxZjc1ZmZkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE4NjNkZTJiMjY3MWU3MTJhYzE0ZWU4MTIxMGQxMzlmYmVmYTZiMjNiYTUyMjNmNDc3Mjg0NzVhNzA5OGVlZSJ9"
+          "resource": "repo://game/screens.blood#L83-L90",
+          "version": "repo-lines-v1:sha256:7d13103ed8162ed211946321cfe26bfed66ca4c9f42dd3aa55436b6e22d94a4f:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzk1NmFmZGRiNTVhNjdmOTMzMDc3ZDY5MWNlZDg0OTE5ZTY5NDI3OTFkMzBjNGEzMmZkNTE5OGViNTliOWZiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjgzYWU0ZjdkNWI0ZmZjMzA3MWY3OGE2ZTI4MzI4YjJkMWQ2ZjkzZTM1YzNhZTg2YzY5YmMwYjdkOGMxYmRkMiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzkxZmIxZDc1MTNkNjI5MTNlY2IyY2I5YzQ3NjU2MzNkOWVlZmYwNGE0YjZjOWNiMjRiNTY5YmYxZjc1ZmZkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTE4NjNkZTJiMjY3MWU3MTJhYzE0ZWU4MTIxMGQxMzlmYmVmYTZiMjNiYTUyMjNmNDc3Mjg0NzVhNzA5OGVlZSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T23:51:02.473Z"
+    "at": "2026-12-31T23:56:36.864Z"
   }
 }

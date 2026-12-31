@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:84a33afcbc5f9005c04f7f99858ffd71056681b69b64979c0b06d97a2e568ef9",
+  "pageVersion": "sha256:d68c0a390510dae04ed1df3159c50a5e92918c3e8d0a264def3f93ce8d59e853",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:c40ba78e40bb927ccead9766d969156c242b106c20b4276e9e6fe70cb4d425be"
+          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
         },
         {
           "resource": "repo://web/lan.js",
@@ -72,7 +72,7 @@
         },
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:c40ba78e40bb927ccead9766d969156c242b106c20b4276e9e6fe70cb4d425be"
+          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
         }
       ]
     },
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://web/peer.js",
@@ -183,11 +183,11 @@
       "statement": "Quick Play departures use neutral input. Private and LAN arenas use CPU takeover, while online campaign exits to arena selection.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L1300-L1332",
+          "resource": "repo://game/game.blood#L1308-L1340",
           "version": "repo-lines-v1:sha256:1436ea546d1bbf5e616a6b094005765cf28438b453206ce6610c58812ca236c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZDAwOWI2ZTc3NjA1YzZmN2E5NjViMGMxOTlkYjgzNTlhOTI2ZmY5ZTRjMjEyZDdhNzU3ZWJjZDljMjM5OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2VkNjFmOTk1ZTc5M2ZlZWM1YTAzODhmOTg2ZDAyMDRkMGRjNzU1ZTljYWIwYmMwNWMwMjBhNTZjZDM3MjEifQ"
         },
         {
-          "resource": "repo://game/game.blood#L552-L574",
+          "resource": "repo://game/game.blood#L559-L581",
           "version": "repo-lines-v1:sha256:2584d250e6104dac69acff8f937587ac19ab3f11f01cb26014db3356ee63c49e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjQ1N2E0M2U1OTBmYzdhYjc5NmIyMGQwYWIwNTJlZDUxMWZiOWMxNWQ5NWQxZWJiMGMxNTViYTM2Nzg4Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5Y2FjZmJhZDllMjMxN2NhMWE0NmY1YWU1MWY4ZWJiODlkZWM2ZTU0MmNlMGMzODI0NTQwYzU5ZDQyZTBiNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYTdhMWYwMWJjYTU0OTY5ZWYxNzJkYWMyODUwOTg0MWZlZWMxY2NlM2RjYmY1MTIyNTJhMWFmMjZkZDdhZmYifQ"
         }
       ]
@@ -262,7 +262,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:821429abd8ef468bb97672b0d7f9f2add161ad3a5c814bb3dd83bce09baf728e"
+          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -353,6 +353,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T23:51:02.473Z"
+    "at": "2026-12-31T23:56:36.864Z"
   }
 }

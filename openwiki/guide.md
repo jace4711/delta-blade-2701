@@ -67,10 +67,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
+generated: { by: "codex", at: "2026-12-31T23:56:36.864Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T23:51:02.473Z
+    at: 2026-12-31T23:56:36.864Z
 ---
 
 # Delta Blade 2701
@@ -188,7 +188,8 @@ Bots keep moving: they leave a place before three seconds are over, run away to 
 
 Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
-Refresh the same tab to return to the current screen with your selection intact.
+Refreshing a local campaign level or campaign menu returns you to the title screen.
+In local arena play, refreshing the same tab preserves your screen and selections.
 Local fights resume with the same positions and score. During a replay, refresh skips
 to the live match. Opening the game in a new tab starts at the title screen.
 Online rooms use their own reconnection flow.
@@ -342,7 +343,7 @@ plays whole matches in Chrome and Edge, and saves pictures of all screens in `bu
 ## Art references
 
 - [Oni](art/oni/README.md) and [Straw-hat Ronin](art/shinobi/README.md)
-- [Duel](art/robot-brawl-duel.png) and [shuriken](art/shuriken.png)
+- [Shuriken](art/shuriken.png)
 
 ## Versions
 
