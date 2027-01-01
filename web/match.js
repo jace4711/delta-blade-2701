@@ -61,7 +61,7 @@ export function acceptInput(seat, data, host = 0) {
   const input = packet[1];
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
-  // Targets 1 to 7 are the robots above the arenas, 55 and 60 to 63 the buttons next to them. 49 to 54 do not exist.
+  // Targets 1 to 7 are the robots above the arenas, 55 and 60 to 63 the buttons next to them, 28 and 29 the arenas with portals. 49 to 54 do not exist.
   if (seat.id === host ? goal > 10 || !validTarget(target) : input > 255) return false;
   if (!seat.seq || goal) seat.goal = Math.max(1, goal);
   seat.seq++;

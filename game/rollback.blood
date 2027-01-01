@@ -45,6 +45,12 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
 // Host bits 20..25 carry a screen and item, confirmed as Playlet buttons 49..54.
 /// The four choices below the arenas, which did not fit into the numbers of that screen.
 const MENU_ROTATE: u64 = 7
+/// The number that the host sends for a choice of the arena screen. The two after those use 28 and 29, which that
+/// screen has no other use for.
+fn arena_target(choice: u8) -> u64 {
+    let i = choice.to_u64()
+    if i >= GATEWAY_TILE.to_u64() { 16 + i } else if i >= 8 { MENU_ROTATE * 8 + i - 8 } else { menu_id(.Arenas) * 8 + i }
+}
 // After campaign lock-in, targets 40..46 carry the host's highest unlocked level.
 const MENU_CAMPAIGN: u64 = 40
 /// The button above the arenas. The numbers 1 to 7 are the robots next to it.
@@ -292,6 +298,7 @@ test "online mouse picks stay on the guest's card and host choices wait for conf
     assert g.sample(stage) == 0
     g.guest = false
     g.player = 0
+    stage.input.mouse_x = 300.0
     let mask = g.sample(stage)
     assert mask >> 20 == 9 && mask & 4096 != 0
     assert g.screen == .Arenas && g.arena == 7

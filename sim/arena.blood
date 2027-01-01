@@ -50,5 +50,23 @@ fn Bump.look(mut b: Bump, box: Rect, wall: Rect, way: i32, sign: i32, ride: i32)
     }
 }
 
+/// Whether all of a stretch is in a portal: from left to right for one `below`, and from top to bottom for the others.
+pub fn portal_at(arena: u8, below: bool, from: i32, to: i32) -> Option<Portal> {
+    for i in 0..portal_count(arena) {
+        let p = portal(arena, i)
+        if p.below == below && from >= p.from * UNIT && to <= p.to * UNIT { return .Some(p) }
+    }
+    .None
+}
+
+/// Where a sword or a shuriken is after it went through a portal, or where it was. It keeps its speed.
+pub fn beyond(arena: u8, x: i32, y: i32) -> (i32, i32) {
+    if portal_count(arena) == 0 { return (x, y) }
+    let (w, h) = (arena_w(arena) * UNIT, arena_h(arena) * UNIT)
+    if (x < 0 || x > w) && portal_at(arena, false, y, y).is_some() { return (if x < 0 { x + w } else { x - w }, y) }
+    if y > h && portal_at(arena, true, x, x).is_some() { return (x, y - h) }
+    (x, y)
+}
+
 /// Whether a box is in something solid, and in which platform.
 pub fn touching(arena: u8, clock: i32, box: Rect) -> Bump { blocked(arena, clock, box, 0, 1) }

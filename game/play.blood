@@ -223,6 +223,7 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, prev) = (m.now.robots[i], m.was.robots[i])
         if r.alive && prev.alive && m.now.phase == .Fight {
+            if delta_blade_2701.sim.portal_count(m.now.arena) > 0 && std.num.max((r.x - prev.x).abs(), (r.y - prev.y).abs()) > 300 * delta_blade_2701.sim.UNIT { m.fx.warp(prev, r, look_color(m.looks[i])) }
             if r.grounded && !prev.grounded { m.settle[i] = 6 }
             if r.facing != prev.facing { m.turn[i] = 5 }
             if m.settle[i] > 0 { m.settle[i] -= 1 }

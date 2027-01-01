@@ -161,7 +161,7 @@ fn Game.page(g: Game) -> str {
 
 fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
-    if p.screen.campaign() || p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.AI }) { return }
+    if p.screen.campaign() || p.seats.len() != 8 || p.seat >= 8 || p.arena > RIFT_TILE || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.AI }) { return }
     let lines = match p.screen {
         .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, .Music => MUSIC_LINES, _ => 1,
     }
@@ -209,9 +209,12 @@ test "refresh restores a paused match through controls" {
     assert next.live && next.play.now.checksum() == g.play.now.checksum()
 }
 
+/// One of the arenas that have a name.
+fn any_arena(mut luck: playlet.Rng) -> u8 { delta_blade_2701.sim.choice(0, luck.below(delta_blade_2701.sim.choices(0).to_u64()).to_u8()) }
+
 fn demo_play(seed: u64, arena: u8) -> Play {
     // A big arena is full, and a small one has four of them.
-    let all = arena >= delta_blade_2701.sim.SMALL_ARENAS
+    let all = !delta_blade_2701.sim.small(arena)
     let who: [bool; 8] = [true, true, true, true, all, all, all, all]
     let demo = Play.new(delta_blade_2701.sim.Setup { arena, here: who, goal: 9, seed }, who, [2, 1, 2, 1, 2, 1, 2, 1], [0, 1, 2, 3, 4, 5, 6, 7])
     demo.builds = [0, 1, 4, 3, 1, 5, 2, 0]
@@ -513,13 +516,14 @@ fn Game.begin(mut g: Game) {
     g.make_teams()
     let second = if g.mode % 2 == 1 { g.second } else { 0u8 }
     let arena = g.arena
-    let rotate = if arena > delta_blade_2701.sim.ARENAS { arena - delta_blade_2701.sim.ARENAS } else { 0u8 }
+    let rotate = if arena > delta_blade_2701.sim.ARENAS && arena < GATEWAY_TILE { arena - delta_blade_2701.sim.ARENAS } else { 0u8 }
     if rotate > 0 {
-        let (first, end) = delta_blade_2701.sim.arenas_of(rotate)
-        arena = one_of(g.luck.next().to_u64(), first, end)
+        arena = delta_blade_2701.sim.choice(rotate, one_of(g.luck.next().to_u64(), 0, delta_blade_2701.sim.choices(rotate)))
+    } else if arena == GATEWAY_TILE { arena = delta_blade_2701.sim.GATEWAY } else if arena == RIFT_TILE { arena = delta_blade_2701.sim.RIFT } else if arena == delta_blade_2701.sim.ARENAS {
+        // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
+        arena = any_arena(mut g.luck)
+        while !delta_blade_2701.sim.roomy(arena, many) { arena = any_arena(mut g.luck) }
     }
-    // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
-    while rotate == 0 && (arena >= delta_blade_2701.sim.ARENAS || (g.arena == delta_blade_2701.sim.ARENAS && !delta_blade_2701.sim.roomy(arena, many))) { arena = g.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8() }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, recall: g.recall, seed }, bots, levels, looks)
     g.play.crew.ghost = delta_blade_2701.bots.ghost_strength(g.rating.now())
@@ -656,10 +660,11 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
         if n.ok && g.set_up(target) { return }
         if target != 0 {
             let i = target % 8
+            let gates = g.screen == .Arenas && (target == arena_target(GATEWAY_TILE) || target == arena_target(RIFT_TILE))
             // Three screens have more choices than the eight numbers of a screen. The arenas have some of their own for the
             // others, and the settings use those of the join screen, which is never open at the same time. The levels use those of the settings.
             let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), .Levels => menu_id(.Options), _ => 0 }
-            if more != 0 && target / 8 == more { i += 8 } else if target / 8 != menu_id(g.screen) { return }
+            if gates { i = target - 16 } else if more != 0 && target / 8 == more { i += 8 } else if target / 8 != menu_id(g.screen) { return }
             match g.screen {
                 .Arenas => {
                     if !g.can_pick(i.to_u8()) { return }
@@ -729,7 +734,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
             g.make_teams()
             // Straight on to the next fight, in the arena of the last one.
             if stage.input.pad.just_pressed(245) {
-                g.arena = std.num.min(packet(stage.input, 224, 4), 11).to_u8()
+                g.arena = std.num.min(packet(stage.input, 224, 4), RIFT_TILE.to_u64()).to_u8()
                 if g.guest { g.settings.goal = std.num.clamp(packet(stage.input, 256, 4).to_i32(), 1, 10) }
                 g.begin()
             }
@@ -797,8 +802,8 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
         } else { g.press_join(stage.input, n) },
         .Arenas => {
             if g.online() { g.select_online(stage.input) }
-            // Two rows of four, and below them the four choices for a new arena every round.
-            if g.bar > 0 { if g.press_bar(n) { return } } else if n.up && g.arena < 4 {
+            // Two rows of five, and below them the four choices for a new arena every round.
+            if g.bar > 0 { if g.press_bar(n) { return } } else if n.up && tile_of(g.arena) < 5 {
                 g.bar = 1
                 g.say(MOVE_SOUND)
                 return
@@ -1193,16 +1198,49 @@ fn Game.press_keys(mut g: Game, mut stage: playlet.Stage, n: Nav) {
 fn set_name(set: u64) -> str { match set { 0 => "KEYBOARD LEFT", 1 => "KEYBOARD RIGHT", _ => "GAMEPADS" } }
 
 /// Where the cursor goes on the arena screen. Left and right stay among the arenas, or among the choices below them.
+/// The choices of the arena screen are 0 to 6 for the arenas, 7 for any of them and 8 to 11 for a new one every round.
+/// The two with portals came later and have the numbers after those.
+const GATEWAY_TILE: u8 = 12
+const RIFT_TILE: u8 = 13
+/// Which choice is where, in two rows of five.
+const TILES: [u8; 10] = [0, 1, 2, 3, GATEWAY_TILE, 4, 5, 6, RIFT_TILE, 7]
+fn tile_of(choice: u8) -> u64 { std.slice.find_index(TILES, { t => t == choice }) ?? 10 }
+
 fn next_tile(at: u8, n: Nav) -> u8 {
-    if at >= 8 {
+    let place = tile_of(at)
+    if place >= 10 {
         if n.left { return 8 + (at - 8 + 3) % 4 }
         if n.right { return 8 + (at - 8 + 1) % 4 }
-        return if n.up { at - 4 } else if n.down { at - 8 } else { at }
+        let column = (at - 8).to_u64()
+        return if n.up { TILES[5 + column] } else if n.down { TILES[column] } else { at }
     }
-    if n.left { return (at + 7) % 8 }
-    if n.right { return (at + 1) % 8 }
-    let below = 8 + at % 4
-    if n.up { if at < 4 { below } else { at - 4 } } else if n.down { if at < 4 { at + 4 } else { below } } else { at }
+    if n.left { return TILES[(place + 9) % 10] }
+    if n.right { return TILES[(place + 1) % 10] }
+    let below = 8 + std.num.min(place % 5, 3).to_u8()
+    if n.up { if place < 5 { below } else { TILES[place - 5] } } else if n.down { if place < 5 { TILES[place + 5] } else { below } } else { at }
+}
+
+test "every arena can be reached with the arrows, and chosen online" {
+    let none = Nav { up: false, down: false, left: false, right: false, ok: false, back: false, start: false }
+    let (go_left, go_right, go_down) = (Nav { left: true, ..none }, Nav { right: true, ..none }, Nav { down: true, ..none })
+    let at: u8 = 7
+    let seen: [bool; 14] = [false; 14]
+    for _ in 0..10 {
+        at = next_tile(at, go_right)
+        assert next_tile(next_tile(at, go_left), go_right) == at
+        seen[at.to_u64()] = true
+        let under = next_tile(at, go_down)
+        seen[under.to_u64()] = true
+        let g = Game.new()
+        g.network_match(3, 0)
+        g.go(.Arenas)
+        let stage = playlet.Stage.new()
+        let target = arena_target(under)
+        for b in 0..6u64 { if target >> b & 1 != 0 { stage.input.pad.press(49 + b.to_u16()) } }
+        g.press(mut stage)
+        assert g.arena == under
+    }
+    assert std.slice.all(seen, { s => s })
 }
 
 // ---- Every frame ----
@@ -1243,7 +1281,7 @@ impl playlet.App for Game {
             app.lucky = true
             app.luck = playlet.Rng.new(stage.chance)
             app.jukebox.luck = playlet.Rng.new(stage.chance)
-            app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8())
+            app.demo = demo_play(app.luck.next().to_u64(), any_arena(mut app.luck))
         }
         if stage.input.pad.just_pressed(247) && !app.online() {
             stage.saves.push(("page", app.page()))
@@ -1323,7 +1361,7 @@ impl playlet.App for Game {
         if calm && !app.online() {
             app.demo.run(elapsed, [0; 8])
             app.demo.fx.noises.clear()
-            if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), app.luck.below(delta_blade_2701.sim.ARENAS.to_u64()).to_u8()) }
+            if app.demo.now.phase == .MatchOver { app.demo = demo_play(app.luck.next().to_u64(), any_arena(mut app.luck)) }
         }
         if app.online() && advance {
             let s = app.play.now
@@ -1806,7 +1844,7 @@ test "arena choices autosave when changed and leave guest settings alone" {
     fresh.restore_choices(more.saved.get("arena") ?? "")
     assert fresh.drop && fresh.recall && fresh.mode == g.mode && fresh.choices() == g.choices()
     fresh.restore_choices("bad")
-    fresh.restore_choices(std.json.encode(ArenaChoices { arena: 12, mode: 0, drop: false }))
+    fresh.restore_choices(std.json.encode(ArenaChoices { arena: RIFT_TILE + 1, mode: 0, drop: false }))
     assert fresh.choices() == g.choices()
     fresh.network_match(3, 0)
     assert fresh.arena == delta_blade_2701.sim.ARENAS

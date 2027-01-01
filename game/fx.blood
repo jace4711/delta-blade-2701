@@ -209,6 +209,17 @@ fn last_heart(s: delta_blade_2701.sim.State) -> bool {
 }
 
 /// A robot flies apart.
+/// Somebody went through a portal: a ring where they went in, and one where they came out.
+fn Fx.warp(mut f: Fx, before: delta_blade_2701.sim.Robot, now: delta_blade_2701.sim.Robot, color: u32) {
+    for r in [before, now] {
+        let (x, y) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
+        f.ring(x, y, 130.0, 16.0, color)
+        f.light(x, y, 260.0, 14.0, color)
+        f.sparks(x, y, 10, 5.0, color)
+    }
+    f.noise(PICKUP_SOUND, 0.55, now.middle().0.to_f32() / 128.0)
+}
+
 fn Fx.explode(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.State, looks: [u8; 8], build: u8) {
     let i = e.who.to_u64()
     let look = looks[i]

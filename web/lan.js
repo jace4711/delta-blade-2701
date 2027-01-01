@@ -436,7 +436,7 @@ export function connect(token, canvas, word, game, direct) {
       }
       const next = message.next;
       return players && uint(message.seed) && message.seed && !message.invites &&
-        (next === undefined || (direct === "quick" && uint(next?.arena) && next.arena <= 11 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
+        (next === undefined || (direct === "quick" && uint(next?.arena) && next.arena <= 13 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
     }
     if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
     const [masks, goal, sequences, state, owner = 0] = message;

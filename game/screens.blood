@@ -66,7 +66,8 @@ const CHOICE_LAYOUT: Rows = Rows { top: 326.0, step: 233.0, height: 221.0 }
 /// Teams, coming back, the goal and the sword drop, above the arenas.
 const SWITCH_LAYOUT: Rows = Rows { top: 30.0, step: 129.0, height: 123.0 }
 const TEAM_LAYOUT: Rows = Rows { top: 552.0, step: 42.0, height: 36.0 }
-const TILES_LAYOUT: Rows = Rows { top: 122.0, step: 270.0, height: 236.0 }
+const TILES_LAYOUT: Rows = Rows { top: 126.0, step: 268.0, height: 206.0 }
+const ARENAS_LAYOUT: Rows = Rows { top: 30.0, step: 246.0, height: 236.0 }
 
 fn Rows.at(rows: Rows, i: u64) -> f32 { rows.top + i.to_f32() * rows.step }
 
@@ -118,7 +119,7 @@ fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
 }
 
 fn Game.can_pick(g: Game, arena: u8) -> bool {
-    arena <= delta_blade_2701.sim.ARENAS + 4
+    arena <= RIFT_TILE
 }
 
 fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
@@ -205,7 +206,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                 }
                 if g.guest { return }
                 if click && x >= 712.0 && x < 896.0 && y >= 676.0 && y < 710.0 {
-                    n.target = if g.arena >= 8 { MENU_ROTATE * 8 + g.arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + g.arena.to_u64() }
+                    n.target = arena_target(g.arena)
                     n.back = true
                     return
                 }
@@ -222,13 +223,13 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                 let .Some(i) = CHOICE_LAYOUT.hit(x, 4) else { return }
                 arena = 8 + i.to_u8()
             } else {
-                let .Some(col) = COLUMNS_LAYOUT.hit(x, 4) else { return }
+                let .Some(col) = ARENAS_LAYOUT.hit(x, 5) else { return }
                 let .Some(r) = TILES_LAYOUT.hit(y, 2) else { return }
-                arena = (r * 4 + col).to_u8()
+                arena = TILES[r * 5 + col]
             }
             if !g.can_pick(arena) { return }
             if !g.online() { g.bar = 0 }
-            if g.online() { n.target = if arena >= 8 { MENU_ROTATE * 8 + arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + arena.to_u64() } } else { g.arena = arena }
+            if g.online() { n.target = arena_target(arena) } else { g.arena = arena }
             n.ok = n.ok || click
             return
         },
@@ -510,21 +511,22 @@ fn Game.team_row(mut g: Game) {
 fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
     g.pen.bold("BEST FOR 2 TO 4", 30.0, 92.0, 1.5, if robots <= 4 { GOLD } else { DIM }, 1.0)
     g.pen.bold("BEST FOR 5 TO 8", 30.0, 362.0, 1.5, if robots > 4 { GOLD } else { DIM }, 1.0)
-    for i in 0..delta_blade_2701.sim.ARENAS + 1 {
-        let (x, y) = (COLUMNS_LAYOUT.at(i.to_u64() % 4), TILES_LAYOUT.at(i.to_u64() / 4))
-        let on = i == chosen
-        let real = i < delta_blade_2701.sim.ARENAS
-        if on { g.pen.rect(x - 6.0, y - 6.0, 308.0, 248.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
-        g.pen.rect(x, y, 296.0, 236.0, 0x0d0f18, 1.0)
-        if real { miniature(mut g.pen, x + 4.0, y + 4.0, 288.0, i, if on { g.time * 60.0 } else { 0.0 }) } else {
-            g.pen.rect(x + 4.0, y + 4.0, 288.0, 162.0, 0x1a1024, 1.0)
-            for k in 0..LOOKS { g.pen.badge(k, x + 52.0 + (k % 4).to_f32() * 64.0, y + 56.0 + (k / 4).to_f32() * 60.0 + sin(g.time * 4.0 + k.to_f32()) * 6.0, 34.0, 1.0) }
+    for place in 0..TILES.len() {
+        let (x, y) = (ARENAS_LAYOUT.at(place % 5), TILES_LAYOUT.at(place / 5))
+        let on = TILES[place] == chosen
+        let real = TILES[place] != delta_blade_2701.sim.ARENAS
+        let i = match TILES[place] { GATEWAY_TILE => delta_blade_2701.sim.GATEWAY, RIFT_TILE => delta_blade_2701.sim.RIFT, n => n }
+        if on { g.pen.rect(x - 5.0, y - 5.0, 246.0, 216.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
+        g.pen.rect(x, y, 236.0, 206.0, 0x0d0f18, 1.0)
+        if real { miniature(mut g.pen, x + 4.0, y + 4.0, 228.0, i, if on { g.time * 60.0 } else { 0.0 }) } else {
+            g.pen.rect(x + 4.0, y + 4.0, 228.0, 128.0, 0x1a1024, 1.0)
+            for k in 0..LOOKS { g.pen.badge(k, x + 43.0 + (k % 4).to_f32() * 50.0, y + 44.0 + (k / 4).to_f32() * 48.0 + sin(g.time * 4.0 + k.to_f32()) * 5.0, 28.0, 1.0) }
         }
-        g.pen.bold(if real { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 12.0, y + 172.0, 1.5, if on { GOLD } else { INK }, 1.0)
-        g.pen.text(if real { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 12.0, y + 206.0, 1.0, DIM, 1.0)
+        g.pen.bold(if real { delta_blade_2701.sim.arena_name(i) } else { "SURPRISE ME" }, x + 8.0, y + 140.0, 1.5, if on { GOLD } else { INK }, 1.0)
+        g.pen.text(if real { delta_blade_2701.sim.arena_hint(i).upper() } else { "A RANDOM ARENA EACH MATCH" }, x + 6.0, y + 176.0, 1.0, DIM, 1.0)
     }
     let y = ROTATE_LAYOUT.at(0)
-    g.pen.bold("NEW MAP EVERY ROUND", 30.0, y + 5.0, 1.5, if chosen >= 8 { GOLD } else { INK }, 1.0)
+    g.pen.bold("NEW MAP EVERY ROUND", 30.0, y + 5.0, 1.5, if chosen >= 8 && chosen < GATEWAY_TILE { GOLD } else { INK }, 1.0)
     for i in 0..4u64 {
         let on = chosen.to_u64() == 8 + i
         let x = CHOICE_LAYOUT.at(i)

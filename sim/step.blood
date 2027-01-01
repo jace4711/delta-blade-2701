@@ -39,11 +39,11 @@ pub fn begin(setup: Setup) -> State {
 /// Goes on to another arena of the chosen size, if that is wanted. It is never the same one twice in a row.
 fn State.next_arena(mut s: State) {
     if s.rotate == 0 { return }
-    let (first, end) = arenas_of(s.rotate)
-    let inside = s.arena >= first && s.arena < end
-    let many = end - first - (if inside { 1 } else { 0 })
-    let pick = first + roll(mut s.rng, many.to_u32()).to_u8()
-    s.arena = if inside && pick >= s.arena { pick + 1 } else { pick }
+    let many = choices(s.rotate)
+    let now = many
+    for i in 0..many { if choice(s.rotate, i) == s.arena { now = i } }
+    let pick = roll(mut s.rng, (if now < many { many - 1 } else { many }).to_u32()).to_u8()
+    s.arena = choice(s.rotate, if pick >= now { pick + 1 } else { pick })
 }
 
 /// Puts everyone at a place that is theirs for this round. The places change from round to round.
@@ -503,6 +503,9 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
 
 /// Moves by the speed, first sideways and then up or down, and stops at what is solid.
 fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
+    let (wide, high) = (tune.ROBOT_W * UNIT, tune.ROBOT_H * UNIT)
+    // Above the lid it is in a portal, and stays between its edges.
+    let hole: Option<Portal> = if r.y < 0 { portal_at(arena, true, r.x, r.x + wide) } else { .None }
     if r.vx != 0 {
         r.x += r.vx
         let bump = blocked(arena, clock, r.body(), 0, sign(r.vx))
@@ -511,7 +514,11 @@ fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
             r.vx = 0
         }
     }
-    r.x = std.num.clamp(r.x, 0, (arena_w(arena) - tune.ROBOT_W) * UNIT)
+    if hole is .Some(p) { r.x = std.num.clamp(r.x, p.from * UNIT, p.to * UNIT - wide) }
+    if (r.x < 0 || r.x > arena_w(arena) * UNIT - wide) && portal_at(arena, false, r.y, r.y + high).is_some() {
+        // Out on one side, and in on the other.
+        if r.x <= -wide { r.x += arena_w(arena) * UNIT + wide } else if r.x >= arena_w(arena) * UNIT { r.x -= arena_w(arena) * UNIT + wide }
+    } else { r.x = std.num.clamp(r.x, 0, arena_w(arena) * UNIT - wide) }
     r.grounded = false
     r.ride = -1
     if r.vy != 0 {
@@ -526,8 +533,11 @@ fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
             r.vy = 0
         }
     }
+    let through = (r.y < 0 || r.y > arena_h(arena) * UNIT) && portal_at(arena, true, r.x, r.x + wide).is_some()
     // There is a lid on the arena for robots, but not for swords.
-    if r.y < 0 {
+    if through {
+        if r.y > arena_h(arena) * UNIT { r.y -= arena_h(arena) * UNIT + high } else if r.y < -high { r.y += arena_h(arena) * UNIT + high }
+    } else if r.y < 0 {
         r.y = 0
         r.vy = std.num.max(r.vy, 0)
     }
@@ -595,6 +605,9 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
             for _ in 0..2u64 {
                 w.x += w.vx / 2
                 w.y += w.vy / 2
+                let (x, y) = beyond(arena, w.x, w.y)
+                w.x = x
+                w.y = y
                 let bump = touching(arena, clock, around(w.x, w.y, TIP * UNIT))
                 if bump.hit {
                     w.mode = .Stuck
@@ -629,6 +642,9 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
                 }
                 w.vy = 0
             }
+            let (x, y) = beyond(arena, w.x, w.y)
+            w.x = x
+            w.y = y
         }
     }
     // Out of the arena, or so low in the side of a pit that nobody could get it.
@@ -643,8 +659,9 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
 
 fn Star.fly(mut w: Star, arena: u8, clock: i32, mut out: Vec<Event>) {
     if !w.on { return }
-    w.x += w.vx
-    w.y += w.vy
+    let (x, y) = beyond(arena, w.x + w.vx, w.y + w.vy)
+    w.x = x
+    w.y = y
     if touching(arena, clock, around(w.x, w.y, 4 * UNIT)).hit {
         w.on = false
         out.push(Event { what: .StarGone, who: w.owner, x: w.x, y: w.y })

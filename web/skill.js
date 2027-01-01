@@ -32,7 +32,7 @@ function valid(key, value) {
   if (!keys.includes(key) || typeof value !== "string" || value.length > 1024) return false;
   if (key === "arena") {
     const a = JSON.parse(value);
-    return Number.isInteger(a?.arena) && a.arena >= 0 && a.arena <= 11 &&
+    return Number.isInteger(a?.arena) && a.arena >= 0 && a.arena <= 13 &&
       Number.isInteger(a.mode) && a.mode >= 0 && a.mode <= 7 && typeof a.drop === "boolean" && Object.keys(a).length === 3;
   }
   const parts = value.split(",");

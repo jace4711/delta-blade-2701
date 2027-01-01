@@ -267,6 +267,8 @@ fn ground(arena: u8, clock: i32, x: i32, feet: i32) -> i32 {
         let m = delta_blade_2701.sim.mover(arena, i).at(clock)
         best = nearer(best, delta_blade_2701.sim.Rect { x: m.x / UNIT, y: m.y / UNIT, w: m.w / UNIT, h: m.h / UNIT }, x, feet)
     }
+    // A pit with a portal is not deadly: whoever falls in lands on something again.
+    if best == 9999 && delta_blade_2701.sim.portal_at(arena, true, x * UNIT, x * UNIT).is_some() { return delta_blade_2701.sim.arena_h(arena) + 24 }
     best
 }
 fn nearer(best: i32, r: delta_blade_2701.sim.Rect, x: i32, feet: i32) -> i32 { if x >= r.x - 5 && x <= r.x + r.w + 5 && r.y >= feet - 3 && r.y < best { r.y } else { best } }
@@ -739,6 +741,10 @@ test "CPU spacing closes after recovery and defensive retreats stay in bounds" {
     assert b.goal(me, s, true, right - 26, 50, right - 6, 50).0 == right
     b.rest = 16
     assert b.goal(me, s, false, 200, 50, 150, 50).0 == 122
+}
+
+test "a pit with a portal counts as ground, and any other pit does not" {
+    assert ground(delta_blade_2701.sim.GATEWAY, 0, 190, 300) < 1000 && ground(1, 0, 195, 300) > 1000
 }
 
 test "every CPU down smashes over safe ground but not over pits or through platforms" {

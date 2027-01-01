@@ -141,6 +141,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
             if !r.here || !r.alive { continue }
             // One part less on each side: touching a wall is not being in it.
             if delta_blade_2701.sim.touching(s.arena, s.clock, r.body().wider(-1)).hit { return 2 }
+            if delta_blade_2701.sim.portal_count(s.arena) > 0 { continue }
             if r.x < 0 || r.x > (delta_blade_2701.sim.arena_w(s.arena) - 16) * 256 || r.y < 0 { return 3 }
         }
         let swords = std.iter.filter_map_fold(s.swords, 0i32, { w => w.mode != .None }, { _ => 1i32 }, { move n, move one => n + one })

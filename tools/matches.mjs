@@ -17,7 +17,9 @@ function call(op, seed, bytes) {
   return Number(w.delta_blade_2701(op, BigInt(seed), data, 11, out, 256));
 }
 
-const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor", "Depot", "Skyline", "Core"];
+const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor", "Depot", "Skyline", "Core", "Gateway", "Rift", "Portals below", "Portals in the walls"];
+// Their numbers in sim/arenas.blood. The last two are put together from parts.
+const IDS = [0, 1, 2, 3, 4, 5, 6, 7, 15, 33, 16];
 const LEVELS = ["easy", "medium", "hard", "expert", "impossible"];
 const WRONG = { 1: "never ended", 2: "a robot was in a wall", 3: "a robot was outside", 4: "a sword went missing", 5: "nothing happened for five minutes", 6: "a robot was stuck for half a minute" };
 let bad = 0;
@@ -34,9 +36,9 @@ const sum = ARENAS.map(() => ({ matches: 0, ticks: 0, rounds: 0, draws: 0, longe
 const wins = Array(LEVELS.length).fill(0), played = Array(LEVELS.length).fill(0), slots = new Array(8).fill(0);
 const began = performance.now();
 for (let i = 0; i < many; i++) {
-  const arena = i % 7, turn = Math.floor(i / 7), robots = 2 + turn % 7, seed = 1000 + i;
+  const arena = i % IDS.length, turn = Math.floor(i / IDS.length), robots = 2 + turn % 7, seed = 1000 + i;
   const levels = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => (i + k + (i >> 4)) % LEVELS.length);
-  const result = call(1, seed, [arena, robots, ...levels, 5]);
+  const result = call(1, seed, [IDS[arena], robots, ...levels, 5]);
   if (result) { bad++; console.error(`Match with seed ${seed} in ${ARENAS[arena]} with ${robots} robots: ${WRONG[result] ?? result}`); continue; }
   const r = new Uint32Array(w.memory.buffer, out, 29), s = sum[arena];
   s.matches++; s.ticks += r[0]; s.rounds += r[1]; s.draws += r[3]; s.longest = Math.max(s.longest, r[4]);

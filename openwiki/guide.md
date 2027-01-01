@@ -116,7 +116,9 @@ Above the arenas you choose how to play. The buttons there switch **Teams**, **R
 - **Deathmatch:** robots come back after 1.5 seconds with a new sword. There are no rounds. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
-Below the arenas you can choose a new one for every round. [Generated maps](maps/arenas/generated-arenas.md) combine 4 floors × 4 low layouts × 3 middle layouts × 5 features. Of the 240 combinations, the game uses IDs 16 through 254 (254 − 16 + 1 = 239). They are best for two to four players.
+Below the arenas you can choose a new one for every round. [Generated maps](maps/arenas/generated-arenas.md) combine 4 floors × 4 low layouts × 3 middle layouts × 5 features. Of the 240 combinations, the game uses IDs 16 through 254 (254 − 16 + 1 = 239). They are best for two to four players. 84 of them have portals.
+
+**Portals** glow in bright colours, and both ends have the same colour. Fall into one at the bottom and you drop in from the top, or walk out through a wall and come in on the other side. Swords and shuriken go through too, and with the jetpack you can also leave at the top. A platform or a pillar always stops you before you can go around in circles. **Gateway** (small) and **Rift** (big) are built around them. A pit that does not glow still destroys you.
 
 Online the host chooses, and everyone sees it.
 

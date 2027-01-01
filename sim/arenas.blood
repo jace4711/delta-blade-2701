@@ -16,22 +16,40 @@ pub struct Hazard { pub area: Rect, pub late: i32, pub quiet: i32, pub warn: i32
 @derive(Copy)
 pub struct Spawn { pub x: i32, pub y: i32, pub facing: i32 }
 
+/// Where one falls out of the arena and comes back in on the other side. One `below` joins the bottom with the top
+/// and goes from left to right, and any other joins the two sides and goes down. Something solid is always on the way
+/// from one end to the other, so that nobody can fall or fly in a circle.
+@derive(Copy, Eq)
+pub struct Portal { pub below: bool, pub from: i32, pub to: i32 }
+
 pub const ARENAS: u8 = 7
+/// The two arenas with portals have numbers that were still free, so that no other number had to change.
+pub const GATEWAY: u8 = 7
+pub const RIFT: u8 = 15
 /// The first arenas are small.
 pub const SMALL_ARENAS: u8 = 4
 /// From this number on the arenas are put together from parts, and small as well. See the end of the file.
 pub const BUILT: u8 = 16
 pub const BUILT_END: u8 = 255
-pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id >= BUILT }
-pub fn is_arena(id: u8) -> bool { id < ARENAS || (id >= BUILT && id < BUILT_END) }
+pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id == GATEWAY || id >= BUILT }
+pub fn is_arena(id: u8) -> bool { id < ARENAS || id == GATEWAY || id == RIFT || (id >= BUILT && id < BUILT_END) }
 pub fn arena_w(id: u8) -> i32 { if is_level(id) { level_w(id) } else if small(id) { 640 } else { 864 } }
 pub fn arena_h(id: u8) -> i32 { if is_level(id) { level_h(id) } else if small(id) { 360 } else { 486 } }
-/// Which arenas a match with a new one every round goes through: the first, and the one after the last.
-pub fn arenas_of(rotate: u8) -> (u8, u8) { match rotate { 1 => (0, SMALL_ARENAS), 2 => (SMALL_ARENAS, ARENAS), 4 => (BUILT, BUILT_END), _ => (0, ARENAS) } }
+/// How many arenas a match with a new one every round chooses from, and which these are: 1 for the small ones, 2 for
+/// the big ones, 4 for those put together from parts, and anything else for all that have a name.
+pub fn choices(rotate: u8) -> u8 { match rotate { 1 => SMALL_ARENAS + 1, 2 => ARENAS - SMALL_ARENAS + 1, 4 => BUILT_END - BUILT, _ => ARENAS + 2 } }
+pub fn choice(rotate: u8, i: u8) -> u8 {
+    match rotate {
+        1 => if i < SMALL_ARENAS { i } else { GATEWAY }
+        2 => if SMALL_ARENAS + i < ARENAS { SMALL_ARENAS + i } else { RIFT }
+        4 => BUILT + i
+        _ => if i < ARENAS { i } else if i == ARENAS { GATEWAY } else { RIFT }
+    }
+}
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
 pub fn spawns(id: u8, robots: i32) -> u64 { if small(id) && robots <= 4 { 4 } else { 8 } }
 /// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
-pub fn roomy(id: u8, robots: i32) -> bool { id < ARENAS && (robots <= 4 || id >= SMALL_ARENAS) }
+pub fn roomy(id: u8, robots: i32) -> bool { is_arena(id) && id < BUILT && (robots <= 4 || !small(id)) }
 
 // ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
 
@@ -191,29 +209,83 @@ const CORE_HAZARDS: [Hazard; 5] = [
 const CORE_SPAWNS: [Spawn; 8] = [Spawn { x: 50, y: 454, facing: 1 }, Spawn { x: 814, y: 454, facing: -1 }, Spawn { x: 50, y: 386, facing: 1 }, Spawn { x: 814, y: 386, facing: -1 }, Spawn { x: 235, y: 454, facing: 1 }, Spawn { x: 629, y: 454, facing: -1 }, Spawn { x: 50, y: 248, facing: 1 }, Spawn { x: 814, y: 248, facing: -1 }]
 const CORE_SAFE: [(i32, i32); 3] = [(395, 386), (240, 386), (624, 386)]
 
+// ---- 7: Gateway. Small, with pits that lead back to the top, and portals in both walls. -------------
+
+const GATEWAY_SOLID: [Rect; 14] = [
+    Rect { x: 0, y: 316, w: 150, h: 44 },
+    Rect { x: 230, y: 316, w: 180, h: 44 },
+    Rect { x: 490, y: 316, w: 150, h: 44 },
+    Rect { x: -24, y: 0, w: 36, h: 128 },
+    Rect { x: 628, y: 0, w: 36, h: 128 },
+    Rect { x: 0, y: 184, w: 12, h: 132 },
+    Rect { x: 628, y: 184, w: 12, h: 132 },
+    Rect { x: -24, y: 184, w: 124, h: 12 },
+    Rect { x: 540, y: 184, w: 124, h: 12 },
+    Rect { x: 140, y: 250, w: 100, h: 12 },
+    Rect { x: 400, y: 250, w: 100, h: 12 },
+    Rect { x: 250, y: 184, w: 140, h: 12 },
+    Rect { x: 86, y: 128, w: 14, h: 56 },
+    Rect { x: 540, y: 128, w: 14, h: 56 },
+]
+const GATEWAY_PORTALS: [Portal; 3] = [Portal { below: true, from: 150, to: 230 }, Portal { below: true, from: 410, to: 490 }, Portal { below: false, from: 128, to: 184 }]
+const GATEWAY_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 316, facing: 1 }, Spawn { x: 580, y: 316, facing: -1 }, Spawn { x: 50, y: 184, facing: 1 }, Spawn { x: 590, y: 184, facing: -1 }, Spawn { x: 190, y: 250, facing: 1 }, Spawn { x: 450, y: 250, facing: -1 }, Spawn { x: 275, y: 184, facing: 1 }, Spawn { x: 365, y: 184, facing: -1 }]
+const GATEWAY_SAFE: [(i32, i32); 3] = [(190, 250), (450, 250), (320, 316)]
+
+// ---- 15: Rift. Big, with three pits that lead back to the top, and two portals in each wall. ---------
+
+const RIFT_SOLID: [Rect; 23] = [
+    Rect { x: -24, y: 442, w: 204, h: 44 },
+    Rect { x: 270, y: 442, w: 117, h: 44 },
+    Rect { x: 477, y: 442, w: 117, h: 44 },
+    Rect { x: 684, y: 442, w: 204, h: 44 },
+    Rect { x: -24, y: 0, w: 36, h: 172 },
+    Rect { x: 852, y: 0, w: 36, h: 172 },
+    Rect { x: -24, y: 228, w: 36, h: 156 },
+    Rect { x: 852, y: 228, w: 36, h: 156 },
+    Rect { x: -24, y: 228, w: 124, h: 12 },
+    Rect { x: 764, y: 228, w: 124, h: 12 },
+    Rect { x: 170, y: 372, w: 110, h: 12 },
+    Rect { x: 584, y: 372, w: 110, h: 12 },
+    Rect { x: 40, y: 300, w: 110, h: 12 },
+    Rect { x: 714, y: 300, w: 110, h: 12 },
+    Rect { x: 377, y: 300, w: 110, h: 12 },
+    Rect { x: 352, y: 228, w: 160, h: 12 },
+    Rect { x: 424, y: 172, w: 16, h: 56 },
+    Rect { x: 220, y: 156, w: 100, h: 12 },
+    Rect { x: 544, y: 156, w: 100, h: 12 },
+    Rect { x: 130, y: 384, w: 16, h: 58 },
+    Rect { x: 718, y: 384, w: 16, h: 58 },
+    Rect { x: 180, y: 228, w: 70, h: 12 },
+    Rect { x: 614, y: 228, w: 70, h: 12 },
+]
+const RIFT_PORTALS: [Portal; 5] = [Portal { below: true, from: 180, to: 270 }, Portal { below: true, from: 387, to: 477 }, Portal { below: true, from: 594, to: 684 }, Portal { below: false, from: 172, to: 228 }, Portal { below: false, from: 384, to: 442 }]
+const RIFT_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 442, facing: 1 }, Spawn { x: 804, y: 442, facing: -1 }, Spawn { x: 50, y: 228, facing: 1 }, Spawn { x: 814, y: 228, facing: -1 }, Spawn { x: 270, y: 156, facing: 1 }, Spawn { x: 594, y: 156, facing: -1 }, Spawn { x: 125, y: 300, facing: 1 }, Spawn { x: 739, y: 300, facing: -1 }]
+const RIFT_SAFE: [(i32, i32); 3] = [(432, 300), (225, 372), (639, 372)]
+
 // ---- Which list belongs to which arena ------------------------------------------------------------
 
 pub fn arena_name(id: u8) -> str {
     if id >= BUILT { return "GENERATED" }
-    match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", _ => "CORE" }
+    match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", 6 => "CORE", GATEWAY => "GATEWAY", _ => "RIFT" }
 }
 pub fn arena_hint(id: u8) -> str {
     if id >= BUILT { return "Put together from parts" }
     match id {
-        0 => "Solid ground, fair and simple", 1 => "Mind the gaps", 2 => "The platforms never stand still", 3 => "Leave the beam when it glows"
-        4 => "Many floors, no pits", 5 => "Lifts, trams and long falls", _ => "Five beams, one after another"
+        0 => "Solid ground, fair, simple", 1 => "Mind the gaps", 2 => "Platforms never stand still", 3 => "Leave the beam when it glows"
+        4 => "Many floors, no pits", 5 => "Lifts, trams and long falls", 6 => "Five beams, one by one"
+        GATEWAY => "Fall out, drop in from above", _ => "Portals on every side"
     }
 }
 
 pub fn solid_count(id: u8) -> u64 {
     if is_level(id) { return level_solids(id) }
     if id >= BUILT { return built_count(id - BUILT) }
-    match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), _ => CORE.len() }
+    match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), 6 => CORE.len(), GATEWAY => GATEWAY_SOLID.len(), _ => RIFT_SOLID.len() }
 }
 pub fn solid(id: u8, i: u64) -> Rect {
     if is_level(id) { return level_solid(id, i) }
     if id >= BUILT { return built_solid(id - BUILT, i) }
-    match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], _ => CORE[i] }
+    match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], 6 => CORE[i], GATEWAY => GATEWAY_SOLID[i], _ => RIFT_SOLID[i] }
 }
 pub fn mover_count(id: u8) -> u64 {
     if is_level(id) { return level_movers(id) }
@@ -237,7 +309,20 @@ pub fn hazard(id: u8, i: u64) -> Hazard {
 }
 pub fn spawn(id: u8, i: u64) -> Spawn {
     if id >= BUILT { return built_spawn(id - BUILT, i) }
-    match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], _ => CORE_SPAWNS[i] }
+    match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], 6 => CORE_SPAWNS[i], GATEWAY => GATEWAY_SPAWNS[i], _ => RIFT_SPAWNS[i] }
+}
+pub fn portal_count(id: u8) -> u64 {
+    if id >= BUILT { return match gates(id - BUILT) { .None => 0, .Sides => 1, .Below => FLOOR_PARTS[((id - BUILT) % 4).to_u64()] - 1 } }
+    match id { GATEWAY => GATEWAY_PORTALS.len(), RIFT => RIFT_PORTALS.len(), _ => 0 }
+}
+pub fn portal(id: u8, i: u64) -> Portal {
+    if id == GATEWAY { return GATEWAY_PORTALS[i] }
+    if id == RIFT { return RIFT_PORTALS[i] }
+    let k = id - BUILT
+    if gates(k) == .Sides { return Portal { below: false, from: SIDE_TOP, to: 328 } }
+    // From the end of one part of the floor to the beginning of the next.
+    let (left, right) = (floor_part(k, i), floor_part(k, i + 1))
+    Portal { below: true, from: left.0 + left.1, to: right.0 }
 }
 /// Solid places where a lost sword can come back: points on top of a platform.
 pub const SAFE_SPOTS: u64 = 3
@@ -247,12 +332,12 @@ pub fn safe_spot(id: u8, i: u64) -> (i32, i32) {
         let at = built_spawn(id - BUILT, i + 2)
         return (at.x, at.y)
     }
-    match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], _ => CORE_SAFE[i] }
+    match id { 0 => FOUNDRY_SAFE[i], 1 => SKYBRIDGE_SAFE[i], 2 => CLOCKWORK_SAFE[i], 3 => REACTOR_SAFE[i], 4 => DEPOT_SAFE[i], 5 => SKYLINE_SAFE[i], 6 => CORE_SAFE[i], GATEWAY => GATEWAY_SAFE[i], _ => RIFT_SAFE[i] }
 }
 
 // ---- Arenas that are put together from parts -----------------------------------------------------
 //
-// The number says which parts: one of four floors, four low levels, three middle levels and five features.
+// The number says which parts: one of four floors, four low levels, three middle levels and five features. 84 of the 239 that are used have portals.
 // Everything is the same on both sides, and each level is 72 above the one below, so any of them fit together.
 
 const FLOORS: [[(i32, i32); 3]; 4] = [
@@ -277,8 +362,35 @@ fn middle_of(k: u8) -> (i32, i32, i32) { MIDDLE[(k / 16 % 3).to_u64()] }
 /// 0 is a platform in the middle of the top, 1 one that moves there, 2 a beam, 3 two beams, and 4 two high platforms.
 fn feature(k: u8) -> u8 { k / 48 }
 
-fn built_count(k: u8) -> u64 { 6 + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
+/// Which portals it has. Only where the platforms close the whole way from the top to the pit, or where a pillar fits
+/// on a whole floor. The other pits are deadly.
+@derive(Copy, Eq)
+enum Gates { None, Below, Sides }
+fn gates(k: u8) -> Gates {
+    let (low, middle) = (k / 4 % 4, k / 16 % 3)
+    match k % 4 {
+        0 => if middle == 0 && low != 2 { .Sides } else { .None }
+        1 => if low == 3 || middle == 1 { .Below } else { .None }
+        2 => if low == 2 || middle == 2 { .Below } else { .None }
+        _ => if (low == 2 && middle == 1) || (low == 3 && middle == 2) { .Below } else { .None }
+    }
+}
+/// The top of the opening in the walls.
+const SIDE_TOP: i32 = 268
+/// A part of the floor: where it begins, and how wide it is.
+fn floor_part(k: u8, i: u64) -> (i32, i32) {
+    // The middle island is a little wider there, so that the platforms close the whole way.
+    if k % 4 == 1 && i == 1 && gates(k) == .Below { return (230, 180) }
+    FLOORS[(k % 4).to_u64()][i]
+}
+
+fn built_count(k: u8) -> u64 { (if gates(k) == .Sides { 7u64 } else { 6 }) + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
 fn built_solid(k: u8, i: u64) -> Rect {
+    let sides = gates(k) == .Sides
+    // The walls and the floor go on outside, so that nobody falls or climbs out on the way through.
+    if sides && i < 2 { return Rect { x: if i == 0 { -24 } else { 628 }, y: 0, w: 36, h: SIDE_TOP } }
+    if sides && i == 6 { return Rect { x: -24, y: 328, w: 688, h: 32 } }
+    if sides && i + 1 == built_count(k) { return Rect { x: 312, y: SIDE_TOP, w: 16, h: 328 - SIDE_TOP } }
     if i < 2 { return Rect { x: if i == 0 { 0 } else { 628 }, y: 0, w: 12, h: 328 } }
     if i < 6 {
         let (x, w, _) = if i < 4 { low_of(k) } else { middle_of(k) }
@@ -286,7 +398,7 @@ fn built_solid(k: u8, i: u64) -> Rect {
     }
     let parts = FLOOR_PARTS[(k % 4).to_u64()]
     if i < 6 + parts {
-        let (x, w) = FLOORS[(k % 4).to_u64()][i - 6]
+        let (x, w) = floor_part(k, i - 6)
         return Rect { x, y: 328, w, h: 32 }
     }
     if feature(k) == 0 { return Rect { x: 270, y: 112, w: 100, h: 12 } }

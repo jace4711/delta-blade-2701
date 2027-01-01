@@ -815,6 +815,82 @@ test "arenas are fair: nobody begins in reach of another, or in danger, or in th
     }
 }
 
+test "every portal is open, and something solid is on the way from one end to the other" {
+    let (many, deadly) = (0i32, 0i32)
+    for a in 0..BUILT_END {
+        if !is_arena(a) { continue }
+        if a >= BUILT && portal_count(a) > 0 { many += 1 }
+        if a >= BUILT && portal_count(a) == 0 && a % 4 != 0 { deadly += 1 }
+        for i in 0..portal_count(a) {
+            let p = portal(a, i)
+            // A weapon is the smallest thing that goes through, so nothing finds a gap if it does not.
+            for at in p.from + 3..p.to - 2 {
+                let (stops, shut) = (false, false)
+                for k in 0..solid_count(a) {
+                    let b = solid(a, k)
+                    let (low, high, from, to) = if p.below { (b.x, b.x + b.w, b.y, b.y + b.h) } else { (b.y, b.y + b.h, b.x, b.x + b.w) }
+                    if at + 3 <= low || at - 3 >= high { continue }
+                    let end = if p.below { arena_h(a) } else { arena_w(a) }
+                    if from <= 0 || to >= end { shut = true } else { stops = true }
+                }
+                assert stops && !shut
+            }
+        }
+    }
+    // Some have them, and more pits stay deadly.
+    assert many == 84 && deadly == 110
+}
+
+test "whoever falls into a portal comes back at the top, and the platform below stops even a dive" {
+    for a in [GATEWAY, RIFT, BUILT + 1 + 16] {
+        let s = fight(2)
+        s.arena = a
+        let p = portal(a, 0)
+        put(mut s, 0, (p.from + p.to) / 2, arena_h(a) - 2, 1)
+        s.robots[0].grounded = false
+        s.robots[0].act = .Plunge
+        s.robots[0].act_tick = tune.PLUNGE_WINDUP
+        let top = false
+        for _ in 0..90 {
+            s = step(s, [0; 8]).state
+            if s.robots[0].y < 40 * UNIT { top = true }
+        }
+        assert top && s.robots[0].alive && s.robots[0].grounded && s.robots[0].y < (arena_h(a) - 40) * UNIT
+    }
+}
+
+test "a portal in the walls leads to the other side, for robots, swords and shuriken" {
+    for a in [GATEWAY, RIFT, BUILT] {
+        let s = fight(2)
+        s.arena = a
+        let side = portal(a, 0)
+        for i in 0..portal_count(a) { if !portal(a, i).below { side = portal(a, i) } }
+        let w = arena_w(a)
+        put(mut s, 0, w - 30, side.to, 1)
+        put(mut s, 1, w / 2 + 60, side.to, 1)
+        let robot = s
+        let crossed = false
+        let (still, last) = (0i32, 0i32)
+        for _ in 0..900 {
+            robot = step(robot, [RIGHT, 0, 0, 0, 0, 0, 0, 0]).state
+            if robot.robots[0].x < 100 * UNIT { crossed = true }
+            still = if robot.robots[0].x == last { still + 1 } else { 0 }
+            last = robot.robots[0].x
+            if still > 60 { break }
+        }
+        // Whoever only runs one way comes to a wall or a pillar at some time, and does not go around forever.
+        assert crossed && robot.robots[0].alive && still > 60
+        let y = (side.to - 20) * UNIT
+        s.stars[0] = Star { on: true, owner: 0, x: (w - 20) * UNIT, y, vx: speed(tune.STAR_SPEED) }
+        s.swords[0] = Sword { mode: .Flying, owner: 0, x: (w - 20) * UNIT, y, vx: speed(tune.SWORD_SPEED), vy: 0, aim_x: 1, aim_y: 0, wait: 0 }
+        s.robots[0].armed = false
+        s.robots[0].x = 0
+        s.robots[0].y = 0
+        for _ in 0..140 { s = step(s, [0; 8]).state }
+        assert !s.stars[0].on && s.swords[0].mode == .Stuck && s.swords[0].x > 60 * UNIT && s.swords[0].x < (w / 2) * UNIT
+    }
+}
+
 test "a robot falls into a pit and is destroyed, even with protection" {
     let s = fight(2)
     s.arena = 1
@@ -945,8 +1021,7 @@ test "a saved match has the size that openwiki/server.md says" {
 
 test "a match can go to another arena of the chosen size every round" {
     for rotate in 0..5u8 {
-        let (first, end) = arenas_of(rotate)
-        let s = begin(Setup { arena: first, rotate, here: [true, true, false, false, false, false, false, false], goal: 9, seed: 6 })
+        let s = begin(Setup { arena: choice(rotate, 0), rotate, here: [true, true, false, false, false, false, false, false], goal: 9, seed: 6 })
         for _ in 0..12 {
             let was = s.arena
             s.phase = .RoundOver
@@ -954,13 +1029,14 @@ test "a match can go to another arena of the chosen size every round" {
             s.freeze = 0
             s = step(s, [0; 8]).state
             assert s.phase == .Countdown && s.living() == 2
-            assert if rotate == 0 { s.arena == was } else { s.arena != was && s.arena >= first && s.arena < end }
+            assert if rotate == 0 { s.arena == was } else { s.arena != was && is_arena(s.arena) && (rotate == 3 || small(s.arena) == (rotate != 2)) && (rotate == 4) == (s.arena >= BUILT) }
         }
     }
 }
 
 test "eight robots can fight in every arena, and everyone gets a place of their own" {
-    for a in 0..ARENAS {
+    for i in 0..choices(0) {
+        let a = choice(0, i)
         let s = begin(Setup { arena: a, here: [true; 8], seed: 4 })
         assert s.arena == a && s.living() == 8
         for i in 0..PLAYERS { for k in 0..i { assert s.robots[i].x != s.robots[k].x || s.robots[i].y != s.robots[k].y } }

@@ -85,7 +85,7 @@ async function test(name) {
   await tap("ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
 
   // One person against three bots, once in each arena.
-  for (let arena = 0; arena < 4; arena++) {
+  for (let arena = 0; arena < 5; arena++) {
     await start(31 + arena);
     await tap("Enter", "ArrowRight", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowDown", "Enter");
     for (let i = 0; i <= arena; i++) await tap("ArrowRight");
@@ -96,14 +96,14 @@ async function test(name) {
 
   // One person against seven bots in each big arena, and in a small one, which is allowed too.
   const eight = async (chance) => { await start(chance); await tap("Enter"); for (let i = 0; i < 6; i++) await tap("ArrowRight", ...(i ? ["ArrowDown"] : [])); await tap("ArrowRight", "ArrowDown"); };
-  for (const arena of [5, 6, 7, 1]) {
-    await eight(60 + arena); if (arena === 5) await shot("join-eight");
-    await tap("Enter"); if (arena === 5) await shot("arenas-eight");
+  for (const arena of [6, 7, 8, 9, 1]) {
+    await eight(60 + arena); if (arena === 6) await shot("join-eight");
+    await tap("Enter"); if (arena === 6) await shot("arenas-eight");
     for (let i = 1; i <= arena; i++) await tap("ArrowRight");
     await tap("Enter"); await frames(110);
     await match(page, frames, result, [["KeyA", "KeyD", "KeyW", "KeyS", "KeyF", "KeyG"]], shot, `seven-bots-arena-${arena}`);
     check(await result(), `one person and seven bots finish a match in arena ${arena}`);
-    if (arena === 5) { await frames(60); await shot("match-result-eight"); }
+    if (arena === 6) { await frames(60); await shot("match-result-eight"); }
   }
 
   // A pretended gamepad, as the browser would show a real one.

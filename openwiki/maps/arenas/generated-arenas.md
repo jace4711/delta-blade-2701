@@ -26,6 +26,8 @@ Choose **Generated maps** in the arena menu. The game draws from 239 small layou
 
 [Interactive atlas](../atlas.html) · [Map key](../atlas.md#reading-a-map) · [Named arenas](../atlas.md#multiplayer)
 
+**Out of date:** 84 of these maps have portals now, which the plates do not show yet. Those pits lead back to the top instead of destroying you, and some maps with a whole floor have openings in both walls and a pillar in the middle. `gates` in [sim/arenas.blood](../../../sim/arenas.blood) says which.
+
 ## Find your map
 
 Start with the top feature. Each plate has up to 16 complete maps in ID order, read left to right and then down. The three plates in a group place the middle tier near the walls, partway in or together in the center.

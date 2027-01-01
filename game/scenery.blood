@@ -20,6 +20,8 @@ fn theme(arena: u8) -> Theme {
         1 => Theme { top: 0x070d20, low: 0x1c3f6e, haze: 0x2a8aff, haze_too: 0x8a5aff, far: 0x14284a, near: 0x0a1428, edge: 0x9fdcff },
         2 => Theme { top: 0x0c1016, low: 0x5a4414, haze: 0xffa92a, haze_too: 0x4ad09a, far: 0x2a2818, near: 0x131510, edge: 0xffd873 },
         3 => Theme { top: 0x0a081c, low: 0x3a1560, haze: 0xa03aff, haze_too: 0x2affd0, far: 0x22143e, near: 0x0f0a1e, edge: 0x7dffe0 },
+        delta_blade_2701.sim.GATEWAY => Theme { top: 0x0a0720, low: 0x2a1a6e, haze: 0x7a4aff, haze_too: 0x2ad0ff, far: 0x1c1648, near: 0x0c0a22, edge: 0xb8a0ff },
+        delta_blade_2701.sim.RIFT => Theme { top: 0x04121c, low: 0x123a66, haze: 0x2a9aff, haze_too: 0xc04aff, far: 0x10284a, near: 0x081424, edge: 0x8ae0ff },
         4 => Theme { top: 0x0a0b1a, low: 0x6a1a3c, haze: 0xff3a7a, haze_too: 0x3a7aff, far: 0x2e1734, near: 0x130d1e, edge: 0xff9ab8 },
         5 => Theme { top: 0x06101a, low: 0x0f5560, haze: 0x2ae0d0, haze_too: 0xff4a9a, far: 0x103440, near: 0x081a22, edge: 0x9ffff0 },
         // The forge and the giant of the campaign, for what moves there.
@@ -195,9 +197,48 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
     let t = theme(arena)
     for i in 0..delta_blade_2701.sim.solid_count(arena) {
         let r = delta_blade_2701.sim.solid(arena, i)
-        block(mut p, o, t, r.x.to_f32() * 2.0, r.y.to_f32() * 2.0, r.w.to_f32() * 2.0, r.h.to_f32() * 2.0)
+        // Next to a portal the walls and the floor go on outside, where nobody has to see them.
+        let (left, right) = (std.num.max(r.x, 0), std.num.min(r.x + r.w, delta_blade_2701.sim.arena_w(arena)))
+        block(mut p, o, t, left.to_f32() * 2.0, r.y.to_f32() * 2.0, (right - left).to_f32() * 2.0, r.h.to_f32() * 2.0)
     }
     moving_parts(mut p, o, arena, clock, part)
+    portals(mut p, o, arena, clock.to_f32() + part)
+}
+
+/// Both ends of a portal have the same colour, and nothing else in an arena looks like them.
+const GATE_COLORS: [u32; 5] = [0x3ae0ff, 0xff5ad8, 0x8aff6a, 0xffc23a, 0xa06aff]
+
+/// The portals: a bright edge, a haze that fades into the arena, rings, and sparks that are drawn in.
+fn portals(mut p: Pen, o: Place, arena: u8, time: f32) {
+    let (wide, high) = world(arena)
+    for i in 0..delta_blade_2701.sim.portal_count(arena) {
+        let gate = delta_blade_2701.sim.portal(arena, i)
+        let color = GATE_COLORS[i % 5]
+        let (from, long) = (gate.from.to_f32() * 2.0, (gate.to - gate.from).to_f32() * 2.0)
+        let beat = sin(time * 0.08 + i.to_f32() * 1.7) * 0.5 + 0.5
+        for far in [false, true] {
+            let end = if gate.below { high } else { wide }
+            // A strip along the edge, `deep` into the arena.
+            for k in 0..9u64 {
+                let deep = 8.0 + k.to_f32() * (7.0 + beat * 2.0)
+                let at = if far { end - deep } else { 0.0 }
+                let a = if k == 0 { 0.95 } else { 0.13 }
+                if gate.below { o.rect(mut p, RECT, from, at, long, deep, color, a, 0.0, 0.0) } else { o.rect(mut p, RECT, at, from, deep, long, color, a, 0.0, 0.0) }
+            }
+            let edge = if far { end - 3.0 } else { 0.0 }
+            if gate.below { o.rect(mut p, RECT, from, edge, long, 3.0, 0xffffff, 0.9, 0.0, 0.0) } else { o.rect(mut p, RECT, edge, from, 3.0, long, 0xffffff, 0.9, 0.0, 0.0) }
+            for k in 0..8u64 {
+                let along = from + 8.0 + (k * 37 % 89).to_f32() / 89.0 * (long - 16.0)
+                let way = (time * 0.9 + (k * 23).to_f32()) % 74.0
+                let at = if far { end - 74.0 + way } else { 74.0 - way }
+                let (x, y) = if gate.below { (along, at) } else { (at, along) }
+                o.rect(mut p, DIAMOND, x - 4.0, y - 4.0, 8.0, 8.0, if k % 2 == 0 { 0xffffff } else { color }, way / 74.0, 0.0, 0.0)
+            }
+            let middle = from + long / 2.0
+            let (x, y) = if gate.below { (middle, if far { end } else { 0.0 }) } else { (if far { end } else { 0.0 }, middle) }
+            o.light(mut p, x, y, long * 1.5, color, 0.35 + beat * 0.15)
+        }
+    }
 }
 
 fn moving_parts(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {

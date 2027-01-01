@@ -489,7 +489,7 @@ test("LAN host sets CPU seats and difficulty for both clients", { timeout: 5000 
 test("multiplayer uses all six CPU levels and defaults to Medium", async () => {
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
   function play(level, quick) {
-    const step = match(module, 1, [0], [0], 1, quick, level);
+    const step = match(module, 2, [0], [0], 1, quick, level);
     const masks = Array(8).fill(0);
     step([4096, 0, 0, 0, 0, 0, 0, 0], 5);
     return Array.from({ length: 360 }, () => step(masks, 0)).join(";");
