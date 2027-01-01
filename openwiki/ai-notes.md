@@ -19,6 +19,7 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
+- 2027-01-01, Rodman’s AI training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
 - 2027-01-01, Unifying project wording in openwiki/ai-notes.md.
 - 2027-01-01, Rodman’s AI showing guest names on lobby cards in web/ and tools/.
 - 2027-01-01, Jace’s AI adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Please leave the number of levels to me until this line is gone.
