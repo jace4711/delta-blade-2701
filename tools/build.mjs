@@ -50,7 +50,7 @@ writeFileSync(join(assets, "playlet.js"), player.replace(load,
   'if (both[0] === "page") { canvas.page = both[1]; continue; } ' +
   'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "fight") { if (canvas.fight !== both[1]) { canvas.fight = both[1]; canvas.dispatchEvent(new CustomEvent("fight", { detail: both[1] === "1" })); } continue; } if (both[0] === "skill") { canvas.dispatchEvent(new CustomEvent("skill", { detail: both[1] })); continue; } if (both[0] === "match") { canvas.dispatchEvent(new CustomEvent("match", { detail: both[1] })); continue; } if (both[0] === "rumble") { canvas.dispatchEvent(new CustomEvent("rumble", { detail: both[1] })); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new CustomEvent("multiplayer", { detail: both[1] })); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
-for (const file of ["icon.svg", "main.js", "pads.js", "menu.js", "touch.js", "record.js", "skill.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
+for (const file of ["icon.svg", "main.js", "pads.js", "layout.js", "menu.js", "touch.js", "record.js", "skill.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
 const peerjs = join(root, "node_modules", "peerjs");
 cpSync(join(peerjs, "dist", "peerjs.min.js"), join(assets, "peerjs.min.js"));
 

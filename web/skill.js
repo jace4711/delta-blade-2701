@@ -33,7 +33,7 @@ function valid(key, value) {
   if (key === "arena") {
     const a = JSON.parse(value);
     return Number.isInteger(a?.arena) && a.arena >= 0 && a.arena <= 11 &&
-      Number.isInteger(a.mode) && a.mode >= 0 && a.mode <= 3 && typeof a.drop === "boolean" && Object.keys(a).length === 3;
+      Number.isInteger(a.mode) && a.mode >= 0 && a.mode <= 7 && typeof a.drop === "boolean" && Object.keys(a).length === 3;
   }
   const parts = value.split(",");
   if (key === "settings") {

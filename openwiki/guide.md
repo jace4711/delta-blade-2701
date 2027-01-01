@@ -109,7 +109,7 @@ two slashes or six shuriken destroy a robot. The last survivor wins the round. E
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
 The settings change the five to anything from 1 to 10.
 
-Above the arenas you choose how to play. The buttons there switch **Teams**, **Respawn**, the **points or kills** it takes, and **Drop sword**. On a keyboard they are T, R, G and H, on a gamepad LB, LT, RT and X. Teams with respawn is team deathmatch.
+Above the arenas you choose how to play. The buttons there switch **Teams**, **Respawn**, the **points or kills** it takes, and what you can do with your sword: **Drop sword**, **Call sword**, both or neither. On a keyboard they are T, R, G and H, on a gamepad LB, LT, RT and X. Teams with respawn is team deathmatch.
 
 - **Last one standing:** everyone alone.
 - **Teams:** the last team wins the round, and the points of a team count together. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.
@@ -161,7 +161,7 @@ Finishing a level opens the next one. The browser keeps your best time and fewes
 You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 to 7 begin with every move. The jetpack has half of the usual fuel. Collect blue cells in the air to refill it. They return when all surviving players are grounded. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
-**Call your sword back.** When you have no sword, stand still and hold the same button. The sword flies back through everything: in 1.5 seconds if it is close, and in 4 seconds from the other side of the picture or farther. If you let go or run, it waits in the air and goes on from there when you call again. In the campaign even a sword that fell into a pit comes back. In arena matches you can call only your own sword, and others can grab it on the way.
+**Call your sword back.** When you have no sword, stand still and hold the same button. The sword flies back through everything: in 1.5 seconds if it is close, and in 4 seconds from the other side of the picture or farther. If you let go or run, it waits in the air and goes on from there when you call again. In the campaign even a sword that fell into a pit comes back. In arena matches this is off unless you choose **Call sword** above the arenas. There you can call only your own sword, and others can grab it on the way.
 
 **A thrown sword falls** after about three quarters of the picture, and stays where it lands. Guards, Shield monks, Ambushers and Duelists can drop swords. The chance starts at 30% and rises to 60% when an unarmed player has no sword nearby. Crossing either middle checkpoint unarmed replaces your old sword unless you deliberately set it down less than 200 horizontal units away.
 
@@ -272,7 +272,7 @@ every round, choose 4-PLAYER MAPS, 8-PLAYER MAPS or ALL MAPS below them. The cam
 | Throw the sword | G             | L              | B                  |
 | Pause           | Escape        | Escape         | Start              |
 
-A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. While the arena is chosen, **X** (or H on the keyboard) turns *Sword drop* on, and then everyone can put the sword down in that match. It is off at first, and always off online.
+A gamepad reaches every menu, also in the online lobbies and the campaign: D-pad or left stick to move, **A** to choose and **B** to go back. **View** (Select) turns full screen on and off, where the browser allows it. To enter a room code, press A on it, change each digit with up and down, and go on with A. In a lobby, **LB** and **RB** change your color, **Y** your fighter and **Start** locks in. While the arena is chosen, **LB** changes the mode, **RB** goes to the next fighter and **Y** switches that fighter's team. Hold **Start** for a second to leave when the host paused or left. While the arena is chosen, **X** (or H on the keyboard) goes through the sword choices: *Drop sword* lets everyone put the sword down, *Call sword* lets them call it back, and the last one is both. They are off at first.
 
 Your gamepad shakes when you are hit, fall, beat somebody or block. That needs a browser that can do it, such as Chrome or Edge. Turn it off with **Settings → Controller rumble**.
 

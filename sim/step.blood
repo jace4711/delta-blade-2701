@@ -31,6 +31,7 @@ pub fn begin(setup: Setup) -> State {
     if s.second == everyone { s.second = 0 }
     s.respawn = setup.respawn
     s.drop = setup.drop
+    s.recall = setup.recall
     s.new_round()
     s
 }
@@ -84,7 +85,7 @@ fn State.let_go(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) -> [u8; 8] {
         if inputs[i] & DROP != DROP {
             if inputs[i] & 127 == CALL {
                 all[i] = 0
-                s.call(i, mut out)
+                if s.recall || s.quest.level > 0 { s.call(i, mut out) }
             } else { for k in 0..PLAYERS { if s.swords[k].owner == i.to_i32() && s.swords[k].wait == JUST_DOWN { s.swords[k].wait = -1 } } }
             continue
         }

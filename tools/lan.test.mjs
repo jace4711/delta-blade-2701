@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { usual } from "../web/layout.js";
 import { once } from "node:events";
 import test from "node:test";
 import { WebSocket } from "ws";
@@ -7,6 +8,23 @@ import { room } from "./lan.mjs";
 import { fighters, finished, lobbyPick, match, run } from "../web/match.js";
 import { NEWS } from "../web/rollback.js";
 import { backup, restore } from "../web/skill.js";
+
+test("a gamepad with its own button order gets the usual one", () => {
+  const pad = (id, mapping, held, hat = 3.28) => ({
+    id, mapping, index: 0, connected: true, axes: [0, 0, 0, 0, 0, 0, 0, 0, 0, hat],
+    buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === held })),
+  });
+  const pressed = p => usual(p).buttons.flatMap((b, i) => b.pressed ? [i] : []);
+  // A, B, X, Y, LB, RB and Menu of an 8BitDo over Bluetooth.
+  const eight = "6 axis 16 button gamepad with hat switch (Vendor: 2dc8 Product: 301b)";
+  assert.deepEqual([0, 1, 3, 4, 6, 7, 11].map(n => pressed(pad(eight, "", n))), [[0], [1], [2], [3], [4], [5], [9]]);
+  // Up, right, down, left and up with left on the directional pad. Zero is what it says before it is first touched.
+  assert.deepEqual([-1, -3 / 7, 1 / 7, 5 / 7, 1, 0].map(n => pressed(pad(eight, "", -1, n))), [[12], [15], [13], [14], [12, 14], []]);
+  assert.deepEqual(pressed(pad("Wireless Controller (Vendor: 054c Product: 0ce6)", "", 0)), [2]);
+  const xbox = pad("Xbox 360 Controller (Vendor: 2dc8)", "standard", 3);
+  assert.equal(usual(xbox), xbox);
+  assert.equal(usual(null), null);
+});
 
 test("JSON saves round-trip only game records and reject damaged imports before writing", () => {
   const prefix = "delta-blade-2701.";

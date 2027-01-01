@@ -219,6 +219,8 @@ pub struct State {
     pub respawn: bool = false
     /// Everyone can put the sword down, and take it again. See [[DROP]].
     pub drop: bool = false
+    /// Whether players can call their sword back in an arena. In the campaign they always can.
+    pub recall: bool = false
     pub quest: Quest = Quest {}
     pub rng: u64 = 0
     pub robots: [Robot; 8]
@@ -239,6 +241,8 @@ pub struct Setup {
     pub second: u8 = 0
     pub respawn: bool = false
     pub drop: bool = false
+    /// Whether players can call their sword back in an arena. In the campaign they always can.
+    pub recall: bool = false
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1
 }

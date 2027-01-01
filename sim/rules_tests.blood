@@ -1540,6 +1540,20 @@ test "a sword that is called comes back in one and a half to four seconds, and w
     assert t.robots[0].armed
 }
 
+test "in an arena a sword can only be called back if the match says so" {
+    for recall in [false, true] {
+        let s = fight(2)
+        s.recall = recall
+        s.robots[0].armed = false
+        s.swords[0] = Sword { mode: .Stuck, owner: 0, x: s.robots[0].middle().0 + 40 * UNIT, y: s.robots[0].middle().1 }
+        let back = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
+        assert back.recall == recall && !back.drop
+        let _ = play(mut s, first(CALL), 110)
+        assert s.robots[0].armed == recall
+    }
+    assert !begin(Setup { here: [true; 8] }).recall
+}
+
 test "the last skill carries a second sword, so that somebody can throw one and still has one" {
     let s = alone(4, false)
     s.quest.skills[0][SKILL_SWORD] = 1

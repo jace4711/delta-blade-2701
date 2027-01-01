@@ -149,7 +149,12 @@ fn State.pass(mut s: State, mut t: Tape, version: u8) {
     for i in 0..PLAYERS { s.swords[i].pass(mut t) }
     for i in 0..STARS { s.stars[i].pass(mut t) }
     if version == VERSION { return }
-    t.bool(mut s.drop)
+    // Both choices for the sword share a byte, so that older matches can still be read.
+    let sword: u8 = (if s.drop { 1 } else { 0 }) | (if s.recall { 2 } else { 0 })
+    t.u8(mut sword)
+    if sword > 3 { t.bad = true }
+    s.drop = sword & 1 != 0
+    s.recall = sword & 2 != 0
     s.quest.pass(mut t)
     // Version 11 had one list of skills for both players, and 12 did not have the last skill.
     if version == 11 {
@@ -161,7 +166,7 @@ fn State.pass(mut s: State, mut t: Tape, version: u8) {
 }
 
 pub fn State.to_bytes(s: State) -> Vec<u8> {
-    let long = s.drop || s.quest.level > 0
+    let long = s.drop || s.recall || s.quest.level > 0
     let version = if long { LONG_VERSION } else { VERSION }
     let t = Tape { bytes: [version], at: 0, writing: true, bad: false }
     let copy = s
