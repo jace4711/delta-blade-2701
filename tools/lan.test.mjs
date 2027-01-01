@@ -92,6 +92,17 @@ async function lockAll(...clients) {
   }
 }
 
+test("guest names follow seats and disappear on promotion to host", { timeout: 5000 }, async t => {
+  const { blue, orange } = await pair(t);
+  blue.send("name Host");
+  for (const peer of [blue, orange]) assert.equal((await peer.read()).names, undefined);
+  orange.send("name Alex");
+  for (const peer of [blue, orange]) assert.deepEqual((await peer.read()).names, ["", "Alex"]);
+  blue.close();
+  await orange.read(); // Host invites
+  assert.equal((await orange.read()).names, undefined);
+});
+
 test("only the lobby host can kick and stale kicks spare replacement guests", { timeout: 5000 }, async t => {
   const { blue, orange, connect } = await pair(t);
   orange.send("lock");

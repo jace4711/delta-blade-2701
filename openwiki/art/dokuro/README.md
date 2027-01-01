@@ -5,7 +5,7 @@ description: "Study Dokuro’s design, eight selection colors, battle stance and
 tags: [game, art]
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:46:24.988Z
+    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood

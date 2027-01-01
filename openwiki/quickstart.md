@@ -49,10 +49,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T01:13:33.769Z" }
+generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:13:33.769Z
+    at: 2027-01-01T01:15:01.088Z
 ---
 
 
@@ -66,6 +66,10 @@ Private and LAN hosts can choose Easy, Medium, Hard, Expert, Impossible or AI un
 Use Node.js 24 or newer. On Apple Silicon, enter the development shell with `nix develop`. From the repository root, run `npm ci --ignore-scripts` followed by `npm run build`, then `npm start` and open the printed URL. Rebuild after editing source or assets. The build replaces `build/web/`.
 
 In local menus, hover to highlight an item and left-click to select it. Click **Play**, click **Enter or Start to go on** once you have at least two fighters, then click an arena to start.
+
+## Map atlas
+
+Find [campaign routes and checkpoint maps](maps/atlas.md#campaign) or [multiplayer arenas and spawn locations](maps/atlas.md#multiplayer). The [interactive atlas](maps/atlas.md) lets you step through moving platforms and hazard cycles.
 
 ## Campaign
 

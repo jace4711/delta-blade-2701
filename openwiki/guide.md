@@ -95,15 +95,15 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T01:13:33.769Z" }
+generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:13:33.769Z
+    at: 2027-01-01T01:15:01.088Z
 ---
 
 # Last Strike
 
-Choose **Campaign** for the levels, or **Play** for arena combat.
+Choose **Campaign** for the levels, or **Play** for arena combat. Open the [map atlas](maps/atlas.md) for routes, spawns and hazard timing.
 The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
 two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round.
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
@@ -116,7 +116,7 @@ Above the arenas you choose how to play. The buttons there switch **Teams**, **R
 - **Deathmatch:** robots come back after 1.5 seconds with a new sword. There are no rounds. The first to four kills for each point of the setting wins, so 20 kills with the normal setting of 5.
 - **Team deathmatch:** the same in teams, and the kills of a team count together.
 
-Below the arenas you can choose a new one for every round. **Generated maps** puts together small arenas from parts: four floors, four low levels, three middle levels and five features make 239 of them. They are best for two to four.
+Below the arenas you can choose a new one for every round. [Generated maps](maps/arenas/generated-arenas.md) combine 4 floors × 4 low layouts × 3 middle layouts × 5 features. Of the 240 combinations, the game uses IDs 16 through 254 (254 − 16 + 1 = 239). They are best for two to four players.
 
 Online the host chooses, and everyone sees it.
 
@@ -152,16 +152,16 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Campaign
 
 Six levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine**, **Sky Castle**, **Ember Forge** and **Iron Colossus**.
-Highlight an unlocked level to follow the trail of the stolen valley bell. Each clear screen tells the next part of the story.
+See the [campaign maps](maps/atlas.md#campaign) for every enemy, pickup and checkpoint. Highlight an unlocked level to follow the trail of the stolen valley bell. Each clear screen tells the next part of the story.
 
 Under **Saves**, you can keep copies of your main autosave in 14 manual slots. Loading a copy or starting a new game replaces the main autosave after confirmation.
 
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 and 6 begin with every move. The jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 and 6 begin with every move. The jetpack has half of the usual fuel. Collect blue cells in the air to refill it. They return when all surviving players are grounded. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
 
-**A thrown sword falls** after about three quarters of the picture, and stays where it lands. Beaten foes with a sword leave it for you in 30 of 100 cases while yours is in your hand, and up to 60 the farther away yours is. If you get to a checkpoint without a sword, you get a new one and your old one is gone.
+**A thrown sword falls** after about three quarters of the picture, and stays where it lands. Guards, Shield monks, Ambushers and Duelists can drop swords. The chance starts at 30% and rises to 60% when an unarmed player has no sword nearby. Crossing either middle checkpoint unarmed replaces your old sword unless you deliberately set it down less than 200 horizontal units away.
 
 ### Campaign enemies and bosses
 

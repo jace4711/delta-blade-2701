@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ca15f473b27dbadf474ff6f91f8307680c591ba3866704ebf204a23c29ac9080",
+  "pageVersion": "sha256:2646f769af0db02ea845cce5a55d0991722fb813ded7a7b0abf8612ce4f41445",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://sim/tuning.blood",
-          "version": "repo-file-v1:sha256:74615dcfaead40c96e8ccff2b33947ba2d3e280a22a397c5108b42c0ab4db81c"
+          "version": "repo-file-v1:sha256:b68aa31424aa7994804e79a75887c14aa4d053ebe78f588600bb198495bc72fd"
         },
         {
           "resource": "repo://web/main.js",
@@ -106,7 +106,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d6eece47442b65b9b1c453d510bd33aec2a0ee14f5c38eb6e5918e9c8f4c9274"
+          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -123,7 +123,7 @@
       "statement": "A robot takes two slashes or six shuriken to defeat.",
       "evidence": [
         {
-          "resource": "repo://sim/tuning.blood#L44-L50",
+          "resource": "repo://sim/tuning.blood#L46-L52",
           "version": "repo-lines-v1:sha256:f57353800a6796e868ec98e85c5381d73ac6b1f6a47f04d14fe46edaaac3a5d7:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTEyNmJlOTY1NmIzMTExNzBlODE2Nzc0OGFjMzk2NDdjMGE0NmY0MDdhZTEwZmU5MTYzYzhlYWM5MTVkNjhiNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjg5M2NhMjVhODgxZmM2OTMyMTkyMDA5NDRkYjcxODI2Yjk4NmUyNzhhMGE4NDAwMmUwOTVmMWViNmUzMjg0NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjBmNzY1YzZiOWMzZDM4YjRmYzRiYzc4OWNmOTA1MzdjYWE5ZWIzNGU1MDAzNTI3YzFhMWNlMDljMGJmMTJkNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWQzOTRmMjlmZDM2MDllMGMxNGQ3YTVjNzZiZWI5ZWExZDgwYjRkMjBkMGFiZDY3NzU0ZmU3NmE2ODJiZWM1NyJ9"
         }
       ]
@@ -133,7 +133,7 @@
       "statement": "Unarmed attacks launch three shuriken every 48 ticks at 60 ticks per second.",
       "evidence": [
         {
-          "resource": "repo://sim/tuning.blood#L94-L97",
+          "resource": "repo://sim/tuning.blood#L96-L99",
           "version": "repo-lines-v1:sha256:09db25b77a1a396aad388baa9661789a63def23237ee34c003b490beb6acd83c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlOTFiZGQ0MjU4MzhlYjIyMGFmM2E3OThjODllY2JiNDYxZDY0MDYwMTg4YjhiOTFhNDcwNThmMGQwZTE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdkZjJjMDBlODZjNWE3ZTYzODdjOWI3MTBkYjA4NGQ4MDRmZTEzYzU2YjQ5MDA1ZDZmYjM1NGU0MjJkNzAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTAxOGNhMjAyYjNlNGU0YjM2YjFhNzY2ZDU2NjRiMTNlMGY4YzA2NjYyZDJkMTgwZGE0ZDU4YzQ3ZTkyNDI1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCJ9"
         },
         {
@@ -170,7 +170,7 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:b27bb7f858ae8381beb63ca404369a25f1d070f7a34261b13341414729157cce"
+          "version": "repo-file-v1:sha256:35238fd0b19dee929b28458545857bf10116a6112c4253dccec94c3d7585c920"
         },
         {
           "resource": "repo://sim/state.blood",
@@ -178,7 +178,7 @@
         },
         {
           "resource": "repo://sim/step.blood",
-          "version": "repo-file-v1:sha256:12fdbf9e79e7be90a121556647993abd584ab024e6c39e37467d362e0e2b1b89"
+          "version": "repo-file-v1:sha256:a73dc420a6f3be5dab41129b261d7ab0eaeac0eb990224b34373f382d09a6d58"
         }
       ]
     },
@@ -192,7 +192,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d6eece47442b65b9b1c453d510bd33aec2a0ee14f5c38eb6e5918e9c8f4c9274"
+          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -398,7 +398,7 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:3154bb049beda14f02d1df2d12d7c010f6fd299a4dbb24d40c4748d47dda3d54"
+          "version": "repo-file-v1:sha256:1604710a170b46e88a3037f0831ce490c161dc16354c29223eca32d05c33ba53"
         },
         {
           "resource": "repo://bots/bots.blood",
@@ -474,7 +474,7 @@
         },
         {
           "resource": "repo://game/quest.blood",
-          "version": "repo-file-v1:sha256:bd0ad0cd54f02d8d1c0e978c44b89d807e70b001d36a3cfe6a8e8e739c72ad62"
+          "version": "repo-file-v1:sha256:0c3c8941ea3286fc567d2462b233fe5df21568814dc5a0c37afdd04f3d9c5dba"
         }
       ]
     },
@@ -548,11 +548,11 @@
       "evidence": [
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:b27bb7f858ae8381beb63ca404369a25f1d070f7a34261b13341414729157cce"
+          "version": "repo-file-v1:sha256:35238fd0b19dee929b28458545857bf10116a6112c4253dccec94c3d7585c920"
         },
         {
           "resource": "repo://sim/step.blood",
-          "version": "repo-file-v1:sha256:12fdbf9e79e7be90a121556647993abd584ab024e6c39e37467d362e0e2b1b89"
+          "version": "repo-file-v1:sha256:a73dc420a6f3be5dab41129b261d7ab0eaeac0eb990224b34373f382d09a6d58"
         }
       ]
     },
@@ -562,7 +562,7 @@
       "evidence": [
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d6eece47442b65b9b1c453d510bd33aec2a0ee14f5c38eb6e5918e9c8f4c9274"
+          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
         },
         {
           "resource": "repo://tools/lan.test.mjs",
@@ -650,7 +650,7 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:3154bb049beda14f02d1df2d12d7c010f6fd299a4dbb24d40c4748d47dda3d54"
+          "version": "repo-file-v1:sha256:1604710a170b46e88a3037f0831ce490c161dc16354c29223eca32d05c33ba53"
         },
         {
           "resource": "repo://bots/bots.blood",
@@ -709,7 +709,7 @@
           "version": "repo-lines-v1:sha256:755178963367ea25b05a520669043385e5e9dd34db03884619db12ea51e93da8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ0ZmQ5OGZkOGI4OGMzMjk1MDJmMTRjYzgzNWY1NGM1MDZkOGVlMzRhZTcyNmM4NDBjMjQ2ZWNjZDFhYzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVhNGI1ZjdiZDg4NjExOWY1ZDZjODBjMmQ4ZjA0MTBjYTgyYzUyYTY1MTQ0Nzk0NDkzYmFkNDgxZGJmNGFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMDkwMzE3ZmY2ZDZiODk4MDhkNDllZmMzMzFkNmEyZWE2MWVhMzFiMTk0MTBkNjZhNGE3M2I5ZTA1YzFhZSJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L56-L72",
+          "resource": "repo://sim/tuning.blood#L58-L74",
           "version": "repo-lines-v1:sha256:d050017dbd7b7c44d12fe52f004bac25ae20e50833b07f9eae7f4c2089ceb632:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZDBlOWM4Y2U0OTAyOTYyYjU5YWE0MTRlZWVhOTFiN2FiYmRjNDRiOGQwNjFmZWU0ZTVkZjlmMmJiNjkxOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MGJmZjE3ZDExZTkzODg4MWU4N2MwZTJhYTA2YTY5NGM3Y2NjNjM4YjcwN2IxNGM5MmM3OTI3NTc4ZDhkNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmODRmYTZlODY5MjUyZGI5ZDY5ZGIyMjk0NmFlYjg2MmM5MTk0YzlkY2U5MjAyZDAzMTYwNTBhYjEwMzRmMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0N2ZlNjJiZDBmMjUwZWM5MWFhZTNiYTM2M2VhZDRmMWQxMTE0ZmRkZDJkYmNhM2I1NTdjNWRhMTI1MWYwY2UifQ"
         }
       ]
@@ -723,15 +723,15 @@
           "version": "repo-lines-v1:sha256:c2c646b38b48ec75b31c82bddc9365241f18e59adda632c629aca1c0206c31f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzllMjc3NzVjOTk3MTEzNTVkMDgwMTE4MmVhZDNhZTc1MmM0MjgxMDk2YmRiNTZkNWEwNjJjMTg5ZTNmMTkzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTlmMzU1OTVkNzNlYjg4ZjQ0NWFjYTMxZGNhZjMxZjkyMDY1YjFhMWE3OThmMjA5ZDNlMWI0YTg1NGZiNzk4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVjODc0Y2RmYzk5NzBiYTA1Njk5Njg3MjM5ODE0N2Y5ZDk3M2NkNTA4MjU4MWJlMTAyZmU1OTUxMjVjYjEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc1Y2I3YTQ5N2M4YTA2ODA3NWRlOTYwNzhiYTEzMDI4M2Q4M2FlZTdiMGZjNTk4MDNmYTcwMGM3YjlkMmE5MyJ9"
         },
         {
-          "resource": "repo://sim/step.blood#L478-L502",
+          "resource": "repo://sim/step.blood#L479-L503",
           "version": "repo-lines-v1:sha256:3f6898dd7cf8c0e825ce6a7a6e304c4b26df86e7d157241a0ba9f58fbbf8d0e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NTI2MWUzNDhiNDQ4MThkYTllMjA2NWQ5OWE2MTYwYzRhYjQ1ZjJmNTg3NWFjZTNjYzgyMmY2NWNiOTMzNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNDhiYmNhNjg4ZWE4NTAxNTViMjhhNTI5NjBjZTdlOGZhMGY3Y2NiMTY5OTgwZGMzZTU1NWU5ZTQwYzQ4ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDVkNDU2NzljZDgzNDYzMjMyYTFjMzRkMTNmNTY3NGViOGY3NzU1ZjVhMjVkZmFhODYxYzQwNTE0YmMxYmYifQ"
         },
         {
-          "resource": "repo://sim/tuning.blood#L75-L76",
+          "resource": "repo://sim/tuning.blood#L77-L78",
           "version": "repo-lines-v1:sha256:dcde492bb80e8139e256c747bf1ec3551d5b0bc871d213a8005df1cd05f948d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU3ODhkMmE1NDdkZTg1NzhlZjE1NTk5YWQ2YTIyYThkZTJjMWFjOGI0MDI2MGNhMzg1NjJmZTE4NjRlNGQxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM5M2FkMWRhN2RhY2JkNGYzNzZmOWExOWM3NmE1YzBkMjhmOGJiZmU0NTRiODc4M2ZmNGU4YjgzNzU2OWFlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRlMWQ0NDZhZDJlNDQ2ZWViYzUwNTgyMTlhZTNiOWFkMGQ3MWQxOWVkOWQ3MjZiYTcxOTZlYjc3YzYwNzIwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGMwNDVmYjk2NWZhMTUxMDJkYWUxOWEyODRkNzZiZTZlMTFhY2IyOTZkMWY2N2Q1ZTMwMjVjNzBhMDE1NzVlYyJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L89-L97",
+          "resource": "repo://sim/tuning.blood#L91-L99",
           "version": "repo-lines-v1:sha256:c7a5644ab023bb56bd6a3f3447e36cff8141b1109d90ef59f27d2e7d5d401a14:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg5YmQ4YWFkMGFkNzQxMWJhMDdhOTkwMzczMjFmYzZkNDA4Njc1NjU2NjAxMDlmOTc0NGM2NjgwZDM5YmU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdkZjJjMDBlODZjNWE3ZTYzODdjOWI3MTBkYjA4NGQ4MDRmZTEzYzU2YjQ5MDA1ZDZmYjM1NGU0MjJkNzAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUwZjc5YjhkMzNhMmRmYmUzNDM0YzUwN2RjMDIzYzkwZWI4ZTA3YzY3Yzc0ZDdhMGYzNGVlNmE2MTlhYTI0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCJ9"
         }
       ]
@@ -745,7 +745,7 @@
           "version": "repo-lines-v1:sha256:03311a010f1dc7d85c09a6cb09d132b62cf686a9d9bb9ad33030d959b4126319:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1MjFkOTM1MzdhOGQ5NTM5ZjYwMGM3ZGE4NmQ3ZjA1OGUwYmY3ZTc1OGNlMDA4NGQxNDI5MWJjYWE4YTQ0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1NGI3YTM3YWJjODg3MDkyZjlmNjY0MDgwOWNkMmUzYTJlOTg5ODJlYTc3ZDhkZDUwMDJkODc4NjkzNWZjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVmYzU5NTFhNWZkNmYyYmQ0NDA2YTE5MjFmNzhlMDRlMGIyNjg0ZDU4MTBhOGQ3NjM3YzM5MTQ1NGRkMzFjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJhMWZkMWFhNzA0ZDM2NjZkZTNhNTAxMDNmMzMxYmJjOGNhMGU0MmM1NjY1MDc4YWExMGZiZjlhMGZiNzg4NyJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L101-L106",
+          "resource": "repo://sim/tuning.blood#L103-L108",
           "version": "repo-lines-v1:sha256:ab4fb70832c26a773382d7e61859575fcb68c7db1f8fae9322091829396f3d52:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQzZjUwOTNkMjU1NjQwMzcxZTI4YTgyNjE4YWMyN2M5MTJiMjFkNmU0Zjk1MzFkODgxMjY0OWVhYWVkMDM1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODAwZmI3ZjQxMzJhMDQ0MGI0YTM1ODBiYmYyZDEzZWU4ZWJkZjFhZGQ0ODk2Njk1MzA5NTZjYmU3YTQyOGNjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDlkMzI2MTE4ZDJiZDU3MjU0YWE4ZTc0NGVlN2VkODg3ZmE3NWJiNGVjNmQwZWUzMGVlM2MwNmM4NTgyMTI4MyJ9"
         },
         {
@@ -811,11 +811,11 @@
           "version": "repo-lines-v1:sha256:449fe70f0727ac514f81a8adb161ba499522ec021434b7aab56d129ed424466c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUxYTMwNWE1OGE5OWZhZjAwNmI0ODBmZmFlYjI0MjkzMjcxNzM3ZGRiYTRjNWNiMDI2YTBjYmQ5OTY4YWI0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlMzY1NDgzNzEwOWU1MjNmMGJkZjg4NjljNDcyZjFkZTBhMGNmMDA1YjAyNzMyMDk4OWJjNGE5NzI2MmE0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGZmOTQ0NGE2MjliMWE3MmU4ZGM2Njg5OTE0YjUyNGFmMjc2NjIyNDg4Y2JlOTI4NzU3OWMzMTYxZDAxZDBhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIzMmM0ODhlNjQ1YzQ2OThjYzlkODRjYjAyYTFlZDY3ZWNjNzQzOGZmZGE3YzU3YTc3YmQ2ZWVhYzFmNWY3YiJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L123-L125",
+          "resource": "repo://sim/tuning.blood#L125-L127",
           "version": "repo-lines-v1:sha256:f53d9613a8a0e73db56d245fc85f4e77fbc8e8aacad201c336a8e0ee1f6ece16:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkOGY4YjQwZjg1M2U0MjQ0MGEzN2M1NjM5NzMxYjI5ZjgyMWMyOGVmZWY1ZTgxM2JlMWM1YWYwMDYwYzM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFlMTMwOWQwMmNkYjQ4MThiMGFlMDZkM2Q2OGVkZDhjNjZiYzlmYzg1MjkwNjM4YmYyNjY2YjczZDc5ZTZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVlYzQ2YmUyYWY2YzU3NTc5MDNlN2ExNTJlMGExNjRkY2E1ZjAzNmQ4YmE0N2Y1ZDkxMjZjODNkZmE1NWQ4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZjNmU0MTRkMGVjZWQwOGExZTBkNzcwNjcyYWEzYWQwZDczYWNhZTJiZDhkNDc2NjExZGZmNTkxYTdjMTczMiJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L191-L192",
+          "resource": "repo://sim/tuning.blood#L193-L194",
           "version": "repo-lines-v1:sha256:a9325d11ccbacfa933a2911d7a8bdfcf659d3620ad0785f7c134c35e7d63c56d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5ZDU1Yzg4YWU2NDJkNDY3MGFiMmM0YTA5YzBmOTRlMWFiZWI3MGE2OWZjZmQ2NWE5ZDIxMDkzNzA1OTdkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljYTM0YTVmOGU1YmUyNWRhMTI3YTg0N2U1N2VkY2Q5NjMzNTk1MGJiMjE5ZTI0YWE4NTE1MDY1ODU4YTdiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDllZDdhZDk1MTlhMTU3NjdhNzZlZDBhYWJmNmU4MDEyMDRmZmJiNjY0MWIxYWNmNGViNjNhODcwZDA2NGU4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWYzODE4ZWNmNDliOWZlNmU3NmVlYzM2NjVjZmJlY2ZkMGE4ZWM4MTVmZWU1NDVlNzQ5ZjUzZjZhNGZmNmViNCJ9"
         }
       ]
@@ -829,15 +829,15 @@
           "version": "repo-lines-v1:sha256:803a9ed02a0d1418b2794340c5f7d7230e8496fc7a8ccd82a88dea3ab600368f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ODZlZTc4NmI4ODMzZjFlMzJiN2U5MTEyMzhlZmY0MTM3M2E4MzcxZjBlYjZjNWYzOTdiNDkxMTkzYjA2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjJmM2VjYWRjNzU5MTgzYTFhZjljOGQ1NDkxN2Q4NzNkOWUzNmNhZTE1N2VjYzE1NGIwYWU0NzAyNjZmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MWZmMjU0ODdjZTcxMDA1ZTk5MmJhZmYxYzY0Mjg1OWE3M2M5OWU4ZjQyYTlhNjAzNmRlM2UxZmEwMWZjODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NjYyMmQ2Yjg2OTlmY2MzYzZlOGE1OGJmYWNiOTEyYTUxNjNhZTVhZDRhMmU4MmQwNzQwN2ZiMTk2ZmFiZDUifQ"
         },
         {
-          "resource": "repo://sim/step.blood#L732-L740",
+          "resource": "repo://sim/step.blood#L733-L741",
           "version": "repo-lines-v1:sha256:4b8e94608dcfcd3055790d63ae43b265cbc8fd50af507e20e65a9e5a4990107b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUxYTRhOTk5NzA5ZTAzYTM1Zjg2OGIxMGNjOTYzMWRiZWM2ZTFkNzg4ODI4ZjQ0MDliNWI0M2RkZDQ5MzQzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWRlNTAwZGMzZmQ3Y2FhYTc2NDk1NmVmNDUyZTIzMTQ3MzAyYjE2ZjVkMThiN2QwOGU4MmQwMmFiNWQyNDc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2FjNWQ1OTVhZDliMTBjZWZkM2JkNDM2ZTczNTg5NWE2YzlmYWFkN2EyNTMwYmFlY2ZhNzhkNzFlZGFjN2NhMyJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L128-L132",
+          "resource": "repo://sim/tuning.blood#L130-L134",
           "version": "repo-lines-v1:sha256:047021e86f3c71f256ded3d52494c2ba9db81cd4f2fa855b15fbee40365072d8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZDg4YmU3NDg5NmM5YjA3NDU5NzQwMzBjNmI3OTc4NDlkZTNmN2ZhZGY3ZmE2YjQ4MTZjMzUyYzdkODYzYTk5NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDMxYWE2YmRmYTU3OGUxYTVmMTZlNTg5NTVjNmE1MTI1NDQ2ZTRiZDVjNzVjNjQzZDc2ZDFhMzM1MjA2YWI2ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGRlYTY1OGFiZDJhY2VjOGVlMjJlMzZlYmZhZjE5MzYwOTNiNGNkYjA4MzhkMTAwZDllZmZhMmQwYWU4OTI3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJjZGJkNDYxNmRiNzNhM2M3NDQ4Zjg1N2QxOTc4MWRjNDY3ZjE4ZDgxODM4NzM0MTM1MzA0NmQwOWViMWViNiJ9"
         },
         {
-          "resource": "repo://sim/tuning.blood#L182-L186",
+          "resource": "repo://sim/tuning.blood#L184-L188",
           "version": "repo-lines-v1:sha256:d04e18ca110c683a9c18dee4533f11b50817b96a5c2c6cf98e425fa307c42603:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzFlZTRhOGRlN2I4YmUyN2UyYzM5N2Y4NDFjY2ZhOTYxOTNiMDE5MTNkOWQxMGFiZGEwYTEzYTQ1ZTQxZGRkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg2NWMwNmY5MmU0YTQzZTljN2JlNDMxNzUwNGU1YzdiOWY1M2JmZTBiMGQ5NTMzYzFhOTc4ZGY2NGEwMmYzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjcwZTgyZWJkYmNlZDlhNzg3YjQxOWU1MDk0ZGVlMDAyNjA5MGViMGE5OTliNDY4ZWNjNWMzYzc0Y2UzNmUyYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDMzZWM5MmQwOWY0Yjg4MDAwNmQxYzY4ZGZmMDVlYWIzZDg0NzlmYzU4N2U5OTlmMmZmYWRkMDJjY2RiY2FiYSJ9"
         }
       ]
@@ -869,11 +869,11 @@
           "version": "repo-lines-v1:sha256:ce3b9a0938b7ba75fa49325e0e635a138469f4224fc42185ec491fa7fcb50cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYTFlNzcxZjU5MWIxNjU4MjRjNWUyYmFmMWRjZTg1MThhZTIwMWQ2YTAwMGJjMDFkYmUzN2VjMzFmMWI1ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZjhkYWQ0YThjYTM3OTEyMzAwOGE0OTdlYTEyNTdjZTI5MzcwMDIyZDYyZjU2MWVjY2ZjMjA4MTFjMDViMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MmM0YWY1MzhjYjIwMTc1NDBjNGVmZTk4ODIwMjc2NWNjNDAxNGZiZjIzOWVjMjcwMTMxZmVhN2MwY2I2MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDZiYjkyMWIzYjA5N2Y4NjIyOWQ5YzEyNjQ0YjYxZjI0ODVhMjk2ZmM1MWM0YWFjMzIxMmIwNjNmZTZhMGIifQ"
         },
         {
-          "resource": "repo://sim/rules_tests.blood#L1500-L1532",
+          "resource": "repo://sim/rules_tests.blood#L1515-L1547",
           "version": "repo-lines-v1:sha256:1dde1eeec17cea094397f827ec3b9eb4bd2557d21f0b062ab017568f6bd9405c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZDMyY2Q1MjBhZTdhYWYyYTJiMGI2YmU4YTUxOWRkMzRkMWIwMGM3MGM1Y2Y3NWM0ZWUwYTY1NDc2NjVmZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOWZiMTU1ZWI1NDIzZDA1M2E0YmZiY2YzNTVhZWRiZGY5ODNhNDhiMzUyYzZmYjI3NTY4N2U4NDdlYjNlODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDVhNmY2NDVlNDQ5ZmY3ODQzNzM1ZTM0YjE2ZDgzODJhODUzYTM1Yjk3MzFlZjhjODBkYjgxMWE1MDE0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2Mzc3OWViMDI0ZmY3OTM3YjcyMjBjYzQwOGM1MzIxMmQzMzRhMDE2NDc3YTFiMTdhZmNhNmM1OTY2MjFjYjEifQ"
         },
         {
-          "resource": "repo://sim/step.blood#L729-L736",
+          "resource": "repo://sim/step.blood#L730-L737",
           "version": "repo-lines-v1:sha256:1e7ec3775c84642b57953820f7a4ab07923f3dce69e1205479e20de8f3557830:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI5OTkwZWMwMzYwZGE0Mzg5NDViMTgxNzNhMjQ3MTc2OGVmM2Y1ZDZjZWZlNzc2MmMxOTVlNTVhY2QzZTYwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA1MDU3NGI5YzY1NGYzNDIwMWVkYzAwNjU3ODdmNWQxODQ1NDZlMjVlYTY5OTVhMDNhNGJhMWM2NDZmYzY3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE0ZjZjYjRjNGM1YzY1YjY4ZTE2YzUwMzMyYjIxNjA5NjZlM2E0MGMzYzFhMjdhMDQyMDZlZmEzNTZiZWE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY0OWIwNjcxNWE3MzY1M2JlMzc4YzU3OTA2ZjllZDdlNGU3NjRiOWYyYjVkMTc1NTE3ZjhhYjU3NDE0YzdjMSJ9"
         }
       ]
@@ -899,7 +899,7 @@
           "version": "repo-lines-v1:sha256:bc2ae2c1e5ef1a2aa675af8629fcf6bd38a8aaf6e9b7a2deb056fedd4b802d52:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJmNTM0MjljYzM5ZjBmODhkN2FkYTgyODJjMzI3NmU0NmFiMTVhOWVmY2Y1YjA1OTYwYjcyNDA2YmY1MTBjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWM2MGJiYTZlNzk1NTUzOWIzZWRhOTQ2Njc0MDM1MjM5NjIzOTZhZjI2YzM0YTc5OGFkZDE4MmM3NWExYmQ5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyOTQ5MzU4YmRiNTE4NTdhOGJhZjAwMDUwMmJiYTI4MmUyNmRjNDQwNGI0ZjZjM2MwYTZiNjg2YmU5MzdhNyJ9"
         },
         {
-          "resource": "repo://sim/rules_tests.blood#L1231-L1245",
+          "resource": "repo://sim/rules_tests.blood#L1246-L1260",
           "version": "repo-lines-v1:sha256:0a56b9ddb316d51c752ea98e3fa5fa008ccd81420b473e4c88771ed44437e6fc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5YmUyY2ZkZjQ4MTFlMGJkZWNmZjY1ODExYWU4Mzk4ODQ4MDY5MmYyYTM0Mzg0YmQ5NzRmNjhiODQ1ZGNmZjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ1YjA0YTNmM2UyMjEyZmY4ZmY3NGFkMTA1YzBmZmQxY2UyMTExZGUyMTRhZTE4NzBhNGU2ZTI5YTY4YTgwOGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ1ZGMyMzY4ZWI2YTMwYzJkODM0ZjA5YWQyOWQ0MTJhZjA0Y2QwYjliN2Q0MTgyMjQ0NDJkYWM4MzIxNjU0YmUifQ"
         }
       ]
@@ -921,10 +921,66 @@
           "version": "repo-lines-v1:sha256:7a464098fddfbfc8da323ea3bd262b45fe22d456b6d493593e0070382f03c7f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlM2M4ZGFmMjRjMjRhMjFkM2JlMDUzMGY0ZDhkZDVlM2Q2ODEyYTNhODk2ZGVjZjgzMjNlN2U0ZTVhNzIyZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2ZmZjMDVhY2U5ZGJmMjAwZGM4N2RiNGY4OWIzYzdlNDBjY2Y1ZjQ2NjIzZjE3MjA4NjNiYmVjZTY1MTBiODAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM5M2IyNTJhMGQ0Yzc0MmNiOTYxYjI4MzNlNjBmNTZmYTk2Y2U4OWFhMDc5MzU1NGEwYzRmZGJmZmNlMzg3MDIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_aac2ae101abe42a08c9f3f4880e44eb9",
+      "statement": "Generated maps use IDs 16 through 254, leaving 239 of the 240 combinations.",
+      "evidence": [
+        {
+          "resource": "repo://game/game.blood#L481-L485",
+          "version": "repo-lines-v1:sha256:b6b6d22c66e9b89546f0d35c536e646f53be0057c865c7cd24f1fd8ebfc70d08:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRmOGMxY2JhYmEwMWE5MGI3ZWYyYTQ1OWQ5ODAwMGI1NjA5MTI5YzhhYWMwZGU0ZmI3ZDA5ODE1OTc3ODQ3MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU4ZTZiY2E3YWM4ZjZiZmY3YTEzOWZjMjBmNDViMDdmZmZhZjAzNjE4N2YwZDMzOWMwNThhZDhmZjllZmIzNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTZmOTk3ZjU0ODk1NDU0MTQyMDczNjgzMGJjYjU0Mzc3NDMwZWE5OTAxZDU1MjE5NmE2NGUxYTdmMTIyNWQwNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMThmY2U5NDczMzI4YTYzNGNiNTU3NmI2MjY4ODJjMTYxZjQyYjkzMmRkYTBiNjU4YmE1ODM2MDg1Y2EwMjI0NCJ9"
+        },
+        {
+          "resource": "repo://sim/arenas.blood#L22-L30",
+          "version": "repo-lines-v1:sha256:b3532e8168dca5df12914deb60c4cd8c59686170216395da1626ec54459e77b7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjEyZGNlMzZkYjgwOWM4NDMxZWVlZDc5YjI5ZjFhODBiMGMxOGZlYzE5NmJiMmI3MTVjMmQ4NTA0M2E1YmI3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWI5OTlmYWUyNTU0NzY4M2U0NWY0N2RiYjJmOTkwODMwYzFlNWI1MDE2ZTY5MmQ1NzM1NmQ5YmI2OWUzNGU0MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiN2ZjNWEzMDk3NzYxZjExYjcxMjM4ODRjZWFlMzEwMzZjOWNlNDkxN2JkMDg3ZTZmNDg3NjBjZWQ1NDE3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGIzZTgwMmJmNDBlNmI5ZTg5Zjk4Y2ViMWUyNzA1ODNmYTA2YWYzYzA5M2Y4YmU0YzdhNjEzNWUxZDI5OGFmMCJ9"
+        },
+        {
+          "resource": "repo://sim/arenas.blood#L255-L280",
+          "version": "repo-lines-v1:sha256:e7e7206c4645a687938d0e4f9609232199298e7982664e280b24bbe875c51229:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMjY1YzdlMmUwNjZiMTY2MWNjMmUyZTUzMDQxMWJhOWE3NzA3M2ZmYzFkYTNmMWIzNmE4NGEwNDUyZWVlYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZGUzNzk0OWM4NTJkMDE5OTA0N2JhMzNmNmUyOTVlZmRkZmU0ZjgzYTM2Y2JjOGJiNDU3ZGMyMDNmNjMyZTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhYzRmYWRiOWFhYjI1ZDViNjI2M2I2N2YzNzUwYmE0YjNiY2QxYTEwYzU1YTk4MTRmMmIyNWQ2Y2ZkNzYwNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMxOGZkY2I1MDg1YmI2OTZjYWM3ODZiODFjNjAzMDM0ZjAwMDA0NzQxODgyYjU0Y2JiOTUyMWQ1ZWVmM2M0ODMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f663e0068f7d4edab405b2b8dbde82bb",
+      "statement": "Campaign fuel is collected airborne and reappears once all living players are grounded.",
+      "evidence": [
+        {
+          "resource": "repo://sim/quest.blood#L998-L1014",
+          "version": "repo-lines-v1:sha256:554b1dd0174bfca6fb4389eb3bb7dcd703c022d7e7508f937a37acbbaf18f612:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNTY5ZDEwMjYxMTBiNjQwZWQ1MWU4YTZhNzBmNTkyYjY2MWYyZWJiOGE1MTI4YzdlOTAwNWM4OTZkMjFlY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjliZTBjMTY2NjM1MWIyMGUxZThmNTQ0NzZkMjdiOWMxMWM3ODQ4ODJhZmIwYzBiNWVjN2Q2ODY3YjY0OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZDAzMDBjMGEwYzI0ZGE5ZmQzMzdkYTgzMWY0ODQ0OThhMTk3OTBmYWI0N2EyM2RjODdkZjQ3YTMzMmEyODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5Zjc5ZTIzZjkwNzZlNGU5NThiMGQ3MTEyNWJiMWVjNjVkMmVmZjdmZTFjMTY0ODgxMzRiNzhkZTdhMGMxZGMifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_632ac42ec5df4c0bbcfc0b49203ac50e",
+      "statement": "Eligible foe sword drops range from 30% to 60%, depending on the distance to an available sword.",
+      "evidence": [
+        {
+          "resource": "repo://sim/quest.blood#L1036-L1045",
+          "version": "repo-lines-v1:sha256:b7499a1bce2c29711947dec824297d02c3c2a29a064c91cc7b5373766dbc85d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MGQzYzMxNzIxMGVkZTQ0YWI1ZDY5ZmIyZTAyMmZlZWYwNzEyM2FhZWVkZTJmZWNlNjBkZmMwOGViNWU5ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwODJkZTMwOTdiYzZmMzA3MGNlZWRjOGMwMjgxOWVkNTI5NjMwYjQ2NzVhYzA0MTRjZTllNjMxNjkyMTgwNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNmM1OGFmYjM0MjM2Yzg3MDU2NjE0OTkxODg2NTQ4NDBjY2IzMzFlNzM5MGNmZDNjOTgwNmZjNGYzY2Q0Y2YifQ"
+        },
+        {
+          "resource": "repo://sim/quest.blood#L118-L124",
+          "version": "repo-lines-v1:sha256:394f3100a2548ee101d6a45eacf4827b97950a7abeff11797026460cf21cc33a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI1NjA1NDdhOGIyM2Q0NzkzNWI0YWZhZjVlZmM5OWYyMTVjYzI3Njg4ZmRiZjY1MzZmNTQxZjUwOWU3NmQ3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI5NjRiYjRiMjFjMDY0NzU2MDM1YWEwYjhlM2M1YjZlMzZjNGI1NzViNTQzOTY3MmQ2OTUwOWIwNTYxZDFmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQxYjJkZmE4MzM4MDkzNTllMzg4MzEzYmU1MmY0NDVjM2ZiMDA4NzIwMzVmNjk3OWM3ZDFlMmFiZGY4MzRmZiJ9"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L142-L145",
+          "version": "repo-lines-v1:sha256:da675e81bc055b2a29c2525216f2672fa0dfb15f055bab3e9d1651289e76cac9:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTZhYWM2YWNlOTNhYjhlMTIyNGM5ZDFmZTNlZjE1NjljZGY2MWYxMGUyZmRlMTBhY2UwY2FhZjhmZWRlZjFhNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjZjOTQ5Y2Q0NjZkOTBhMTcxZmQ1ODg1NmNlZTJiZWMwY2ViZTM2ZjY1OTlkZTVkM2YwNWRiMDA3NzYzYTMxMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGI5NTUyNWQwZDMzYzcyNzM3NWNkMjVkNmQwMGJkZjFkNDc1MWUzMGIwYjgzZDM0YjgxNjA4OTA2MWU5ZTNiYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTM0Y2JjYzQ2MjZjNTdkNTFjNzY5NDUzNDliZGNlMDRmYjMyOWI0Y2YyMWM3YTRlN2Q4YjdhYjVjMTM3MGU5NiJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_0aeb6651ef9e4febb31d978f69496b77",
+      "statement": "Crossing an intermediate gate unarmed replaces the old sword unless the deliberately dropped sword is within 200 horizontal units.",
+      "evidence": [
+        {
+          "resource": "repo://sim/quest.blood#L523-L536",
+          "version": "repo-lines-v1:sha256:e11bcf9e8e22d94cfbbff826e02d99bf886628fc9e432eee975f14e1179d58c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZjBmMGQ4YjlhMGFmZmQ2MGQ0NjI1NjBhOWM4OGI4MjQ2NTVlNTJkMjViMmYzZGE3ZDM5ODA2YWU5YzZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOGIyYTAyMGQ5OTY3MTJhNDA5MDRiMDM3MTk1ODkxNWE1NTk5NzEyMjRiYzk0M2MwMzdkNTMzYzI4YWU4M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMWU3ZTdjYWZjYzYxODAwMWE0ZTZjN2RlMGU5ZTBhZjgwMGMxNzQ1NzJlYzAxNGU4NjZhMmUxMTY2OGVjOWQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T01:13:33.769Z"
+    "at": "2027-01-01T01:15:01.088Z"
   }
 }

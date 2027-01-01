@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3849a6bef247040ef45f77a200595ae7358a5289d3f1a1a89810a43e71616224",
+  "pageVersion": "sha256:78984c57180a292b070adf15c0b50f1bb7a8f2a9a3cb565b05d64aa2097b7cfd",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -48,7 +48,7 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:b27bb7f858ae8381beb63ca404369a25f1d070f7a34261b13341414729157cce"
+          "version": "repo-file-v1:sha256:35238fd0b19dee929b28458545857bf10116a6112c4253dccec94c3d7585c920"
         }
       ]
     },
@@ -389,6 +389,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T01:13:33.769Z"
+    "at": "2027-01-01T01:15:01.088Z"
   }
 }

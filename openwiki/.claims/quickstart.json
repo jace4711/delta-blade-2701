@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:25dd304bfe94e516ea10364d661d760600f163dddbfe65aeb363a6b1d4dd2fde",
+  "pageVersion": "sha256:eff84a5bad114c0debcaf622110f7b934b6bfdf7a5a5853b4f81d0d4c439bbe2",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://sim/tuning.blood",
-          "version": "repo-file-v1:sha256:74615dcfaead40c96e8ccff2b33947ba2d3e280a22a397c5108b42c0ab4db81c"
+          "version": "repo-file-v1:sha256:b68aa31424aa7994804e79a75887c14aa4d053ebe78f588600bb198495bc72fd"
         },
         {
           "resource": "repo://web/main.js",
@@ -124,7 +124,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:d6eece47442b65b9b1c453d510bd33aec2a0ee14f5c38eb6e5918e9c8f4c9274"
+          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -401,6 +401,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T01:13:33.769Z"
+    "at": "2027-01-01T01:15:01.088Z"
   }
 }

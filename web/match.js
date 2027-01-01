@@ -92,7 +92,8 @@ export function lineup(peers) {
       seat.pick = available(peers, seat.pick, 1);
     }
   }
-  return { players, picks: players.map(i => peers.get(i).pick), ready };
+  const names = players.map(i => i ? peers.get(i).name ?? "" : "");
+  return { players, picks: players.map(i => peers.get(i).pick), ready, names: names.some(Boolean) ? names : undefined };
 }
 
 export function lobbyMessage(peers, lineup, id) {
@@ -111,8 +112,18 @@ export function finished(saved) {
   return times.length === 6 && times.every(time => Number(time) > 0);
 }
 
+export function validName(name) {
+  return typeof name === "string" && name.length <= 20 && !!name.trim() && !/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}\p{Cs}]/u.test(name);
+}
+
 // "fighter" leaves out the last one, and "any-fighter" is for whoever finished the campaign.
 export function lobbyPick(peers, seat, command, started) {
+  const name = typeof command === "string" && /^name (.{1,20})$/.exec(command)?.[1];
+  if (name) {
+    if (!validName(name)) return false;
+    if (!started && seat.id && !seat.name) seat.name = name.trim();
+    return true;
+  }
   if (!["fighter", "any-fighter", "previous", "next", "lock"].includes(command)) return false;
   if (started) return true; // A pick can cross the last lock.
   if (command === "lock") seat.ready = !seat.ready;
