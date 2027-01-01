@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1016fb82dbc882fe626ae5dc46635f7f76edf6f6f23e4e75b57b02ec1d505807",
+  "pageVersion": "sha256:c03cbf764f8542b3d18d6f16e7c23f96e3aafb36da0cf8b9a1135c3dd272b6a0",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
       "statement": "Use Node.js 24 or newer and nix develop on Apple Silicon. Install dependencies with npm ci --ignore-scripts before building and starting. A rebuild replaces build/web/.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L31-L34",
+          "resource": "repo://.github/workflows/game.yml#L33-L36",
           "version": "repo-lines-v1:sha256:daa3db6ccb064f2e52b6c25a4956875c4c5a3675a8e30e85fa741f95deeb4e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3YzI5NTM5MTYzYjYxZTUxZGE1NzJhZTVmOTNkMjc1MWFlMjk4MjM3YTM2ZTVmOWYwZmY0ZjE4NDMyYzNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFhNDJjYTUyYzIxZDUyMzRjNWYyNTcwODZlNTVjZDJjZWExMWU5NWM4Yjk2NGFlYWE0MjRmYWI5YzA2N2YzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YwNmQwZjRjMjA0MzQ0ZGY0OWVjNTBhYzdhNjliMGFmNGI1ZWU3MmIwZWYwMTM0MzYwNTk3NmY0YWJkZDFkNiJ9"
         },
         {
@@ -246,19 +246,11 @@
     },
     {
       "id": "claim_5050666aa12d480382d61c7c586b978d",
-      "statement": "The Game workflow skips wiki-only and root Markdown-only pushes. On main it publishes the tested Windows build, with Chrome checks limited to other refs.",
+      "statement": "The Game workflow skips wiki-only and root Markdown-only pushes. On main the tested Windows build skips packaging and Pages deployment when its version matches the live one. Different versions or a failed live check allow publishing. Chrome checks run only on other refs.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L20-L43",
-          "version": "repo-lines-v1:sha256:051efd32d5d9516e94b26801d9b66c0b6a722c95b63f8447e1f2dcbee308ddcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZWNiOTAyOTI1NDgwNzU1Yjc5MjRmZjJhODcyMjMyNTNmNmNiYzFhNzk0YTg3NmNmZjExOWM0NTFlMTU1OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxODMyMDQ2MDI4NWNjMTM4MmI0NjYyMmQ2YjMwZTFjMzg1MDVhOTY5YzYxOWU5NThkNWRlNDNjMDRhZDI4ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5OGYxYTRlMzFhOWIxODc2MmQxNDM2OThhYjgxZWNlOTM5ZTcxYjMzN2RhNTM1NDNiYTU3YjdkZjUzZjBkZWEifQ"
-        },
-        {
-          "resource": "repo://.github/workflows/game.yml#L3-L10",
-          "version": "repo-lines-v1:sha256:24a35f549603c0a9fdc6584b6dc523c211c4ee35ac21ca323116ee6591386905:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJjNzQ3YjcyNDMyN2M4ZmEwYWYzMTczZjhlOGM5Mzg0NWYwYTc1OTQwYjM3YzU3MWY2NzM3MjQ3MzQzOTU0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjUzZTdhMWI3YjA4ZTRjMWFmMjZiMWNlMmUyN2Y1YmFhZDcwNTJjZmU1ZDZiYjM2MGQ3NTE5ZTBmMzg1NjA4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UyNzQyMjRlOTgyODgxZDk4MWI4YWRkZmRkYzk4ODBiMmYxZDA3ODAzMTVkNzBkNWQ1MTkxYzc1Zjk1YTViMiJ9"
-        },
-        {
-          "resource": "repo://.github/workflows/game.yml#L63-L81",
-          "version": "repo-lines-v1:sha256:b8ec463a0347ea1dbfc7df3b2334e2285a4f14f2ba0321507955f872fc9b395c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNGNjMjJhY2QyYTJhOTA5ZWNiNjBlMTRjNDFkZWE5NmEyOWRmYzlmOGRjNDcxYTRkMmRhNmRlZDkxMGRmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZWQ3NDA5N2Y5NTE5YTVhN2ZiYTRmYjYwYjkxYWM2NmU5ZTYwN2JjNWE4NjExZDhiMDEzMDk4ZDRjMjA4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmIxMDIwYmMwZjkyY2MxMjc0MDczZmQ0NmViYjEwNmMxZGFhOGQ3YzlkZTlhYTViNWMxZWY2YWFkNjZjYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://.github/workflows/game.yml",
+          "version": "repo-file-v1:sha256:5c84aca3c5b11124524768faeeb9369ac9b9130d95234f0b47e177814445765f"
         }
       ]
     },
@@ -919,6 +911,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:53:30.968Z"
+    "at": "2027-01-01T00:55:30.196Z"
   }
 }

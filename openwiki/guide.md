@@ -93,10 +93,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:53:30.968Z" }
+generated: { by: "codex", at: "2027-01-01T00:55:30.196Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:53:30.968Z
+    at: 2027-01-01T00:55:30.196Z
 ---
 
 # Last Strike
@@ -328,7 +328,7 @@ If the lobby reports different versions, refresh both pages, host a new room and
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. If a private lobby host leaves, a remaining player takes over and gets a new invite code. Restrictive networks may prevent direct connections.
 
-The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a game change. Pushes confined to `openwiki/**` and root Markdown files skip this workflow. Share the URL from the deployment job.
+The [Game workflow](../.github/workflows/game.yml) builds and tests the game on Windows. On `main`, it compares `build/web/version.txt` with the live Pages version. If they match, it skips packaging and deployment. If they differ or the live check fails, it publishes the tested build. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a game change. Pushes confined to `openwiki/**` and root Markdown files skip this workflow. Share the URL from the deployment job.
 
 ### Choose fighters and play
 
