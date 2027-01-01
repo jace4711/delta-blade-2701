@@ -7,8 +7,10 @@ namespace delta_blade_2701.bots
 /// strong as [[Crew.ghost]] says), the older Impossible, Baby. Output of `node tools/rate.mjs` plus 1000. Run it again
 /// after every change to the bots.
 pub const RATINGS: [i32; 8] = [1000, 1242, 1324, 1351, 2065, 1605, 1605, 713]
-/// Whom a ghost plays like, from weak to strong.
-const STEPS: [u8; 6] = [BABY, 0, 1, 3, SHARP, TOP]
+/// Whom a ghost plays like, and for which rating of the person: at 1, 25, 45, 60, 75, 90 and 100 percent of skill. These
+/// are not the numbers of [[RATINGS]]: there, Medium, Hard and Expert are close together far below Impossible, because
+/// they only played other bots. People felt Expert at 35 percent, which was much too hard.
+const STEPS: [(u8, i32); 7] = [(BABY, 713), (0, 1178), (1, 1415), (2, 1592), (3, 1770), (SHARP, 1947), (TOP, 2065)]
 
 /// No ghost is weaker than Baby or stronger than Impossible.
 pub fn ghost_strength(wanted: i32) -> i32 { std.num.clamp(wanted, RATINGS[BABY.to_u64()], RATINGS[TOP.to_u64()]) }
@@ -17,12 +19,12 @@ pub fn ghost_strength(wanted: i32) -> i32 { std.num.clamp(wanted, RATINGS[BABY.t
 fn mixture(strength: i32) -> (u8, u8, u32) {
     let s = ghost_strength(strength)
     for i in 1..STEPS.len() {
-        let (low, high) = (RATINGS[STEPS[i - 1].to_u64()], RATINGS[STEPS[i].to_u64()])
+        let (low, high) = (STEPS[i - 1].1, STEPS[i].1)
         if s > high { continue }
         let often = (s - low) * 100 / std.num.max(high - low, 1)
         // Half of the time like Impossible is not enough to be halfway there: `tools/ghost.mjs` measured that.
-        if STEPS[i] == TOP { often += often * (100 - often) / 200 }
-        return (STEPS[i - 1], STEPS[i], often.to_u32())
+        if STEPS[i].0 == TOP { often += often * (100 - often) / 200 }
+        return (STEPS[i - 1].0, STEPS[i].0, often.to_u32())
     }
     (TOP, TOP, 100)
 }
@@ -43,13 +45,16 @@ fn Brain.haunt(mut b: Brain, strength: i32) {
 
 test "a ghost plays like the bots next to its strength, and better ones more often when it is stronger" {
     assert mixture(0) == (BABY, 0, 0) && mixture(9999) == (SHARP, TOP, 100)
-    let (weak, strong) = (mixture(RATINGS[4] - 300), mixture(RATINGS[4] - 100))
+    let (weak, strong) = (mixture(1960), mixture(2040))
     assert weak.0 == SHARP && weak.1 == TOP && weak.2 < strong.2
-    for i in 1..STEPS.len() { assert RATINGS[STEPS[i - 1].to_u64()] < RATINGS[STEPS[i].to_u64()] }
+    for i in 1..STEPS.len() { assert STEPS[i - 1].1 < STEPS[i].1 }
+    // Somebody at 26 percent meets Easy, and hardly ever Medium.
+    let low = mixture(1190)
+    assert low.0 == 0 && low.1 == 1 && low.2 < 10
     let b = Brain { level: GHOST, chosen: GHOST }
     let seen = [false; 8]
     for _ in 0..5000u64 {
-        b.haunt(RATINGS[4] - 200)
+        b.haunt(2000)
         seen[b.level.to_u64()] = true
     }
     assert seen == [false, false, false, false, true, false, true, false]
