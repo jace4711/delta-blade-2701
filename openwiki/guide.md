@@ -13,6 +13,8 @@ sources:
     resource: repo://bots/adaptation.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
+  - id: openwiki-source-245683440816df339a9f8fcd
+    resource: repo://game/awards.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-0025c26293a652a03c445a94
@@ -25,6 +27,8 @@ sources:
     resource: repo://game/robot.blood
   - id: openwiki-source-d1e452b189844b2922aace60
     resource: repo://game/rollback.blood
+  - id: openwiki-source-b28be15855a4c8c140eec4bf
+    resource: repo://game/saves.blood
   - id: openwiki-source-8c4945d690283acdcbf4c382
     resource: repo://game/screens.blood
   - id: openwiki-source-41de62fb6b1b80dfbb4aae62
@@ -67,10 +71,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T23:56:36.864Z" }
+generated: { by: "codex", at: "2026-12-31T23:58:58.839Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T23:56:36.864Z
+    at: 2026-12-31T23:58:58.839Z
 ---
 
 # Delta Blade 2701
@@ -124,6 +128,10 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 ## Campaign
 
 Six levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine**, **Sky Castle**, **Ember Forge** and **Iron Colossus**.
+Highlight an unlocked level to follow the trail of the stolen valley bell. Each clear screen tells the next part of the story.
+
+Under **Saves**, you can keep copies of your main autosave in 14 manual slots. Loading a copy or starting a new game replaces the main autosave after confirmation.
+
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
 You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 and 6 begin with every move. The jetpack has half of the usual fuel. Blue cells in the air fill it, and are back once you have landed. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
@@ -165,7 +173,7 @@ For **local co-op**, press attack on a second gamepad or the other half of the k
 
 Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
 
-For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C**, then picks one of their unlocked levels. Both heroes start with base skills. Each browser saves its own points, records and unlocks. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
+For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C** or **R3**, then picks one of their unlocked levels. Both heroes start with base skills. Each browser saves its own points, records and unlocks. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
 
 ## Play
 
@@ -234,7 +242,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Impossible** looks 0.6 seconds ahead: it plays out what it could do with the real rules, and does what ends best.
 - **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).
 - **Who beat whom** is in the upper right corner for four seconds, in the colours of the players. The picture between the names shows how: a slash, a shuriken, a thrown sword or a dive. FELL means a pit, and BURNED a beam. If one player beats two or three within three seconds, everyone reads DOUBLE KILL or TRIPLE KILL.
-- **Awards** below the result go to whoever did more of something than everybody else, such as shuriken hits, blocks, dives or kills in a row. There are up to four, for as many different players as possible, and people come before bots. A tie wins nothing. If the page was loaded again during the match, there are none. The numbers are at the top of [game/awards.blood](../game/awards.blood).
+- **Awards** below the result go to whoever did more of something than everybody else, such as shuriken hits, blocks, dives or kills in a row. There are up to four, for as many different players as possible, and people come before bots. A tie wins nothing. If the page was loaded again during the match, there are none. Three awards have secret titles at particular counts in free-for-all matches. The numbers are at the top of [game/awards.blood](../game/awards.blood).
 
 All of these can be changed under SETTINGS, CHANGE THE CONTROLS. For three or more people, use gamepads:
 many keyboards miss keys when a lot of them are held at once.

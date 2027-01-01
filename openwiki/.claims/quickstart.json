@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a239592071c344e6b24bf429f7cab1cc30b722f7b335611f4fc725de253f0a90",
+  "pageVersion": "sha256:3847f9ece9d2b240d77bcd46b7ca520ea77dca72edf65aceee7f83c8c4903f1b",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:daa3db6ccb064f2e52b6c25a4956875c4c5a3675a8e30e85fa741f95deeb4e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3YzI5NTM5MTYzYjYxZTUxZGE1NzJhZTVmOTNkMjc1MWFlMjk4MjM3YTM2ZTVmOWYwZmY0ZjE4NDMyYzNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFhNDJjYTUyYzIxZDUyMzRjNWYyNTcwODZlNTVjZDJjZWExMWU5NWM4Yjk2NGFlYWE0MjRmYWI5YzA2N2YzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNkN2M4YzM3YzcwZmYxNWQ4OTNmMDdjNThiYWJjOTFhMDhjNTA5YzVkZmEyZGU2YjcyZjIwNGFjODI3YzBhZSJ9"
         },
         {
-          "resource": "repo://AGENTS.md#L21-L36",
+          "resource": "repo://AGENTS.md#L19-L34",
           "version": "repo-lines-v1:sha256:798c2064b2fd4e5c2c8132175b91f79e7f498f46e4cf41ea801972eb4ecc2b3d:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk3NzE3ZmE5MDUyMDAyYjMxYmJjZWY3Nzc1ZjJhZTAyN2I4Zjk4M2UxOTVjZGZjMmZmOTNkODJkYmJmZGY3ZmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzODU0MTkzNWNjYWFlNmZiZWIzYjlkMjcyYWNjNDU3Mzk5YjhkODgwMWE0NDE1N2I4N2ZlYTEyMGY1OTAzZGQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlZTAzZTg1NjZiZjM4ODM3ZTFlZDU3NTVjNzhiOWE3OGQ4MGRlOGVhOTUwZTg1MTYyYmQzYzYwYmNiN2EyMTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI4ZmQwYWQ2ZmE0ZDMyZGExNGI0ZjFhYjcwZmY3N2NhOTUzYzIxNTIzZWZhMzA1OTFkOTBjZGNjNGE1NThiOWEifQ"
         },
         {
@@ -29,7 +29,7 @@
       "statement": "sim contains tuning and arenas, bots controls robots, game handles input and rendering, and web handles browser gamepads and guest connections.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L13-L19",
+          "resource": "repo://AGENTS.md#L11-L17",
           "version": "repo-lines-v1:sha256:8144efe4e286dda6e7051405f97ab5eafc65f1503a087bc88adcc1b4ff63eccf:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTA1Mzg2Y2Q2NmYxZDVlNDVhNjQ5ZmEyZWRjNWUwZGE0MTBkMmM1NzhmNzZhZmY3NWI2OWNhMjNkNGVhMmI2MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZDQ0Y2ZkMTRjMTMzNjBjNDU1ZDAwODBlOWJhNzJjZDNiNjM1YWU1ZWE1MDNkYTkxNjc5MzAzNTcwNDZkMWNkMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjEzYmY4N2U3OTRmM2NhOTIxMzZhYzJhM2NmOGQyODA1YzM0MDA0MGEwOWFmZDJlOGI5YmMwN2I1OWE2MWUwMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmNiNzUxMWQ1NTNhMmE5OTM3NDYyNzhiODhmNWFlNjk5MWRiOThlOGJiMTNkOTNjMDBiOTZhZGU1MDMyYWRmOSJ9"
         },
         {
@@ -159,7 +159,7 @@
       "statement": "Agents run focused checks, including the mouse selects test for menu navigation.",
       "evidence": [
         {
-          "resource": "repo://AGENTS.md#L47-L55",
+          "resource": "repo://AGENTS.md#L45-L53",
           "version": "repo-lines-v1:sha256:e4c65325ceab270699e432c84fa85b7d611b6e9ac2816e4f2054dcae9306424e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc0MTk3YmJkODc2NDg4NjIzNTRmOThjNDdkMjAxNmZmMjJiYzE0NDU0MTQ5OTUzMzJmZjNmNjhhMzY2ZTMyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmE1ZmI3YTc2MzUxNTRmNzVlZWVlMmI1YzYwZTVjZDg5ZjhiY2NjODIzZmJkZjBjZGQ0YTI5MWI4ODA0NWJiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVkYWI3ZjkzNjgyMTg1MmQyMjA2NjNmMTU3MDEyMmNiOGI0NDcxMjg5MzY5ZjY5YjcwNjI0NWIxNDg5MzIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJhZGJmNWFiMzIxM2I1OWZhMjM5MjE0Mjk2MjA2NTNjYzI5NzA4OTZhOGY2ZGUxZGFhOWU5Yzk5OGQ3YjEwYSJ9"
         },
         {
@@ -327,6 +327,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T23:56:36.864Z"
+    "at": "2027-01-01T00:00:16.609Z"
   }
 }
