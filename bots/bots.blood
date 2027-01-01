@@ -158,7 +158,7 @@ pub struct Crew {
 
 pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
-    if std.slice.any(levels, { level => level == AI }) { c.network = expand(NETWORK) }
+    if std.slice.any(levels, { level => level == AI }) { c.network = trained() }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = if levels[i] <= AI { levels[i] } else { 2 }
         c.brains[i].chosen = c.brains[i].level
@@ -186,10 +186,8 @@ const MODELS: [[i8; 9]; 8] = [
 
 /// Headless training supplies one AI network or two sets of scripted tuning weights.
 pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
-    if bytes.len() == NETWORK.len() {
-        let rows: Vec<i8> = Vec.with_capacity(bytes.len())
-        for b in bytes { rows.push((b.to_i32() - 128).to_i8()) }
-        c.network = expand(rows.view_of())
+    if bytes.len() == AI_WEIGHTS {
+        c.network = decode_weights(bytes)
         return
     }
     if bytes.len() != 10 && bytes.len() != 18 { return }

@@ -1,12 +1,14 @@
 // node tools/ahead.mjs 42 9=30,10=8 ... compares planners against Old Impossible (override with LEVEL).
-// node tools/ahead.mjs --train prints the best AI network. --evaluate checks the shipped AI against Impossible.
+// node tools/ahead.mjs --train writes the best AI network to build/weights.blood. --evaluate checks the shipped AI against Impossible.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { root, wasm } from "./common.mjs";
 
+const weights = 32768 * 38;
 const file = join(root, "build", "ahead.wasm");
 export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
 
@@ -14,8 +16,9 @@ if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(file), {});
   const w = instance.exports;
   w.__wasm_call_ctors?.();
-  const data = w.blood_alloc(4875, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
   const { jobs, op, start, opponent, goal } = workerData;
+  const size = op === 9 ? 11 + weights : 75;
+  const data = w.blood_alloc(size, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
   const bytes = way => way.flatMap(v => [v & 255, v >> 8]);
   for (const { n, i, way } of jobs) {
     const seat = i % 2, pair = Math.floor(i / 2);
@@ -23,11 +26,12 @@ if (!isMainThread) {
     if (seat) levels.reverse();
     const input = [pair % 7, 2, ...levels, 0, 0, 0, 0, 0, 0, goal];
     if (op === 5) input.push(...bytes(seat ? SHIPPED : way), ...bytes(seat ? way : SHIPPED));
-    if (op === 9) input.push(...way.map(x => x + 128));
-    new Uint8Array(w.memory.buffer, data, input.length).set(input);
+    const buffer = new Uint8Array(w.memory.buffer, data, size);
+    buffer.set(input);
+    if (op === 9) buffer.set(way, input.length);
     const seed = BigInt(start + pair * 7919);
     const before = performance.now();
-    assert.equal(w.delta_blade_2701(op, seed, data, input.length, out, 256), 0n, `seed ${seed} seat ${seat}`);
+    assert.equal(w.delta_blade_2701(op, seed, data, op === 9 ? size : input.length, out, 256), 0n, `seed ${seed} seat ${seat}`);
     const view = new DataView(w.memory.buffer);
     const winner = view.getInt32(out + 8, true);
     assert.ok(winner === 0 || winner === 1);
@@ -42,18 +46,24 @@ if (!isMainThread) {
   const opponent = op === 5 ? Number(process.env.LEVEL ?? 6) : 4;
   assert.ok(Number.isSafeInteger(many) && many > 0 && Number.isInteger(opponent) && opponent >= 0 && opponent <= 8);
   const ways = [];
+  const source = train && readFileSync(join(root, "bots", "weights.blood"), "utf8");
   if (train) {
-    const source = readFileSync(join(root, "bots", "ai.blood"), "utf8");
-    const net = source.match(/const NETWORK: \[i8; 4864\] = \[([^\]]+)\]/)[1].match(/-?\d+/g).map(Number);
-    assert.equal(net.length, 4864);
-    // Tune shared button weights, preserving the last 32 rows for human habits.
-    let rand = 12345;
+    const packed = source.match(/const NETWORK: str = "([^"]+)"/)[1];
+    const net = inflateRawSync(Buffer.from(packed, "base64"), { maxOutputLength: weights });
+    assert.equal(net.length, weights);
     ways.push(net);
-    for (let n = 1; n < 6; n++) ways.push(net.map((x, i) => {
-      if (i >= 96 * 38 || i % 38 < 32) return x;
-      rand = rand * 16807 % 2147483647;
-      return Math.min(127, Math.max(-128, x + (rand % 8 === 0 ? 1 : rand % 8 === 1 ? -1 : 0)));
-    }));
+    let rand = Number(process.env.MUTATION_SEED ?? 12345);
+    assert.ok(Number.isSafeInteger(rand) && rand > 0 && rand < 2147483647);
+    // Mutate one independently chosen input or output in every neuron.
+    for (let n = 1; n < 6; n++) {
+      const candidate = Uint8Array.from(net);
+      for (let row = 0; row < weights; row += 38) {
+        rand = rand * 16807 % 2147483647;
+        const i = row + rand % 38;
+        candidate[i] += candidate[i] === 0 || (candidate[i] < 255 && rand % 76 < 38) ? 1 : -1;
+      }
+      ways.push(candidate);
+    }
   } else if (evaluate) ways.push([]);
   else for (const text of args) {
     const way = [...SHIPPED];
@@ -91,6 +101,7 @@ if (!isMainThread) {
   if (train) {
     const wins = results.map(r => r.wins);
     const best = ways[wins.indexOf(Math.max(...wins))];
-    for (let i = 0; i < best.length; i += 38) console.log("    " + best.slice(i, i + 38).join(", ") + ",");
+    const packed = deflateRawSync(best, { level: 9 }).toString("base64");
+    writeFileSync(join(root, "build", "weights.blood"), source.replace(/(const NETWORK: str = ")[^"]+/, "$1" + packed));
   }
 }
