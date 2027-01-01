@@ -7,7 +7,7 @@ const GOLD: u32 = 0xffe27a
 
 fn Game.draw(mut g: Game) {
     // The hints name one device if one person plays, and all of them for more.
-    let many = if g.quest > 0 || g.screen == .Levels { g.pair } else { !g.online() && std.slice.any(g.seats[1..8], { s => s.who == .Human }) }
+    let many = if g.quest > 0 || g.screen == .Levels { g.pair } else if g.practicing() { false } else { !g.online() && std.slice.any(g.seats[1..8], { s => s.who == .Human }) }
     g.settings.hand = if many { 3 } else if g.pad { 2 } else if g.half { 1 } else { 0 }
     g.play.keys.hand = g.settings.hand
     if g.screen == .Levels || g.screen == .Skills {
@@ -24,7 +24,7 @@ fn Game.draw(mut g: Game) {
         .Join => if g.online() { g.draw_picks() } else { g.draw_join() },
         .Arenas => g.draw_arenas(),
         .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
-            if g.quest > 0 { g.play.quest_words(mut g.pen, g.settings) } else {
+            if g.quest > 0 { g.play.quest_words(mut g.pen, g.settings) } else if g.practicing() { g.play.lesson_words(mut g.pen, g.settings) } else {
                 let tags = NameTags {}
                 g.play.score(mut g.pen, mut tags)
                 g.play.words(mut g.pen)
@@ -34,7 +34,7 @@ fn Game.draw(mut g: Game) {
             let many = g.pause_lines()
             g.pen.panel(440.0, 170.0, 400.0, 140.0 + many.to_f32() * 48.0, 0x8a2444, 0.96)
             g.pen.mid("PAUSED", WIDE / 2.0, 196.0, 3.0, GOLD, 1.0)
-            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.quest > 0 { "LEAVE THE LEVEL" } else if g.online() { "CHANGE THE MAP" } else { "LEAVE THE MATCH" }]
+            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else if g.practicing() { "RESTART THE TUTORIAL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.quest > 0 { "LEAVE THE LEVEL" } else if g.practicing() { "LEAVE THE TUTORIAL" } else if g.online() { "CHANGE THE MAP" } else { "LEAVE THE MATCH" }]
             if many > 5 { lines.push("PLAYERS AND BOTS") }
             g.lines(lines, PAUSE_LAYOUT)
             g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     ESC: RESUME", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(1)}: RESUME"))
@@ -228,6 +228,10 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
             return
         },
         .Help => {
+            if g.offers_tutorial() && x >= TUTORIAL_LEFT && x < TUTORIAL_LEFT + TUTORIAL_WIDE && y >= 20.0 && y < 74.0 {
+                n.ok = n.ok || click
+                return
+            }
             if g.online() && click { n.target = menu_id(g.screen) * 8 }
             n.back = n.back || click
             return
@@ -671,8 +675,21 @@ fn Settings.keys(s: Settings, slot: u64) -> str {
     "${key_name(0, s.binds[0][slot])} / ${key_name(1, s.binds[1][slot])} / ${s.pad(s.binds[2][slot])}"
 }
 
+/// The tutorial button. The page has its button for the full screen on the other side.
+const TUTORIAL_LEFT: f32 = 60.0
+const TUTORIAL_WIDE: f32 = 250.0
+
+/// It would end a match that is paused, so the button is only there without one.
+fn Game.offers_tutorial(g: Game) -> bool { !g.online() && !g.live }
+
 fn Game.draw_help(mut g: Game) {
     g.heading("HOW TO PLAY")
+    if g.offers_tutorial() {
+        let glow = 0.5 + 0.5 * sin(g.time * 4.0)
+        g.pen.rect(TUTORIAL_LEFT - 3.0, 19.0, TUTORIAL_WIDE + 6.0, 56.0, GOLD, 0.35 + 0.4 * glow)
+        g.pen.panel(TUTORIAL_LEFT, 22.0, TUTORIAL_WIDE, 50.0, 0xc8324f, 1.0)
+        g.pen.mid("TUTORIAL", TUTORIAL_LEFT + TUTORIAL_WIDE / 2.0, 32.0, 2.0, 0xffffff, 1.0)
+    }
     g.pen.mid("TWO SLASHES OR SIX SHURIKEN DESTROY A ROBOT. A THROWN SWORD OR A PLUNGE DOES IT AT ONCE.", WIDE / 2.0, 94.0, 1.0, INK, 1.0)
     let b = g.settings.binds
     let t = (g.time * 60.0) % 60.0
@@ -752,7 +769,7 @@ fn Game.draw_help(mut g: Game) {
         g.pen.text(one, x + 216.0, y + 76.0, 1.0, INK, 1.0)
         g.pen.text(two, x + 216.0, y + 98.0, 1.0, INK, 1.0)
     }
-    g.foot(g.tip("ENTER / ESC / CLICK: BACK", "${g.settings.pad(1)}: BACK"))
+    g.foot(if g.offers_tutorial() { g.tip("ENTER: TUTORIAL     ESC / CLICK: BACK", "${g.settings.pad(0)}: TUTORIAL     ${g.settings.pad(1)}: BACK") } else { g.tip("ENTER / ESC / CLICK: BACK", "${g.settings.pad(1)}: BACK") })
 }
 
 fn Game.draw_picks(mut g: Game) {

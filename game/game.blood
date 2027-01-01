@@ -150,7 +150,7 @@ fn Screen.campaign(screen: Screen) -> bool {
 
 fn Game.page(g: Game) -> str {
     // A level begins again from the title.
-    if g.quest > 0 || g.screen.campaign() { return Game.new().page() }
+    if g.quest > 0 || g.practicing() || g.screen.campaign() { return Game.new().page() }
     let paused = g.back_to == .Paused && (g.screen == .Options || g.screen == .Keys || g.screen == .Music || g.screen == .Help)
     let live = paused || g.screen == .Fight || g.screen == .Paused || g.screen == .Result
     std.json.encode(Page {
@@ -260,7 +260,7 @@ fn Game.drop_keys(g: Game) -> [u8; 8] {
     let mine: u8 = if g.pad { pad } else if g.half { 1 } else { 0 }
     let out: [u8; 8] = [9; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
-        if g.online() { if i == g.player { out[i] = mine } } else if g.quest > 0 {
+        if g.online() { if i == g.player { out[i] = mine } } else if g.quest > 0 || g.practicing() {
             if i < 2 { out[i] = if !g.pair { mine } else if g.heroes[i] >= 2 { pad } else { g.heroes[i] } }
         } else if g.seats[i].who == .Human { out[i] = if g.seats[i].device >= 2 { pad } else { g.seats[i].device } }
     }
@@ -362,7 +362,7 @@ fn Game.lead(mut g: Game, input: playlet.Input) {
 /// Before a fight, the first gamepad that is used gets the seat of someone who was only guessed to be at the
 /// keyboard. In a fight, whoever plays alone can go on with any device.
 fn Game.adopt(mut g: Game, input: playlet.Input) -> bool {
-    if g.online() || g.quest > 0 { return false }
+    if g.online() || g.quest > 0 || g.practicing() { return false }
     let .Some(i) = g.alone() else { return false }
     let own = g.seats[i].device
     if g.screen == .Fight {
@@ -494,6 +494,10 @@ fn one_of(luck: u64, first: u8, end: u8) -> u8 {
 fn Game.begin(mut g: Game) {
     if g.quest > 0 {
         g.begin_level(g.quest)
+        return
+    }
+    if g.practicing() {
+        g.begin_tutorial()
         return
     }
     let (here, bots, levels, looks, builds) = ([false; 8], [false; 8], [1u8; 8], [0u8; 8], [0u8; 8])
@@ -833,6 +837,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     3 => g.open(.Options),
                     // Quick Play goes back to its lobby from there.
                     5 => g.go(.Join),
+                    _ if g.practicing() => g.leave_tutorial(),
                     _ => {
                         g.live = false
                         let level = g.quest.to_u64()
@@ -869,7 +874,10 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 g.line = 5
             }
         },
-        .Help => if n.ok || n.back || n.start {
+        .Help => if n.ok && g.offers_tutorial() {
+            g.say(OK_SOUND)
+            g.begin_tutorial()
+        } else if n.ok || n.back || n.start {
             g.say(NO_SOUND)
             g.go(g.back_to)
         },
@@ -1210,7 +1218,7 @@ impl playlet.App for Game {
         if stage.input.pad.just_pressed(420) { app.recording = !app.recording }
         // What is left of a part goes out before the match is paused, left or forgotten.
         if app.play.log.moves.len() > 0 && (app.screen != .Fight || !app.recording || stage.input.pad.just_pressed(247)) { app.play.stop_part() }
-        app.play.log.on = app.recording && app.live && app.quest == 0
+        app.play.log.on = app.recording && app.live && app.quest == 0 && !app.practicing()
         for part in app.play.log.done { stage.saves.push(("match", part.clone())) }
         app.play.log.done.clear()
         if stage.fresh && !server {
@@ -1284,6 +1292,9 @@ impl playlet.App for Game {
             } else if app.quest > 0 {
                 app.play.keys = app.settings
                 if app.play.card > 0 { app.close_card(stage.input, elapsed) } else { app.play.run(elapsed, app.quest_press(stage.input)) }
+            } else if app.practicing() {
+                app.play.run(elapsed, app.quest_press(stage.input))
+                if app.play.lesson > LESSONS && app.play.lesson_age >= LESSON_BYE { app.leave_tutorial() }
             } else {
                 for i in 0..delta_blade_2701.sim.PLAYERS { if app.seats[i].who == .Human { held[i] = app.settings.press(stage.input, app.seats[i].device) } }
                 if stage.input.keys.just_pressed(playlet.key.F3) { app.steer = !app.steer }
