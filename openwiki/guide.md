@@ -87,10 +87,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:37:11.498Z" }
+generated: { by: "codex", at: "2027-01-01T00:42:02.119Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:39:56.360Z
+    at: 2027-01-01T00:42:02.119Z
 ---
 
 # Delta Blade 2701
@@ -225,6 +225,7 @@ Run `node tools/ahead.mjs --train` to print the best button weights against Impo
 Run `node tools/train.mjs` for scripted bot self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
 When a new build is available, select **New version · Refresh required** at the top of the menu to reload. The button stays hidden during fights. The game never refreshes automatically for an update.
+The game checks the compiled code, page and browser assets. Rebuilding the same files after a test or CI change keeps the same version, even when the Git revision changes.
 
 Refreshing a local campaign level or campaign menu returns you to the title screen.
 In local arena play, refreshing the same tab preserves your screen and selections.

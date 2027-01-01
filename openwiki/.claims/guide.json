@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:517002dcd4a8da3240c3dff7e5b231a9deba5dfa640ddba35b25b694ce2aff5f",
+  "pageVersion": "sha256:f3f72388c15ecd3d058d53a243d5615eb948e23307e7b21967328ed54aaf570b",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -791,10 +791,28 @@
           "version": "repo-lines-v1:sha256:2f7dcb690a631a53ca7fadfca3d915e76ef6705742dd86d86d912f0a66a5c57c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1OWJmZWFjZmM0YWFhYjhjMmViZDYxOThiMDk4ODUzNjNmMmIzZWE1ZDMxMTcwYjY1OWZhMzYxZmM5MTAzOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYjhlNTkyNDU2Yjc4ODk2Zjg1OWVlYzllNmU0NGIxOThlNWEwZTIyYmQ4NjcwYmI2ODVkMmNiMTE4YjBiOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2NWVkNWE5NmJmOWRmMjRkN2I2NWMzZTkyOTYxYzVhYTBmNjJmMDIwOTg5ZDFhMGViMzY5MmM3ODc1Njg0OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZDVmZGEwNGRiNmZiODkxYzk3ODliMDkzYjM0ZjM5ODQ2NzUwOGZmOTAyOGJkYmRjODVhNWMwNWU0M2MwNDEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_aa74a9bbbc694e829b9be9b431f05b63",
+      "statement": "The refresh and multiplayer ID is derived from the unstamped WebAssembly, HTML template, title and browser assets, so identical playable files keep their ID across Git revisions.",
+      "evidence": [
+        {
+          "resource": "repo://tools/build.mjs",
+          "version": "repo-file-v1:sha256:80c666012ace6f0f7931b4c444f1b370dbd83e2e8cfb04737bd2e8ee0d4ea7f0"
+        },
+        {
+          "resource": "repo://web/main.js",
+          "version": "repo-file-v1:sha256:f763b568958f35cda37f176b3d7284176ef545fc4903246669379e755e251064"
+        },
+        {
+          "resource": "repo://web/peer.js",
+          "version": "repo-file-v1:sha256:0d96612c8a574c673224a7b6005941ba1a3652f1c24ef7e8f496c89644ea3dde"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:39:56.360Z"
+    "at": "2027-01-01T00:42:02.119Z"
   }
 }
