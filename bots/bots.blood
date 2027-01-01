@@ -152,12 +152,13 @@ pub struct Crew {
     past: Vec<delta_blade_2701.sim.State>
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
-    network: [i8; 4864] = NETWORK
+    network: Vec<i8> = []
     seen: u64
 }
 
 pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
+    if std.slice.any(levels, { level => level == AI }) { c.network = expand(NETWORK) }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = if levels[i] <= AI { levels[i] } else { 2 }
         c.brains[i].chosen = c.brains[i].level
@@ -186,7 +187,9 @@ const MODELS: [[i8; 9]; 8] = [
 /// Headless training supplies one AI network or two sets of scripted tuning weights.
 pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
     if bytes.len() == NETWORK.len() {
-        for i in 0..NETWORK.len() { c.network[i] = (bytes[i].to_i32() - 128).to_i8() }
+        let rows: Vec<i8> = Vec.with_capacity(bytes.len())
+        for b in bytes { rows.push((b.to_i32() - 128).to_i8()) }
+        c.network = expand(rows.view_of())
         return
     }
     if bytes.len() != 10 && bytes.len() != 18 { return }
@@ -236,7 +239,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
         if c.brains[i].level == TOP || c.brains[i].level == AI {
-            out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network, c.habits[i], bot, searches > 6)
+            out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6)
         }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]

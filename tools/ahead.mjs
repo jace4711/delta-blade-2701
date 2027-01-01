@@ -46,13 +46,13 @@ if (!isMainThread) {
     const source = readFileSync(join(root, "bots", "ai.blood"), "utf8");
     const net = source.match(/const NETWORK: \[i8; 4864\] = \[([^\]]+)\]/)[1].match(/-?\d+/g).map(Number);
     assert.equal(net.length, 4864);
-    // Keep the 32 feature weights of each neuron. Bot matches cannot train the 32 human-specific neurons.
+    // Tune shared button weights, preserving the last 32 rows for human habits.
     let rand = 12345;
     ways.push(net);
     for (let n = 1; n < 6; n++) ways.push(net.map((x, i) => {
       if (i >= 96 * 38 || i % 38 < 32) return x;
       rand = rand * 16807 % 2147483647;
-      return Math.min(127, Math.max(-128, x + rand % 5 - 2));
+      return Math.min(127, Math.max(-128, x + (rand % 8 === 0 ? 1 : rand % 8 === 1 ? -1 : 0)));
     }));
   } else if (evaluate) ways.push([]);
   else for (const text of args) {
