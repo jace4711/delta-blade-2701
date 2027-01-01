@@ -88,26 +88,16 @@ fn Tally.count_death(mut t: Tally, e: delta_blade_2701.sim.Event, how: How) {
 fn Tally.awards(t: Tally, s: delta_blade_2701.sim.State, bots: [bool; 8]) -> Vec<Award> {
     let out: Vec<Award> = []
     if !t.whole || t.seen != s.tick { return out }
-    let (many, worst) = (0i32, 0i32)
-    for i in 0..delta_blade_2701.sim.PLAYERS {
-        if !s.robots[i].here { continue }
-        many += 1
-        worst = std.num.max(worst, t.deaths[i])
-    }
+    let seats: Vec<u64> = Vec.from_fn(delta_blade_2701.sim.PLAYERS) { i => i }
+    let players = seats.filter { i => s.robots[i].here }
+    let worst = players.fold(0i32) { high, i => std.num.max(high, t.deaths[i]) }
     let all: Vec<Award> = []
     for deed in 0..DEEDS {
         // In a duel, whoever died less often is only the winner once more.
-        if deed == FEW_DEATHS && many < 3 { continue }
-        let (most, who, clear) = (0i32, 0u64, false)
-        for i in 0..delta_blade_2701.sim.PLAYERS {
-            if !s.robots[i].here { continue }
+        if deed == FEW_DEATHS && players.len() < 3 { continue }
+        let (most, who, clear) = players.fold((0i32, 0u64, false)) { best, i =>
             let n = if deed == FEW_DEATHS { worst - t.deaths[i] } else { t.did[deed][i] }
-            if n == most { clear = false }
-            if n > most {
-                most = n
-                who = i
-                clear = true
-            }
+            if n > best.0 { (n, i, true) } else if n == best.0 { (n, i, false) } else { best }
         }
         if !clear || most < DEED_LEAST[deed] { continue }
         all.push(Award { deed, who, n: if deed == FEW_DEATHS { t.deaths[who] } else { most }, worth: most * 100 / DEED_PAR[deed] })
@@ -123,7 +113,7 @@ fn Tally.awards(t: Tally, s: delta_blade_2701.sim.State, bots: [bool; 8]) -> Vec
 }
 
 /// What an award is called, and what it is for.
-fn Award.words(a: Award) -> (str, str) {
+fn Award.words(a: Award, free: bool) -> (str, str) {
     let n = a.n
     match a.deed {
         STAR_HITS => ("SHARPSHOOTER", "$n STAR HITS"),
@@ -132,10 +122,10 @@ fn Award.words(a: Award) -> (str, str) {
         THROW_KILLS => ("LONG ARM", "$n THROWN KILLS"),
         DIVE_KILLS => ("DIVE BOMBER", if n == 1 { "A DIVE KILL" } else { "$n DIVE KILLS" }),
         KILLS_IN_A_ROW => ("UNSTOPPABLE", "$n IN A ROW"),
-        SWORDS_TAKEN => ("SWORD THIEF", "$n SWORDS TAKEN"),
+        SWORDS_TAKEN => (if free && n == 3 { "THREE SWORD STYLE" } else { "SWORD THIEF" }, "$n SWORDS TAKEN"),
         FEW_DEATHS => ("SURVIVOR", if n == 0 { "NEVER BEATEN" } else if n == 1 { "ONLY 1 DEATH" } else { "ONLY $n DEATHS" }),
-        PIT_FALLS => ("MIND THE GAP", "$n PIT FALLS"),
-        BEAM_DEATHS => ("MOTH", "BURNED $n TIMES"),
+        PIT_FALLS => (if free && n == 3 { "BASEMENT VIP" } else { "MIND THE GAP" }, "$n PIT FALLS"),
+        BEAM_DEATHS => (if free && n == 2 { "DOUBLE TOASTED" } else { "MOTH" }, "BURNED $n TIMES"),
         _ => ("FIRST BLOOD", "FIRST KILL"),
     }
 }
@@ -148,7 +138,7 @@ fn Game.draw_awards(mut g: Game) {
         let a = all[i]
         let k = ((g.age - 0.4 - i.to_f32() * 0.25) * 4.0).clamp(0.0, 1.0)
         if k == 0.0 { continue }
-        let (name, told) = a.words()
+        let (name, told) = a.words(g.play.now.second == 0)
         let look = g.play.looks[a.who]
         let who = g.play.name(a.who)
         let (x, y) = (620.0 + i.to_f32() * (w + 8.0), 619.0 + (1.0 - k) * 10.0)
@@ -226,4 +216,14 @@ test "all that one slash stops is one block, and thrown swords that meet are nob
     // In the campaign only the foe staggers back.
     now.robots[0].act = .Free
     assert blockers(met, now) == 1
+}
+
+test "secret award titles only appear at the exact free for all counts" {
+    for deed in [SWORDS_TAKEN, PIT_FALLS, BEAM_DEATHS] {
+        let a = Award { deed, who: 0, n: if deed == BEAM_DEATHS { 2 } else { 3 }, worth: 0 }
+        let (title, stat) = a.words(true)
+        assert title != a.words(false).0 && stat == a.words(false).1 && wide(title, 1.0) <= 141.5
+        a.n += 1
+        assert a.words(true).0 == a.words(false).0
+    }
 }

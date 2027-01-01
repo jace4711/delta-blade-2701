@@ -33,7 +33,7 @@ fn Game.draw(mut g: Game) {
             let many = g.pause_lines()
             g.pen.panel(440.0, 170.0, 400.0, 140.0 + many.to_f32() * 48.0, 0x8a2444, 0.96)
             g.pen.mid("PAUSED", WIDE / 2.0, 196.0, 3.0, GOLD, 1.0)
-            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.online() { "CHANGE THE MAP" } else if g.quest > 0 { "LEAVE THE LEVEL" } else { "LEAVE THE MATCH" }]
+            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.quest > 0 { "LEAVE THE LEVEL" } else if g.online() { "CHANGE THE MAP" } else { "LEAVE THE MATCH" }]
             if many > 5 { lines.push("PLAYERS AND BOTS") }
             g.lines(lines, PAUSE_LAYOUT)
             g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     ESC: RESUME", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(1)}: RESUME"))
@@ -82,6 +82,11 @@ fn Rows.hit(rows: Rows, y: f32, count: u64) -> Option<u64> {
 /// The right one goes to the next fighter, and Y puts that one into the other team.
 fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
     if g.screen != .Arenas { return }
+    if g.coop_room() && (input.keys.just_pressed(playlet.key.C) || std.slice.any(PADS, { d => button(input, d, 11, true) })) {
+        n.target = MENU_CAMPAIGN + g.deeds.open - 1
+        n.ok = true
+        return
+    }
     if input.keys.just_pressed(playlet.key.T) || std.slice.any(PADS, { d => button(input, d, 4, true) }) {
         n.target = MENU_MODE
         n.ok = true
@@ -131,12 +136,12 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
         .Levels if g.points_of > 0 => { n.back = n.back || click; return },
-        .Levels if click && x >= 700.0 && x < 980.0 && LEVEL_LAYOUT.hit(y, SKILLS_LINE).is_some() => {
+        .Levels if click && !g.online() && x >= 700.0 && x < 980.0 && LEVEL_LAYOUT.hit(y, SKILLS_LINE).is_some() => {
             g.line = LEVEL_LAYOUT.hit(y, SKILLS_LINE) ?? 0
             n.right = true
             return
         },
-        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, LEVEL_LINES),
+        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, if g.online() { SKILLS_LINE + 1 } else { LEVEL_LINES }),
         .Saves if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 4),
         .ConfirmSave if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 2),
         .Slots if x >= 300.0 && x < 980.0 => SLOT_LAYOUT.hit(y, g.slots.len()),
@@ -188,6 +193,11 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                     return
                 }
                 if g.guest { return }
+                if click && g.coop_room() && x >= 980.0 && x < 1270.0 && y >= 358.0 && y < 392.0 {
+                    n.target = MENU_CAMPAIGN + g.deeds.open - 1
+                    n.ok = true
+                    return
+                }
                 if click && x >= 712.0 && x < 896.0 && y >= 676.0 && y < 710.0 {
                     n.target = if g.arena >= 8 { MENU_ROTATE * 8 + g.arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + g.arena.to_u64() }
                     n.back = true
@@ -441,7 +451,11 @@ fn Game.draw_arenas(mut g: Game) {
     g.team_row()
     if g.online() {
         let fighter = build_name(g.seats[g.player].build)
-        g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK OR CLICK HERE TO SWITCH FIGHTER", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
+        g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK / CLICK TO SWITCH", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
+        if g.coop_room() {
+            g.pen.panel(980.0, 358.0, 290.0, 34.0, GOLD, 0.96)
+            g.pen.mid(if g.guest { "CAMPAIGN CO-OP" } else { g.tip("C  CAMPAIGN CO-OP", "R3  CAMPAIGN CO-OP") }, 1125.0, 365.0, 1.0, GOLD, 1.0)
+        }
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
     } else { if g.bar > 0 {
         g.foot(g.tip("LEFT / RIGHT: CHOOSE     ENTER: CHANGE     DOWN: TO THE ARENAS", "LEFT / RIGHT: CHOOSE     ${g.settings.pad(0)}: CHANGE     DOWN: TO THE ARENAS"))

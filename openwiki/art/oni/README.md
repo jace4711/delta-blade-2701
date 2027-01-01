@@ -6,7 +6,7 @@ tags: [game, art]
 openwiki_generated: true
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T22:05:02.562Z
+    at: 2026-12-31T23:51:02.473Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood

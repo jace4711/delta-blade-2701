@@ -35,10 +35,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
+generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2026-12-31T22:05:02.562Z
+    at: 2026-12-31T23:56:36.864Z
 ---
 # The rules on a server, or on every player's computer
 
@@ -58,7 +58,7 @@ Hosting, Quick Play and invitation links ask for consent before PeerJS starts. D
 **Quick Play** probes eight public PeerJS IDs for the same build in parallel without reserving seats. It times one ping per open WebRTC channel. At 500, 1,000 and 1,500 ms it accepts the fastest reply below 50, 100 and 150 ms respectively. At 2,000 ms it accepts any reply. It tries responding hosts in order of increasing round-trip time. If none work, it tries each ID in order, hosting an available ID or joining its owner. Public rooms hide private invite controls.
 Guests send their build ID with the connection request. The host checks it before assigning the first open seat and sends its own ID before the roster. If the builds differ, both browsers prompt players to refresh and share a new code. In direct and LAN lobbies, hosts can highlight a guest and press **K** or click **Kick** until everyone locks in. With at least two players, the final lock starts arena selection automatically. A kick frees the seat and allows rejoining. Each kick targets a connection so a delayed command cannot remove a replacement player. Private hosts disconnect signaling when the match starts. Quick Play hosts stay reachable. Waiting guests receive no match frames. When bots are playing, waiting humans replace them after the round. In a human-only match they wait for the next match. In a Quick Play lobby, the longest-connected guest gets a one-second head start to reclaim the same PeerJS ID. Other guests then try to claim it or reconnect to the winner using the previous lobby identifier. Players restore their fighter picks with readiness cleared. A private lobby successor opens a new invite code.
 
-During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN matches, a CPU takes over immediately. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The history holds 5 × 60 = 300 frames. Peers compare their last common confirmation or the start marker. A gap of 300 or more is rejected, leaving at most 299 frames to replay. The follower checks that replay reached the announced frame before resuming. Players who cannot establish a new connection may lose contact with the group.
+During a match, the new host keeps their seat. In Quick Play, the former host receives neutral input for the rest of the match. The departing seat is released at the next start. In private and LAN arena matches, a CPU takes over immediately. In campaign co-op, a departure ends the level and returns the remaining player to arena selection. The LAN server assigns controls to the lowest connected seat. Direct guests keep a synchronized copy of the simulation. When the host disconnects, they connect to each other and choose the browser with the most confirmed frames, breaking ties by lowest seat. The history holds 5 × 60 = 300 frames. Peers compare their last common confirmation or the start marker. A gap of 300 or more is rejected, leaving at most 299 frames to replay. The follower checks that replay reached the announced frame before resuming. Players who cannot establish a new connection may lose contact with the group.
 
 ### Connection and input checks
 
