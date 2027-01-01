@@ -526,7 +526,8 @@ fn Game.begin(mut g: Game) {
     }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, recall: g.recall, seed }, bots, levels, looks)
-    g.play.crew.ghost = delta_blade_2701.bots.ghost_strength(g.rating.now())
+    g.play.crew.haunted(g.rating.now())
+    g.note_skill()
     g.play.replays = true
     g.play.builds = builds
     g.live = true
@@ -1353,7 +1354,10 @@ impl playlet.App for Game {
                     if !server && !app.guest { stage.save("campaign-done", app.deeds.to_text()) }
                 }
             } else if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
-                if !server { app.save_result(mut stage) }
+                if !server {
+                    app.save_result(mut stage)
+                    app.record_result()
+                }
                 app.go(.Result)
             }
         }

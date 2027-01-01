@@ -55,6 +55,11 @@ pub const SHARP: u8 = 6
 pub const BABY: u8 = 7
 pub const AI: u8 = 8
 pub const ALL_LEVELS: u8 = 8
+/// The AI with the reaction time of Impossible. Nobody can choose it, but a ghost plays like it for somebody who is better
+/// than Impossible.
+pub const KEEN: u8 = 9
+/// Whether it asks the trained network.
+fn learned(level: u8) -> bool { level == AI || level == KEEN }
 
 /// Wire codes 1 through 5 predate Ghost and Baby. Zero and unknown codes default to Medium.
 pub fn online_level(code: u8) -> u8 {
@@ -66,7 +71,7 @@ pub const IN_ORDER: [u8; 8] = [BABY, 0, 1, 2, 3, 4, AI, GHOST]
 const TOP: u8 = LEVELS - 1
 /// Impossible, the older one, and the ghost.
 fn sharp(level: u8) -> bool { level >= TOP && level != BABY }
-fn level_index(level: u8) -> u64 { if level == AI { TOP.to_u64() } else if level <= BABY { level.to_u64() } else { 2 } }
+fn level_index(level: u8) -> u64 { if learned(level) { TOP.to_u64() } else if level <= BABY { level.to_u64() } else { 2 } }
 pub fn level_name(level: u8) -> str { if level == AI { "AI" } else { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST", "GHOST", "BABY"][level_index(level)].clone() } }
 fn skill(level: u8) -> Skill {
     if level == AI { return Skill { late: 4, ..IMPOSSIBLE } }
@@ -158,17 +163,29 @@ pub struct Crew {
 
 pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
-    if std.slice.any(levels, { level => level == AI }) { c.network = trained() }
+    if std.slice.any(levels, { level => learned(level) }) { c.network = trained() }
     for i in 0..delta_blade_2701.sim.PLAYERS {
-        c.brains[i].level = if levels[i] <= AI { levels[i] } else { 2 }
+        c.brains[i].level = if levels[i] <= KEEN { levels[i] } else { 2 }
         c.brains[i].chosen = c.brains[i].level
-        if levels[i] == AI { c.brains[i].ahead = AI_PLAN }
+        c.brains[i].ahead = plan_of(levels[i])
         c.brains[i].weights = MODELS[level_index(levels[i])]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
     }
     c
 }
+
+fn plan_of(level: u8) -> [i32; 16] { if learned(level) { AI_PLAN } else { AHEAD } }
+
+/// Says how strong the ghosts are. Call it before the match, because the network of the best ones takes a moment to unpack.
+pub fn Crew.haunted(mut c: Crew, strength: i32) {
+    c.ghost = ghost_strength(strength)
+    let high = mixture(c.ghost)
+    if learned(high.1) && c.network.len() == 0 && std.slice.any(c.brains, { b => b.chosen == GHOST }) { c.network = trained() }
+}
+
+/// How bot `i` plays right now, which changes all the time for a ghost.
+pub fn Crew.playing(c: Crew, i: u64) -> u8 { c.brains[i].level }
 
 // Output of node tools/train.mjs, in difficulty order.
 const MODELS: [[i8; 9]; 8] = [
@@ -225,7 +242,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
     c.seen += 1
     // Seven or eight AI seats need four slots to keep at most two searches on a tick.
     let searches = std.iter.filter_map_fold([0u64, 1, 2, 3, 4, 5, 6, 7], 0i32,
-        { i => bot[i] && s.robots[i].alive && c.brains[i].chosen == AI }, { _ => 1i32 }, { move n, move one => n + one })
+        { i => bot[i] && s.robots[i].alive && learned(c.brains[i].level) }, { _ => 1i32 }, { move n, move one => n + one })
     let out: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
@@ -236,7 +253,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
-        if c.brains[i].level == TOP || c.brains[i].level == AI {
+        if c.brains[i].level == TOP || learned(c.brains[i].level) {
             let (view, prediction) = c.project(s, i, late)
             out[i] = c.brains[i].look_ahead(view, i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6, prediction)
         }
@@ -331,7 +348,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if foe < 0 { return 0 }
     let target = foe.to_u64()
     let them = old.robots[target]
-    if (!steady || b.chosen == AI) && !bot[target] && late == k.late.to_i32() {
+    if (!steady || learned(b.level)) && !bot[target] && late == k.late.to_i32() {
         habits[target].adapt(old, who, target, mut b.weights, mut k)
         if !steady { k.balance(old.robots[who].wins, them.wins, b.chosen, mut b.weights) }
     }
