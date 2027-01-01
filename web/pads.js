@@ -19,7 +19,10 @@ function lobbyPick(key, place, list) {
 function goBack(place) {
   const button = place.querySelector(".back");
   if (place.id !== "lobby" || button === document.activeElement) button.click();
-  else button.focus();
+  else {
+    button.closest("details").open = true;
+    button.focus();
+  }
 }
 
 /// Shakes a gamepad: which one, how hard its heavy and its light motor turn in percent, and for how many milliseconds.

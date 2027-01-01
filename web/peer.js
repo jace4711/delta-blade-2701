@@ -47,6 +47,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const access = document.querySelector("#access");
   let key, expires, locked = false;
   access.onclick = () => {
+    access.closest("details").open = false;
+    document.querySelector("#lobby summary").focus();
     locked = !locked;
     access.textContent = locked ? "Reopen room" : "Close room";
     copy.disabled = locked;
@@ -59,7 +61,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   function refreshInvite() {
     key = randomId();
     expires = Date.now() + 15 * 60 * 1000;
-    progress.textContent = "Links last 15 minutes. Approve only expected code requests.";
+    progress.textContent = "Links expire in 15 minutes. Only approve guests you expect.";
     const url = new URL(location.href);
     url.search = "";
     url.hash = "direct-join=" + code.value + "-" + key;
@@ -84,6 +86,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const panel = document.querySelector("#direct");
   const outgoing = panel.querySelector("#outgoing");
   const invite = document.querySelector("#invite");
+  panel.querySelector("#sharing").append(invite);
   const code = outgoing.querySelector("input");
   const copy = outgoing.querySelector("button");
   const input = panel.querySelector("#incoming");
