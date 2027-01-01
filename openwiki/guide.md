@@ -95,10 +95,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T01:49:08.366Z" }
+generated: { by: "codex", at: "2027-01-01T02:58:34.969Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:49:08.366Z
+    at: 2027-01-01T02:58:34.969Z
 ---
 
 # Last Strike
@@ -244,7 +244,9 @@ AI keeps a separate history for each human opponent. It sees opponents four tick
 
 After `npm run build`, run `node tools/ai-bench.mjs` with Chrome installed to time eight AI fighters on Skyline. The benchmark measures 600 ticks after countdown at a 60 Hz target and reports simulation cost separately from browser frame intervals. Fighters can be eliminated during the sample.
 
-Run `node tools/ahead.mjs --train` to compare the current model against five candidates fighting Impossible. Each candidate changes one weight per neuron. Set `MUTATION_SEED` to a different integer from 1 through 2147483646 to explore new weights. Copy the winner from `build/weights.blood` to `bots/weights.blood`. Run `node tools/ahead.mjs --evaluate` to check the embedded AI on separate seeds. It must win more than 95% (at least 134 of 140) of the first-to-five matches, playing both seats across the seven arenas.
+Run `node tools/ahead.mjs --train` to compare the current model against five candidates fighting Impossible. Each candidate changes one weight per neuron. Set `MUTATION_SEED` to a different integer from 1 through 2147483646 to explore new weights. Copy the winner from `build/weights.blood` to `bots/weights.blood`. The current weights came from running `MUTATION_SEED=717153 node tools/ahead.mjs --train` on the model in commit `188ce78`. The planner settings are in `AI_PLAN` in `bots/ai.blood`.
+
+Run `node tools/ahead.mjs --evaluate` to check the embedded AI against Impossible. It must win all 140 first-to-five matches, playing both seats across the seven arenas. These fixed seeds are a regression test. Winning every match here does not guarantee a win on a new seed.
 
 Run `node tools/train.mjs` for scripted bot self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 

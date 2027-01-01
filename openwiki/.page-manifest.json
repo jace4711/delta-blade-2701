@@ -149,11 +149,11 @@
       "sourceFingerprint": "sha256:c12afc43ac485dc3202e0e80f950ceccf0f96bb4607a0fcb03c88a052b9bcc86"
     },
     "/openwiki/guide.md": {
-      "pageVersion": "sha256:c813e715d418ee9981bbdeced53dc31831a7f520dbc457d1bccc28c26c13abba",
+      "pageVersion": "sha256:45c21ce77a18b7599d01caa1b8923b61be181c1a530103790db3208d23d96e98",
       "completedBy": "codex",
-      "completedRunId": "245b1384-25c6-4f90-b425-dfa5b9a48144",
-      "gitHead": "8025656f5e0cf8981947b52f9916dac6965a5df7",
-      "sourceFingerprint": "sha256:d3590d13831c24c35a44becb3a453e1be697615a7ca9cde2197ed2d4a0776f6a"
+      "completedRunId": "0eff96c6-c445-4c21-b242-34b30e33c374",
+      "gitHead": "1d3d4d696821a040d33f3a10c1aa53cccbc61a91",
+      "sourceFingerprint": "sha256:528650f39937f984fdb7524564df98309375308166f5237adc7670b8fe8fd032"
     },
     "/openwiki/maps/arenas/clockwork.md": {
       "gitHead": "1eeaec7200484fefc479379ab69bda193137a5c8",

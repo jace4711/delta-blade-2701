@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2214af6f16ca6cee6fbef35164fc7476a989fc86a5f7ab378099f47b8004e9a8",
+  "pageVersion": "sha256:c779a7b973f8640327869379913a6a81eadd2180216097962ce1318e81c5d250",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -73,8 +73,8 @@
           "version": "repo-lines-v1:sha256:095579652c43dd30b81f113de59f13d4356ec24596d369962fefd2eaebab2433:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZjU4NmU4NzIyYWU4YzM5OTA0YjUwYmQ3ZmI1YmVjNTI2ZjBiYmE2N2NiOTgwM2Y2ZTgxNzNmYmQ3MzcxYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYWVhMjZkODZmMDIyYWVlN2NjZDNmZjcxODhlYjQ3OWJiMzdmZGI3YWEyYjc0NjNjNDgyNWI3ZjhkZWVhNTUifQ"
         },
         {
-          "resource": "repo://web/match.js#L104-L134",
-          "version": "repo-lines-v1:sha256:564b85e121a1c413893c74e176fd6f05decdd34270c8f279e8a266f650cd7b82:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTBiMmJkOWI5NmU5ODgyYmUzMmI1MDE5ZDcxOTNkMWExNzI5NTM1MGVmOGM2ZGVmNGRhOWFhYzNlZTU3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmRkYzI1ZmZlNWU3Yjc2YTMwYjQ2MTExZjFhMWNhY2NjZTg2MjdiYzY5MjQyYzNhMzYyYjM0NTk1NTEzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzBiNmMzZjA4NzMxMTY4ZmQ2OGQ4ZTBkOGQ1NTk4YWM1NDBmNmNhY2UwZTk4OTFmODhjM2E0NjY2ZDY0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGQxMzk5Mjg4YmY2ODVhZTgzOWJkNzhmYjhhNGMyYWVmZWRiM2U5MmVjMjRkNDQ1MjE3MGUyODFjODg1OWUifQ"
+          "resource": "repo://web/match.js#L104-L135",
+          "version": "repo-lines-v1:sha256:638b70660b1880b21876ca0b393dc85b71bb5c582539cfbb90197d1dc8bd9856:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTBiMmJkOWI5NmU5ODgyYmUzMmI1MDE5ZDcxOTNkMWExNzI5NTM1MGVmOGM2ZGVmNGRhOWFhYzNlZTU3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmRkYzI1ZmZlNWU3Yjc2YTMwYjQ2MTExZjFhMWNhY2NjZTg2MjdiYzY5MjQyYzNhMzYyYjM0NTk1NTEzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzBiNmMzZjA4NzMxMTY4ZmQ2OGQ4ZTBkOGQ1NTk4YWM1NDBmNmNhY2UwZTk4OTFmODhjM2E0NjY2ZDY0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGQxMzk5Mjg4YmY2ODVhZTgzOWJkNzhmYjhhNGMyYWVmZWRiM2U5MmVjMjRkNDQ1MjE3MGUyODFjODg1OWUifQ"
         }
       ]
     },
@@ -84,11 +84,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -106,7 +106,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
+          "version": "repo-file-v1:sha256:787209ea48b53608c4e72e32962e6d1bd87b17d5a9f747670ee9daaf86afe08c"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -114,7 +114,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         }
       ]
     },
@@ -137,7 +137,7 @@
           "version": "repo-lines-v1:sha256:09db25b77a1a396aad388baa9661789a63def23237ee34c003b490beb6acd83c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlOTFiZGQ0MjU4MzhlYjIyMGFmM2E3OThjODllY2JiNDYxZDY0MDYwMTg4YjhiOTFhNDcwNThmMGQwZTE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdkZjJjMDBlODZjNWE3ZTYzODdjOWI3MTBkYjA4NGQ4MDRmZTEzYzU2YjQ5MDA1ZDZmYjM1NGU0MjJkNzAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTAxOGNhMjAyYjNlNGU0YjM2YjFhNzY2ZDU2NjRiMTNlMGY4YzA2NjYyZDJkMTgwZGE0ZDU4YzQ3ZTkyNDI1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCJ9"
         },
         {
-          "resource": "repo://web/match.js#L154-L164",
+          "resource": "repo://web/match.js#L155-L165",
           "version": "repo-lines-v1:sha256:717c276c43d2215c5804977664ff60f951aff39b821bde75e7624fcdeac69698:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYzNiZGE5ODc5NDQ3ZTNhODI5NTY4MzhlNDE2YTNjNDY1Y2UzNTRlZTNiMzI2MjEyNTM0NTVlODliMDc1NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczNzE2NjY4OWY5OGM5YjRjZjczYjIxZGVkMWIzMDMwNDVjZjBlYjk4NDY2OWQzOTk3NDVmYjdkMWFiNjM3NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -152,11 +152,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:4484519eb9b9e0404ee3227fda48a14aa11fbbfe2bc46f2d91783f2b61426c72"
+          "version": "repo-file-v1:sha256:c94d451ee90061d7ab87e8106a1dc5430288771b72797f7bfa73ef04a3d20281"
         }
       ]
     },
@@ -188,11 +188,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
+          "version": "repo-file-v1:sha256:787209ea48b53608c4e72e32962e6d1bd87b17d5a9f747670ee9daaf86afe08c"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -200,7 +200,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         },
         {
           "resource": "repo://web/main.js",
@@ -213,15 +213,15 @@
       "statement": "Private WebRTC rooms use PeerJS Cloud and Cloudflare STUN. A six-digit code requests host approval. The host checks the build and seat availability before admission.",
       "evidence": [
         {
-          "resource": "repo://web/peer.js#L328-L351",
+          "resource": "repo://web/peer.js#L327-L350",
           "version": "repo-lines-v1:sha256:100f5fdfeaceb814348032063f2585888fdd5d64d7d3092602d9e66e1402d4a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ5MDEwYTI1OGI4NTAwNGM3OWEwZDIyZWE5MWExZmZjYmM0ZTRmNDJjMDJhZjMzM2E3NTYzYTFkZmZjZWZhOTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA2ZWYzZDE1ZmM2Y2FjZWJlZWI3NWJkOTA0M2I2ZThmYmRiZTc0ZDg0MzY0YTBkNDk2ZDUxZDA5NzExZGY4NmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjYxNGNkNjYyODkzOGRkNGNiODBlZjUwODZhMDk1ZTI0Njc3NTgxMDE4MjNhNThmMGJiMzM4ZmE3YmE4NjllNDQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZGE3OGQ0NTBmNWNmZjE5ZWE3OTBhYTY3MTFjODExMmFhYjZlOWFmN2ExMTExMGFiNzQ0NzU2YTg1ZGU5YWUifQ"
         },
         {
-          "resource": "repo://web/peer.js#L361-L373",
+          "resource": "repo://web/peer.js#L360-L372",
           "version": "repo-lines-v1:sha256:033456214c66528261087a2a19077cb09547086f9827557a8720dba25e7dbdf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YjllOWZiNDNmM2U4OWY0OGJhYzhiMDUwOTQ1ZDBiMTUxMmY5ZjBiNzI1ZGViMmUyOTIwYmY0MTVhZTNlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMzUyOTdhZTM3MmRhYTgzOGNhMmJkNTRhNWI3MWIwNzJkNzAxNjlkODU2M2FiODJlM2MxNjhkNTQzOWQwNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZGZhYzA4NWEwMTFkOGU5ZWQ1MTE3NDFlYzU1NmM2YTRlY2Q0ZWRjM2I0Zjg1MjI5OWJiYWIwNWU3MzZiODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NzMyMTVhNzgxMjc5ZGMwMDUwOGVjMmRjYTQ5ZWNmMDg1NzIxZTc4MDNlMmJiZjVjZDUxYjBmNmVjN2ZlODcifQ"
         },
         {
-          "resource": "repo://web/peer.js#L642-L647",
+          "resource": "repo://web/peer.js#L644-L649",
           "version": "repo-lines-v1:sha256:a08092e4b024654484d3ceef8060e684948ebc9876261720d9c2a360099edfd9:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmVjNGJlMzIwZmE5Y2VjYWE1NmI4NjUyMzVkZjZmMDIxZTA2NTRiNzhiMDg2NDZjNDZlMTI3ZGY4MzBhZDEyZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjRmNTg0ZGIwZTFlYmY2ZDY4MzU1MWE2MTYwZWJkZjNlMTgwYjYzZGZiZjhhMTUwYWU1YWYyZDUxNTM0MWIxNSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDVkODUwMmQ4Y2NlZmQ0MjA3ZDAyZWI2NDg0NGJmZGMzYjY4ZTc0NTU5OGY0MmJlY2M1NGFhMTM4MjkyMzBjYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDZjOWQzYTY5OGQ2YjRhNjllYWIxZjY4MzQ2YzBmNTYxMjc5YjBlYmM0YjAxZjk0MDFlMTJkYTUzMjNlMGUwNiJ9"
         }
       ]
@@ -236,7 +236,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         }
       ]
     },
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://game/pen.blood",
@@ -264,7 +264,7 @@
         },
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:332fba356c5315c8048504f3b456057214cd2ecb1683d053d505430c252de0a7"
+          "version": "repo-file-v1:sha256:7a3eebdecbd17fe7f449c479893376c4e95fd47f9710b373f4ff3c42f69b0fb9"
         }
       ]
     },
@@ -274,7 +274,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://tools/build.mjs",
@@ -291,7 +291,7 @@
       "statement": "Copy link shares an invitation valid for 15 minutes. A matching secret admits the guest without a host prompt.",
       "evidence": [
         {
-          "resource": "repo://web/peer.js#L322-L336",
+          "resource": "repo://web/peer.js#L321-L335",
           "version": "repo-lines-v1:sha256:deee7d63b2c873a45e1a6c0567cb8143c0fe3ab69cb725e1463593d1fb552c7a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNDQ0ZTBhMjNkYzRiYWQ3YjcwNmU4NGMwYzE1OWQ4Yjk3NWFjODYyOGViNzMyYjIyMTJhMDA2YThjY2U1YzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0YWRmY2JmNGY3Y2RjZWZmNjNiZjZmNGQ2ZTIzYjZjNDJhZmQxMTE1NzdhMzUyMTJmYmEyNDE4Yjc4OGVkZGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwZmIwNDI1ZDNlYzMyMTNlYjNmNTM5Zjc4MzFiNmJjMzc4ZjY0YzhlYzg2OWJlZjljMzk3MTNmMmQ2MWRhM2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg0M2ZhNjgwZTIzNWM0MmNiODAzYjlhOTRhOGVlN2E0MzVjYmFjMzg0NDgwODM4ZWE4YmJjNTU3ZGU0YWUwOGYifQ"
         },
         {
@@ -299,7 +299,7 @@
           "version": "repo-lines-v1:sha256:e36ecb561d2638d512b5a179893cc1d6d3f360231f8ed57e826331decce23824:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmMxZTNjYTJmOGNlY2FjYWMyM2MxYTdlNDdkZDhjZjMxODk2OGYwYjY3YjdjYzdjZWRjODVjMzFlNGZhMzNmOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjdlNTc4OGQ1ZDlkNzNkMjRhODFkYmMwYTVhNzRiZmE4MmM5YzNiM2FmOTllNTJhZjc5NmU5MGI0NjhhOGEzZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTM5ZGVhNzIwMGE4MDVlZTg3NmE2MmI5MWE5ZDU2M2IxMmUxZmVjMTY4Yzc2ZjMyMTZiNzcyNjBmM2EwODlmZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWRjYWJhZWEzNWE0OWI2NjY0YzBmMDgwYTE5ZDIxMjNiNDM0Mzk0NWY5YmQwNGY1NWEwZjg1OTI4MjI2NWE5OSJ9"
         },
         {
-          "resource": "repo://web/peer.js#L667-L673",
+          "resource": "repo://web/peer.js#L669-L675",
           "version": "repo-lines-v1:sha256:389d1f5fc877eb8bdb4c89102be43f516ed31a4670f33b06dcbad220770e19dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWI2MmY2MGQ4NTkwYTU3OWNmNDZmOGQ2NzM3OGM0YzU3MmI5NjJjZWNjZGI5MGM3YTVmN2I0MmI5NjA3ODJhNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGVlYzEyMGFhNDFhYmU4NTZhOTdkY2RkNGQwMjI2ZTBjYTM0YmNlZjJjYTdkNDA5OGM5YWNiZWI2ZjIwYmVjNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzkwMjU4MTQ5MGMyOTQwYjRhOWIxMmI2NzkzMzU4ODEyZmExMjBjODgyMGZhOTUyMjRmN2NmMDg4NWRkNDQ4YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ1OWQ0YTc0YzRhYmVkZmNmNWUxMTEwODcxOGZmMDk1ODhjNzQ0ZjNhOTYwOTFiYzQzMjQzYTFkMjg2MzRkOSJ9"
         }
       ]
@@ -310,11 +310,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:b5c18445c47ed3d1d52fb37b74f599fced2e18920edeb8373b703c08e5ccedfc"
+          "version": "repo-file-v1:sha256:eff55a3ca477c32986d6a70127836e3d90d0268c904f360937499dc345aa7898"
         }
       ]
     },
@@ -324,7 +324,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         }
       ]
     },
@@ -334,15 +334,15 @@
       "evidence": [
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:b6d32af4bbd104435ff2d8df2e75e71b45b7cc0f3abab5abf4c3eb07b79f6b3b"
+          "version": "repo-file-v1:sha256:db8ff63ace79acc376505c651ffe28c25f0dcf169d3f63e986177b2578e080a5"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:29b6be534004150e300227f65d517db71bc0c5cc543775f9d541e444ee6c2d8d"
+          "version": "repo-file-v1:sha256:64120fa4a14506b357efdb4a3e852589fb14782523a011a0877c84cd5596ea27"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:b5c18445c47ed3d1d52fb37b74f599fced2e18920edeb8373b703c08e5ccedfc"
+          "version": "repo-file-v1:sha256:eff55a3ca477c32986d6a70127836e3d90d0268c904f360937499dc345aa7898"
         }
       ]
     },
@@ -356,7 +356,7 @@
         },
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         }
       ]
     },
@@ -379,11 +379,11 @@
       "statement": "Private and LAN arena hosts can fill guest vacancies with CPUs at one difficulty, initially Medium.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L234-L241",
+          "resource": "repo://web/index.html#L243-L250",
           "version": "repo-lines-v1:sha256:e62bc85d589d1cce4711d309a13edc6f16bf0254d7ac88838341e352f3e414bc:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM4MGVlZWFkN2Q2NzMxN2NhZGQ4ZDRkMDljOTU4ZWNiZDJmMTBjMWY2YzRkNzJhYjQwNzc3NGMzMzg4NDNmNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzMyZjY4ODQ5NTVhZWNjOTY5ZjkwMzM0Y2ZkYzQzMDQ0ZGU2M2RmMzAyYmU0NmQ2MjdhYzFlMTNmZDVlYWQ4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTFjZmU1NWVkYmUzOGE1MzUxYmI1NWNkZTg1Nzg0OWI1M2RlODZiOTljN2Q3NjlkMDVjNmFkZGMwZTVmNTY4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTM2YzNlMjZjNjAwYTdlZGY5ZGYyYWYwMDhkZGU2OTQ1MjJlMTYwN2E3YmM0ZWIxM2YxZGJiZDI1M2UwNWQ5ZSJ9"
         },
         {
-          "resource": "repo://web/lan.js#L192-L199",
+          "resource": "repo://web/lan.js#L214-L221",
           "version": "repo-lines-v1:sha256:720bfbe9cfe27d7cc2ec351c56b893568d4b6a48ed1575cbae869afc891b6332:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDUwMzEwYzNlZjIxOGUzNDg4Yjg2ZTQyMjk3MzFiMzVjMWMwYTg5ZTkwNTU4NmUxYzg0NzViMmM5MWE4NzRjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ3ZjVmYjc2MGM5M2Q1MDMwZTUzOGRkNjRiMTRmNmM3NzNjN2VmYjQ3OTdkMzRkZGI2MTNiMDI5NzZiN2RjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg0ZGFmMDBhYzA3NWJmYzFjYTgyYTRmZDlkZDNiODhjZmI3OWIzN2MzMzk2NTZmYjFjOTg4OWQ5NDY5YzllNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwMTk5NGM2MTA0ZDljZjkxZWNhN2UyOGExNTUyZjBlYTU4YTY4MTYwYzQ3ZDE5NDQxODIzODE1NjE5MzJlMCJ9"
         }
       ]
@@ -398,7 +398,7 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:3e62385706274759f668f19f27fcc6c2f7afafc8c4aadc288da3258332dac84c"
+          "version": "repo-file-v1:sha256:5f4ac5e035a48315e6a93678004cc0d886d0e1cf3862cb7db002a237aadbaa9a"
         },
         {
           "resource": "repo://bots/bots.blood",
@@ -406,7 +406,7 @@
         },
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:332fba356c5315c8048504f3b456057214cd2ecb1683d053d505430c252de0a7"
+          "version": "repo-file-v1:sha256:7a3eebdecbd17fe7f449c479893376c4e95fd47f9710b373f4ff3c42f69b0fb9"
         }
       ]
     },
@@ -429,7 +429,7 @@
       "statement": "Opening a direct invitation, hosting or starting Quick Play requires consent before connecting.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L204-L213",
+          "resource": "repo://web/index.html#L213-L222",
           "version": "repo-lines-v1:sha256:47880d67d8b2173c14d562761b3c9127fb55b9c2393d5d761ee5fe421383a2fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNjkxNjU1Y2Y5YjRlMTBmODI1Y2VmZjM2MzQ1NTZlZGMyZmUyNThkZDU5OTlkNmY1MmQ3NjhiZjlmZjRhZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGU1MzkyNDViMmJjZDczZTEzMGU2MWM4M2MyZWQyMjE5NzQ4OWU2YjBlZjlmYTE4OGYxMzJlMWI2N2UzMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOTE0ZjcxNjU5MWRkMGFmNzU2MTE0YWIwMzdhN2MwMDQyOGIxYWEzMzczM2UwZGVlMjk1ODVhYmFhNzcxNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZDE2MzU3YTRjMTY3MGE1N2ZlNzliY2VhYTZiNmFmMDYyYzQ1OGQxMDgwNThmYzQ5MDBlMGJkNGU4Y2QzMjcifQ"
         },
         {
@@ -443,7 +443,7 @@
       "statement": "The lobby options menu offers Leave lobby and, for hosts with invitations available, Close room or Reopen room. Closing cancels pending requests. Reopening or kicking a guest from an open private room replaces the link.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L215-L227",
+          "resource": "repo://web/index.html#L224-L236",
           "version": "repo-lines-v1:sha256:c6d6620823fbaceabbf781f3188fdfee3310126e98a1d0d0462f1377fae32d28:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkNDJjNTY2MjZhMTMxNzk3NmZmMDZlMmE1MDZiYTZiMmJhNDFkNWI4NTJjZDA0MmVkN2EyNjMxYWRjZmFmZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjcyZTcyNGUzOTQzZmM4OWI1YmZjMzczMTUwODQxNmQxN2VjZDBjNzAwZjcxMmRjNjU5MjU2ODhjNzM1ZjhjOGIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRiMDdlZmJlOTk0NjE2MzU1MjZlYWI3NDFhMWFiM2I3OWE0ZjE3ZGUxN2MzMmI0YTYwNmMzNzVmNThhZGU4NGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjczNmUyYTVjY2JlOWQwZTQ4NzM0MTdlOWJmYmUxMmY2MjQwZmIxZDUyNDFkNWI5ZDQ0Mjk1Y2NjYmU2NjBhN2QifQ"
         },
         {
@@ -451,11 +451,11 @@
           "version": "repo-lines-v1:sha256:9e01ac8de71c59452eb0f7261b7f757500ed1223540bd21dd9bc2ac2c6bd7729:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1NTg5ZGRmN2RkYWMyMzM0YzNhNjM1NzIwYWQ1OTA3OWI4ZDMwZTk4ZmUyMmQ5YjRmYTcyY2UzNjY2YzQxYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MjI2MDZjMjNkZDk1ZjY0YTM3OGFlYjg0ZmYyZDFlYjhjNDIyMWZhYWM5M2RiYmRhZDVkODlmMDI5ZTRmMWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU3MzE0YWNiY2RjMWViNDI0ZmMzNzhkN2IwMjZkNTU5YjEyOTk0YTdjODA0Mjc1MTNhNjQ1YTk5MWVjNjc5MjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE0MjMyZTZmMzRkNDg1MjQxNDQyNzIzZjY4MmU4ZmIzMGViNmQxZWFkMTY5ODk4ODBmZGJhZGQ0NjUzNTIyYTIifQ"
         },
         {
-          "resource": "repo://web/peer.js#L150-L156",
+          "resource": "repo://web/peer.js#L149-L155",
           "version": "repo-lines-v1:sha256:49b50f6dc7a6f260786010e41f926e8aba2c5138b3bb528305db7f7dbb441f20:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGZhYTY0M2I2YzNjYTc3ODNiOWQyMDgwZWVjNWIwNTE0MDhmNjM4MTQyODMzMjM3Mzc5MTNkM2FhNTY2N2U5MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTJiNGQyYzIzMTAwYzBhODMwYWQyYTMwNWYxZmU5YjI1ZjExNWYyMGYzZTQwMTkxNmEzYjhlZGQ4YTkyYzg2OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE0ZDVlMmJjZmIwOGFmYmIyMWMzMGM2OTRkMWExMjdkMWY3YTZlYTE5YWQxZjIxZWIzYzljMDRiMGE4NmY4MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwNDQ3YTRmOTg2ODY4ZWZmOWMwM2RmZTIyMzA0MDA2NDBhODQ1MTdlMTYxYjhhOWI2NzUwODg3ZWJkNjNmNiJ9"
         },
         {
-          "resource": "repo://web/peer.js#L274-L276",
+          "resource": "repo://web/peer.js#L273-L275",
           "version": "repo-lines-v1:sha256:76c4fcfed31253e80360138c29e2c905d82de3bfeda4a35020d935892b70d1ac:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzQ1MDk5MDkwYzgxOTgyMjg5MGM3NmYxZjMzMTk3NzNiMWEyNTM3NDQ3ODk2YjJkYTg3NjUzNWVkYTkyYmEzZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiN2NiOGU1OTI0NTZiNzg4OTZmODU5ZWVjOWU2ZTQ0YjE5OGU1YTBlMjJiZDg2NzBiYjY4NWQyY2IxMThiMGI4ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTRlODlhNmM5NWVmNzBkZjMzNmYyN2ViN2U5OTg4NTYyNTBlMDZjODMwMjZkYmU4NWQxZWFlODFiYTE0ODkwMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDlkNWZkYTA0ZGI2ZmI4OTFjOTc4OWIwOTNiMzRmMzk4NDY3NTA4ZmY5MDI4YmRiZGM4NWE1YzA1ZTQzYzA0MSJ9"
         },
         {
@@ -470,7 +470,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://game/quest.blood",
@@ -484,7 +484,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://game/rating.blood",
@@ -554,11 +554,11 @@
       "evidence": [
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
+          "version": "repo-file-v1:sha256:787209ea48b53608c4e72e32962e6d1bd87b17d5a9f747670ee9daaf86afe08c"
         },
         {
           "resource": "repo://tools/lan.test.mjs",
-          "version": "repo-file-v1:sha256:17a5c5e1594f566b071d63884e12a1e8e8fd64d92f7d33f846f486e4930b8938"
+          "version": "repo-file-v1:sha256:7ca8d2900a08c4d30eea02e524d18fcd7d7db12aa893ee3e59123128c3cc157b"
         },
         {
           "resource": "repo://web/main.js",
@@ -580,7 +580,7 @@
         },
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:0e010e1e0171e5033c3fe715c10ec7bcb9c60bb9f6e3b94527f8d53600aa855c"
+          "version": "repo-file-v1:sha256:ef13764e9c97c73c0e22cd186b684ae5404eeffb37727de94fd59c0e2c409d0f"
         },
         {
           "resource": "repo://web/main.js",
@@ -608,7 +608,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
+          "version": "repo-file-v1:sha256:dcc1e300639eab2b74010c72e1f49d54dcea50d6919545bc8cb587292fbd700f"
         },
         {
           "resource": "repo://game/quest.blood",
@@ -622,7 +622,7 @@
     },
     {
       "id": "claim_80a1c172e6474fcc85bae2e423c5f6ba",
-      "statement": "AI has 32,768 independently trainable neurons with 38 weights each (1,245,184 bytes per crew), four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs mutates one weight per neuron in five candidates against Impossible, writes the winner to build/weights.blood and requires 134 wins out of 140 first-to-five matches to exceed 95%. In close duels AI forecasts eight inputs from delayed observations. tools/ai-bench.mjs times eight AI fighters.",
+      "statement": "AI has 32,768 independently trainable neurons with 38 weights each (1,245,184 bytes per crew), four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs mutates one weight per neuron in five candidates against Impossible, writes the winner to build/weights.blood and requires wins in all 140 first-to-five matches against Impossible. In close duels AI forecasts eight inputs from delayed observations. tools/ai-bench.mjs times eight AI fighters.",
       "evidence": [
         {
           "resource": "repo://bots/ahead.blood",
@@ -630,7 +630,7 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:3e62385706274759f668f19f27fcc6c2f7afafc8c4aadc288da3258332dac84c"
+          "version": "repo-file-v1:sha256:5f4ac5e035a48315e6a93678004cc0d886d0e1cf3862cb7db002a237aadbaa9a"
         },
         {
           "resource": "repo://bots/bots.blood",
@@ -638,7 +638,7 @@
         },
         {
           "resource": "repo://bots/weights.blood",
-          "version": "repo-file-v1:sha256:f0b9271d2343be1d5b7fc106597a695a55380419cd01734859322a01a56f2232"
+          "version": "repo-file-v1:sha256:ef79e6248f8fa23dac7f857a39de146af3f9501a89047430176237806fd2792b"
         },
         {
           "resource": "repo://headless/headless.blood",
@@ -646,7 +646,7 @@
         },
         {
           "resource": "repo://tools/ahead.mjs",
-          "version": "repo-file-v1:sha256:90b44821498f023367c5130497b4fd88021b12c16e22a130855af1589b6dde6e"
+          "version": "repo-file-v1:sha256:eaa3bb28ac3d9f38277043b0b576727ea4e55247176e42e4c1e1ca6dc0b19eb0"
         },
         {
           "resource": "repo://tools/ai-bench.mjs",
@@ -743,11 +743,11 @@
           "version": "repo-lines-v1:sha256:73bfb21c617be132e416a62c83533759c56e826b47945bd87909e35ba2a9f5c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTJhMTA4ZTUxZGQ5MDJmM2Q1ZjhlZGJmMTgxNGZlNWE5MGMyNGIxYWFkOTllZTM2NWQxYTQ5MzI3NmVjNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OGQ1NDY1NDhlMTZhYTViNzkzMmRjNmQxZTkxYTQ3OWQxYzRlMmZjZjYyMTJjM2FmZWY4M2Y0YTdmZjhlMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZDdiZDY4MDNlMDQyY2ZhNGI5ZTZmMzg2MThlNGZlNTc3YTNjMjJlYTE1MDU0Mjg2MmExMjhlNDViZjExY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwZGY0MDA2YTcwYTU4NzM4NTI0NzM0OWNlY2MwMmJiNGU2NzY5OTRkZGJkNWY0MGIxZWM1ZDQ5OTg1YjhlZTEifQ"
         },
         {
-          "resource": "repo://web/lan.js#L192-L199",
+          "resource": "repo://web/lan.js#L214-L221",
           "version": "repo-lines-v1:sha256:720bfbe9cfe27d7cc2ec351c56b893568d4b6a48ed1575cbae869afc891b6332:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDUwMzEwYzNlZjIxOGUzNDg4Yjg2ZTQyMjk3MzFiMzVjMWMwYTg5ZTkwNTU4NmUxYzg0NzViMmM5MWE4NzRjMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ3ZjVmYjc2MGM5M2Q1MDMwZTUzOGRkNjRiMTRmNmM3NzNjN2VmYjQ3OTdkMzRkZGI2MTNiMDI5NzZiN2RjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjg0ZGFmMDBhYzA3NWJmYzFjYTgyYTRmZDlkZDNiODhjZmI3OWIzN2MzMzk2NTZmYjFjOTg4OWQ5NDY5YzllNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWQwMTk5NGM2MTA0ZDljZjkxZWNhN2UyOGExNTUyZjBlYTU4YTY4MTYwYzQ3ZDE5NDQxODIzODE1NjE5MzJlMCJ9"
         },
         {
-          "resource": "repo://web/lan.js#L456-L459",
+          "resource": "repo://web/lan.js#L480-L483",
           "version": "repo-lines-v1:sha256:62d69079cdcda8c8d8a89086be74ade07168462ba93347583c2b2a3d96543070:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY5YWEzM2FhYTU4YTAwZmUzNWM3OTkzNjM5N2QxNDU1M2EzZGJkNTBkNGRhZjU4MmM1MmU0ZTVkMWJhNTNiMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjJlYTY0NzEwNzM4N2U2ZWFmOGU2MDI2N2Y3YTc5YzY1MDEyNDVmNDdiMjFiODk3ZDFmMTExODZmZmQzNDQ4NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjYwMTNiOThlMjIxM2E0NWEwMTZjMGViNDBmNDg4OTUyNWE0MDA2ZDllYWJlZGI5ZWFiMTEyNjZhOThmMmI0MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDMzNTU4ODM1M2ZlMGQ3Y2UzNDNiMDczNGU0YjAzMGIyMTAxYjFmZDIzODk3Njc4ZjBmOTg3MjRiMTg2OGRmNiJ9"
         },
         {
@@ -755,7 +755,7 @@
           "version": "repo-lines-v1:sha256:8d3934f56d2e25613d3ba8e3c8e196175f0ef64651c7e438cf56b3a2d6820a0f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTE4N2U5ZjllZmQyMzdjMTA1YjRkOTdkMjViMDE5ZWMwNTVmZWJhNGM4YzQ1ZmJlZTE5OGMwNWVjZGFmMGQwNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmVlNDZlYzkwMGJjODFlYjdjOWM0OWNiYzhiZTY1OGM5NDhiMmJjOWUxNGMyNzQyNjJmYzc5MmVlZmNlYTI4NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzQ2YzhlNTBjMmU5OGIxY2I3MGEzZmNkYTlhMDZlNzRkOTdiOWI3ZTA4YmYyZTlkNmM1MjcyYzc3YTI1MmQ4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjMxZWE1OGVhNjczOTgxZDhhYTUxZDFkYWU0ZWRmMDU4OWI4ZmE3ZDBmNWM1MTAzY2NjOTBjZWIwYTUxODZlYiJ9"
         },
         {
-          "resource": "repo://web/peer.js#L261-L276",
+          "resource": "repo://web/peer.js#L260-L275",
           "version": "repo-lines-v1:sha256:2f7dcb690a631a53ca7fadfca3d915e76ef6705742dd86d86d912f0a66a5c57c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU1OWJmZWFjZmM0YWFhYjhjMmViZDYxOThiMDk4ODUzNjNmMmIzZWE1ZDMxMTcwYjY1OWZhMzYxZmM5MTAzOWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdjYjhlNTkyNDU2Yjc4ODk2Zjg1OWVlYzllNmU0NGIxOThlNWEwZTIyYmQ4NjcwYmI2ODVkMmNiMTE4YjBiOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU2NWVkNWE5NmJmOWRmMjRkN2I2NWMzZTkyOTYxYzVhYTBmNjJmMDIwOTg5ZDFhMGViMzY5MmM3ODc1Njg0OTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ5ZDVmZGEwNGRiNmZiODkxYzk3ODliMDkzYjM0ZjM5ODQ2NzUwOGZmOTAyOGJkYmRjODVhNWMwNWU0M2MwNDEifQ"
         }
       ]
@@ -881,11 +881,11 @@
       "statement": "Direct hosts see Copy link without the URL until copying fails, when the lobby selects the URL for manual copying.",
       "evidence": [
         {
-          "resource": "repo://tools/direct-browser.mjs#L533-L549",
+          "resource": "repo://tools/direct-browser.mjs#L553-L569",
           "version": "repo-lines-v1:sha256:5c1fe297c5c6339bc1482df9bc30702bef499c1a9d3073a60aa70aa3161d0cd8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZGNjODBkZmFmMWJlYmYxMzM3YzAyNDNlYzIzMzQwZGE1ZDFlMTIyZDkwYTEzZTRkODYxNTlkNDViZDc3ODMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiZGNjODBkZmFmMWJlYmYxMzM3YzAyNDNlYzIzMzQwZGE1ZDFlMTIyZDkwYTEzZTRkODYxNTlkNDViZDc3ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFkNGI5YTQ0OTRmMjc4NjkyMmNiMjBjNzIwMTY0YzA2YTY0YzhhNzljNTU3MzcwYjBhYmJkN2MzNzdlYjJhMmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1MGFhMDFmN2Y0Y2ExZWEyZTVmYzNhYmQwODM0OTA3N2NiZjUxM2U4YmI2YWIzY2ZhYzA0MmFlYzVlYWY4M2EifQ"
         },
         {
-          "resource": "repo://web/lan.js#L158-L177",
+          "resource": "repo://web/lan.js#L180-L199",
           "version": "repo-lines-v1:sha256:a6ded00b1b6da54d657f137b52601c21ef9b41186f65dea6000306eaf0718026:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRjNGQwMzRjZjU4NDNkMDQ4NGIwNDE5NWQ4NjhlMGE3NjVmNGQ5M2ZlMWY1YzY0Zjk3YWEyMDgzODBiOTk4MTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZTU3ODhkNWQ5ZDczZDI0YTgxZGJjMGE1YTc0YmZhODJjOWMzYjNhZjk5ZTUyYWY3OTZlOTBiNDY4YThhM2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0M2M4YTA4ODYzYzJlZjc1Y2E2NjY1N2Y5Y2VkYzRmZDg2MDJiZmE0OTIxZDllOGE1MTYwYjgyNTc0YTY4YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1YWU5YzRhZTFmNDk5YWIxMzA2ZDU5MzMxZTg2N2E1YTVlZDA3NjQyYjk2Nzk3MTRmMGI1YTBmMjJiNWI1MWYifQ"
         },
         {
@@ -963,6 +963,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T01:49:08.366Z"
+    "at": "2027-01-01T02:58:34.969Z"
   }
 }
