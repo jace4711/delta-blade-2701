@@ -26,7 +26,9 @@ verified:
 
 # Raijin
 
-Raijin is a mechanical thunder god. A ring of war drums frames the head and shoulders, with a strip of cloth hanging below it. Brief sparks jump from drum to drum.
+Raijin is a mechanical thunder god. It is slim, with a mane of blades, a charged fist and a strip of cloth hanging behind it.
+
+The pictures on this page still show the older, wider version with a ring of war drums, which the game no longer has.
 
 ![Raijin standing ready, airborne and crouching in profile](concept.png)
 
@@ -40,11 +42,11 @@ Raijin is a mechanical thunder god. A ring of war drums frames the head and shou
 
 ## Battle
 
-Use the jetpack to get above your opponent, then release Jump to refill fuel. With a sword, hold Down and press Attack to plunge. The sparks on the drums are decorative. Watch the blade for the start of the attack.
+Use the jetpack to get above your opponent, then release Jump to refill fuel. With a sword, hold Down and press Attack to plunge. Watch the blade for the start of the attack.
 
 ## Moves and reactions
 
-Compare the airborne and jetpack rows. The little yellow flashes come from the drums. The longer flame below the body shows when the jetpack is firing.
+Compare the airborne and jetpack rows. The flame below the body shows when the jetpack is firing.
 
 ![Raijin performing the 16 actions listed below, in reading order](moves.gif)
 

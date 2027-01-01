@@ -219,7 +219,6 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
         1 => kitsune_behind(p, mut pen, hip),
         2 => kage_behind(p, mut pen, hip),
         3 => shogun_behind(p, mut pen, hip),
-        4 => raijin_behind(p, mut pen, hip),
         5 => dokuro_behind(p, mut pen, hip),
         _ => {}
     }
