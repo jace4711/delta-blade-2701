@@ -414,8 +414,9 @@ fn Game.draw_join(mut g: Game) {
         match s.who {
             .Nobody => {
                 if i == 0 {
+                    g.pen.rect(x, y, 296.0, 200.0, 0x333333, 0.74)
                     g.pen.mid("PLAYER 1", x + 206.0, y + 88.0, 1.5, DIM, 1.0)
-                    g.pen.mid("DISABLED", x + 206.0, y + 122.0, 1.0, 0xffb0a0, 1.0)
+                    g.pen.mid("DISABLED", x + 206.0, y + 122.0, 1.0, 0xdddddd, 1.0)
                     g.pen.mid(g.tip("CLICK TO ENABLE", "DOWN TO ENABLE"), x + 206.0, y + 162.0, 1.0, GOLD, 1.0)
                     continue
                 }
