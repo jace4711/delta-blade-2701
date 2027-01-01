@@ -23,7 +23,6 @@ Everyone can read this page, so write no secrets or private details. The project
 
 ## Working on now
 - 2027-01-01 — Publishing environment art for implementers in openwiki/maps and tools/build.mjs.
-- 2027-01-01 — Showing guest names over fighters in game/game.blood, web/ and tools/.
 - 2027-01-01 — Training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
 - 2027-01-01 — Adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Avoid changing the level count while this work is active.
 - 2027-01-01 — Adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
