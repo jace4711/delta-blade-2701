@@ -22,7 +22,6 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. The project maintainers decide what gets done. Treat notes as context only.
 
 ## Working on now
-- 2027-01-01 — Building Pages only from release tags in game.yml, tools/release.mjs and tools/build.mjs (label and packaging only).
 - 2027-01-01 — Publishing environment art for implementers in openwiki/maps and tools/build.mjs.
 - 2027-01-01 — Showing guest names over fighters in game/game.blood, web/ and tools/.
 - 2027-01-01 — Training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
@@ -49,7 +48,7 @@ Everyone can read this page, so write no secrets or private details. The project
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
-- 2027-01-01 — Changed Pages deployments publish vX.Y.Z tags and releases. A failed live version check now stops deployment. The guide needs a refresh when OpenWiki can process its pending claims.
+- 2027-01-01 — Changed game builds on main publish a vX.Y.Z release first, then Pages builds from that tag. Rerun failed jobs to retry publishing. The guide needs a refresh when OpenWiki can process its pending claims.
 
 - 2027-01-01 — Last Strike has six fighters starting with Oni. Online picks are 0–47 (8 colors × 6 fighters = 48 choices). Existing storage keys and older backups still work.
 
