@@ -53,6 +53,8 @@ export function connect(token, canvas, word, game, direct) {
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
   const capacity = document.querySelector("#capacity");
+  const lanCampaign = document.querySelector("#lan-campaign");
+  let campaign = false;
   const limit = document.querySelector("#guests");
   const difficulty = document.querySelector("#cpu");
   if (direct !== "quick") limit.add(new Option("Humans only", 0));
@@ -133,7 +135,10 @@ export function connect(token, canvas, word, game, direct) {
     cpu = message.cpu ?? 1;
     difficulty.selectedIndex = cpu;
     // Quick Play has a button for each bot instead.
-    capacity.hidden = !host || direct === "quick";
+    campaign = message.campaign === true;
+    capacity.hidden = !host || direct === "quick" || campaign;
+    lanCampaign.hidden = !!direct || !host || players.length !== 2 || !!guests;
+    if (lanCampaign.hidden) lanCampaign.firstElementChild.checked = false;
     if (!direct) {
       limit.value = String(guests ?? 0);
       for (const option of limit.options) option.disabled = option.value !== "0" && Number(option.value) < players.at(-1);
@@ -141,11 +146,12 @@ export function connect(token, canvas, word, game, direct) {
     const ready = new Set(message.ready);
     choices.hidden = false;
     bits(game, 249, 1);
+    if (campaign) bits(game, 421, 1);
     seats(game, players, id, picks, guests, cpu, cpus);
     for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, picks[index]]));
-    const descriptions = names.map((_, i) => {
+    const descriptions = (campaign ? names.slice(0, 2) : names).map((_, i) => {
       const pick = roster.get(i);
       if (pick === undefined && cpus?.[i]) return `P${i + 1} CPU ${LEVELS[cpus[i]]}`;
       if (pick === undefined) return `P${i + 1} ${guests ? i <= guests ? "CPU" : "Closed" : "Open"}`;
@@ -169,7 +175,7 @@ export function connect(token, canvas, word, game, direct) {
       if (!button) {
         button = document.createElement("button");
         button.value = command;
-        button.style.setProperty("--col", player % 4);
+        button.style.setProperty("--col", campaign ? player + 1 : player % 4);
         button.style.setProperty("--row", Math.floor(player / 4));
         const label = document.createElement("span");
         label.textContent = "Kick P" + (player + 1);
@@ -187,7 +193,7 @@ export function connect(token, canvas, word, game, direct) {
     const hint = players.length < 2
       ? bots ? "Lock in to play against CPUs" : "Waiting for guests"
       : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
-    notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
+    notice.textContent = `${campaign ? "Campaign co-op · " : ""}${ready.size}/${players.length} ready · ${hint}`;
     if ((bots || players.length >= 2) && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
@@ -307,6 +313,8 @@ export function connect(token, canvas, word, game, direct) {
     if (!running) {
       if (message.players) {
         const { players: list, cpus: bots } = message;
+        if (message.campaign !== undefined && (message.campaign !== true || direct === "quick" ||
+            message.guests !== undefined || !Array.isArray(list) || list.length !== 2 || list[1] !== 1)) return false;
         if (message.kicks !== undefined || message.seed !== undefined) return false;
         if (direct === "quick") {
           if (!Array.isArray(bots) || bots.length !== 8 || !uint(message.generation) ||
@@ -361,7 +369,13 @@ export function connect(token, canvas, word, game, direct) {
         lobby.close();
         canvas.focus();
         socket.seed?.(message.seed, message.next);
+        const coop = campaign || (!direct && host && lanCampaign.firstElementChild.checked);
+        if (coop) bits(game, 255, 1);
         begin(game, message.seed, players, id, false, picks, guests, direct === "quick", cpu, cpus, message.next);
+        if (coop) {
+          bits(game, 255, 1);
+          if (host) bits(game, 421, 1);
+        }
         game.frame(0);
         sample();
         if (!host) requestAnimationFrame(guestFrame);

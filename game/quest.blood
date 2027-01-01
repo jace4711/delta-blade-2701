@@ -2,6 +2,7 @@
 /// The rules are in `sim/quest.blood`, and the look of the world is in `land.blood`.
 namespace delta_blade_2701.game
 
+const PARTNER_LAYOUT: Rows = Rows { top: 130.0, step: 42.0, height: 42.0 }
 const LEVEL_LAYOUT: Rows = Rows { top: 224.0, step: 46.0, height: 44.0 }
 /// The lines of the campaign screen: the six levels, skills, saves and back.
 const LEVEL_LINES: u64 = 9
@@ -138,10 +139,30 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
 
 fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() == 3 }
 
-fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
+fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    let input = stage.input
     if g.points_of > 0 {
         if n.ok || n.back || n.start || n.left { g.points_of = 0; g.say(NO_SOUND) }
         return
+    }
+    let joining: Option<u8> = if g.online() { .None } else { g.joiner(input) }
+    if !g.online() && !g.pair {
+        if g.bar > 0 {
+            if n.back || n.right { g.bar = 0; g.note = ""; return }
+            if n.up || n.down { g.bar = 3 - g.bar; g.note = ""; g.say(MOVE_SOUND) }
+            if n.ok || n.start {
+                if g.bar == 2 { stage.saves.push(("multiplayer", "campaign")) } else {
+                    g.note = "PLAYER 2: PRESS ATTACK ON ANOTHER CONTROLLER OR KEYBOARD HALF"
+                }
+                g.say(OK_SOUND)
+                return
+            }
+            if joining.is_none() { return }
+        } else if n.left {
+            g.bar = 1
+            g.say(MOVE_SOUND)
+            return
+        }
     }
     g.choose(n, if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES })
     if g.online() {
@@ -181,8 +202,10 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
         g.go(if g.line == SKILLS_LINE { .Skills } else { .Saves })
         return
     }
-    if g.joiner(input) is .Some(d) {
+    if joining is .Some(d) {
         if d != g.heroes[0] {
+            g.bar = 0
+            g.note = ""
             g.pair = !(g.pair && g.heroes[1] == d)
             g.heroes[1] = d
             g.say(if g.pair { OK_SOUND } else { NO_SOUND })
@@ -379,7 +402,7 @@ fn Game.draw_levels(mut g: Game) {
     g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. EACH PLAYER SPENDS THEIR OWN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
     for i in 0..SKILLS_LINE {
         let y = LEVEL_LAYOUT.at(i)
-        let on = i == g.line
+        let on = i == g.line && g.bar == 0
         let open = if g.online() { i < g.host_open } else { i < g.deeds.open || g.settings.dev }
         g.pen.panel(300.0, y, 680.0, LEVEL_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
         if on { g.pen.streak(302.0, y + 3.0, 676.0, LEVEL_LAYOUT.height - 6.0) }
@@ -397,8 +420,9 @@ fn Game.draw_levels(mut g: Game) {
     for k in SKILLS_LINE..(if g.online() { LEAVE_LINE } else { LEVEL_LINES }) {
         let y = LEVEL_LAYOUT.at(k)
         let label = if k == SKILLS_LINE { skill_label } else if !g.online() && k == SAVES_LINE { "SAVES" } else { "BACK" }
-        if g.line == k { g.pen.streak(400.0, y, 480.0, 42.0) }
-        g.pen.mid(label, WIDE / 2.0, y + 6.0, 2.0, if g.line == k { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
+        let on = g.bar == 0 && g.line == k
+        if on { g.pen.streak(400.0, y, 480.0, 42.0) }
+        g.pen.mid(label, WIDE / 2.0, y + 6.0, 2.0, if on { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
     for i in 0..2u64 {
@@ -410,8 +434,13 @@ fn Game.draw_levels(mut g: Game) {
             g.pen.text("PLAYER ${i + 1}", x + 84.0, 150.0, 1.5, INK, 1.0)
             g.pen.text(if g.online() { if i == g.player { "YOU" } else { "ONLINE" } } else if i == 0 && !g.pair { "ANY CONTROLLER OR KEYBOARD" } else { device_name(g.heroes[i]) }, x + 84.0, 184.0, 1.0, DIM, 1.0)
         } else {
-            g.pen.mid("CO-OP: PRESS ATTACK ON A", x + 160.0, 154.0, 1.0, GOLD, 1.0)
-            g.pen.mid("SECOND CONTROLLER TO JOIN", x + 160.0, 176.0, 1.0, GOLD, 1.0)
+            for k in 0..2u64 {
+                let y = PARTNER_LAYOUT.at(k)
+                let on = g.bar == k + 1
+                if on { g.pen.streak(x + 2.0, y + 2.0, 316.0, 38.0) }
+                g.pen.mid(if k == 0 { "LOCAL PLAYER" } else { "INVITE ONLINE" }, x + 160.0, y + 10.0, 1.5, if on { INK } else { GOLD }, 1.0)
+            }
+            g.pen.rect(x + 8.0, 171.0, 304.0, 2.0, 0x3a4468, 1.0)
         }
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
@@ -425,7 +454,9 @@ fn Game.draw_levels(mut g: Game) {
     if g.online() { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: PLAY     ${g.settings.pad(1)}: BACK"))
         return
     }
-    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     RIGHT / CLICK THE POINTS: HOW TO GET THEM     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     RIGHT: HOW TO GET THE POINTS     ${g.settings.pad(1)}: BACK"))
+    if g.bar > 0 { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: SELECT     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: SELECT     ${g.settings.pad(1)}: BACK")); return }
+    let coop = if g.pair { "P2 ATTACK: LEAVE CO-OP" } else { "LEFT: ADD PLAYER" }
+    g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     $coop     RIGHT: POINTS     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     $coop     RIGHT: POINTS     ${g.settings.pad(1)}: BACK"))
 }
 
 /// What a scroll teaches: its name, the buttons, and what it is good for.
@@ -919,4 +950,32 @@ test "solo edits both trees and couch partners can spend only their own points" 
     g.deeds = saved
     g.begin_level(1)
     assert g.play.now.robots[1].health == g.play.now.robots[0].health + 2
+}
+
+test "campaign invites a local player or opens a private online lobby" {
+    let g = Game.new()
+    g.go(.Levels)
+    let stage = playlet.Stage.new()
+    stage.input.keys.press(playlet.key.LEFT)
+    g.press(mut stage)
+    assert g.bar == 1
+    stage.input = playlet.Input.new()
+    stage.input.keys.press(playlet.key.ENTER)
+    g.press(mut stage)
+    assert !g.pair && !g.note.is_empty() && stage.saves.is_empty()
+    stage.input = playlet.Input.new()
+    stage.input.keys.press(playlet.key.K)
+    g.press(mut stage)
+    assert g.pair && g.heroes[1] == 1 && g.bar == 0
+    g.press(mut stage)
+    assert !g.pair
+    stage.input = playlet.Input.new()
+    stage.width = 1280.0
+    stage.height = 720.0
+    stage.input.mouse_x = 800.0
+    stage.input.mouse_y = 190.0
+    stage.input.mouse.press(0)
+    g.press(mut stage)
+    assert stage.saves.len() == 1 && stage.saves[0] == ("multiplayer", "campaign")
+    assert g.screen == .Levels && !g.pair
 }

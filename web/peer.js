@@ -66,7 +66,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     showInvites([url.href]);
   }
   const quick = role === "quick";
-  let host = quick || role === "host";
+  const campaign = role === "campaign";
+  let host = quick || campaign || role === "host";
   let slot = 0, stopScan, candidates;
   const generation = quick ? crypto.getRandomValues(new Uint32Array(1))[0] : undefined;
   let resume, previousGeneration, migrationTimer, retries = 0;
@@ -254,7 +255,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     choices.links = choices.players.map(id => id ? peers.get(id).channel.peer : null);
     const last = choices.players.at(-1);
     for (const option of guests.options) option.disabled = option.value !== "0" && Number(option.value) < last;
-    const limit = quick ? 0 : Number(guests.value);
+    const limit = quick || campaign ? 0 : Number(guests.value);
+    if (campaign) choices.campaign = true;
     if (limit) choices.guests = limit;
     choices.cpu = difficulty.selectedIndex;
     if (quick) {
@@ -266,7 +268,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       choices.successor = peers.keys().find(id => id !== 0);
     }
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
-    outgoing.hidden = quick || !peer.open || peers.size === (limit || seats.length - 1) + 1;
+    outgoing.hidden = quick || !peer.open || peers.size === (campaign ? 2 : (limit || seats.length - 1) + 1);
     if ((!limit && !cpus.some(Boolean) && peers.size < 2) || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
@@ -336,7 +338,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   }
 
   function admit(channel) {
-    const limit = Number(guests.value) || seats.length - 1;
+    const limit = campaign ? 1 : Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
     if (closed || locked || (step && !quick) || !channel.open || id === undefined) return channel.close();
     if (quick && channel.metadata === "probe") {

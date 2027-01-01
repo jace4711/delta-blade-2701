@@ -82,11 +82,6 @@ fn Rows.hit(rows: Rows, y: f32, count: u64) -> Option<u64> {
 /// The right one goes to the next fighter, and Y puts that one into the other team.
 fn Game.mode_key(mut g: Game, input: playlet.Input, mut n: Nav) {
     if g.screen != .Arenas { return }
-    if g.coop_room() && (input.keys.just_pressed(playlet.key.C) || std.slice.any(PADS, { d => button(input, d, 11, true) })) {
-        n.target = MENU_CAMPAIGN + g.deeds.open - 1
-        n.ok = true
-        return
-    }
     if input.keys.just_pressed(playlet.key.T) || std.slice.any(PADS, { d => button(input, d, 4, true) }) {
         n.target = MENU_MODE
         n.ok = true
@@ -133,6 +128,14 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     let x = (stage.input.mouse_x - left) / scale
     let y = (stage.input.mouse_y - top) / scale
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
+    if g.screen == .Levels && !g.online() && !g.pair && g.points_of == 0 {
+        if x >= 650.0 && x < 970.0 && PARTNER_LAYOUT.hit(y, 2) is .Some(i) {
+            g.bar = i + 1
+            n.ok = n.ok || click
+            return
+        }
+        g.bar = 0
+    }
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
         .Levels if g.points_of > 0 => { n.back = n.back || click; return },
@@ -195,11 +198,6 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
                     return
                 }
                 if g.guest { return }
-                if click && g.coop_room() && x >= 980.0 && x < 1270.0 && y >= 358.0 && y < 392.0 {
-                    n.target = MENU_CAMPAIGN + g.deeds.open - 1
-                    n.ok = true
-                    return
-                }
                 if click && x >= 712.0 && x < 896.0 && y >= 676.0 && y < 710.0 {
                     n.target = if g.arena >= 8 { MENU_ROTATE * 8 + g.arena.to_u64() - 8 } else { menu_id(g.screen) * 8 + g.arena.to_u64() }
                     n.back = true
@@ -326,11 +324,15 @@ fn Game.draw_title(mut g: Game) {
 }
 
 fn Game.draw_multiplayer(mut g: Game) {
-    g.heading("MULTIPLAYER")
+    g.heading(if g.campaign_lobby { "CAMPAIGN CO-OP" } else { "MULTIPLAYER" })
     if g.roster == 0 {
         g.pen.mid("ONLINE   /   2 TO 8 PLAYERS", WIDE / 2.0, 114.0, 1.5, GOLD, 1.0)
     }
-    for i in 0..delta_blade_2701.sim.PLAYERS {
+    if g.campaign_lobby {
+        g.pen.mid("BOTH PLAYERS LOCK IN TO CHOOSE A LEVEL", 640.0, 292.0, 1.5, GOLD, 1.0)
+        g.pen.mid("THE HOST SAVES PROGRESS AND BOTH SKILL TREES", 640.0, 338.0, 1.0, DIM, 1.0)
+    }
+    for i in 0..(if g.campaign_lobby { 2u64 } else { delta_blade_2701.sim.PLAYERS }) {
         let here = g.roster & (1u64 << i) != 0
         let look = if here { g.seats[i].look } else { i.to_u8() }
         let color = look_color(look)
@@ -341,7 +343,7 @@ fn Game.draw_multiplayer(mut g: Game) {
             g.pen.badge(look, x, 380.0, 22.0, 1.0)
         } else {
             let mine = i == g.lobby_seat
-            let x = 42.0 + (i % 4).to_f32() * 302.0
+            let x = 42.0 + (if g.campaign_lobby { i + 1 } else { i % 4 }).to_f32() * 302.0
             let y = 96.0 + (i / 4).to_f32() * 164.0
             if mine { g.pen.rect(x - 4.0, y - 4.0, 296.0, 156.0, GOLD, 1.0) }
             g.pen.panel(x, y, 288.0, 148.0, if here { color } else { 0x303957 }, 1.0)
@@ -455,10 +457,6 @@ fn Game.draw_arenas(mut g: Game) {
     if g.online() {
         let fighter = build_name(g.seats[g.player].build)
         g.pen.mid("YOU: ${look_name(g.seats[g.player].look)} $fighter     ATTACK / CLICK TO SWITCH", WIDE / 2.0, 361.0, 1.5, INK, 1.0)
-        if g.coop_room() {
-            g.pen.panel(980.0, 358.0, 290.0, 34.0, GOLD, 0.96)
-            g.pen.mid(if g.guest { "CAMPAIGN CO-OP" } else { g.tip("C  CAMPAIGN CO-OP", "R3  CAMPAIGN CO-OP") }, 1125.0, 365.0, 1.0, GOLD, 1.0)
-        }
         g.foot("HOST: CLICK AN ARENA OR ENTER TO FIGHT     ESC / CLICK TO GO BACK")
     } else { if g.bar > 0 {
         g.foot(g.tip("LEFT / RIGHT: CHOOSE     ENTER: CHANGE     DOWN: TO THE ARENAS", "LEFT / RIGHT: CHOOSE     ${g.settings.pad(0)}: CHANGE     DOWN: TO THE ARENAS"))

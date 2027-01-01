@@ -12,7 +12,7 @@ const asked = new URLSearchParams(location.search);
 if (asked.has("keep")) canvas.dataset.keep = "yes";
 const roomHash = /^#(host|guest)=([a-f0-9-]{36})$/;
 const inviteCode = /^#direct-join=([0-9]{6}(?:-[a-f0-9]{32})?)$/.exec(location.hash)?.[1];
-const direct = inviteCode ? "join" : /^#direct-(host|join|quick)$/.exec(location.hash)?.[1];
+const direct = inviteCode ? "join" : /^#direct-(host|join|quick|campaign)$/.exec(location.hash)?.[1];
 const room = direct || (location.protocol === "http:" && roomHash.exec(location.hash));
 const stats = document.querySelector("#stats");
 const rate = document.querySelector("#rate");
@@ -94,7 +94,11 @@ function multiplayer(game) {
     button.disabled = !window.RTCPeerConnection;
     button.onclick = () => { location.hash = "direct-" + button.dataset.direct; };
   }
-  canvas.addEventListener("multiplayer", () => menu.showModal());
+  canvas.addEventListener("multiplayer", event => {
+    if (event.detail !== "campaign") return menu.showModal();
+    if (!window.RTCPeerConnection) return alert("Online co-op requires a browser with WebRTC support.");
+    location.hash = "direct-campaign";
+  });
   menu.onclose = () => {
     game.tell(12, 8, 248, 9, 248);
     game.frame(0);

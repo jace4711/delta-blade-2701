@@ -55,6 +55,7 @@ pub struct Game {
     arriving: bool = false
     roster: u64 = 0
     lobby_seat: u64 = 8
+    campaign_lobby: bool = false
     /// How the next match is played: 0 for everyone alone, 1 for teams, and 2 and 3 for the same with robots that come back.
     pub mode: u8 = 0
     /// The seats of the second team, one bit for each, and who sat where when the teams were made.
@@ -724,6 +725,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
         if stage.input.pad.just_pressed(249) {
             g.go(.Multiplayer)
             g.lobby_seat = packet(stage.input, 237, 4)
+            g.campaign_lobby = stage.input.pad.just_pressed(421)
             return
         }
     }
@@ -774,7 +776,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 }
             }
         }
-        .Levels => g.press_levels(stage.input, n),
+        .Levels => g.press_levels(mut stage, n),
         .Skills => g.press_skills(mut stage, n),
         .Saves | .Slots | .ConfirmSave => g.press_saves(mut stage, n),
         .Join => if g.online() {
