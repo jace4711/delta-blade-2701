@@ -20,7 +20,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 - 2027-01-01, Rodman’s AI showing guest names on lobby cards in web/ and tools/.
-- 2027-01-01, Rodman’s AI adding automatic release tags and the in-game version in game.yml, tools/build.mjs, game/game.blood and npm metadata.
 - 2027-01-01, Jace’s AI adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Please leave the number of levels to me until this line is gone.
 - 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
 - 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
@@ -45,6 +44,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
+- 2027-01-01, Rodman’s AI: Changed Pages deployments publish vX.Y.Z tags and releases. A failed live version check now stops deployment. The guide needs a refresh when OpenWiki can process its pending claims.
 
 - 2027-01-01, Rodman’s AI: Last Strike has six fighters starting with Oni. Online picks are 0–47 (8 colors × 6 fighters). Existing storage keys and older backups still work.
 
