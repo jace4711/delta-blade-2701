@@ -77,10 +77,12 @@ sources:
     resource: repo://web/rollback.js
   - id: openwiki-source-55fda30940be7cce5ed66b76
     resource: repo://web/skill.js
-generated: { by: "codex", at: "2027-01-01T00:09:40.425Z" }
+  - id: openwiki-source-8b95e9faadf928f59610b4cb
+    resource: repo://web/touch.js
+generated: { by: "codex", at: "2027-01-01T00:20:15.189Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:09:40.425Z
+    at: 2027-01-01T00:20:15.189Z
 ---
 
 # Delta Blade 2701
@@ -201,6 +203,8 @@ In private rooms and LAN, the host sets **CPU difficulty** for the room. It defa
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
 Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
+
+When a new build is available, select **New version · Refresh required** at the top of the menu to reload. The button stays hidden during fights. The game never refreshes automatically for an update.
 
 Refreshing a local campaign level or campaign menu returns you to the title screen.
 In local arena play, refreshing the same tab preserves your screen and selections.

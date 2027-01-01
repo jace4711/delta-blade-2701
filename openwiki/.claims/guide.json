@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2233dfacb891761af162e66b4e91730a03cf846701926e9da1c1e844bfec896a",
+  "pageVersion": "sha256:877d7cf092d0d77e0bbb8fb2a5212cf5bb9bc278d751c47a816a697cf7688c3f",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -42,7 +42,7 @@
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:422ea5b970945ea300ecf957826a03611431d8803e491382260ed9edb7ba9499"
+          "version": "repo-file-v1:sha256:e81d915371586ad49a33210a158186fa979fe9994a707364d6a6fbd2676361af"
         }
       ]
     },
@@ -204,7 +204,7 @@
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:422ea5b970945ea300ecf957826a03611431d8803e491382260ed9edb7ba9499"
+          "version": "repo-file-v1:sha256:e81d915371586ad49a33210a158186fa979fe9994a707364d6a6fbd2676361af"
         }
       ]
     },
@@ -282,11 +282,11 @@
         },
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:4466d41b3b9fc51eeaa5788862dbca3759c0bc216fbfdb7f9c6c830befe4e708"
+          "version": "repo-file-v1:sha256:cf382e6ae970ff8740565b024f8e11371cdf45951a996ef43a49b0a3adb5697c"
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:422ea5b970945ea300ecf957826a03611431d8803e491382260ed9edb7ba9499"
+          "version": "repo-file-v1:sha256:e81d915371586ad49a33210a158186fa979fe9994a707364d6a6fbd2676361af"
         }
       ]
     },
@@ -356,7 +356,7 @@
       "evidence": [
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:ab0ce3fcbe90cb77bf65e67aabf7a61eda7f96fcc9331b99ea4444badda68517"
+          "version": "repo-file-v1:sha256:4bfd2e2a81f0dd9ba99cb61b141caab738573231d94a3805924ee4c2ecd43e80"
         }
       ]
     },
@@ -380,7 +380,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:5f0ff0a723945475dd7db1352b2618022941facac05dd6f02c863a78ee46c92d"
+          "version": "repo-file-v1:sha256:016ddcc8ed2f842a82488702480deb6acdcddc90308aecfedcc7ce4f007e90c2"
         },
         {
           "resource": "repo://web/lan.js",
@@ -397,7 +397,7 @@
       "statement": "With several humans, CPUs adapt to individual human opponents. With a single human the game disables adaptation.",
       "evidence": [
         {
-          "resource": "repo://bots/bots.blood#L294-L300",
+          "resource": "repo://bots/bots.blood#L305-L311",
           "version": "repo-lines-v1:sha256:d887c49ffea37c05dbd82cecff2e56a16c3af49db96045e510482f9ac1551580:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFhOGZhZmI1YzNkMGNlMTI2ZGY3NDg0YTU5MWY4ODk4M2NmYzNjZTMyMTJmYzNhNjBmODY3YjU5NGU4YzRjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYzMzA4Y2RmYWU0YmFjOGM0ODhjOTc2ZjkxZjllYzkyMjVhYmRkODZjNTA0ZDViMmY2YjhmM2QwOGYxN2I2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWMxYzVmNWY5ZDhlMWU3NTA0ZjkzMzdhYTlmOTE2MzkyM2I1YjQzZWMyNWIwNmI3OWNlZjRiMTk2MmE5MDVjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA5N2MyNTAyMmUxOThkM2VmMjgxN2E2MzE1NjFiNjc0YWZiMDc3ZDM4MjNjNGNmZWI0NDE3NjEwZjUwZjdmMiJ9"
         },
         {
@@ -415,7 +415,7 @@
           "version": "repo-lines-v1:sha256:56670773e59c6342fb07956a125e9198db64e33552855473f79bea769067a07c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTUxMWIzZjRmNzcxN2I1MDIzZTkyYzgyMDUwMjdhOGRlZDAxZTU3MTc5YWVhNzc4ZjE2NmM4YmU2MTA2NjQ0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWMzYzQzMzRlOTRhN2YzNTA0NTNhYzk4MDdlMTcyODIwMDI5NmUzOTA0MjAxY2E2ODcyMTc4YTgwNGU0NDJjMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjAsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOWIwNDM0ZDgyOGYwM2UxNDU2MjJlMjA4NDM2Y2M2NzU2NzFhMzE1ZDgxNjM3ZDA1YjE0ZTM3MDc2YjJkODUxZiJ9"
         },
         {
-          "resource": "repo://bots/bots.blood#L294-L300",
+          "resource": "repo://bots/bots.blood#L305-L311",
           "version": "repo-lines-v1:sha256:d887c49ffea37c05dbd82cecff2e56a16c3af49db96045e510482f9ac1551580:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjFhOGZhZmI1YzNkMGNlMTI2ZGY3NDg0YTU5MWY4ODk4M2NmYzNjZTMyMTJmYzNhNjBmODY3YjU5NGU4YzRjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjYzMzA4Y2RmYWU0YmFjOGM0ODhjOTc2ZjkxZjllYzkyMjVhYmRkODZjNTA0ZDViMmY2YjhmM2QwOGYxN2I2NyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOWMxYzVmNWY5ZDhlMWU3NTA0ZjkzMzdhYTlmOTE2MzkyM2I1YjQzZWMyNWIwNmI3OWNlZjRiMTk2MmE5MDVjZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA5N2MyNTAyMmUxOThkM2VmMjgxN2E2MzE1NjFiNjc0YWZiMDc3ZDM4MjNjNGNmZWI0NDE3NjEwZjUwZjdmMiJ9"
         }
       ]
@@ -425,11 +425,11 @@
       "statement": "Opening a direct invitation, hosting or starting Quick Play requires consent before connecting.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L137-L146",
+          "resource": "repo://web/index.html#L141-L150",
           "version": "repo-lines-v1:sha256:47880d67d8b2173c14d562761b3c9127fb55b9c2393d5d761ee5fe421383a2fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNjkxNjU1Y2Y5YjRlMTBmODI1Y2VmZjM2MzQ1NTZlZGMyZmUyNThkZDU5OTlkNmY1MmQ3NjhiZjlmZjRhZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGU1MzkyNDViMmJjZDczZTEzMGU2MWM4M2MyZWQyMjE5NzQ4OWU2YjBlZjlmYTE4OGYxMzJlMWI2N2UzMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOTE0ZjcxNjU5MWRkMGFmNzU2MTE0YWIwMzdhN2MwMDQyOGIxYWEzMzczM2UwZGVlMjk1ODVhYmFhNzcxNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZDE2MzU3YTRjMTY3MGE1N2ZlNzliY2VhYTZiNmFmMDYyYzQ1OGQxMDgwNThmYzQ5MDBlMGJkNGU4Y2QzMjcifQ"
         },
         {
-          "resource": "repo://web/main.js#L116-L128",
+          "resource": "repo://web/main.js#L139-L151",
           "version": "repo-lines-v1:sha256:4915fe34f89b9d68430ce95370a05d2db957bf186db91a37e039cd06499639fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYzQwZmRkYTg2MjhhNTU0YTZlYzI1NDVhZGMyZTg2NWFjYWEzNTBkZGFhMzVlYWNjZDRmMTY5MGNjMmEzMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWRlMTE2YWExOTRlZDE0Y2ZhNzE4OGEwYmYyMGE4ZWU5YjA2OGM0ZmZjOWQ1M2M5MGVhZjU1ZTI5NTM5MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNGFhYTljZGIwOGRiZDU4Y2ZkY2I3MWNjOGNhYzczNWFmMTdiYzg1OTE4M2E0NWQ2N2ZlMDg0M2Y1YjRhYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MDUwOTU1ZGU4MTdhNmViMzU3MGRkZWI4MjVlY2UyN2Q0YjdiZGE2MzlkM2FhZjg0NzVkNzUyMzcxZTNkZjkifQ"
         }
       ]
@@ -558,17 +558,39 @@
         },
         {
           "resource": "repo://web/main.js",
-          "version": "repo-file-v1:sha256:422ea5b970945ea300ecf957826a03611431d8803e491382260ed9edb7ba9499"
+          "version": "repo-file-v1:sha256:e81d915371586ad49a33210a158186fa979fe9994a707364d6a6fbd2676361af"
         },
         {
           "resource": "repo://web/skill.js",
           "version": "repo-file-v1:sha256:6322e97fbfa09daf9062f48eb7cca692fc4054c7436adf15b38a0dacde68da81"
         }
       ]
+    },
+    {
+      "id": "claim_01605891b5af445ca63f674a815a0ff5",
+      "statement": "Outside rooms the menu offers a manual refresh when a different build is detected. The button is hidden during fights.",
+      "evidence": [
+        {
+          "resource": "repo://tools/build.mjs",
+          "version": "repo-file-v1:sha256:cf382e6ae970ff8740565b024f8e11371cdf45951a996ef43a49b0a3adb5697c"
+        },
+        {
+          "resource": "repo://web/index.html",
+          "version": "repo-file-v1:sha256:016ddcc8ed2f842a82488702480deb6acdcddc90308aecfedcc7ce4f007e90c2"
+        },
+        {
+          "resource": "repo://web/main.js",
+          "version": "repo-file-v1:sha256:e81d915371586ad49a33210a158186fa979fe9994a707364d6a6fbd2676361af"
+        },
+        {
+          "resource": "repo://web/touch.js",
+          "version": "repo-file-v1:sha256:dc2aa0ec923b8c9e78710e21f984f67aea30797f378631f4973ce89242f20cf0"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:09:40.425Z"
+    "at": "2027-01-01T00:20:15.189Z"
   }
 }
