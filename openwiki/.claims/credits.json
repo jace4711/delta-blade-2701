@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:4c02391621c8b069fe42143edbb99abbe62ca548700df1f110cb267b64a5fb71",
+  "pageVersion": "sha256:ce73ee3eea5326db0df7a75af8251d119ae2f16d8fac90bcd235c9ef0b63911a",
   "claims": [
     {
       "id": "claim_6e553b72345d4eb89aa20f2f0b73278d",
@@ -12,7 +12,7 @@
         },
         {
           "resource": "repo://tools/build.mjs",
-          "version": "repo-file-v1:sha256:cf382e6ae970ff8740565b024f8e11371cdf45951a996ef43a49b0a3adb5697c"
+          "version": "repo-file-v1:sha256:80c666012ace6f0f7931b4c444f1b370dbd83e2e8cfb04737bd2e8ee0d4ea7f0"
         }
       ]
     },
@@ -41,18 +41,18 @@
       "statement": "The browser build ships the PeerJS client and its MIT license.",
       "evidence": [
         {
-          "resource": "repo://package-lock.json#L33-L37",
-          "version": "repo-lines-v1:sha256:632487e3b161a09fe6373c8e2ccb1249c94851b7f1cfe6d6a914a9a540e943c8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmFkNDEyYWYyZTBmYzI1NzMxY2RiMzEwNmE5MzcyNGU2M2FiOWI1ODgxNTg5MTZjZjMxMzM2NzY3YjQyMTU3NCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOWY4MWI5MThkODI2YTEwNGRkYmI4Y2JkZWQ2Y2I1ZDdlYjQwMzBiYjQ4NDczMTcwYTM3NTQ2YzRiODUwNjViNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTJhYWVmMDkyNjU2ZTMzZDg5MWY4YTcwNTRkZWU0MmQ2YjdlMGVlNTBkYmI5ZWVkZTIyNzZkMDhiZWI5NjVjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTAyZTkxZTdjM2RkZGJkOWViZmQzOWIyYzY5YjhkZmYwYTk3NjUyNDAzNDdkZjEyYjdlN2VjODljMjI1Yjg4NyJ9"
+          "resource": "repo://tools/build.mjs#L50-L51",
+          "version": "repo-lines-v1:sha256:768398e264e349dd4d2bbf1595e2d4e6baf684420b3e2f9669e6ac2fab65c973:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1Y2EzYmQyODdiNDNlMDhmY2NkZTk5NzZlZmM1NjFlNzUyZjZkMGI3MDFlNGRhOGVlM2IzNjZmZDljZmNjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2RmNzdiNWNmYmFkMjJjMzcxNzgyZDE0YWMxZDhhNDkxYTM2NzIxYTg1N2YxMTEwNGE5NzQ2NmU1MTYwN2FlOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTBjMDg2Y2JmMmMxNDQ4ZmFlYzVlYjJhZGY3ODRiNTQ4YWM4YzRmZTZjM2Y0OWFjOTFkYTIxYTZlZDM1ZTc3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiY2VlZjMyOGRhNDAwYjkzNmNiNmY2NDQ2YzlhMTc5Y2RjOWRmOTJhOGE4NWI3YmZmZTY5YjQ1OTNjODI0ZGU0YyJ9"
         },
         {
-          "resource": "repo://tools/build.mjs#L52-L54",
-          "version": "repo-lines-v1:sha256:b04f4fd518cbecbb7023429e674614d3aa63bbca693110c6e41998aee6fd251f:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTc1Y2EzYmQyODdiNDNlMDhmY2NkZTk5NzZlZmM1NjFlNzUyZjZkMGI3MDFlNGRhOGVlM2IzNjZmZDljZmNjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRmMzhhMWJiZTNkYzdkMzhiZmY0NWVkNzBiMzI2MDI3Zjk5MDg1YTA5MTVmZjE1Mjg3ZDA4Y2RmYTBmOGQ5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzliZTIzMzcwNDA2N2M2MDQ1ZDljZWUwMTAzNGE1ZDI5MzA1YjNmYWU4Njk1MTQxNzYxODQ1Yjg2YWY1YWE2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjIsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjA3ZGY0ZDlmODdhZjY5ZDRkZjM5M2NmNzcwYTFjZWMzZWQyNTM3ZTM0YzkwYWY1MDlkODMzMDZkMTU4NTA4MyJ9"
+          "resource": "repo://tools/build.mjs#L63-L63",
+          "version": "repo-lines-v1:sha256:f4f38a1bbe3dc7d38bff45ed70b326027f99085a0915ff15287d08cdfa0f8d90:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRmMzhhMWJiZTNkYzdkMzhiZmY0NWVkNzBiMzI2MDI3Zjk5MDg1YTA5MTVmZjE1Mjg3ZDA4Y2RmYTBmOGQ5MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjRmMzhhMWJiZTNkYzdkMzhiZmY0NWVkNzBiMzI2MDI3Zjk5MDg1YTA5MTVmZjE1Mjg3ZDA4Y2RmYTBmOGQ5MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDBkZTM2NzczZWJiZjVhYzg3MTkwMzUxNWYzNzc3YTA0YTgxNjAxY2VkNzYzOTQwMWU3YzY0ZWE3NjMzZjYzNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTU1ZTg1MzZmOTMzYmViM2Y0Y2Y4MDA1ZDY1MDIzNTEwMDVlZWQ3MGJlNjNiNmRhZjM2MTBlYzllMjdmZjU5NSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:20:15.189Z"
+    "at": "2027-01-01T00:39:56.360Z"
   }
 }

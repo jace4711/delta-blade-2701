@@ -65,8 +65,6 @@ sources:
     resource: repo://tools/build.mjs
   - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
     resource: repo://tools/direct-browser.mjs
-  - id: openwiki-source-92cf6c98765b64c2b71fb278
-    resource: repo://tools/lan.mjs
   - id: openwiki-source-4823faee21a18ff599098408
     resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
@@ -92,7 +90,7 @@ sources:
 generated: { by: "codex", at: "2027-01-01T00:37:11.498Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:37:11.498Z
+    at: 2027-01-01T00:39:56.360Z
 ---
 
 # Delta Blade 2701
@@ -189,11 +187,15 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
-For **local co-op**, press attack on a second gamepad or the other half of the keyboard while you choose a level. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
+In **Campaign**, click a Player 2 option or press Left from the level list, then use Up or Down and confirm.
+
+For **local co-op**, choose **Local Player**. Have your partner press attack on a second gamepad or the other half of the keyboard. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 
 Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
 
-For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C** or **R3**, then picks one of their unlocked levels. The host saves progress and both skill trees. The guest’s personal campaign stays untouched. Between levels the host can select **Skills** for Player 1. The guest can press Enter or gamepad A, or click **Skills**, for Player 2. Only one player edits at a time. Close the menu before starting a level. Confirmed purchases stay in the host’s autosave if the guest leaves. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
+For **online co-op**, choose **Invite Online** and share the private link or room code with one friend. On LAN, the host checks **Campaign co-op** in the lobby once two people are present with no bots. When both players lock in their fighters, the host goes straight to their unlocked levels.
+
+The host saves progress and both skill trees. The guest’s personal campaign stays untouched. Between levels the host can select **Skills** for Player 1. The guest can press Enter or gamepad A, or click **Skills**, for Player 2. Only one player edits at a time. Close the menu before starting a level. Confirmed purchases stay in the host’s autosave if the guest leaves. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
 
 ## Play
 
@@ -210,7 +212,7 @@ With two or more human players, each CPU learns how far away you swing, how ofte
 
 With multiple humans, the CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90%, Impossible and AI 100% and Ghost 50%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
-In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
+In private and LAN arena rooms, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
@@ -320,7 +322,7 @@ Keep the game tabs visible. Each player needs WebRTC, WebGL 2 and WebAssembly. U
    Guests use A/D or Left/Right for color, W/S or Up/Down for fighter, and F or K to lock in.
    On a controller, use the stick or D-pad and A or X to lock in.
    Press the same confirmation key again to unlock. Reserved colors are skipped.
-2. When everyone is ready, the host can hover over an arena to highlight it
+2. In arena rooms, when everyone is ready, the host can hover over an arena to highlight it
    for everyone and click to fight. Enter starts the highlighted arena.
    Click **Go back** or press Escape to return to fighter selection.
    Each player can also click their fighter name above the arenas to switch fighters.

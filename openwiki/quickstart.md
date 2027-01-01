@@ -47,10 +47,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
+generated: { by: "codex", at: "2027-01-01T00:36:29.267Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:28:39.775Z
+    at: 2027-01-01T00:39:56.360Z
 ---
 
 
@@ -68,7 +68,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 ## Campaign
 
 Choose **Campaign** in the title menu, then a level. See the [levels, foes and controls](guide.md#campaign).
-For online co-op, host a private game with one friend and no bots. Lock in both fighters, then have the host choose **Campaign Co-op** on the arena screen. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
+In **Campaign**, choose **Local Player** and have your partner press attack on a second gamepad or the other half of the keyboard. For online co-op, choose **Invite Online** and share the private link or room code. Once both players lock in, the host chooses a level. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
 Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 
 ## Play online
@@ -79,7 +79,7 @@ Choose **Multiplayer → Quick Play** to find or host a public room on the same 
 
 Private and LAN hosts choose a shared CPU difficulty. Quick Play hosts can change each bot separately. Switching tabs during an arena match requests a pause for everyone. The lobby marks your seat with **You**.
 
-In the lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Click **Lock in** when ready or **Unlock** to change your pick. With at least two players, the last lock opens arena selection automatically. The host can hover over an arena and click to start.
+In the lobby, use W/S for your fighter and A/D for color, or click the buttons below the cards. You can choose while waiting for others. Click **Lock in** when ready or **Unlock** to change your pick. In arena rooms with at least two players, the last lock opens arena selection automatically. The host can hover over an arena and click to start.
 
 The host uses A/D for color, W/S to change fighters and Enter to lock in. Guests can use WASD, arrows or a gamepad to choose and F, K or gamepad A or X to lock in. Both roles support gamepads. Guests attack and throw with F/G, K/L or gamepad X/B. Press the same key again to unlock. Once everyone is ready, the host can choose an arena or press Escape to revisit fighter selection.
 
