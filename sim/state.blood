@@ -221,11 +221,44 @@ pub struct State {
     pub drop: bool = false
     /// Whether players can call their sword back in an arena. In the campaign they always can.
     pub recall: bool = false
+    pub tweaks: Tweaks = Tweaks {}
+    /// What is left of a step at another speed, in percent, see [[State.due]].
+    pub beat: i32 = 0
     pub quest: Quest = Quest {}
     pub rng: u64 = 0
     pub robots: [Robot; 8]
-    pub swords: [Sword; 8]
+    /// The first eight, and with [[Tweaks.extra]] eight more for each, see [[State.blades]].
+    pub swords: [Sword; 24]
     pub stars: [Star; 72]
+}
+
+/// What else can be different in an arena. 100 percent is how it always was.
+@derive(Copy, Eq)
+pub struct Tweaks {
+    /// How fast a sword comes that was called, and how fast the jetpack fills up.
+    pub call: i32 = 100
+    pub jet: i32 = 100
+    /// How fast everything goes. The rules themselves only count steps: whoever asks for them makes more or fewer.
+    pub speed: i32 = 100
+    /// Swords that everyone has on the back.
+    pub extra: u8 = 0
+    /// How many times the usual health everyone has. Then a thrown sword or a dive only takes one of them.
+    pub health: u8 = 1
+}
+pub const HEALTH_MOST: u8 = 5
+pub const EXTRA_MOST: u8 = 2
+
+fn Tweaks.fine(t: Tweaks) -> bool { t.call >= 50 && t.call <= 400 && t.jet >= 50 && t.jet <= 400 && t.speed >= 50 && t.speed <= 200 && t.extra <= EXTRA_MOST && t.health >= 1 && t.health <= HEALTH_MOST }
+
+/// How many swords there can be.
+pub fn State.blades(s: State) -> u64 { PLAYERS * (1 + s.tweaks.extra.to_u64()) }
+
+/// How many steps belong to the next sixtieth of a second.
+pub fn State.due(mut s: State) -> i32 {
+    s.beat += s.tweaks.speed
+    let many = s.beat / 100
+    s.beat = s.beat % 100
+    many
 }
 
 /// How a match begins.
@@ -243,6 +276,7 @@ pub struct Setup {
     pub drop: bool = false
     /// Whether players can call their sword back in an arena. In the campaign they always can.
     pub recall: bool = false
+    pub tweaks: Tweaks = Tweaks {}
     /// Matches with the same seed and the same input are the same.
     pub seed: u64 = 1
 }

@@ -1,0 +1,236 @@
+/// The game options: everything about how a match is played that has nothing to do with the place.
+namespace delta_blade_2701.game
+
+/// Percent of the usual.
+const RATES: [i32; 7] = [50, 75, 100, 150, 200, 300, 400]
+const SPEEDS: [i32; 7] = [50, 75, 100, 125, 150, 175, 200]
+const USUAL: u8 = 2
+
+/// Places in the lists above, and how many more swords everyone carries.
+@derive(Copy, Eq)
+struct Rules { call: u8 = 2, jet: u8 = 2, extra: u8 = 0, speed: u8 = 2, health: u8 = 0 }
+
+const TEAMS_LINE: u64 = 0
+const SIDES_LINE: u64 = 1
+const RESPAWN_LINE: u64 = 2
+const GOAL_LINE: u64 = 3
+const DROP_LINE: u64 = 4
+const CALL_LINE: u64 = 5
+const RATE_LINE: u64 = 6
+const JET_LINE: u64 = 7
+const EXTRA_LINE: u64 = 8
+const HEALTH_LINE: u64 = 9
+const SPEED_LINE: u64 = 10
+const USUAL_LINE: u64 = 11
+const RULE_LINES: u64 = 13
+/// The robots in the line with the teams.
+const SIDES_LAYOUT: Rows = Rows { top: 640.0, step: 48.0, height: 40.0 }
+
+fn Rules.tweaks(r: Rules) -> delta_blade_2701.sim.Tweaks {
+    delta_blade_2701.sim.Tweaks { call: RATES[r.call.to_u64()], jet: RATES[r.jet.to_u64()], speed: SPEEDS[r.speed.to_u64()], extra: r.extra, health: r.health + 1 }
+}
+
+fn Rules.to_text(r: Rules) -> str { "${r.call},${r.jet},${r.extra},${r.speed},${r.health}" }
+
+/// The usual ones if the text is no good.
+fn Rules.from_text(text: str) -> Rules {
+    let n: [u8; 5] = [0; 5]
+    let many: u64 = 0
+    for part in text.split(",") {
+        let v = std.num.parse_u8(part) catch { std.Malformed | std.Overflow => return Rules {} }
+        if many >= 5 || v > (match many { 2 => delta_blade_2701.sim.EXTRA_MOST, 4 => delta_blade_2701.sim.HEALTH_MOST - 1, _ => 6 }) { return Rules {} }
+        n[many] = v
+        many += 1
+    }
+    if many != 5 { return Rules {} }
+    Rules { call: n[0], jet: n[1], extra: n[2], speed: n[3], health: n[4] }
+}
+
+/// One step along a list. Enter goes around, and the arrows stop at the ends.
+fn along(at: u8, by: i32, most: u8) -> u8 {
+    if by == 0 { return if at >= most { 0 } else { at + 1 } }
+    std.num.clamp(at.to_i32() + by, 0, most.to_i32()).to_u8()
+}
+
+/// The next robot that could go to the other team. The first place always stays.
+fn Game.next_mark(mut g: Game, by: i32) {
+    for _ in 0..8 {
+        g.mark = ((g.mark.to_i32() + by + 7) % 7).to_u64()
+        if g.mark == 0 { g.mark = 7 }
+        if g.seats[g.mark].who != .Nobody { return }
+    }
+}
+
+fn Game.press_rules(mut g: Game, n: Nav) {
+    if n.back || n.start || (n.ok && g.line == RULE_LINES - 1) {
+        g.say(NO_SOUND)
+        g.go(.Arenas)
+        return
+    }
+    if n.up || n.down { g.note = "" }
+    g.choose(n, RULE_LINES)
+    let by: i32 = if n.right { 1 } else if n.left { -1 } else { 0 }
+    if by == 0 && !n.ok { return }
+    g.note = ""
+    match g.line {
+        TEAMS_LINE => g.mode = g.mode ^ 1,
+        SIDES_LINE => {
+            if g.mode % 2 == 0 {
+                g.note = "SWITCH TEAMS ON FIRST"
+                g.say(NO_SOUND)
+                return
+            }
+            if g.mark == 0 || g.seats[g.mark].who == .Nobody { g.next_mark(1) } else if by != 0 { g.next_mark(by) }
+            if n.ok {
+                let _ = g.set_up(g.mark)
+                return
+            }
+        },
+        RESPAWN_LINE => g.mode = g.mode ^ 2,
+        // A guest hears the number from the host.
+        GOAL_LINE => if !g.guest { g.settings.goal = along((g.settings.goal - 1).to_u8(), by, 9).to_i32() + 1 },
+        DROP_LINE => g.drop = !g.drop,
+        CALL_LINE => g.recall = !g.recall,
+        RATE_LINE => g.rules.call = along(g.rules.call, by, 6),
+        JET_LINE => g.rules.jet = along(g.rules.jet, by, 6),
+        EXTRA_LINE => g.rules.extra = along(g.rules.extra, by, delta_blade_2701.sim.EXTRA_MOST),
+        HEALTH_LINE => g.rules.health = along(g.rules.health, by, delta_blade_2701.sim.HEALTH_MOST - 1),
+        SPEED_LINE => g.rules.speed = along(g.rules.speed, by, 6),
+        USUAL_LINE => {
+            if !n.ok { return }
+            g.mode = 0
+            g.drop = false
+            g.recall = false
+            g.rules = Rules {}
+            if !g.guest { g.settings.goal = 5 }
+            g.note = "EVERYTHING IS BACK TO NORMAL"
+        },
+        _ => return,
+    }
+    g.say(MOVE_SOUND)
+}
+
+/// All that is not as usual, for the line above the arenas.
+fn Game.rules_words(g: Game) -> str {
+    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    let words: Vec<str> = []
+    if g.mode % 2 == 1 { words.push("TEAMS") }
+    if g.mode >= 2 { words.push("RESPAWN") }
+    words.push(if g.mode >= 2 { "TO $kills KILLS" } else if g.settings.goal == 1 { "TO 1 POINT" } else { "TO ${g.settings.goal} POINTS" })
+    if g.drop { words.push("DROP SWORD") }
+    if g.recall { words.push(if g.rules.call == USUAL { "CALL SWORD" } else { "CALL SWORD ${RATES[g.rules.call.to_u64()]}%" }) }
+    if g.rules.jet != USUAL { words.push("JETPACK ${RATES[g.rules.jet.to_u64()]}%") }
+    if g.rules.extra > 0 { words.push("+${g.rules.extra} SWORD${if g.rules.extra > 1 { "S" } else { "" }}") }
+    if g.rules.health > 0 { words.push("${g.rules.health + 1}X HEALTH") }
+    if g.rules.speed != USUAL { words.push("SPEED ${SPEEDS[g.rules.speed.to_u64()]}%") }
+    std.text.join(words, ", ")
+}
+
+fn Game.draw_rules(mut g: Game) {
+    g.heading("GAME OPTIONS")
+    let (teams, back) = (g.mode % 2 == 1, g.mode >= 2)
+    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    for i in 0..RULE_LINES {
+        let on = i == g.line
+        let y = OPTION_LAYOUT.at(i)
+        let idle = (i == SIDES_LINE && !teams) || (i == RATE_LINE && !g.recall)
+        g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
+        if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
+        let ink: u32 = if idle { DIM } else if on { 0xffffff } else { INK }
+        g.pen.bold(match i {
+            TEAMS_LINE => "TEAMS", SIDES_LINE => "WHO IS IN WHICH TEAM", RESPAWN_LINE => "RESPAWN", GOAL_LINE => if back { "KILLS TO WIN" } else { "POINTS TO WIN" }
+            DROP_LINE => "PUT SWORD DOWN", CALL_LINE => "CALL SWORD BACK", RATE_LINE => "SWORD RECALL SPEED", JET_LINE => "JETPACK RECHARGE"
+            EXTRA_LINE => "EXTRA SWORDS", HEALTH_LINE => "HEALTH", SPEED_LINE => "GAME SPEED", USUAL_LINE => "BACK TO NORMAL", _ => "DONE"
+        }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        if i == TEAMS_LINE || i == RESPAWN_LINE || i == DROP_LINE || i == CALL_LINE {
+            let v = match i { TEAMS_LINE => teams, RESPAWN_LINE => back, DROP_LINE => g.drop, _ => g.recall }
+            g.pen.rect(700.0, y + 7.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
+            g.pen.rect(if v { 734.0 } else { 704.0 }, y + 11.0, 22.0, 20.0, 0xffffff, 1.0)
+            g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 5.0, 2.0, ink, 1.0)
+        }
+        let value = match i {
+            GOAL_LINE => "${if back { kills } else { g.settings.goal }}", RATE_LINE => "${RATES[g.rules.call.to_u64()]}%", JET_LINE => "${RATES[g.rules.jet.to_u64()]}%"
+            EXTRA_LINE => if g.rules.extra == 0 { "NONE" } else { "${g.rules.extra}" }, HEALTH_LINE => "${g.rules.health + 1}X", SPEED_LINE => "${SPEEDS[g.rules.speed.to_u64()]}%", _ => "",
+        }
+        if value != "" { g.pen.bold("< $value >", 700.0, y + 5.0, 2.0, ink, 1.0) }
+        if i == SIDES_LINE && teams {
+            for k in 0..delta_blade_2701.sim.PLAYERS {
+                if g.seats[k].who == .Nobody { continue }
+                let x = SIDES_LAYOUT.at(k)
+                if on && k == g.mark { g.pen.rect(x - 2.0, y, 44.0, 40.0, 0xffffff, 1.0) }
+                g.pen.rect(x + 1.0, y + 3.0, 38.0, 34.0, team_color(g.second, k), 1.0)
+                g.pen.rect(x + 4.0, y + 6.0, 32.0, 25.0, 0x0d0f18, 1.0)
+                g.pen.badge(g.seats[k].look, x + 20.0, y + 18.0, 18.0, 1.0)
+            }
+        }
+    }
+    let hint = match g.line {
+        TEAMS_LINE => "THE LAST TEAM STANDING WINS, AND TEAMMATES CANNOT HURT EACH OTHER"
+        SIDES_LINE => "LEFT / RIGHT CHOOSES A FIGHTER, AND ${if g.pad { g.settings.pad(0) } else { "ENTER" }} OR A CLICK MOVES IT TO THE OTHER TEAM"
+        RESPAWN_LINE => "FIGHTERS COME BACK, THERE ARE NO ROUNDS, AND KILLS WIN THE MATCH"
+        GOAL_LINE => if back { "WHOEVER HAS THIS MANY KILLS FIRST WINS" } else { "A POINT FOR EACH KILL. WITH ENOUGH POINTS, THE NEXT ROUND YOU WIN ENDS THE MATCH" }
+        DROP_LINE => "PUT YOUR SWORD ON THE GROUND TO THROW SHURIKEN, AND PICK IT UP AGAIN"
+        CALL_LINE => "STAND STILL AND HOLD THE BUTTON, AND YOUR SWORD FLIES BACK TO YOU"
+        RATE_LINE => if g.recall { "HOW FAST A SWORD THAT YOU CALL COMES BACK" } else { "THIS ONLY MATTERS WHEN SWORDS CAN BE CALLED BACK" }
+        JET_LINE => "HOW FAST THE JETPACK FILLS UP AGAIN"
+        EXTRA_LINE => "SWORDS ON YOUR BACK, SO THAT YOU CAN THROW ONE AND STILL HAVE ONE"
+        HEALTH_LINE => if g.rules.health == 0 { "TWO SLASHES, SIX SHURIKEN, OR ONE THROWN SWORD OR DIVE DESTROY A FIGHTER" } else { "THE SAME HITS, ${g.rules.health + 1} TIMES OVER. PITS AND BEAMS STILL DESTROY YOU AT ONCE" }
+        SPEED_LINE => "HOW FAST THE WHOLE MATCH RUNS"
+        _ => "",
+    }
+    g.pen.mid(if g.note != "" { g.note } else { hint }, WIDE / 2.0, 658.0, 1.0, if g.note != "" { 0xa8e8b8 } else { DIM }, 1.0)
+    g.foot(g.tip("UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ESC: BACK TO THE ARENAS", "UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ${g.settings.pad(1)}: BACK TO THE ARENAS"))
+}
+
+test "the game options reach the match, are saved, and can be put back" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    let stage = playlet.Stage.new()
+    g.go(.Rules)
+    for line in [CALL_LINE, RATE_LINE, JET_LINE, EXTRA_LINE, HEALTH_LINE, SPEED_LINE] {
+        g.line = line
+        stage.input.next_frame()
+        stage.input.keys.press(playlet.key.RIGHT)
+        g.press(mut stage)
+        stage.input.keys.release(playlet.key.RIGHT)
+    }
+    assert Rules.from_text(stage.saved.get("rules") ?? "") == g.rules && g.rules == Rules { call: 3, jet: 3, extra: 1, speed: 3, health: 1 }
+    for bad in ["", "2,2,0,2", "2,2,3,2,0", "7,2,0,2,0", "2,2,0,2,5", "2,2,0,2,0,0", "a,2,0,2,0"] { assert Rules.from_text(bad) == Rules {} }
+    g.begin()
+    let t = g.play.now.tweaks
+    assert t.call == 150 && t.jet == 150 && t.extra == 1 && t.speed == 125 && t.health == 2 && g.play.now.robots[1].health == 2 * delta_blade_2701.sim.tune.HEALTH && g.play.now.recall && g.play.now.holds(1) == 2
+    g.go(.Rules)
+    let n = nav(playlet.Input.new())
+    n.ok = true
+    g.line = USUAL_LINE
+    g.press_rules(n)
+    assert g.rules == Rules {} && !g.recall
+    for _ in 0..7 {
+        g.line = SPEED_LINE
+        g.press_rules(n)
+    }
+    assert g.rules == Rules {}
+    g.line = RULE_LINES - 1
+    g.press_rules(n)
+    assert g.screen == .Arenas
+}
+
+test "a match at another speed makes more or fewer steps, here and online, and loses no press" {
+    for (speed, many) in [(0u8, 60u32), (2, 120), (3, 150), (6, 240)] {
+        let here = [true, true, false, false, false, false, false, false]
+        let setup = delta_blade_2701.sim.Setup { here, seed: 5, tweaks: (Rules { speed }).tweaks() }
+        let (a, b) = (Play.new(setup, [false; 8], [1; 8], [0; 8]), Play.new(setup, [false; 8], [1; 8], [0; 8]))
+        for _ in 0..120 {
+            a.run(1.0 / 60.0, [0; 8])
+            b.confirm([0; 8])
+        }
+        assert b.now.tick == many && a.now.tick + 1 >= many && a.now.tick <= many
+        for _ in 0..240 { b.confirm([0; 8]) }
+        let before = b.now.tick
+        // A tap of one frame, whatever frame it is.
+        b.confirm([delta_blade_2701.sim.JUMP, 0, 0, 0, 0, 0, 0, 0])
+        b.confirm([0; 8])
+        assert b.now.phase == .Fight && b.now.tick > before && !b.now.robots[0].grounded
+    }
+}

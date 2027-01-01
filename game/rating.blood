@@ -138,7 +138,8 @@ fn Game.rate(mut g: Game) -> bool {
     let me: u64 = 0
     if g.rated_seat() is .Some(i) { me = i } else { return false }
     let n = g.play.now
-    if n.winner < 0 { return false }
+    // The strengths of the bots were measured with the usual rules.
+    if n.winner < 0 || n.tweaks != (delta_blade_2701.sim.Tweaks {}) { return false }
     let won = n.winner == me.to_i32() || n.allied(n.winner, me.to_i32())
     let sum: i32 = 0
     let many: i32 = 0

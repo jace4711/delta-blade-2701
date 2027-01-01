@@ -154,7 +154,15 @@ fn Play.rerun(mut m: Play, dt: f64, press: [u8; 8]) {
 /// replay and count as votes, so the server and all computers begin and leave it at the same tick.
 fn Play.confirm(mut m: Play, press: [u8; 8]) {
     if m.replay.on { m.rerun(1.0 / 60.0, press) } else if m.replay_due() { m.rewind() } else if !m.skip_cpu(1.0 / 60.0, press) {
-        m.tick(press)
+        // At another speed there are more steps in a sixtieth of a second, or none. No press gets lost then.
+        for i in 0..delta_blade_2701.sim.PLAYERS { m.held[i] = m.held[i] | press[i] }
+        let many = m.now.due()
+        for k in 0..many {
+            if k > 0 && m.replay_due() { break }
+            m.tick(m.held)
+            m.held = press
+        }
+        if many > 0 { m.held = [0; 8] }
         m.time += 1.0 / 60.0
     }
 }

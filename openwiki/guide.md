@@ -109,7 +109,7 @@ two slashes or six shuriken destroy a robot. The last survivor wins the round. E
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
 The settings change the five to anything from 1 to 10.
 
-Above the arenas you choose how to play. The buttons there switch **Teams**, **Respawn**, the **points or kills** it takes, and what you can do with your sword: **Drop sword**, **Call sword**, both or neither. On a keyboard they are T, R, G and H, on a gamepad LB, LT, RT and X. Teams with respawn is team deathmatch.
+**Game Options**, above the arenas, holds everything about how a match is played. T opens it on a keyboard, LB or X on a gamepad, or go up from the top row. There are **Teams** and who is in which, **Respawn**, the **points or kills** it takes, **Put sword down**, **Call sword back** and its **recall speed** (50 to 400%), **Jetpack recharge** (50 to 400%), one or two **Extra swords** on the back, **Health** up to five times as much, and the **Game speed** (50 to 200%). Teams with respawn is team deathmatch. With more health a thrown sword or a down attack takes one health of the usual size, and falls and beams still destroy a robot at once. The choices are remembered on this device. A match with a changed speed, recharge, recall, health or number of swords does not count for the skill rating, and in an online room everything starts as usual.
 
 - **Last one standing:** everyone alone.
 - **Teams:** the last team wins the round, and the points of a team count together. Teammates cannot hurt each other. People begin as a team against the bots. Click a fighter to move it to the other team, in any numbers. The first seat always stays in team 1 if it is taken.

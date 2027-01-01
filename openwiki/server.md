@@ -88,8 +88,8 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6, 7 for Gateway, 255 for Rift, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch), `drop` (players can put the sword down), `recall` (they can call it back) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
-- `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
+- `Setup` is `arena` (0 to 6, 7 for Gateway, 255 for Rift, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch), `tweaks` (recall, jetpack recharge and game speed in percent, extra swords, and health as a multiple), `drop` (players can put the sword down), `recall` (they can call it back) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. At another `tweaks.speed` there are more or fewer: call `state.due()` once for each sixtieth of a second, and make as many steps as it says. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
 
@@ -119,10 +119,10 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version 7 for standard arenas or 16 for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players, version 14 their sword magnet, version 15 the move that is being practised and how far both players are, and version 16 what foes do about a thrown sword (8 bytes), the stage of the last arena and the ticks until its next ones come. The reader also accepts versions 15, 14, 13 and 12, and version 11, whose shared ranks go to both heroes. |
+| 1 | Version 7 for standard arenas or 17 for changed game options and for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players, version 14 their sword magnet, version 15 the move that is being practised and how far both players are, and version 16 what foes do about a thrown sword (8 bytes), the stage of the last arena and the ticks until its next ones come. The reader also accepts versions 15, 14, 13 and 12, and version 11, whose shared ranks go to both heroes. |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
-| 8 × 37 | The swords |
+| 8 × 37 | The swords. With extra swords the other 8 or 16 come at the very end of version 17, after the tweaks |
 | 72 × 21 | The shuriken |
 
 The order inside of a robot, a sword and a shuriken is that of the `pass` functions in [sim/bytes.blood](../sim/bytes.blood),

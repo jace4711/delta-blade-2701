@@ -73,11 +73,11 @@ test("private hosts can fill empty seats with CPUs", async t => {
     await wait(page, 'document.querySelector("canvas").netState?.startsWith("arena,")');
   }
   // The host chooses a team deathmatch: both people against the bots.
-  for (const key of ["KeyT", "KeyT", "KeyT", "Enter"]) {
+  for (const key of ["KeyT", "Enter", "ArrowDown", "ArrowDown", "Enter", "Escape", "Enter"]) {
     await host.key(key, true);
     await host.key(key, false);
     await new Promise(done => setTimeout(done, 250));
-    if (key === "KeyT") await guest.shot("build/online-teams.png");
+    if (key === "ArrowDown") await guest.shot("build/online-teams.png");
   }
   const seen = `(async () => { const seen = {};
     for (let i = 0; i < 300; i++) {

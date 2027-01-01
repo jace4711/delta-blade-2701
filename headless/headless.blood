@@ -145,7 +145,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
             if r.x < 0 || r.x > (delta_blade_2701.sim.arena_w(s.arena) - 16) * 256 || r.y < 0 { return 3 }
         }
         let swords = std.iter.filter_map_fold(s.swords, 0i32, { w => w.mode != .None }, { _ => 1i32 }, { move n, move one => n + one })
-        if swords != players { return 4 }
+        if swords != players * (1 + s.tweaks.extra.to_i32()) { return 4 }
     }
     let at: u64 = 0
     for v in [s.tick, s.round.to_u32(), s.winner.to_u32(), draws, longest] {

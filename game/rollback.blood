@@ -29,6 +29,7 @@ fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
 // Speculation is only visible while drawing. Effects, scores and menus advance on confirmation.
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
     let masks = confirmed_inputs(input)
+    let held = g.play.held
     for i in 0..=12u16 {
         let base = 256 + i * 8
         let pending = i < 12 && input.pad.just_pressed(base + 7)
@@ -37,7 +38,16 @@ fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
         if g.play.replay_due() { break }
         let own = if pending { packet(input, base, 7).to_u8() } else { current }
         masks[g.player] = own
-        g.play.now = delta_blade_2701.sim.step(g.play.now, masks).state
+        // The same as in [[Play.confirm]].
+        for k in 0..delta_blade_2701.sim.PLAYERS { held[k] = held[k] | masks[k] }
+        let many = g.play.now.due()
+        for k in 0..many {
+            if k > 0 && g.play.replay_due() { break }
+            if g.play.now.tweaks.speed != 100 { g.play.was = g.play.now }
+            g.play.now = delta_blade_2701.sim.step(g.play.now, held).state
+            held = masks
+        }
+        if many > 0 { held = [0; 8] }
         if !pending { break }
     }
 }
@@ -53,16 +63,10 @@ fn arena_target(choice: u8) -> u64 {
 }
 // After campaign lock-in, targets 40..46 carry the host's highest unlocked level.
 const MENU_CAMPAIGN: u64 = 40
-/// The button above the arenas. The numbers 1 to 7 are the robots next to it.
+/// The button above the arenas, which opens the game options. There the numbers 1 to 7 are the robots that can change teams.
 const MENU_MODE: u64 = 60
-/// The switch for putting the sword down.
-const MENU_DROP: u64 = 61
-/// Robots come back, teams, and how many points or kills it takes.
-const MENU_RESPAWN: u64 = 62
-const MENU_GOAL: u64 = 63
-const MENU_TEAMS: u64 = 55
 fn menu_id(screen: Screen) -> u64 {
-    match screen { .Arenas => 1, .Paused => 2, .Result | .Levels => 3, .Skills => 5, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
+    match screen { .Arenas => 1, .Paused => 2, .Result | .Levels | .Rules => 3, .Skills => 5, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
 
 /// Nobody knows the saves of the others. So whoever finished the campaign presses these two together with the button
@@ -156,6 +160,29 @@ test "late movement replaces prediction and both seats converge on the same stat
     g.predict(input, 1)
     assert g.play.now == corrected
     assert corrected == delta_blade_2701.sim.step(confirmed, [2, 1, 0, 0, 0, 0, 0, 0]).state
+}
+
+test "what a guest sees early at another speed is what gets confirmed" {
+    for speed in [0u8, 1, 3, 6] {
+        let g = Game.new()
+        g.network_match(3, 1)
+        g.rules.speed = speed
+        g.rules.extra = 2
+        g.begin()
+        for _ in 0..500u64 { g.play.confirm([0; 8]) }
+        let input = playlet.Input.new()
+        // Three unconfirmed frames: right, a jump, right.
+        for (i, bits) in [(0u16, 2u8), (1, 2 | delta_blade_2701.sim.JUMP), (2, 2)] {
+            input.pad.press(263 + 8 * i)
+            for b in 0..7u16 { if (bits >> b.to_u8()) & 1 != 0 { input.pad.press(256 + 8 * i + b) } }
+        }
+        let base = g.play.now
+        g.predict(input, 2)
+        let early = g.play.now
+        g.play.now = base
+        for bits in [2u8, 2 | delta_blade_2701.sim.JUMP, 2, 2] { g.play.confirm([0, bits, 0, 0, 0, 0, 0, 0]) }
+        assert g.play.now == early
+    }
 }
 
 test "guest movement starts on the current frame even with a full prediction queue" {

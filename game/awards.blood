@@ -34,7 +34,7 @@ struct Tally {
     guarded: [u32; 8] = [0; 8]
     first: u32 = 0
     /// Who had each of the swords in their hand for the last time.
-    holder: [i32; 8] = [-1; 8]
+    holder: [i32; 24] = [-1; 24]
 }
 
 @derive(Copy)
@@ -54,7 +54,7 @@ fn Tally.note(mut t: Tally, events: Vec<delta_blade_2701.sim.Event>, was: delta_
         }
         if e.what == .Hit && e.other >= 0 && how_of(e, was, now) == .Star { t.did[STAR_HITS][e.other.to_u64()] += 1 }
         if e.what == .Pickup {
-            for k in 0..delta_blade_2701.sim.PLAYERS {
+            for k in 0..now.blades() {
                 let w = now.swords[k]
                 let from = t.holder[k]
                 if w.mode != .Held || w.owner != e.who || was.swords[k].mode == .Held || from < 0 || from == e.who || now.allied(from, e.who) { continue }
@@ -63,7 +63,7 @@ fn Tally.note(mut t: Tally, events: Vec<delta_blade_2701.sim.Event>, was: delta_
         }
         if e.what == .Death { t.count_death(e, how_of(e, was, now)) }
     }
-    for k in 0..delta_blade_2701.sim.PLAYERS { if now.swords[k].mode == .Held { t.holder[k] = now.swords[k].owner } }
+    for k in 0..now.blades() { if now.swords[k].mode == .Held { t.holder[k] = now.swords[k].owner } }
 }
 
 fn Tally.count_death(mut t: Tally, e: delta_blade_2701.sim.Event, how: How) {

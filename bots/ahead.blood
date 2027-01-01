@@ -156,13 +156,15 @@ fn Crew.project(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
     t.robots[who] = s.robots[who]
     // The sword in its own hand is where it feels it, whatever it expected.
     let me = who.to_i32()
-    for k in 0..delta_blade_2701.sim.PLAYERS {
+    for k in 0..s.blades() {
         let (real, thought) = (s.swords[k], t.swords[k])
         if !(real.mode == .Held && real.owner == me) && !(thought.mode == .Held && thought.owner == me) { continue }
         if thought.mode == .Held && thought.owner != me { t.robots[thought.owner.to_u64()].armed = false }
         if real.mode == .Held && real.owner != me { t.robots[real.owner.to_u64()].armed = true }
         t.swords[k] = real
     }
+    // With more swords on the back one that is gone does not leave the hands empty.
+    if s.tweaks.extra > 0 { for i in 0..delta_blade_2701.sim.PLAYERS { t.robots[i].armed = t.holds(i) > 0 } }
     (t, prediction)
 }
 
