@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:de8711d7837edbd4f79162bcf2fd87e72d7f838ad03a6f2e55956dbe8a2dee1f",
+  "claims": [
+    {
+      "id": "claim_5a3ba790b172445094bd8e0c2c007f67",
+      "statement": "Generated maps use IDs 16 through 254 and five families of center features.",
+      "evidence": [
+        {
+          "resource": "repo://sim/arenas.blood#L19-L34",
+          "version": "repo-lines-v1:sha256:d22269155307a928272981c3e4e1552e6db2daeb0d6c445f6c45e2e69b4079d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMmJlZDFkZjRhMjZlN2RlYThiZDE4YWExZWNlMGNhODNiODM2ODJlMjc2ZTYwYjUxODI1OTFkY2Y2MGVhYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDc2NzFhZWM4ODNjYTNiNWYxNTZmZjI2NTNmZTE2MTY0NTM5YWJmZjkwMzA2Yjg3MGVjYmQ3ZmRmMjIxMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNGQ0ODE3M2MyYWM1NWRjMDgzOTdlNzExMmU4MWU4Yjg3MDQ4NmY4YWI0YTM2ZWY3YzRjZTlmY2JhYTRkYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZThlZmQ4YTY2MjIxMDk1ODBkNDMzMWJlMTZiODIwYThjMmFhMzlkNGYyM2NkNGE1MWM5NzFkMzgyZDY3ZjEifQ"
+        },
+        {
+          "resource": "repo://sim/arenas.blood#L255-L298",
+          "version": "repo-lines-v1:sha256:34eab880e5d3a3c1fc2af290bea5cdea1b0a41c8aa592eb72aa20209cbea9699:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhMjY1YzdlMmUwNjZiMTY2MWNjMmUyZTUzMDQxMWJhOWE3NzA3M2ZmYzFkYTNmMWIzNmE4NGEwNDUyZWVlYjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhYzRmYWRiOWFhYjI1ZDViNjI2M2I2N2YzNzUwYmE0YjNiY2QxYTEwYzU1YTk4MTRmMmIyNWQ2Y2ZkNzYwNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f1404412760b4d8b8fec4f8b87bf46ac",
+      "statement": "The generated layouts reuse starting positions as sword return points.",
+      "evidence": [
+        {
+          "resource": "repo://sim/arenas.blood#L245-L249",
+          "version": "repo-lines-v1:sha256:d60366fb9dcf57924f9daec98df2d3b4077890347fe8aca2cab45fdae3111c11:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzE3YTI1ZGUyOWEzNzg2OTlkNWExMjMwOTlkNDYxYjE4YmRkYTdmMDQ1MGQ1NmQ0Y2QxYzc5NTNmY2QwMGU1NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjEwM2Q0NzVhOWJjMDU5ZDcwNTIwNGNkNzcwMGJmZGQ5YWM3NzA3OTE2MzQ1NmZmYTdhNjU1YzIzZDAyNjYzNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZmY1NmM3YTBhNzRjOGJlMDVhY2VkY2ZkODgzZjFmMGIzOWQ3OWUyNjFjODkxZTMxNjVkZTI4NTVkNThmNDlhMCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_abbfdd1a76eb4370a5b753da18568bf1",
+      "statement": "Timing tables use 60 simulation ticks per second and include endpoint pauses or hazard warning windows.",
+      "evidence": [
+        {
+          "resource": "repo://sim/arena.blood#L5-L28",
+          "version": "repo-lines-v1:sha256:130f11bf271380867f1e3e9750e8a04fd6b3e09088ae33e6998fe951227431f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZDk2YmExNGM1YjMyNWEzNGI4OGJhN2IzZGZjNzViYjljMDVkYmY2MzYyZjc1OGZmMTE5NzM0NGY2YWFmZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMjljMjA0ZTZhNDJmOTdkYjg0OWQ4NzljMWFkMDVlOTFkMWU4NDcwNTE1Y2M0OWU0NDg1ZTZkMGYwNDU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1M2Q1MjBiZmMxZmQyMDllZWRmMjlmYWRjMzE1YWFkYmU4ZTRjZGVlNDg3NDFhMzRhODc1ODM5OTY2ZTNkMzAifQ"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L3-L4",
+          "version": "repo-lines-v1:sha256:36844b5e365f6955af39938fb5eecc081f1f7fbcc360f56350e1b29ca498aa23:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgxNTJiZjA4ODIzMWZhY2EyZTliMmFiYjkwMjkzMjU5M2UwMjI2ZGY5ZmVmZjM5YTY3ODY3ZDRhY2IwYzE5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg4M2MwMjA4ZTJiYTM0NDI2ODQzMDhiNGUxNzEzYWFjMDA3MzQzOThjZTNlNDllZjcwODU0MTM1MGFjYzQwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkyMzhlNzFmZTYxNzM0MGQwNDFlNDdjODQ2OWY5NDkyYjk3OWQ4MDZiMDQ3OTVkZDQ5OTUwMjM3MWU2Yzk2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFhYWY0ODY1MGU5NDBhNzc1M2JkNWUyMjk5YmQ5ZDRjODYzYTdjMmE2YTA4MzQxYTNlNjc1N2EwYjY5ZTI0YiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.0",
+    "at": "2027-01-01T01:15:01.088Z"
+  }
+}

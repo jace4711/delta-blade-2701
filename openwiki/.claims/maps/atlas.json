@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:33555a3f0f8ea92bf6606afc6f110a05636f5135729eb7bc6007ac19e6df8727",
+  "claims": [
+    {
+      "id": "claim_cc2069b72ec84c0980347e130469ae45",
+      "statement": "Campaign levels define scheduled encounters, cover, items and checkpoints.",
+      "evidence": [
+        {
+          "resource": "repo://sim/levels.blood#L234-L261",
+          "version": "repo-lines-v1:sha256:0ed30043ed712c22a3f4d44636457c9e73425d0fad81f2706b9ae7f005d9b3e2:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM5MzYyYjkxOTE1OGI3NWM2MGZkMGQyOTVjMTI1M2JlZDY3MjJhZDE4NjNiNzlhMzMxZDNiYTljZGE0OWE4ZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIzNWZlYmM2MWJlYmY2YmFmZjU5YTY0NjFhMzhiZjczMTdmNmY1MWJlZjg2YmNjNWJjZDVhYTUzOWE2ZDY0OGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhNzEyNjNlMDA4ZWZkOTU0YjJlNDExNGRkOTJjNmY3MWVkYTliMzJlYzdmOTU1NjQ1MTIzMWFhODRkNzQwODYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://sim/levels.blood#L30-L58",
+          "version": "repo-lines-v1:sha256:4ac8d92b2e8654251c1c030a49fd0b06cc90fb04800121a404c0df2d76eea839:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiZGU2NDMyMGU5OTkxYzA4NzdmMmJkMDYyYTA0YjE4Mzc4NjM2OTExY2M5MWQ2NGY0NmFkMzczZjY1ZjAwMTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA4NjM0YmJmYTdiMjlkMWU4MjFlMzUzMmU2MjZmNDVhMWEyZGJmNzcwNTFjMDY4MzIwYzgyZGY5OWYxMjhjZmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJkNDlkNzE3MzExNjU2NjUzZTEwMDQ4NDAwOGY4OTc0YTVhYzEzZDU3MzZiMTkwZGFlN2M3NmQyNWNlNmVlZWUifQ"
+        },
+        {
+          "resource": "repo://sim/quest.blood#L1059-L1080",
+          "version": "repo-lines-v1:sha256:9363446660fd368fb970be1cc21bdfcb1e9a284f4afd20f92cef6bacfcdfc53b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdmMjdjZmQxZDljMzlkNTc1MjcxZTljYjE5MWU1OGZhMjUyMDdhZDAzNzZiNDA4MDUxZjE2NjM0YTc3YjQ2ZWMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhjMDJlMTQwYmM5YjkyOTRiODVhODM0OGM0MzhiN2I5YTJkYWNhOGRmOTQ2ZDQ0YjMyMDdlOTE0ZjAzMTk5MWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhOGY0MmIxOTAzMjNhN2VkMTQwZjVkMjY2OWIxOTU5YjAyYmUzNDI4MTBhNzBlNmYyOWRhYjU4ZTkzM2M5NWQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_58e8cd21d2584ec4abd584246c932db9",
+      "statement": "Small arenas limit the opening pool to four for up to four players. Generated IDs run from 16 to 254.",
+      "evidence": [
+        {
+          "resource": "repo://sim/arenas.blood#L19-L34",
+          "version": "repo-lines-v1:sha256:d22269155307a928272981c3e4e1552e6db2daeb0d6c445f6c45e2e69b4079d1:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkMmJlZDFkZjRhMjZlN2RlYThiZDE4YWExZWNlMGNhODNiODM2ODJlMjc2ZTYwYjUxODI1OTFkY2Y2MGVhYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1MDc2NzFhZWM4ODNjYTNiNWYxNTZmZjI2NTNmZTE2MTY0NTM5YWJmZjkwMzA2Yjg3MGVjYmQ3ZmRmMjIxMDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyNGQ0ODE3M2MyYWM1NWRjMDgzOTdlNzExMmU4MWU4Yjg3MDQ4NmY4YWI0YTM2ZWY3YzRjZTlmY2JhYTRkYzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlZThlZmQ4YTY2MjIxMDk1ODBkNDMzMWJlMTZiODIwYThjMmFhMzlkNGYyM2NkNGE1MWM5NzFkMzgyZDY3ZjEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_7a21c5adeb0e4e3fbb294c1579b7ecd5",
+      "statement": "Platforms pause at both ends and hazards repeat after the initial offset at 60 ticks per second.",
+      "evidence": [
+        {
+          "resource": "repo://sim/arena.blood#L5-L28",
+          "version": "repo-lines-v1:sha256:130f11bf271380867f1e3e9750e8a04fd6b3e09088ae33e6998fe951227431f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0ZDk2YmExNGM1YjMyNWEzNGI4OGJhN2IzZGZjNzViYjljMDVkYmY2MzYyZjc1OGZmMTE5NzM0NGY2YWFmZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMjljMjA0ZTZhNDJmOTdkYjg0OWQ4NzljMWFkMDVlOTFkMWU4NDcwNTE1Y2M0OWU0NDg1ZTZkMGYwNDU0NzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImE1M2Q1MjBiZmMxZmQyMDllZWRmMjlmYWRjMzE1YWFkYmU4ZTRjZGVlNDg3NDFhMzRhODc1ODM5OTY2ZTNkMzAifQ"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L3-L4",
+          "version": "repo-lines-v1:sha256:36844b5e365f6955af39938fb5eecc081f1f7fbcc360f56350e1b29ca498aa23:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgxNTJiZjA4ODIzMWZhY2EyZTliMmFiYjkwMjkzMjU5M2UwMjI2ZGY5ZmVmZjM5YTY3ODY3ZDRhY2IwYzE5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg4M2MwMjA4ZTJiYTM0NDI2ODQzMDhiNGUxNzEzYWFjMDA3MzQzOThjZTNlNDllZjcwODU0MTM1MGFjYzQwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkyMzhlNzFmZTYxNzM0MGQwNDFlNDdjODQ2OWY5NDkyYjk3OWQ4MDZiMDQ3OTVkZDQ5OTUwMjM3MWU2Yzk2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFhYWY0ODY1MGU5NDBhNzc1M2JkNWUyMjk5YmQ5ZDRjODYzYTdjMmE2YTA4MzQxYTNlNjc1N2EwYjY5ZTI0YiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.0",
+    "at": "2027-01-01T01:15:01.088Z"
+  }
+}
