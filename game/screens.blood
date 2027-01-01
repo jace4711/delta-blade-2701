@@ -737,7 +737,7 @@ fn Game.draw_help(mut g: Game) {
         p.draw(mut g.pen)
         let (name, how, one, two) = match i {
             0 => ("RUN AND JUMP", "${key_name(0, b[0][0])} ${key_name(0, b[0][1])} / ARROWS / STICK, JUMP: ${key_name(0, b[0][SLOT_JUMP])}", "Tap for a short hop, hold for a high jump.", "")
-            1 => ("JETPACK", "HOLD JUMP IN THE AIR: ${g.settings.keys(SLOT_JUMP)}", "The yellow bar is your fuel.", "It fills up on the ground.")
+            1 => ("JETPACK", "HOLD JUMP IN THE AIR: ${g.settings.keys(SLOT_JUMP)}", "The yellow bar is your fuel.", "Release jump to refuel anywhere.")
             2 => ("SLASH", g.settings.keys(SLOT_ATTACK), "Two hits destroy a robot. Slashes", "that meet push both back.")
             3 => ("THROW YOUR SWORD", g.settings.keys(SLOT_THROW), "It flies left or right. Then you", "are unarmed until you touch a sword.")
             4 => ("SHURIKEN", "ATTACK OR THROW, NO SWORD", "Three in a row, left or right.", "Six hits destroy a robot.")

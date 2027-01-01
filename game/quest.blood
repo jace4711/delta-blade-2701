@@ -372,7 +372,7 @@ fn scroll_words(tools: i32, s: Settings) -> (str, str, str) {
     match tools {
         1 => ("DIVE", "${s.keys(3)}  +  ${s.keys(SLOT_ATTACK)}", "IN THE AIR. ONE HIT IS ENOUGH FOR MOST FOES BELOW YOU"),
         2 => ("SWORD THROW", s.keys(SLOT_THROW), "IT FLIES LEFT OR RIGHT, THEN FALLS. WALK OVER IT TO TAKE IT BACK"),
-        16 => ("JETPACK", "HOLD ${s.keys(SLOT_JUMP)}", "IN THE AIR. LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
+        16 => ("JETPACK", "HOLD ${s.keys(SLOT_JUMP)}", "IN THE AIR. RELEASE TO REFUEL OR GRAB BLUE FUEL"),
         _ => ("SHURIKEN", "${match s.hand { 0 => "H", 1 => ";", 2 => s.pad(3), _ => "H / ; / ${s.pad(3)}" }}   THEN   ${s.keys(SLOT_ATTACK)}", "PUT YOUR SWORD DOWN, THEN ATTACK THROWS THREE STARS"),
     }
 }

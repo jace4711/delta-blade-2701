@@ -396,10 +396,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
 
     // Up and down.
     if pressed & JUMP != 0 { r.early = tune.EARLY_JUMP + 1 }
-    if r.grounded {
-        r.late = tune.LATE_JUMP
-        r.fuel = std.num.min(r.fuel + tune.JET_TICKS, FUEL_FULL)
-    }
+    if r.grounded { r.late = tune.LATE_JUMP }
     let was_grounded = r.grounded
     if free && r.early > 0 && r.late > 0 {
         r.vy = -jump_speed()
@@ -415,10 +412,12 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if r.rising && r.vy < 0 && !held(input, JUMP) { r.vy = r.vy * tune.SHORT_HOP_KEEP / 100 }
     if r.vy >= 0 || !held(input, JUMP) { r.rising = false }
 
+    let using_jet = free && !r.grounded && !r.rising && held(input, JUMP)
+    if !using_jet { r.fuel = std.num.min(r.fuel + tune.JET_TICKS, FUEL_FULL) }
     if plunging {
         r.vy = if r.act_tick < tune.PLUNGE_WINDUP { 0 } else { speed(tune.PLUNGE_SPEED) }
     } else {
-        let thrust = free && !r.grounded && !r.rising && held(input, JUMP) && r.fuel > 0
+        let thrust = using_jet && r.fuel > 0
         if thrust {
             if !r.jet { out.push(Event { what: .JetOn, who, x: mx, y: my }) }
             r.fuel = std.num.max(r.fuel - tune.JET_REFILL_TICKS, 0)

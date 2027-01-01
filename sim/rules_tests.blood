@@ -103,7 +103,6 @@ test "a jump still works for six ticks after leaving a ledge" {
 /// Falls to the floor, taps jump `n` ticks before the first tick on the ground, and says whether it jumped.
 priv fn jump_before_landing(n: i32) -> bool {
     let s = fight(2)
-    s.robots[0].fuel = 0
     put(mut s, 0, 230, 290, 1)
     s.robots[0].grounded = false
     let probe = s
@@ -114,6 +113,7 @@ priv fn jump_before_landing(n: i32) -> bool {
     }
     // The tick after it has landed is the first in which it can jump.
     let _ = play(mut s, NOTHING, ticks - n)
+    s.robots[0].fuel = 0 // Isolate the buffered jump from jet thrust.
     let events = play(mut s, first(JUMP), 1)
     events.append_copy(play(mut s, NOTHING, 12))
     count(events, .Jump) == 1
@@ -126,28 +126,33 @@ test "a jump pressed up to six ticks before landing is remembered" {
 
 // ---- Jetpack ----
 
-test "the jetpack lifts, burns its fuel, and fills up on the ground" {
+test "the jetpack lifts and refuels without thrust in the air and on the ground" {
     let s = fight(2)
     let events = play(mut s, first(JUMP), 24)
     assert count(events, .Jump) == 1 && s.robots[0].fuel == FUEL_FULL
     let from = feet(s, 0)
-    let burning: i32 = 0
-    for _ in 0..tune.JET_TICKS + 8 {
-        let _ = play(mut s, first(JUMP), 1)
-        if s.robots[0].jet { burning += 1 }
-    }
-    assert burning == tune.JET_TICKS && s.robots[0].fuel == 0
-    // It went on climbing after the top of the jump.
-    let again = fight(2)
-    let _ = play(mut again, first(JUMP), 24 + tune.JET_TICKS)
-    assert feet(again, 0) < from - 50
-    while !s.robots[0].grounded { let _ = play(mut s, NOTHING, 1) }
-    let ticks: i32 = 0
-    while s.robots[0].fuel < FUEL_FULL {
-        let _ = play(mut s, NOTHING, 1)
-        ticks += 1
-    }
-    assert ticks == tune.JET_REFILL_TICKS
+    let _ = play(mut s, first(JUMP), 8)
+    assert s.robots[0].jet
+    assert s.robots[0].fuel == FUEL_FULL - 8 * tune.JET_REFILL_TICKS
+    let left = s.robots[0].fuel / tune.JET_REFILL_TICKS
+    let burn = play(mut s, first(JUMP), left)
+    assert count(burn, .JetEmpty) == 1 && s.robots[0].fuel == 0
+    assert feet(s, 0) < from - 50
+    let _ = play(mut s, first(JUMP), 2)
+    assert !s.robots[0].jet && s.robots[0].fuel == 0
+    let _ = play(mut s, NOTHING, 1)
+    assert !s.robots[0].grounded && s.robots[0].fuel == tune.JET_TICKS
+    let _ = play(mut s, first(JUMP), 1)
+    assert s.robots[0].jet && s.robots[0].fuel == tune.JET_TICKS - tune.JET_REFILL_TICKS
+    let _ = play(mut s, NOTHING, tune.JET_REFILL_TICKS)
+    assert s.robots[0].fuel == FUEL_FULL
+
+    let ground = fight(2)
+    ground.robots[0].fuel = 0
+    let _ = play(mut ground, NOTHING, tune.JET_REFILL_TICKS - 1)
+    assert ground.robots[0].fuel == FUEL_FULL - tune.JET_TICKS
+    let _ = play(mut ground, NOTHING, 1)
+    assert ground.robots[0].fuel == FUEL_FULL
 }
 
 // ---- Slash ----
