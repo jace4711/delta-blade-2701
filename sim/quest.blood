@@ -57,6 +57,11 @@ pub struct Quest {
     /// The scroll whose move the players have to make now, or 0, and how far each of them is: [[DRILLED]] when they have done it.
     pub drill: u8 = 0
     pub drilled: [u8; 2] = [0; 2]
+    /// Whether the blow that a foe shows is a throw, or for how many ticks it has had no sword.
+    pub toss: [u8; 8] = [0; 8]
+    /// How far the fight in the arena at the end is, from 1 to [[STAGES]], or 0, and ticks until the next ones come.
+    pub stage: u8 = 0
+    pub lull: i32 = 0
 }
 
 pub fn begin_quest(level: u8, two: bool, seed: u64) -> State {
@@ -105,6 +110,8 @@ fn State.fall_apart(mut s: State, i: u64, last: bool) -> bool {
 
 /// Skeletons get up around Dokuro: one, then two, and one more for two players.
 fn State.call_up(mut s: State, i: u64) {
+    // At the very end it has its fighters.
+    if s.quest.stage == STAGES { return }
     let feet = s.robots[i].y / UNIT + tune.ROBOT_H
     let many = s.quest.span[i] + (if s.two() { 1 } else { 0 })
     for place in [-300i32, -60, -180] {
@@ -268,6 +275,9 @@ fn State.bring_back(mut s: State) {
     s.quest.hearts = [Heart {}; 4]
     s.quest.lift = [0; 2]
     s.quest.more = [0; 4]
+    s.quest.toss = [0; 8]
+    s.quest.stun = [0; 8]
+    s.quest.lull = if s.quest.stage > 0 { tune.RING_LULL } else { 0 }
     let from = gate(s.arena, s.quest.check.to_u64()).0
     let next: u64 = 0
     for i in 0..foe_count(s.arena) { if foe(s.arena, i).at < from { next = i + 1 } }
@@ -410,7 +420,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     }
     // Nobody comes, moves or hurts anyone while the players try a new move.
     let drill = s.quest.drill > 0
-    if !drill && !s.scroll_near() {
+    if !drill && s.quest.stage == 0 && !s.scroll_near() {
         s.summon()
         s.reinforce()
         s.fill_nests()
@@ -418,6 +428,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     for i in 0..PLAYERS {
         if !s.robots[i].alive { continue }
         let foe = i >= HEROES
+        let rival = foe && is_rival(s.quest.kinds[i])
         if drill {
             if foe { continue }
             s.robots[i].guard = std.num.max(s.robots[i].guard, 2)
@@ -428,20 +439,21 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             continue
         }
         let was_x = s.robots[i].middle().0
-        let press = if foe && s.quest.watch[i] { s.keep_watch(i, mut out) } else if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
-        if !s.can(JET_SCROLL) || foe { s.robots[i].fuel = 0 }
+        let press = if rival { s.staggered(i, inputs[i]) } else if foe && s.quest.watch[i] { s.keep_watch(i, mut out) } else if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
+        if !s.can(JET_SCROLL) || foe && !rival { s.robots[i].fuel = 0 }
         s.robots[i].carry(s.arena, s.clock)
         let waited = s.robots[i].slash_wait
         let legs = if foe { 100 } else { 100 + s.skill(i, SKILL_LEGS) * tune.SKILL_SPEED }
         s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, mut out)
         // It only goes up when a slash begins.
-        if s.robots[i].slash_wait > waited { s.robots[i].slash_wait = if foe { tune.FOE_SLASH_WAIT } else { tune.QUEST_SLASH_WAIT - s.skill(i, SKILL_HAND) * tune.SKILL_SLASH } }
+        if s.robots[i].slash_wait > waited && !rival { s.robots[i].slash_wait = if foe { tune.FOE_SLASH_WAIT } else { tune.QUEST_SLASH_WAIT - s.skill(i, SKILL_HAND) * tune.SKILL_SLASH } }
         if !foe {
             // A faster hand can begin again sooner.
             if s.robots[i].star_wait == tune.STAR_WAIT { s.robots[i].star_wait -= s.skill(i, SKILL_HAND) * tune.SKILL_STAR }
         }
+        if rival { continue }
         if foe {
-            let most = speed(if s.quest.watch[i] { 32 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, BONES => 52, DOKURO => if s.furious(i) { 100 } else { 78 }, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
+            let most = speed(if s.quest.watch[i] { 32 } else if has_sword(s.quest.kinds[i]) && !s.robots[i].armed { 95 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, BONES => 52, DOKURO => if s.furious(i) { 100 } else { 78 }, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
             if s.quest.kinds[i] == LANCER && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.LUNGE_SPEED) }
             } else if s.quest.kinds[i] == SHOGUN && s.robots[i].act == .Slash {
@@ -488,7 +500,94 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.practise(out)
     s.find(mut out)
     s.help_up(mut out)
-    if s.quest.drill == 0 { s.gates(mut out) }
+    if s.quest.stage > 0 { s.ring(mut out) } else if s.quest.drill == 0 { s.gates(mut out) }
+}
+
+/// A fighter whose blow was stopped stands open like any other foe.
+fn State.staggered(mut s: State, i: u64, press: u8) -> u8 {
+    if s.quest.stun[i] == 0 { return press }
+    s.quest.stun[i] -= 1
+    0
+}
+
+// ---- The arena at the end ----
+
+/// One stage after the other. Whoever falls begins the same one again.
+fn State.ring(mut s: State, mut out: Vec<Event>) {
+    if !std.slice.any(s.robots[0..HEROES], { r => r.alive }) {
+        if s.quest.wait == 0 { s.quest.wait = tune.RESPAWN }
+        return
+    }
+    if s.quest.lull > 0 {
+        s.quest.lull -= 1
+        if s.quest.lull == 0 { s.send() }
+        return
+    }
+    for i in HEROES..PLAYERS { if s.robots[i].alive { return } }
+    if s.quest.stage == STAGES {
+        s.win(mut out)
+        return
+    }
+    s.quest.stage += 1
+    s.quest.lull = tune.RING_LULL
+    for i in 0..HEROES {
+        if !s.robots[i].here { continue }
+        if s.robots[i].alive { s.robots[i].health = std.num.min(s.robots[i].health + tune.HEART_HEALS, s.full_health(i)) } else { s.enter(i, tune.HEALTH / 2) }
+    }
+    s.ring_bell(mut out)
+}
+fn State.ring_bell(s: State, mut out: Vec<Event>) { out.push(Event { what: .Gate, who: 0, other: 10 + s.quest.stage.to_i32(), x: arena_w(s.arena) / 2 * UNIT, y: 170 * UNIT }) }
+
+/// Whoever belongs to this stage comes, as far from the players as they can.
+fn State.send(mut s: State) {
+    let taken: u32 = 0
+    let slot: u64 = HEROES
+    let last = s.quest.stage == STAGES
+    if s.quest.stage == 1 || last {
+        let mid = arena_w(s.arena) / 2
+        s.arrive(slot, Foe { kind: DOKURO, x: if s.lead() < mid { mid + 130 } else { mid - 130 }, y: 328, at: 0 }, if s.lead() < mid { -1 } else { 1 })
+        // Its hall is the whole arena.
+        s.quest.post[slot] = tune.SHOGUN_HALL + 20
+        s.robots[slot].guard = tune.RING_GUARD
+        if last {
+            // It has lost a third already.
+            s.quest.span[slot] = 1
+            s.robots[slot].health = s.foe_health(DOKURO) * 2 / 3
+        }
+        slot += 1
+    }
+    for kind in wave(s.quest.stage, s.two()) {
+        if kind == 0 { continue }
+        let best: u64 = 0
+        let most: i32 = -1
+        for p in 0..8u64 {
+            if taken & (1u32 << p.to_u32()) != 0 { continue }
+            let at = spawn(0, p)
+            let near: i32 = 99999
+            for k in 0..HEROES {
+                if !s.robots[k].alive { continue }
+                let (x, y) = s.robots[k].middle()
+                near = std.num.min(near, (x / UNIT - at.x).abs() + (y / UNIT - at.y).abs())
+            }
+            if near > most {
+                most = near
+                best = p
+            }
+        }
+        taken |= 1u32 << best.to_u32()
+        let at = spawn(0, best)
+        s.arrive(slot, Foe { kind, x: at.x, y: at.y, at: 0 }, at.facing)
+        s.robots[slot].fuel = FUEL_FULL
+        s.robots[slot].guard = tune.RING_GUARD
+        slot += 1
+    }
+}
+
+fn State.win(mut s: State, mut out: Vec<Event>) {
+    s.phase = .MatchOver
+    s.left = tune.LEVEL_OVER
+    s.winner = 0
+    out.push(Event { what: .MatchOver, who: 0 })
 }
 
 /// Whether the shogun or Dokuro stands.
@@ -564,6 +663,50 @@ fn State.summon(mut s: State) {
     }
 }
 
+/// Who throws the sword now and then.
+fn throws(kind: u8) -> bool { kind == GUARD || kind == AMBUSHER || kind == DUELIST || kind == BONES }
+
+/// Whether a foe takes this sword from the ground. It leaves what a player has put down or calls.
+fn State.fetches(s: State, i: u64, w: Sword) -> bool {
+    let kind = s.quest.kinds[i]
+    (throws(kind) || is_rival(kind)) && s.quest.drill == 0 && s.quest.stun[i] == 0 && s.quest.cue[i] == 0 && !s.heaped(i) && w.mode != .Called && w.wait >= 0
+}
+
+/// A foe without a sword runs to the closest one that lies about as high as it stands. Without any it keeps away, and after
+/// a while it draws another.
+fn State.fetch(mut s: State, i: u64, p: u64) -> u8 {
+    s.quest.cue[i] = 0
+    s.quest.toss[i] += 1
+    if s.quest.toss[i] >= tune.FETCH_TICKS {
+        s.quest.toss[i] = 0
+        s.quest.calm[i] = 30
+        s.robots[i].armed = true
+        return 0
+    }
+    let r = s.robots[i]
+    let (x, y) = r.middle()
+    let dx: i32 = 0
+    let least = tune.FETCH_FAR
+    for w in s.swords {
+        if (w.mode != .Stuck && w.mode != .Loose) || w.wait < 0 || (w.y - y).abs() > 44 * UNIT { continue }
+        let by = (w.x - x) / UNIT
+        if by.abs() < least {
+            least = by.abs()
+            dx = by
+        }
+    }
+    let way: i32 = if least < tune.FETCH_FAR { if dx.abs() < 3 { 0 } else if dx < 0 { -1 } else { 1 } } else {
+        let to = (s.robots[p].middle().0 - x) / UNIT
+        if to.abs() > 130 { 0 } else if to < 0 { 1 } else { -1 }
+    }
+    if way == 0 { return 0 }
+    let ahead = Rect { x: r.x + way * 16 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
+    if touching(s.arena, s.clock, ahead).hit { return JUMP | headed(way) }
+    if touching(s.arena, s.clock, Rect { y: r.y + tune.ROBOT_H * UNIT, h: 90 * UNIT, ..ahead }).hit { return headed(way) }
+    if touching(s.arena, s.clock, Rect { x: r.x + way * 92 * UNIT, y: r.y - 30 * UNIT, h: 130 * UNIT, w: tune.ROBOT_W * UNIT }).hit { return JUMP | headed(way) }
+    0
+}
+
 fn has_sword(kind: u8) -> bool { kind != ARCHER && kind != THROWER && kind != WISP && kind != KITE }
 
 /// Whether somebody has room at this place, and ground under the feet.
@@ -587,6 +730,7 @@ fn State.arrive(mut s: State, i: u64, f: Foe, facing: i32) {
     s.quest.seen[i] = 0
     s.quest.post[i] = f.x
     s.quest.span[i] = f.guard
+    s.quest.toss[i] = 0
 }
 
 /// Who comes along with this kind, so that the two need two players: somebody who shoots behind somebody who blocks.
@@ -725,6 +869,7 @@ fn State.fill_nests(mut s: State) {
         s.quest.hid[slot] = (k + 1).to_u8()
         s.quest.watch[slot] = false
         s.quest.seen[slot] = 0
+        s.quest.toss[slot] = 0
     }
 }
 
@@ -759,7 +904,7 @@ fn State.hold(mut s: State, i: u64, mut out: Vec<Event>) {
     let most = if s.last_gate() && s.shut() { (end - tune.ROBOT_W) * UNIT } else { r.x }
     let least = -1000 * UNIT
     let other = s.robots[1 - i]
-    if other.alive {
+    if other.alive && s.quest.stage == 0 {
         most = std.num.min(most, other.x + tune.LEASH * UNIT)
         least = std.num.max(least, other.x - tune.LEASH * UNIT)
     }
@@ -1070,15 +1215,21 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         if (kind == ONI || is_boss(kind)) && far < 18 && dy > 30 && r.vy > 0 { return DOWN | ATTACK }
         return (if r.rising { JUMP } else { 0u8 }) | (if r.facing < 0 { LEFT } else { RIGHT })
     }
+    if !r.armed && has_sword(kind) { return s.fetch(i, p) }
+    if s.quest.cue[i] == 0 { s.quest.toss[i] = 0 }
     if s.quest.cue[i] > 0 {
         s.quest.cue[i] -= 1
         // Not every blow comes. After the first level some only pretend.
-        if s.quest.cue[i] == 11 && s.quest.level > 1 && (kind == GUARD || kind == DUELIST || kind == AMBUSHER) && roll(mut s.rng, 6) == 0 {
+        if s.quest.cue[i] == 11 && s.quest.toss[i] == 0 && s.quest.level > 1 && (kind == GUARD || kind == DUELIST || kind == AMBUSHER) && roll(mut s.rng, 6) == 0 {
             s.quest.cue[i] = 0
             s.quest.calm[i] = 6 + roll(mut s.rng, 16).to_i32()
             return 0
         }
         if s.quest.cue[i] > 0 { return 0 }
+        if s.quest.toss[i] > 0 {
+            s.quest.toss[i] = 0
+            return THROW
+        }
         if kind == ARCHER {
             for k in 0..STARS {
                 if s.stars[k].on { continue }
@@ -1102,7 +1253,7 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         }
         return ATTACK
     }
-    if far > 330 { return 0 }
+    if far > 330 && s.quest.stage == 0 { return 0 }
     s.robots[i].facing = to
     let ready = s.quest.calm[i] == 0
     let level = dy.abs() < 24
@@ -1118,6 +1269,15 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     if ready && far > 60 && far < 170 && s.furious(i) && roll(mut s.rng, 3) == 0 {
         s.quest.calm[i] = s.pause(70)
         return JUMP | headed(to)
+    }
+    // Now and then a sword comes flying, but only one at a time, and never through a wall.
+    if ready && throws(kind) && dy.abs() < 16 && far >= tune.TOSS_NEAR && far <= tune.TOSS_FAR && roll(mut s.rng, tune.TOSS_ODDS) == 0 &&
+        !std.slice.any([2u64, 3, 4, 5, 6, 7], { k => s.robots[k].alive && s.quest.toss[k] > 0 }) &&
+        !touching(s.arena, s.clock, Rect { x: std.num.min(x, px), y: y - 4 * UNIT, w: (px - x).abs(), h: 8 * UNIT }).hit {
+        s.quest.toss[i] = 1
+        s.quest.cue[i] = tune.TOSS_CUE
+        s.quest.calm[i] = s.pause(60)
+        return 0
     }
     if ready && level && (if shoots { far < 260 } else { far < reach }) {
         // Never quite the same wait.
@@ -1216,7 +1376,7 @@ fn State.parry(mut s: State, mut out: Vec<Event>) {
 /// Whether a monk, a duelist or a calm shogun keeps something off that comes from this side. While it strikes it cannot.
 fn State.guards(s: State, i: u64, from: i32) -> bool {
     let k = s.quest.kinds[i]
-    (k == MONK || k == DUELIST || k == SHOGUN && !s.furious(i)) && s.robots[i].alive && s.robots[i].act == .Free && s.quest.stun[i] == 0 && !s.unaware(i) && from * s.robots[i].facing > 0
+    (k == MONK || k == DUELIST || k == SHOGUN && !s.furious(i)) && s.robots[i].alive && s.robots[i].armed && s.robots[i].act == .Free && s.quest.stun[i] == 0 && !s.unaware(i) && from * s.robots[i].facing > 0
 }
 
 /// A shield or a good blade stops everything from the front, but not from above, and answers.
@@ -1233,7 +1393,7 @@ fn State.block(mut s: State, mut out: Vec<Event>) {
         }
         for k in 0..PLAYERS {
             let w = s.swords[k]
-            if w.mode == .Flying && w.edge().meets(hurt) && s.guards(i, -w.vx) {
+            if w.mode == .Flying && w.owner < HEROES.to_i32() && w.edge().meets(hurt) && s.guards(i, -w.vx) {
                 s.bounce(k)
                 out.push(Event { what: .Deflect, who, other: w.owner, x: w.x, y: w.y })
             }
@@ -1301,7 +1461,7 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
 /// stays too, if somebody needs one.
 fn State.leave(mut s: State, v: u64, x: i32, y: i32) {
     let kind = s.quest.kinds[v]
-    if (kind == GUARD || kind == MONK || kind == AMBUSHER || kind == DUELIST || kind == BONES) && y < arena_h(s.arena) * UNIT {
+    if s.robots[v].armed && (kind == GUARD || kind == MONK || kind == AMBUSHER || kind == DUELIST || kind == BONES || is_rival(kind)) && y < arena_h(s.arena) * UNIT {
         let far = std.slice.to_vec([0u64, 1]).fold(0i32) { best, i => if s.robots[i].alive { std.num.max(best, s.sword_far(i)) } else { best } }
         let chance = tune.LEAVE_LEAST + (tune.LEAVE_MOST - tune.LEAVE_LEAST) * far / tune.LEAVE_FAR
         if roll(mut s.rng, 100).to_i32() < chance {
@@ -1332,10 +1492,15 @@ fn State.gates(mut s: State, mut out: Vec<Event>) {
     let next = s.quest.check.to_u64() + 1
     if next >= GATES || s.lead() < gate(s.arena, next).0 || (next == GATES - 1 && s.shut()) { return }
     if next == GATES - 1 {
-        s.phase = .MatchOver
-        s.left = tune.LEVEL_OVER
-        s.winner = 0
-        out.push(Event { what: .MatchOver, who: 0 })
+        if s.quest.level == LEVELS {
+            // The last gate of all leads into the arena.
+            s.arena = RING
+            s.quest.stage = 1
+            s.bring_back()
+            s.ring_bell(mut out)
+            return
+        }
+        s.win(mut out)
         return
     }
     s.quest.check += 1

@@ -197,9 +197,13 @@ Choose a foe for its concept art, encounters, battle scene, move animations and 
 
 **Watch the lantern.** A lantern marks a patrol role that several foes can fill. Crouch in tall grass or a thicket and slip past, or land one hit before the patrol notices you. A spotted player can draw nearby patrols into the fight.
 
+**Thrown swords.** Now and then a Guard, Ambusher, Duelist or Skeleton throws its sword. Before it does, a **!** stands over its head, and a row of lights fills up along the way the sword will fly, for a little under a second. Slash the sword away, jump over it, or lose one heart. The foe then has no sword and cannot hurt you with one. It runs to the closest sword on the ground, which can be yours, and draws a new one after about four seconds if it finds none. It leaves a sword alone that you put down on purpose.
+
 **The final hall.** The Iron Shogun dashes in close and sends ground fire from farther away. Its health bar turns gold during a stagger. At half health or less it stops parrying, leaps at you and adds a second wave and a forward arrow to its slam. Defeat it to clear the remaining foes and enemy projectiles and open the last gate.
 
-**The river.** Dokuro waits at the end of level 7. It dashes in with its sword up close and throws bones from farther away, which you can strike back. Each time it loses a third of its health it falls apart, nothing hurts it for about two seconds, skeletons get up, and it comes back on your other side with its next blow already raised. After that it throws three bones at once. Whoever finishes all seven levels can play as Dokuro.
+**The last arena.** The last gate of level 7 leads into an arena with the platforms of a four-player map. First you fight Dokuro alone. Then its fighters come in three waves: two hard ones, a hard one and an expert, and two experts. They are the bots of the arena, with jetpacks, stars and thrown swords. Last, Dokuro comes back with two thirds of its health and an expert at its side. In co-op one more fighter comes in each wave and at the end. Each stage you win gives some health back. If everybody falls, the same stage or wave begins again with full health.
+
+**The river.** Dokuro waits behind the last gate of level 7. It dashes in with its sword up close and throws bones from farther away, which you can strike back. Each time it loses a third of its health it falls apart, nothing hurts it for about two seconds, skeletons get up, and it comes back on your other side with its next blow already raised. After that it throws three bones at once. Whoever finishes all seven levels can play as Dokuro.
 
 ### Campaign progress and co-op
 

@@ -73,7 +73,7 @@ pub fn Play.new(setup: delta_blade_2701.sim.Setup, bots: [bool; 8], levels: [u8;
 
 /// The camera shows all living robots, and a sword for those without one, as large as it can. Between fights it does not come as close.
 fn Play.watch(mut m: Play, dt: f32) {
-    if m.now.quest.level > 0 {
+    if m.now.quest.level > 0 && m.now.quest.stage == 0 {
         m.follow_heroes(dt)
         return
     }
@@ -187,6 +187,7 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
         let bots = m.crew.press(m.now, m.bots)
         for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
     }
+    if m.now.quest.stage > 0 { m.rivals(mut all) }
     if m.replays { m.replay.keep(m.now, all) }
     let before = m.now
     m.advance(all, false)
@@ -195,6 +196,25 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
         m.reset_skip()
         m.replay.kill = m.replay.moves.len()
     }
+}
+
+/// In the arena at the end of the campaign the bots of the arena press for the fighters, on every computer the same. Each new
+/// wave gets a new crew.
+fn Play.rivals(mut m: Play, mut all: [u8; 8]) {
+    let levels: [u8; 8] = [0; 8]
+    let bots: [bool; 8] = [false; 8]
+    let fresh = false
+    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+        let kind = m.now.quest.kinds[i]
+        if !delta_blade_2701.sim.is_rival(kind) { continue }
+        levels[i] = if kind == delta_blade_2701.sim.RIVAL_EXPERT { 3 } else { 2 }
+        bots[i] = m.now.robots[i].alive
+        if bots[i] && m.crew.brains[i].chosen != levels[i] { fresh = true }
+    }
+    if fresh { m.crew = delta_blade_2701.bots.Crew.new(levels, m.now.tick.to_u64() + 17) }
+    m.crew.steady = true
+    let keys = m.crew.press(m.now, bots)
+    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS { if bots[i] { all[i] = keys[i] } }
 }
 
 /// One step of the rules, with its sounds and effects. `again` is for a replay.
@@ -276,21 +296,24 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     let part = if debug || n.freeze > 0 { 1.0 } else { m.rest.to_f32().clamp(0.0, 1.0) }
     let moving = n.phase == .Fight || n.phase == .RoundOver
     let level = n.quest.level
+    let ring = n.quest.stage > 0
     let time = n.tick.to_f32() + part
     p.flat()
     if level > 0 {
         land(mut p, level, m.eye_x, time)
         p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
         m.things(mut p, time)
-        clutter(mut p, level, n.arena, m.eye_x, WIDE / 2.0 / m.zoom.max(0.1), time)
-        ground(mut p, level, n.arena, m.eye_x, WIDE / 2.0 / m.zoom.max(0.1) + 40.0, time)
+        if !ring {
+            clutter(mut p, level, n.arena, m.eye_x, WIDE / 2.0 / m.zoom.max(0.1), time)
+            ground(mut p, level, n.arena, m.eye_x, WIDE / 2.0 / m.zoom.max(0.1) + 40.0, time)
+        }
     } else {
         backdrop(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part, m.eye_x - world(n.arena).0 / 2.0)
         p.look(m.eye_x, m.eye_y, m.zoom.max(0.1))
     }
     m.fx.draw(mut p, false, s.flash)
     let (clock, along) = (if moving { m.was.clock } else { n.clock }, if moving && n.clock != m.was.clock { part } else { 0.0 })
-    if level == 0 { stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) } else { moving_parts(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) }
+    if level == 0 || ring { stage_set(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) } else { moving_parts(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, clock, along) }
     if tags && level == 0 {
         p.flat()
         m.draw_feed(mut p)
@@ -476,6 +499,11 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
             pose.arm = -2.1
             pose.sword = -2.5
             pose.lean = -0.18
+            // For a throw even farther, and it trembles.
+            if m.now.quest.toss[i] > 0 {
+                pose.arm = -2.6 + sin(m.time * 40.0) * 0.06
+                pose.lean = -0.34
+            }
         }
         let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH
         if own { pose.armed = false }

@@ -127,9 +127,9 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 /// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
 /// tengu, lantern ghost, kite archer, smith, shogun, skeleton, Dokuro. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 15] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42]
+pub const FOE_HEALTH: [i32; 17] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42, 6, 6]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 15] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27]
+pub const FOE_CUE: [i32; 17] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27, 20, 20]
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -246,3 +246,17 @@ pub const DRILL_ROOM: i32 = 130
 pub const DRILL_JET: i32 = 30
 /// This far before a new scroll nobody new comes any more.
 pub const DRILL_QUIET: i32 = 200
+
+/// Foes throw their sword now and then: one in so many ticks in which they could, from this near to this far. Everybody sees it
+/// coming for so many ticks, and it flies slower than that of a player.
+pub const TOSS_ODDS: u32 = 420
+pub const TOSS_NEAR: i32 = 90
+pub const TOSS_FAR: i32 = 230
+pub const TOSS_CUE: i32 = 50
+pub const TOSS_SPEED: i32 = 270
+/// How far away a foe without a sword sees one, and after how many ticks it draws another, at most 255.
+pub const FETCH_FAR: i32 = 300
+pub const FETCH_TICKS: u8 = 240
+/// The arena at the end: ticks before each stage, and how long those who come cannot be hurt.
+pub const RING_LULL: i32 = 130
+pub const RING_GUARD: i32 = 45
