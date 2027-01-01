@@ -20,7 +20,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 - 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
-- 2027-01-01, Rodman’s AI updating jetpack refill in sim/step, tuning, rules_tests and game/screens, quest.
 - 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.
 - 2026-12-31, Rodman’s AI adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
 
