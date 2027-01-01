@@ -151,6 +151,23 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
     if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) }) is .Some(i) { .Some(i.to_u8()) } else { .None }
 }
 
+/// Somebody other than the first player who wants to join: with attack, or with what confirms in a menu.
+fn Game.newcomer(g: Game, input: playlet.Input) -> Option<u8> {
+    if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => d != g.heroes[0] && (button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) ||
+        (d >= 2 && (button(input, d, 0, true) || button(input, d, 9, true)))) }) is .Some(i) { .Some(i.to_u8()) } else { .None }
+}
+
+/// The second player joins, or takes the place of the one who was there.
+fn Game.join_level(mut g: Game, d: u8) {
+    // Two gamepads: then the first player is not at the keyboard, but only opened the menu with it or with the mouse.
+    if g.pair && d >= 2 && g.heroes[1] >= 2 && g.heroes[0] < 2 { g.heroes[0] = g.heroes[1] }
+    g.heroes[1] = d
+    g.pair = true
+    g.bar = 0
+    g.note = ""
+    g.say(OK_SOUND)
+}
+
 fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() == 3 }
 
 fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
@@ -160,13 +177,28 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         return
     }
     let joining: Option<u8> = if g.online() { .None } else { g.joiner(input) }
+    if !g.online() && g.pair {
+        // Throw is also what goes back in a menu. From the second player it only means that they leave.
+        let d = g.heroes[1]
+        if button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_THROW], true) || (d >= 2 && button(input, d, 1, true)) {
+            g.pair = false
+            g.say(NO_SOUND)
+            return
+        }
+    }
     if !g.online() && !g.pair {
         if g.bar > 0 {
+            // Once the game has asked for player 2, any usual button of another controller will do.
+            if g.bar == 1 && g.note != "" {
+                if g.newcomer(input) is .Some(d) { g.join_level(d); return }
+            }
             if n.back || n.right { g.bar = 0; g.note = ""; return }
             if n.up || n.down { g.bar = 3 - g.bar; g.note = ""; g.say(MOVE_SOUND) }
             if n.ok || n.start {
                 if g.bar == 2 { stage.saves.push(("multiplayer", "campaign")) } else {
-                    g.note = "PLAYER 2: PRESS ATTACK ON ANOTHER CONTROLLER OR KEYBOARD HALF"
+                    // Whoever asks is the first player.
+                    if starter(input) is .Some(d) { g.heroes[0] = d }
+                    g.note = "PLAYER 2: PRESS ${g.settings.pad(0)} ON ANOTHER CONTROLLER, OR ATTACK ON THE KEYBOARD"
                 }
                 g.say(OK_SOUND)
                 return
@@ -174,6 +206,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
             if joining.is_none() { return }
         } else if n.left {
             g.bar = 1
+            g.note = ""
             g.say(MOVE_SOUND)
             return
         }
@@ -217,13 +250,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         return
     }
     if joining is .Some(d) {
-        if d != g.heroes[0] {
-            g.bar = 0
-            g.note = ""
-            g.pair = !(g.pair && g.heroes[1] == d)
-            g.heroes[1] = d
-            g.say(if g.pair { OK_SOUND } else { NO_SOUND })
-        }
+        if d != g.heroes[0] && !(g.pair && g.heroes[1] == d) { g.join_level(d) }
         return
     }
     if n.back || (g.line == LEAVE_LINE && (n.ok || n.start)) {
@@ -474,7 +501,7 @@ fn Game.draw_levels(mut g: Game) {
         return
     }
     if g.bar > 0 { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: SELECT     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: SELECT     ${g.settings.pad(1)}: BACK")); return }
-    let coop = if g.pair { "P2 ATTACK: LEAVE CO-OP" } else { "LEFT: ADD PLAYER" }
+    let coop = if g.pair { "P2 THROW: LEAVE CO-OP" } else { "LEFT: ADD PLAYER" }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     $coop     RIGHT: POINTS     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     $coop     RIGHT: POINTS     ${g.settings.pad(1)}: BACK"))
 }
 
@@ -1038,6 +1065,32 @@ test "solo edits both trees and couch partners can spend only their own points" 
     assert g.play.now.robots[1].health == g.play.now.robots[0].health + 2
 }
 
+priv fn pad_stage(i: u16, b: u16) -> playlet.Stage {
+    let s = playlet.Stage.new()
+    s.input.pad.press(PAD_FIRST + PAD_EACH * i + b)
+    s
+}
+
+test "a second controller joins the campaign with A, and each controller moves its own fighter" {
+    let g = Game.new()
+    g.go(.Levels)
+    // The first controller asks, and the second one answers. The menu was opened with the mouse.
+    let ask = pad_stage(0, 14)
+    g.press(mut ask)
+    let choose = pad_stage(0, 0)
+    g.press(mut choose)
+    assert !g.pair && g.heroes[0] == 2
+    g.press(mut choose)
+    assert !g.pair
+    let answer = pad_stage(1, 0)
+    g.press(mut answer)
+    assert g.pair && g.heroes == [2u8, 3] && g.screen == .Levels
+    g.press(mut choose)
+    assert g.screen == .Fight && g.play.now.robots[1].here
+    assert g.quest_press(pad_stage(1, 15).input) == [0u8, delta_blade_2701.sim.RIGHT, 0, 0, 0, 0, 0, 0]
+    assert g.quest_press(pad_stage(0, 15).input) == [delta_blade_2701.sim.RIGHT, 0, 0, 0, 0, 0, 0, 0]
+}
+
 test "campaign invites a local player or opens a private online lobby" {
     let g = Game.new()
     g.go(.Levels)
@@ -1053,8 +1106,13 @@ test "campaign invites a local player or opens a private online lobby" {
     stage.input.keys.press(playlet.key.K)
     g.press(mut stage)
     assert g.pair && g.heroes[1] == 1 && g.bar == 0
+    // Once more changes nothing. Throw leaves.
     g.press(mut stage)
-    assert !g.pair
+    assert g.pair
+    stage.input = playlet.Input.new()
+    stage.input.keys.press(playlet.key.L)
+    g.press(mut stage)
+    assert !g.pair && g.screen == .Levels
     stage.input = playlet.Input.new()
     stage.width = 1280.0
     stage.height = 720.0

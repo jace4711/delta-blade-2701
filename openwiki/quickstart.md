@@ -76,7 +76,7 @@ Find [campaign routes and checkpoint maps](maps/atlas.md#campaign) or [multiplay
 ## Campaign
 
 Choose **Campaign** in the title menu, then a level. See the [levels and controls](guide.md#campaign) and [campaign enemies and bosses](guide.md#campaign-enemies-and-bosses).
-In **Campaign**, choose **Local Player** and have your partner press attack on a second gamepad or the other half of the keyboard. For online co-op, choose **Invite Online** and share the private link or room code. Once both players lock in, the host chooses a level. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
+In **Campaign**, choose **Local Player** and have your partner press A or attack on a second gamepad, or attack on the other half of the keyboard. For online co-op, choose **Invite Online** and share the private link or room code. Once both players lock in, the host chooses a level. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
 Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 
 ## Play online
