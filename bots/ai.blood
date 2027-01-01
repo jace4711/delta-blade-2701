@@ -241,24 +241,47 @@ test "AI uses its own policy with a four tick reaction delay" {
     assert policy(s, 0, 1, Habits {}, c.network.view_of()) == [0i32; 6]
 }
 
-test "AI learns each human's fighting habits even in solo play and forgets next match" {
+test "AI learns each human's fighting habits even in solo play" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
     let bots = [true, false, false, false, false, false, false, false]
     let c = Crew.new([AI; 8], 17)
+    // What it remembers does not depend on the network, and without one the test is quick enough.
+    c.network = []
     c.steady = true
-    let base = policy(s, 0, 1, Habits {}, c.network.view_of())
     for _ in 0..skill(AI).late { let _ = c.press(s, bots) }
     assert c.habits[0][1].ranged == 0
     let _ = c.press(s, bots)
     assert c.habits[0][1].ranged == 2 && c.habits[0][2].ranged == 0
-    assert policy(s, 0, 1, c.habits[0][1], c.network.view_of())[0] > base[0]
-    assert policy(s, 0, 1, Habits { reach: 6 }, c.network.view_of())[4] > base[4]
-    assert policy(s, 0, 1, Habits { reach: -6 }, c.network.view_of())[1] > base[1]
-    assert policy(s, 0, 1, Habits { evasions: 4 }, c.network.view_of())[5] < base[5]
+}
+
+// These are on their own, because one test may only take so many steps.
+test "AI learns nothing from other bots, and forgets by the next match" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[1].act = .Throw
+    let c = Crew.new([AI; 8], 17)
+    c.network = []
+    c.steady = true
+    // Both have been seen for long enough to react.
+    c.past = std.slice.to_vec([s; 6])
+    c.seen = 6
+    c.habits[0][1].ranged = 2
     let _ = c.press(s, [true; 8])
     assert c.habits[0][1].ranged == 2
     c = Crew.new([AI; 8], 17)
     assert c.habits[0][1].ranged == 0
+}
+
+test "AI answers the habits it has learned" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[1].act = .Throw
+    let c = Crew.new([AI; 8], 17)
+    let base = policy(s, 0, 1, Habits {}, c.network.view_of())
+    assert policy(s, 0, 1, Habits { ranged: 2 }, c.network.view_of())[0] > base[0]
+    assert policy(s, 0, 1, Habits { reach: 6 }, c.network.view_of())[4] > base[4]
+    assert policy(s, 0, 1, Habits { reach: -6 }, c.network.view_of())[1] > base[1]
+    assert policy(s, 0, 1, Habits { evasions: 4 }, c.network.view_of())[5] < base[5]
 }
