@@ -931,12 +931,12 @@ fn side(r: Robot, dx: i32) -> i32 { if dx.abs() < tune.FOE_TURN { r.facing } els
 fn stroll(was: i32, dx: i32, dy: i32, to: i32, shoots: bool) -> i32 {
     let far = dx.abs()
     if shoots {
-        // It backs off until there is some room, and not only until the player is no longer too close.
-        return if far < 90 || (was == -to && far < 130) { -to } else if far > 230 { to } else { 0 }
+        // Once somebody is much too close, it backs off until there is room again.
+        return if far < 70 || (was == -to && far < 90) { -to } else if far > 230 { to } else { 0 }
     }
     if dy.abs() <= 30 { return if far > 28 { to } else { 0 } }
-    // Somebody is above or below. It walks past them, and comes back from farther away.
-    if far > 75 { to } else { was }
+    // Somebody is above or below. It walks on until it is beside them, and waits there.
+    if far > 44 { to } else if far < 28 { was } else { 0 }
 }
 
 fn headed(way: i32) -> u8 { if way < 0 { LEFT } else { RIGHT } }
@@ -1035,7 +1035,9 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     // Where it cannot go on away from somebody above or below, it waits a little and then goes back.
     let past = !shoots && way != to
     let stop = if past && (s.clock + i.to_i32() * 17) % 50 != 0 { way } else { to }
-    let ahead = Rect { x: r.x + way * 16 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
+    // Backing off begins only where there is room for more than a step.
+    let room = if shoots && way == -to && r.facing == to { 36 } else { 16 }
+    let ahead = Rect { x: r.x + way * room * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
     if touching(s.arena, s.clock, ahead).hit {
         if agile && !shoots { return JUMP | headed(way) }
         s.robots[i].facing = stop
