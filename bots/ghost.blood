@@ -13,6 +13,23 @@ pub const RATINGS: [i32; 8] = [1000, 1242, 1324, 1351, 2065, 1605, 1605, 713]
 /// matches against a mix of the older and the new Impossible. So the AI comes after those two, first with a human reaction time.
 const STEPS: [(u8, i32); 9] = [(BABY, 713), (0, 1059), (1, 1272), (2, 1379), (3, 1473), (SHARP, 1639), (TOP, 1793), (KEEN, 1970), (AI, 2183)]
 
+/// For which ratings of the person a level from the menu is an even opponent: up to halfway to the next one, or to the one in
+/// between that nobody can choose. For the ghost that is everything.
+pub fn range_of(level: u8) -> (i32, i32) {
+    let last = STEPS.len() - 1
+    let .Some(i) = std.slice.find_index(STEPS, { s => s.0 == level }) else { return (STEPS[0].1, STEPS[last].1) }
+    (if i == 0 { STEPS[0].1 } else { border(i - 1, i) }, if i == last { STEPS[last].1 } else { border(i + 1, i) })
+}
+fn border(next: u64, own: u64) -> i32 {
+    let (level, at) = STEPS[next]
+    if level == SHARP || level == KEEN { at } else { (at + STEPS[own].1) / 2 }
+}
+
+test "the ranges of the levels in the menu follow each other without a gap" {
+    for i in 1..IN_ORDER.len() - 1 { assert range_of(IN_ORDER[i - 1]).1 == range_of(IN_ORDER[i]).0 && range_of(IN_ORDER[i]).0 < range_of(IN_ORDER[i]).1 }
+    assert range_of(BABY).0 == ghost_strength(0) && range_of(AI).1 == ghost_strength(9999)
+}
+
 /// No ghost is weaker than Baby or stronger than the AI.
 pub fn ghost_strength(wanted: i32) -> i32 { std.num.clamp(wanted, STEPS[0].1, STEPS[STEPS.len() - 1].1) }
 
