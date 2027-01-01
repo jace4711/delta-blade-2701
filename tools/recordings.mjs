@@ -9,12 +9,17 @@ import { root, wasm } from "./common.mjs";
 const bits = n => [0, 1, 2, 3, 4, 5, 6, 7].filter(i => n >> i & 1);
 
 /// The parts of a file. `state` is the one before the first press, as in openwiki/server.md; `presses` has eight bytes a tick.
+/// `facts` is empty before 2027-01-02. After that it has `sr` (the person's skill in tenths of a percent), `rating`, `won`,
+/// `lost`, `ghost` (its strength as a rating), `plays` ("tick:seat:level" for each change of how a bot plays), `winner` and `rounds`.
+/// A part without presses comes after each rated match. Its `change` is that of the rating, and its `sr` is the new one.
 /// `people` and `bots` are seats, and `levels` go from 0 (Easy) to 4 (Impossible), 5 is the ghost, 6 was a second one, 7 is Baby and 8 is AI.
+/// In `plays`, 6 is the older Impossible and 9 is the AI with the reaction time of Impossible.
 export function read(file) {
   return gunzipSync(readFileSync(file)).toString().trim().split("\n").map(line => {
-    const [build, session, time, people, bots, levels, state, presses, checksum] = line.split(";");
+    const [build, session, time, people, bots, levels, state, presses, checksum, facts = ""] = line.split(";");
     return { build, session, time: Number(time), people: bits(people), bots: bits(bots), levels: [...Buffer.from(levels, "hex")],
-      state: Buffer.from(state, "hex"), presses: Buffer.from(presses, "hex"), checksum: BigInt(checksum) };
+      state: Buffer.from(state, "hex"), presses: Buffer.from(presses, "hex"), checksum: BigInt(checksum),
+      facts: Object.fromEntries(facts.split(" ").filter(Boolean).map(f => f.split("="))) };
   });
 }
 
@@ -56,6 +61,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     }
     console.log(file + ": " + (ticks / 3600).toFixed(1) + " minutes in " + all.length + " parts, " + wrong + " do not play again with these rules.");
     for (const [who, minutes] of Object.entries(levels)) console.log("  " + who + ": " + minutes.toFixed(1) + " minutes");
+    for (const { time, facts } of all.filter(p => p.facts.change)) {
+      console.log("  " + new Date(time).toLocaleString() + "  rounds " + facts.rounds.replace(/(,0)+$/, "").replaceAll(",", "-").padEnd(5) + " winner: seat " + (Number(facts.winner) + 1) +
+        ", SR now " + facts.sr / 10 + "%, rating " + (facts.change > 0 ? "+" : "") + facts.change + ", ghost at " + facts.ghost);
+    }
     if (wrong) console.log("  Those came from other rules. Try again after a checkout of their commit: " + [...new Set(all.map(p => p.build))].join(", "));
     bad += wrong;
   }

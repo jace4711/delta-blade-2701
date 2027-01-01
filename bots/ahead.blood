@@ -109,9 +109,9 @@ fn Crew.project(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
     if late == 0 { return (s, prediction) }
     let t = c.past[(c.seen - 1 - late) % MEMORY]
     let moves: [u8; 8] = [0; 8]
-    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = if c.brains[who].chosen == AI { t.robots[i].before } else { drift(t.robots[i]) } }
+    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = if learned(c.brains[who].level) { t.robots[i].before } else { drift(t.robots[i]) } }
     let delay = skill(TOP).late
-    let foe = if c.brains[who].chosen == AI { closest(t, who) } else { who }
+    let foe = if learned(c.brains[who].level) { closest(t, who) } else { who }
     let forecast = foe != who && late == 4 && c.seen > late + delay &&
         (s.tick + who.to_u32()) % c.brains[who].ahead[11].to_u32() == 0 && t.phase == .Fight &&
         (t.robots[who].x - t.robots[foe].x).abs() < 240 * UNIT &&
@@ -196,7 +196,7 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
 fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8], crowded: bool, prediction: [u8; 8]) -> u8 {
     let w = b.ahead
-    if crowded && b.chosen == AI { w[11] = 4 }
+    if crowded && learned(b.level) { w[11] = 4 }
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
     // It has been here for too long: no more plans, it goes. Its usual way still blocks and attacks.
@@ -218,7 +218,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     let (me, them) = (s.robots[who], s.robots[foe])
     let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
     let react = skill(b.level).late.to_i32()
-    let scores = if b.chosen == AI { policy(s, who, foe, if bot[foe] { Habits {} } else { habits[foe] }, network) } else { [0i32; 6] }
+    let scores = if learned(b.level) { policy(s, who, foe, if bot[foe] { Habits {} } else { habits[foe] }, network) } else { [0i32; 6] }
     let best: i32 = -99999999
     let first = usual
     b.idea = 255
@@ -241,7 +241,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                     all[i] = if i == who { if done == 0 { start } else if done < w[10] { hold } else { charge(t, who, foe) } } else if guess == 0 || done < w[14] || (guess == 2 && i != foe) { moves[i] } else { charge(t, i, who) }
                 }
                 // After seeing the windup the opponent can block a long throw.
-                if b.chosen == AI && press & THROW != 0 && done >= skill(TOP).late.to_i32() && t.robots[foe].act == .Free {
+                if learned(b.level) && press & THROW != 0 && done >= skill(TOP).late.to_i32() && t.robots[foe].act == .Free {
                     let from = meets_soon(t, foe)
                     if from != 0 { all[foe] = from | ATTACK }
                 }
@@ -257,7 +257,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
             results[guess] = value(t, who, foe, left, w) - b.stale(t.robots[who])
         }
         sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
-        if b.chosen == AI {
+        if learned(b.level) {
             let buttons = turned(start, right)
             let keys = [RIGHT, LEFT, JUMP, DOWN, ATTACK, THROW]
             for j in 0..keys.len() { if buttons & keys[j] != 0 { sum += scores[j] / 8192 } }
@@ -291,6 +291,7 @@ test "duel forecasts ignore unseen changes in enemy inputs" {
     s.robots[1].x = s.robots[0].x + 64 * UNIT
     let c = Crew.new([TOP; 8], 17)
     c.brains[0].chosen = AI
+    c.brains[0].level = AI
     c.brains[0].ahead = AI_PLAN
     c.past = std.slice.to_vec([s; 13])
     c.seen = 13

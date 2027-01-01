@@ -102,7 +102,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
     let s = delta_blade_2701.sim.begin(setup)
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
     crew.candidates(candidates)
-    if candidates.len() == 2 { crew.ghost = std.bytes.load_u16_le(candidates, 0).to_i32() }
+    if candidates.len() == 2 { crew.haunted(std.bytes.load_u16_le(candidates, 0).to_i32()) }
     if candidates.len() == 64 {
         if !crew.ahead(0, candidates[0..32]) || !crew.ahead(1, candidates[32..64]) { return 99 }
     }

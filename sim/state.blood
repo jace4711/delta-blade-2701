@@ -104,6 +104,8 @@ pub struct Robot {
 
 /// Fuel is counted so that both burning and filling up take whole numbers.
 pub const FUEL_FULL: i32 = tune.JET_TICKS * tune.JET_REFILL_TICKS
+/// A whole tank for the rivals of the campaign. Players there begin with a part of it.
+const QUEST_FULL: i32 = tune.QUEST_JET_TICKS * tune.JET_REFILL_TICKS
 
 pub fn Robot.body(r: Robot) -> Rect { Rect { x: r.x, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT } }
 /// It keeps low while down is held on the ground, unless it is busy with something else.

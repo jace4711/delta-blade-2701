@@ -255,7 +255,7 @@ pub const SKILL_MOST: [u8; 7] = [1, 3, 3, 3, 3, 1, 3]
 fn State.skill(s: State, i: u64, k: u64) -> i32 { if i < HEROES { s.quest.skills[i][k].to_i32() } else { 0 } }
 /// The most health and fuel of a player.
 pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH * s.tweaks.health.to_i32() + s.skill(i, SKILL_HEART) * 2 }
-pub fn State.full_fuel(s: State, i: u64) -> i32 { if s.quest.level == 0 { FUEL_FULL } else { FUEL_FULL * (tune.QUEST_FUEL + s.skill(i, SKILL_JET) * tune.SKILL_FUEL) / 100 } }
+pub fn State.full_fuel(s: State, i: u64) -> i32 { if s.quest.level == 0 { FUEL_FULL } else { QUEST_FULL * (tune.QUEST_FUEL + s.skill(i, SKILL_JET) * tune.SKILL_FUEL) / 100 } }
 /// How long this foe shows its blow in this level, and a wait between two blows.
 fn State.sign(s: State, kind: u8) -> i32 { tune.FOE_CUE[kind.to_u64() - 1] * tune.HARDER_CUE[s.quest.level.to_u64() - 1] / 100 }
 fn State.pause(s: State, ticks: i32) -> i32 { ticks * tune.HARDER_CALM[s.quest.level.to_u64() - 1] / 100 }
@@ -444,7 +444,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         s.robots[i].carry(s.arena, s.clock)
         let waited = s.robots[i].slash_wait
         let legs = if foe { 100 } else { 100 + s.skill(i, SKILL_LEGS) * tune.SKILL_SPEED }
-        s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, 100, mut out)
+        s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, 100, tune.QUEST_JET_TICKS, mut out)
         // It only goes up when a slash begins.
         if s.robots[i].slash_wait > waited && !rival { s.robots[i].slash_wait = if foe { tune.FOE_SLASH_WAIT } else { tune.QUEST_SLASH_WAIT - s.skill(i, SKILL_HAND) * tune.SKILL_SLASH } }
         if !foe {
@@ -577,7 +577,7 @@ fn State.send(mut s: State) {
         taken |= 1u32 << best.to_u32()
         let at = spawn(0, best)
         s.arrive(slot, Foe { kind, x: at.x, y: at.y, at: 0 }, at.facing)
-        s.robots[slot].fuel = FUEL_FULL
+        s.robots[slot].fuel = QUEST_FULL
         s.robots[slot].guard = tune.RING_GUARD
         slot += 1
     }

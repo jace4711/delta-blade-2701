@@ -34,8 +34,9 @@ pub const LATE_JUMP: i32 = 6
 pub const EARLY_JUMP: i32 = 6
 
 // ---- Jetpack ----
-/// 2.3 seconds of thrust.
-pub const JET_TICKS: i32 = 138
+/// 2.65 seconds of thrust in a match, and what the campaign counts from, see [[QUEST_FUEL]].
+pub const JET_TICKS: i32 = 159
+pub const QUEST_JET_TICKS: i32 = 138
 /// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
 /// In the air, this many ticks without thrust give back one tick of it: too little to stay up for good.
@@ -150,7 +151,7 @@ pub const SWORD_FLIGHT: i32 = 57
 pub const LEAVE_LEAST: i32 = 30
 pub const LEAVE_MOST: i32 = 60
 pub const LEAVE_FAR: i32 = 533
-/// The jetpack of the campaign burns for this much of the usual time, in percent.
+/// The jetpack of the campaign burns for this much of [[QUEST_JET_TICKS]], in percent.
 pub const QUEST_FUEL: i32 = 50
 /// Each level is harder than the one before: how long a foe shows its blow, and how long it waits between two, in percent.
 pub const HARDER_CUE: [i32; 7] = [106, 96, 90, 84, 82, 80, 80]

@@ -2,7 +2,8 @@
 /// person, and down with a lost one. Only this browser knows it.
 ///
 /// Inside it works like the Elo numbers of chess: whoever beats somebody stronger gets more. On the screen it is a
-/// percentage: Baby is at 1%, Easy at 10% and Impossible at 100%. Whoever beats Impossible most of the time is above that.
+/// percentage: Baby is at 1%, Easy at 10% and Impossible at 100%. That is the scale of bots against bots. Ghosts
+/// follow `STEPS` in `bots/ghost.blood`, which comes from people: for them Impossible is at 77 percent.
 namespace delta_blade_2701.game
 
 /// How many points an even match between two is worth, times two.

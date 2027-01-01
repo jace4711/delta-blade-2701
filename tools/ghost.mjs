@@ -1,5 +1,5 @@
 // Checks that the ghost gets stronger with the skill of the person: `node tools/ghost.mjs [matches for each] [percent ...]`.
-// At each percentage it plays against Easy, Medium, Expert and the older Impossible.
+// At each percentage it plays against Easy, Medium, Expert and the older Impossible. From 77 percent on it looks ahead, which takes long.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
@@ -22,7 +22,7 @@ if (!isMainThread) {
   }
 } else {
   const many = Number(process.argv[2] ?? 60), cores = 10, jobs = [], sums = {};
-  const percents = process.argv.length > 3 ? process.argv.slice(3).map(Number) : [5, 15, 26, 45, 60, 75, 90];
+  const percents = process.argv.length > 3 ? process.argv.slice(3).map(Number) : [5, 15, 26, 33, 42, 50, 64, 77];
   wasm("delta_blade_2701.headless", file);
   for (const percent of percents) for (const level of Object.keys(against)) for (let i = 0; i < many; i++) jobs.push({ percent, level: Number(level), i });
   await Promise.all(Array.from({ length: cores }, (_, c) => new Promise((done, failed) => {

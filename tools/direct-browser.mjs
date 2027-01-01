@@ -164,6 +164,12 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   await host.shot("build/bots.png");
   await host.run('document.querySelector("[value=lock]").click()');
   await wait(host, 'document.querySelector("canvas").netState?.startsWith("arena,")');
+  // From the surprise to Skybridge: in some arenas nobody dies from a fall.
+  for (const key of ["ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft"]) {
+    await press(key);
+    await new Promise(done => setTimeout(done, 250));
+  }
+  assert.match(await host.run('document.querySelector("canvas").netState'), /^arena,1,/);
   await press("Enter");
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 150');
   const guest = await player("quick");
@@ -171,7 +177,8 @@ test("Quick Play starts against bots, and a newcomer replaces them after the rou
   await host.shot("build/joining.png");
   // The host walks into a pit, and still holds the button, which skips the fight between the bots.
   await host.key("KeyD", true);
-  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
+  // The two bots may take a while to finish their fight.
+  await wait(guest, '!document.querySelector("#lobby").open && Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60', 80000);
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
   await host.key("KeyD", false);
   for (const page of [host, guest]) assert.ok(!(await page.run(grid)).includes("CPU"));

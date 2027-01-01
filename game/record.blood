@@ -16,6 +16,11 @@ struct Record {
     people: u8 = 0
     bots: u8 = 0
     levels: [u8; 8] = [0; 8]
+    /// How each bot played, for ghosts, who change that all the time: "tick of the part:seat:level", one for each change.
+    plays: Vec<str> = []
+    playing: [u8; 8] = [255; 8]
+    /// What the game knows about the person, see [[Game.note_skill]].
+    about: str = ""
     /// Finished parts that the page has not taken yet.
     done: Vec<str> = []
 }
@@ -44,24 +49,59 @@ fn Play.record(mut m: Play, before: delta_blade_2701.sim.State, all: [u8; 8]) {
         m.log.bots = bots
         for i in 0..delta_blade_2701.sim.PLAYERS { m.log.levels[i] = m.crew.brains[i].chosen }
     }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if !before.robots[i].here || !m.bots[i] || m.steered { continue }
+        let level = m.crew.playing(i)
+        if level == m.log.playing[i] { continue }
+        m.log.playing[i] = level
+        m.log.plays.push("${m.log.moves.len()}:$i:$level")
+    }
     m.log.moves.push(all)
     if m.log.moves.len() >= PART || m.now.phase == .MatchOver { m.finish_part(m.now) }
 }
 
-/// Writes the part as people;bots;levels;state;presses;checksum. `end` is the state after its last tick.
+/// Writes the part as people;bots;levels;state;presses;checksum;facts. `end` is the state after its last tick. The facts are
+/// words like `sr=932`: the skill of the person in tenths of a percent, their rating, their matches won and lost, the
+/// strength of the ghosts, how they played, who won the match (-1 for nobody yet) and the rounds that each seat won.
 fn Play.finish_part(mut m: Play, end: delta_blade_2701.sim.State) {
     if m.log.from is .Some(from) && m.log.moves.len() > 0 {
+        // Online this counts sixtieths of a second, which are not in the recording.
+        let last = end
+        last.beat = from.beat
         let out = "${m.log.people};${m.log.bots};"
         hex(mut out, m.log.levels)
         out.push(";")
         hex(mut out, from.to_bytes())
         out.push(";")
         for all in m.log.moves { hex(mut out, all) }
-        out.push(";${end.checksum()}")
+        let rounds = std.text.join(std.slice.to_vec(last.robots).map({ r => "${r.wins}" }), ",")
+        out.push(";${last.checksum()};${m.log.about} ghost=${m.crew.ghost} plays=${std.text.join(m.log.plays, ",")} winner=${last.winner} rounds=$rounds")
         m.log.done.push(out)
     }
+    m.log.plays.clear()
+    m.log.playing = [255; 8]
     m.log.moves.clear()
     m.log.from = .None
+}
+
+/// Keeps how good the person is for the parts that come.
+fn Game.note_skill(mut g: Game) {
+    let r = g.rating
+    g.play.log.about = "sr=${tenths(r.now())} rating=${r.now()} won=${r.wins} lost=${r.losses}"
+}
+
+/// After a match that changed the skill: a part without presses, which says how good the person is now and what changed.
+fn Game.record_result(mut g: Game) {
+    if !g.recording || g.quest > 0 || g.rated == 0 { return }
+    g.note_skill()
+    let out = "${g.play.log.people};${g.play.log.bots};"
+    hex(mut out, g.play.log.levels)
+    out.push(";")
+    let n = g.play.now
+    hex(mut out, n.to_bytes())
+    let rounds = std.text.join(std.slice.to_vec(n.robots).map({ r => "${r.wins}" }), ",")
+    out.push(";;${n.checksum()};${g.play.log.about} ghost=${g.play.crew.ghost} change=${g.rated} winner=${n.winner} rounds=$rounds")
+    g.play.log.done.push(out)
 }
 
 /// Ends the part early. While the last kill is shown again, the match itself waits in the replay.
@@ -73,7 +113,25 @@ test "a part that ends during a replay has the state of the match, not of the re
     m.log.from = .Some(live)
     m.log.moves.push([0; 8])
     m.stop_part()
-    assert m.now != live && m.log.done[0].ends_with(";${live.checksum()}")
+    assert m.now != live && m.log.done[0].contains(";${live.checksum()};")
+}
+
+test "a recording knows the skill of the person, how the ghost played, and what the match changed" {
+    let g = Game.new()
+    g.play = Play.new(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false], seed: 3 }, [false, true, false, false, false, false, false, false], [delta_blade_2701.bots.GHOST; 8], [0; 8])
+    g.recording = true
+    g.play.log.on = true
+    g.note_skill()
+    for _ in 0..3u64 { g.play.tick([0; 8]) }
+    g.play.stop_part()
+    let part = g.play.log.done[0]
+    assert part.contains(";sr=304 rating=1242 won=0 lost=0 ghost=") && part.contains(" plays=0:1:") && part.contains(" winner=-1 rounds=0,0,")
+    g.play.now.winner = 0
+    g.play.now.robots[0].wins = 5
+    assert g.rate()
+    g.record_result()
+    let result = g.play.log.done[1]
+    assert result.starts_with("1;2;0505050505050505;") && result.contains(";;") && result.contains("won=1 lost=0") && result.contains(" change=${g.rated} winner=0 rounds=5,0,")
 }
 
 test "a recorded part plays again to the same state" {
