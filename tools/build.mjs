@@ -46,6 +46,7 @@ writeFileSync(join(assets, "playlet.js"), player.replace(load,
   'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "fight") { if (canvas.fight !== both[1]) { canvas.fight = both[1]; canvas.dispatchEvent(new CustomEvent("fight", { detail: both[1] === "1" })); } continue; } if (both[0] === "skill") { canvas.dispatchEvent(new CustomEvent("skill", { detail: both[1] })); continue; } if (both[0] === "match") { canvas.dispatchEvent(new CustomEvent("match", { detail: both[1] })); continue; } if (both[0] === "rumble") { canvas.dispatchEvent(new CustomEvent("rumble", { detail: both[1] })); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new Event("multiplayer")); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
 const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+writeFileSync(join(out, "version.txt"), version);
 writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{COMMIT}}", git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown").replaceAll("{{TITLE}}", () => safe));
 for (const file of ["icon.svg", "main.js", "pads.js", "menu.js", "touch.js", "record.js", "skill.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
 const peerjs = join(root, "node_modules", "peerjs");

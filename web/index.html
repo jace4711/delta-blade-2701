@@ -80,6 +80,9 @@
   #record { position: fixed; left: 8px; top: calc(env(safe-area-inset-top) + 8px); display: flex; gap: 8px; align-items: center; color: #ff6a6a; font-weight: bold; font-size: 13px; text-shadow: 0 1px 3px #000; }
   #record[hidden], #record.fight button { display: none; }
   #record button { min-height: 0; padding: .3em .8em; font-size: 13px; }
+  #update { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 48vw;
+    min-height: 0; padding: .45em .8em; font-size: clamp(10px, 1.2vw, 14px); color: #ffe27a; border-color: currentColor; }
+  #touch.fight ~ #update { display: none; }
   #news { position: fixed; top: calc(env(safe-area-inset-top) + 64px); left: 50%; transform: translateX(-50%); max-width: 92vw; margin: 0; padding: .6em 1.2em;
     background: #0b0d16f0; border: 1px solid #ffe27a; color: #ffe27a; font-weight: bold; text-align: center; pointer-events: none; }
   #news[hidden] { display: none; }
@@ -103,6 +106,7 @@
   <button type="button" tabindex="-1" class="round throw fighting" data-pad="1">Throw</button>
   <button type="button" tabindex="-1" id="menu" aria-label="Pause or go back">☰</button>
 </div>
+<button id="update" type="button" data-version="{{VERSION}}" hidden>New version · Refresh required</button>
 <p id="news" role="status" hidden></p>
 <button type="button" id="leave" aria-label="Back to main menu" aria-keyshortcuts="Escape" hidden>← Back · Esc<span class="pad-only"> · hold Start</span></button>
 <button type="button" tabindex="-1" id="full" aria-label="Full screen" title="Full screen" hidden>⛶</button>

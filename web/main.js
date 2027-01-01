@@ -65,6 +65,29 @@ for (const dialog of document.querySelectorAll("dialog")) {
   dialog.querySelector(".back").onclick = () => dialog.close();
 }
 
+function watchVersion() {
+  const update = document.querySelector("#update");
+  update.onclick = () => location.reload();
+  async function check() {
+    if (document.hidden || !update.hidden) return;
+    try {
+      const response = await fetch("./version.txt", { cache: "no-store", signal: AbortSignal.timeout(10000) });
+      if (!response.ok) return;
+      const latest = (await response.text()).trim();
+      if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(latest) && latest !== update.dataset.version) {
+        update.hidden = false;
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", check);
+      }
+    } catch {
+      // An offline game can keep playing until the next check.
+    }
+  }
+  const timer = setInterval(check, 60000);
+  document.addEventListener("visibilitychange", check);
+  check();
+}
+
 function multiplayer(game) {
   const menu = document.querySelector("#multiplayer");
   for (const button of menu.querySelectorAll("[data-direct]")) {
@@ -126,6 +149,7 @@ try {
       consent.showModal();
     } else join();
   } else {
+    watchVersion();
     multiplayer(game);
     addEventListener("pagehide", () => {
       if (importing) return;
