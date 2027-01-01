@@ -152,7 +152,7 @@ pub struct Crew {
     past: Vec<delta_blade_2701.sim.State>
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
-    network: [i8; 608] = NETWORK
+    network: [i8; 4864] = NETWORK
     seen: u64
 }
 
@@ -222,6 +222,9 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
     let at = c.seen % MEMORY
     if at < c.past.len() { c.past[at] = s } else { c.past.push(s) }
     c.seen += 1
+    // Seven or eight AI seats need four slots to keep at most two searches on a tick.
+    let searches = std.iter.filter_map_fold([0u64, 1, 2, 3, 4, 5, 6, 7], 0i32,
+        { i => bot[i] && s.robots[i].alive && c.brains[i].chosen == AI }, { _ => 1i32 }, { move n, move one => n + one })
     let out: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
@@ -232,7 +235,9 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
-        if c.brains[i].level == TOP || c.brains[i].level == AI { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network, c.habits[i], bot) }
+        if c.brains[i].level == TOP || c.brains[i].level == AI {
+            out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network, c.habits[i], bot, searches > 6)
+        }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]
         if way_x(out[i]) == -me.facing && out[i] & (ATTACK | THROW) == 0 && c.brains[i].alarm == 0 &&

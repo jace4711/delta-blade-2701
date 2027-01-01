@@ -172,9 +172,7 @@ fn Play.run(mut m: Play, dt: f64, press: [u8; 8]) {
 
 /// In solo play only the unrated AI learns opponent habits.
 fn Play.settle(mut m: Play) {
-    let people = std.iter.filter_map_fold([0u64, 1, 2, 3, 4, 5, 6, 7], 0i32,
-        { i => m.now.robots[i].here && !m.bots[i] }, { _ => 1i32 }, { move n, move one => n + one })
-    m.crew.steady = people == 1
+    m.crew.steady = m.people() == 1
 }
 
 fn Play.tick(mut m: Play, press: [u8; 8]) {

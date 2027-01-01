@@ -154,8 +154,9 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 }
 
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
-fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8]) -> u8 {
+fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8], crowded: bool) -> u8 {
     let w = b.ahead
+    if crowded && b.chosen == AI { w[11] = 4 }
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
     // It has been here for too long: no more plans, it goes. Its usual way still blocks and attacks.

@@ -59,9 +59,8 @@ fn votes_needed(players: i32) -> i32 { std.num.max((players * SKIP_PERCENT + 99)
 
 /// The people in this match. Bots have no vote.
 fn Play.people(m: Play) -> i32 {
-    let n: i32 = 0
-    for i in 0..delta_blade_2701.sim.PLAYERS { if m.now.robots[i].here && !m.bots[i] { n += 1 } }
-    n
+    std.iter.filter_map_fold([0u64, 1, 2, 3, 4, 5, 6, 7], 0i32,
+        { i => m.now.robots[i].here && !m.bots[i] }, { _ => 1i32 }, { move n, move one => n + one })
 }
 
 /// The round is over and everyone has seen who won, so the replay comes next.
