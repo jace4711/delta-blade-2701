@@ -1,0 +1,200 @@
+/// The tutorial: a fight against a robot that stands still. It shows one move after the other and waits until the player has made it.
+namespace delta_blade_2701.game
+
+/// How many moves it teaches. The lesson after the last one says goodbye.
+const LESSONS: u64 = 9
+/// Ticks between a move that worked and the next lesson, and until the tutorial closes at the end.
+const LESSON_REST: i32 = 55
+const LESSON_BYE: i32 = 200
+/// The robot throws shuriken this often in the last lesson.
+const LESSON_STARS: i32 = 110
+
+/// Whether the match is the tutorial.
+fn Game.practicing(g: Game) -> bool { g.live && g.play.lesson > 0 }
+
+fn Game.begin_tutorial(mut g: Game) {
+    let here: [bool; 8] = [true, true, false, false, false, false, false, false]
+    let bots: [bool; 8] = [false, true, false, false, false, false, false, false]
+    let seed = g.luck.next().to_u64() + 1
+    // The Foundry has a solid floor and nothing dangerous.
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena: 0, here, goal: 10, respawn: true, drop: true, recall: true, seed }, bots, [1; 8], [0, 1, 2, 3, 4, 5, 6, 7])
+    g.play.builds = [0, 1, 0, 0, 0, 0, 0, 0]
+    g.play.lesson = 1
+    g.play.steered = true
+    g.play.now.phase = .Fight
+    g.play.now.left = 0
+    g.play.place_target()
+    g.play.was = g.play.now
+    g.pair = false
+    g.live = true
+    g.go(.Fight)
+}
+
+fn Game.leave_tutorial(mut g: Game) {
+    g.live = false
+    g.go(.Help)
+    g.back_to = .Title
+}
+
+/// The robot stands on the floor, in the half where the player is not.
+fn Play.place_target(mut m: Play) {
+    let unit = delta_blade_2701.sim.UNIT
+    let left = m.now.robots[0].middle().0 / unit >= 320
+    m.now.robots[1].x = (if left { 170 } else { 454 }) * unit
+    m.now.robots[1].y = (328 - delta_blade_2701.sim.tune.ROBOT_H) * unit
+    m.now.robots[1].facing = if left { 1 } else { -1 }
+}
+
+/// Whether the player just did this.
+fn did(events: [delta_blade_2701.sim.Event], what: delta_blade_2701.sim.What) -> bool { std.slice.any(events, { e => e.what == what && e.who == 0 }) }
+
+/// What the lesson needs after each step, and whether the player has done it.
+fn Play.teach(mut m: Play, events: [delta_blade_2701.sim.Event]) {
+    // Nobody can lose or win here.
+    for i in 0..2u64 { m.now.robots[i].kills = 0 }
+    if m.now.robots[0].alive { m.now.robots[0].health = delta_blade_2701.sim.tune.HEALTH }
+    if m.now.robots[1].alive && !m.was.robots[1].alive {
+        m.place_target()
+        m.was = m.now
+    }
+    m.lesson_age += 1
+    if m.lesson > LESSONS { return }
+    if m.lesson_done {
+        if m.lesson_age >= LESSON_REST {
+            m.lesson += 1
+            m.lesson_age = 0
+            m.lesson_done = false
+            m.lesson_seen = 0
+        }
+        return
+    }
+    let me = m.now.robots[0]
+    let done = match m.lesson {
+        1 => {
+            if me.vx < 0 { m.lesson_seen = m.lesson_seen | 1 }
+            if me.vx > 0 { m.lesson_seen = m.lesson_seen | 2 }
+            m.lesson_seen == 3
+        }
+        2 => did(events, .Jump)
+        3 => did(events, .JetOn)
+        4 => std.slice.any(events, { e => e.what == .Death && e.who == 1 && e.other == 0 })
+        5 => did(events, .Throw)
+        6 => me.armed
+        7 => did(events, .Star)
+        8 => did(events, .Plunge)
+        _ => did(events, .StarBroken) || did(events, .Deflect)
+    }
+    if done {
+        m.lesson_done = true
+        m.lesson_age = 0
+        m.fx.noises.push(Noise { id: OK_SOUND, volume: 0.6, pan: 0.0, speed: 1.0 })
+        return
+    }
+    if m.lesson == LESSONS && m.lesson_age % LESSON_STARS == LESSON_STARS / 2 && m.now.robots[1].alive && m.now.robots[1].act == .Free {
+        let way = if me.middle().0 < m.now.robots[1].middle().0 { -1 } else { 1 }
+        m.now.robots[1].facing = way
+        m.now.robots[1].aim_x = way
+        m.now.robots[1].aim_y = 0
+        m.now.robots[1].act = .Star
+        m.now.robots[1].act_tick = 0
+    }
+}
+
+/// The name of a lesson, its buttons, and what helps.
+fn lesson_words(n: u64, s: Settings) -> (str, str, str) {
+    match n {
+        1 => ("RUN", "${s.keys(0)}  AND  ${s.keys(1)}", "GO LEFT, THEN GO RIGHT")
+        2 => ("JUMP", s.keys(SLOT_JUMP), "TAP FOR A SHORT HOP, HOLD FOR A HIGH JUMP")
+        3 => ("JETPACK", "JUMP, THEN HOLD ${s.keys(SLOT_JUMP)} IN THE AIR", "THE YELLOW BAR IS YOUR FUEL. THE GROUND FILLS IT UP")
+        4 => ("SLASH", s.keys(SLOT_ATTACK), "GO TO THE OTHER ROBOT AND DESTROY IT. TWO HITS ARE ENOUGH")
+        5 => ("THROW YOUR SWORD", s.keys(SLOT_THROW), "IT FLIES WHERE YOU LOOK AND DESTROYS A ROBOT WITH ONE HIT")
+        6 => ("GET IT BACK", "STAND STILL AND HOLD ${s.drop_key()}", "IT FLIES BACK TO YOU. OR WALK OVER IT")
+        7 => ("SHURIKEN", "${s.drop_key()}, THEN ${s.keys(SLOT_ATTACK)}", "PUT YOUR SWORD DOWN. WITHOUT IT, ATTACK THROWS THREE STARS")
+        8 => ("PLUNGE", "IN THE AIR: HOLD ${s.keys(3)} AND PRESS ${s.keys(SLOT_ATTACK)}", "TAKE YOUR SWORD BACK FIRST. IT HITS WHOEVER IS BELOW YOU")
+        _ => ("BLOCK", s.keys(SLOT_ATTACK), "STAND ON THE FLOOR, LOOK AT THE ROBOT AND SLASH WHEN ITS STARS ARE CLOSE")
+    }
+}
+
+fn Play.lesson_words(m: Play, mut p: Pen, s: Settings) {
+    let bye = m.lesson > LESSONS
+    p.panel(WIDE / 2.0 - 380.0, 14.0, 760.0, 118.0, if m.lesson_done || bye { 0x3f9a62 } else { 0x8a2444 }, 0.95)
+    if bye {
+        p.mid("YOU KNOW IT ALL", WIDE / 2.0, 34.0, 3.0, 0x7fe39a, 1.0)
+        p.mid("NOW TRY IT IN A REAL FIGHT OR IN THE CAMPAIGN", WIDE / 2.0, 94.0, 1.5, INK, 1.0)
+        return
+    }
+    let (name, how, help) = lesson_words(m.lesson, s)
+    p.mid(if m.lesson_done { "WELL DONE!" } else { name }, WIDE / 2.0, 26.0, 2.5, if m.lesson_done { 0x7fe39a } else { 0xffffff }, 1.0)
+    // Three devices at once make a long line.
+    p.mid(how, WIDE / 2.0, 72.0, if wide(how, 1.5) > 730.0 { 1.0 } else { 1.5 }, GOLD, 1.0)
+    p.mid(help, WIDE / 2.0, 102.0, 1.0, INK, 1.0)
+    for i in 0..LESSONS {
+        let k = i + 1
+        p.rect(WIDE / 2.0 - 102.0 + i.to_f32() * 23.0, 140.0, 18.0, 6.0, if k < m.lesson || (k == m.lesson && m.lesson_done) { 0x7fe39a } else if k == m.lesson { GOLD } else { 0x36426c }, 1.0)
+    }
+    p.mid("${s.pause_key()}: PAUSE OR LEAVE", WIDE / 2.0, HIGH - 24.0, 1.0, DIM, 1.0)
+}
+
+/// Plays until the lesson changes, with a button that goes down again and again. Returns whether it did.
+fn Play.practise(mut m: Play, keys: u8, tap: u8, ticks: u64) -> bool {
+    let from = m.lesson
+    for t in 0..ticks {
+        m.tick([if t % 12 < 6 { keys | tap } else { keys }, 0, 0, 0, 0, 0, 0, 0])
+        if m.lesson != from { return true }
+    }
+    false
+}
+
+test "the tutorial goes on after each move, and ends on the help screen" {
+    let g = Game.new()
+    g.begin_tutorial()
+    assert g.practicing() && g.screen == .Fight
+    // Nothing happens without the move.
+    assert !g.play.practise(0, 0, 90)
+    let _ = g.play.practise(delta_blade_2701.sim.LEFT, 0, 20)
+    assert g.play.practise(delta_blade_2701.sim.RIGHT, 0, 90) && g.play.lesson == 2
+    assert g.play.practise(0, delta_blade_2701.sim.JUMP, 90) && g.play.lesson == 3
+    // Jump, let go, and press again in the air.
+    assert g.play.practise(0, delta_blade_2701.sim.JUMP, 200) && g.play.lesson == 4
+    // To the robot, and two cuts.
+    for _ in 0..90u64 { g.play.tick([0; 8]) }
+    for _ in 0..400u64 {
+        let (a, b) = (g.play.now.robots[0].middle().0, g.play.now.robots[1].middle().0)
+        let to = if (a - b).abs() < 24 * delta_blade_2701.sim.UNIT { 0u8 } else if a < b { delta_blade_2701.sim.RIGHT } else { delta_blade_2701.sim.LEFT }
+        if g.play.practise(to, delta_blade_2701.sim.ATTACK, 12) { break }
+    }
+    assert g.play.lesson == 5
+    assert g.play.practise(0, delta_blade_2701.sim.THROW, 120) && g.play.lesson == 6
+    assert g.play.practise(delta_blade_2701.sim.CALL, 0, 500) && g.play.lesson == 7
+    g.play.tick([delta_blade_2701.sim.DROP, 0, 0, 0, 0, 0, 0, 0])
+    assert g.play.practise(0, delta_blade_2701.sim.ATTACK, 120) && g.play.lesson == 8
+    for _ in 0..400u64 {
+        if g.play.now.robots[0].armed { break }
+        g.play.tick([delta_blade_2701.sim.CALL, 0, 0, 0, 0, 0, 0, 0])
+    }
+    assert g.play.now.robots[0].armed
+    for _ in 0..10u64 { g.play.tick([delta_blade_2701.sim.JUMP, 0, 0, 0, 0, 0, 0, 0]) }
+    assert g.play.practise(delta_blade_2701.sim.DOWN, delta_blade_2701.sim.ATTACK, 120) && g.play.lesson == 9
+    // Look at the robot and slash all the time: sooner or later that meets a star. They never kill.
+    for _ in 0..60u64 {
+        let way = if g.play.now.robots[0].x < g.play.now.robots[1].x { delta_blade_2701.sim.RIGHT } else { delta_blade_2701.sim.LEFT }
+        g.play.tick([way, 0, 0, 0, 0, 0, 0, 0])
+        if g.play.practise(0, delta_blade_2701.sim.ATTACK, 40) { break }
+        assert g.play.now.robots[0].alive
+    }
+    assert g.play.lesson == 10 && g.play.now.phase == .Fight
+    g.leave_tutorial()
+    assert g.screen == .Help && g.back_to == .Title && !g.practicing()
+}
+
+test "the help screen only offers the tutorial when no match is waiting" {
+    let g = Game.new()
+    g.open(.Help)
+    assert g.offers_tutorial()
+    let _ = g.sit(0)
+    g.seats[1].who = .Bot
+    g.begin()
+    g.go(.Paused)
+    g.open(.Help)
+    assert !g.offers_tutorial()
+}

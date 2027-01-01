@@ -57,6 +57,11 @@ pub struct Play {
     card_age: f32 = 0.0
     /// With which button everyone here takes back a sword that they put down, see [[Game.drop_keys]].
     drops: [u8; 8] = [9; 8]
+    /// The lesson of the tutorial, from 1 on, or 0. Then whether its move worked, ticks since then or since it began, and what was seen so far.
+    lesson: u64 = 0
+    lesson_done: bool = false
+    lesson_age: i32 = 0
+    lesson_seen: u8 = 0
     /// The controls, for what the words say.
     keys: Settings
 }
@@ -214,6 +219,7 @@ fn Play.advance(mut m: Play, all: [u8; 8], again: bool) {
         m.zoom = 0.0
     }
     if m.now.quest.level > 0 { m.quest_news(next.events, m.keys) }
+    if m.lesson > 0 { m.teach(next.events) }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let (r, prev) = (m.now.robots[i], m.was.robots[i])
         if r.alive && prev.alive && m.now.phase == .Fight {

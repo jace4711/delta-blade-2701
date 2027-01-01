@@ -221,6 +221,8 @@ The host saves progress and both skill trees. The guest’s personal campaign st
 
 ## Play
 
+New here? Open **How to Play** and choose **Tutorial** (Enter, or A on a gamepad). It teaches nine moves, one after the other, against a robot that stands still, and goes on as soon as you have made each one. You cannot lose. Esc or Start pauses, and lets you leave.
+
 Choose PLAY, let everyone press their attack button to join, and choose an arena. Bots can fill the other places.
 Slot 1 is reserved for a human. Click **Disable** to sit out, then click the card to play again with the same fighter. You can also select the disabled card and press Up or Down. Bots can use slots 2–8.
 

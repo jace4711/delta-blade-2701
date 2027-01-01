@@ -157,6 +157,8 @@ fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
     }
     out
 }
+/// The button that stops a fight.
+fn Settings.pause_key(s: Settings) -> str { if s.hand == 2 { s.pad(9) } else { "ESC" } }
 /// The button that puts the sword down, takes it again, and calls it back.
 fn Settings.drop_key(s: Settings) -> str { match s.hand { 0 => "H", 1 => ";", 2 => s.pad(3), _ => "H / ; / ${s.pad(3)}" } }
 fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }

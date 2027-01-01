@@ -65,7 +65,7 @@ fn Game.pads_here(g: Game) -> [u8; 8] {
     let out: [u8; 8] = [NO_PAD; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let d: u8 = 0
-        if g.online() { if i == g.player { d = any } } else if g.quest > 0 {
+        if g.online() { if i == g.player { d = any } } else if g.quest > 0 || g.practicing() {
             if i < 2 && g.pair { d = g.heroes[i] } else if i == 0 { d = any }
         } else if g.seats[i].who == .Human { d = g.seats[i].device }
         if d >= 2 && d < REMOTE { out[i] = d - 2 }
