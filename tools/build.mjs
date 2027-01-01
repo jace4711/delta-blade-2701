@@ -46,6 +46,7 @@ const load = "for (let i = 0; i < localStorage.length; i++)";
 if (!player.includes(load) || !player.includes(save)) throw new Error("Playlet save hook changed");
 writeFileSync(join(assets, "playlet.js"), player.replace(load,
   'if (canvas.page) { text("page"); text(canvas.page); } ' + load).replace(save,
+  'if (both[0] === "fighter-tags") { canvas.fighterTags?.(both[1]); continue; } ' +
   'if (both[0] === "page") { canvas.page = both[1]; continue; } ' +
   'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "fight") { if (canvas.fight !== both[1]) { canvas.fight = both[1]; canvas.dispatchEvent(new CustomEvent("fight", { detail: both[1] === "1" })); } continue; } if (both[0] === "skill") { canvas.dispatchEvent(new CustomEvent("skill", { detail: both[1] })); continue; } if (both[0] === "match") { canvas.dispatchEvent(new CustomEvent("match", { detail: both[1] })); continue; } if (both[0] === "rumble") { canvas.dispatchEvent(new CustomEvent("rumble", { detail: both[1] })); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new CustomEvent("multiplayer", { detail: both[1] })); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 

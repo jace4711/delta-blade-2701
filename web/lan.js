@@ -54,6 +54,19 @@ export function connect(token, canvas, word, game, direct) {
   const invite = document.querySelector("#invite");
   const kicks = document.querySelector("#kicks");
   const labels = document.querySelector("#guest-names");
+  const tags = document.querySelector("#fighter-names");
+  canvas.fighterTags = data => {
+    if (!tags.childElementCount) return;
+    const positions = JSON.parse(data);
+    for (const tag of tags.children) {
+      const seat = tag.dataset.seat;
+      const point = positions[seat];
+      tag.hidden = !point || lastMasks?.[seat] === null;
+      if (tag.hidden) continue;
+      tag.style.setProperty("--x", point[0]);
+      tag.style.setProperty("--y", point[1]);
+    }
+  };
   const share = document.querySelector("#share-name");
   const playerName = document.querySelector("#player-name");
   if (direct !== "host" && direct !== "campaign") {
@@ -198,6 +211,7 @@ export function connect(token, canvas, word, game, direct) {
     game.frame(0);
     const roster = new Map(players.map((player, index) => [player, index]));
     labels.replaceChildren();
+    tags.replaceChildren();
     share.hidden = host || !!message.names?.[roster.get(id)];
     if (!share.hidden && playerName.form !== share) {
       playerName.required = true;
@@ -215,6 +229,11 @@ export function connect(token, canvas, word, game, direct) {
         label.classList.toggle("mine", i === id);
         position(label, i);
         labels.append(label);
+        const tag = document.createElement("bdi");
+        tag.dataset.seat = i;
+        tag.textContent = name;
+        tag.hidden = true;
+        tags.append(tag);
       }
       const role = i === id ? "You" : "Connected";
       const fighter = fighters[pick >> 3];
@@ -321,6 +340,7 @@ export function connect(token, canvas, word, game, direct) {
     choices.hidden = true;
     grid.textContent = "";
     labels.replaceChildren();
+    tags.replaceChildren();
     share.hidden = true;
     notice.textContent = "Host left · Reconnecting lobby…";
     notice.focus();
@@ -524,6 +544,7 @@ export function connect(token, canvas, word, game, direct) {
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
     labels.replaceChildren();
+    tags.replaceChildren();
     share.hidden = true;
     options.open = true;
     capacity.hidden = choices.hidden = kicks.hidden = true;

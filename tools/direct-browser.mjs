@@ -384,7 +384,7 @@ test("direct guests join by six-digit code with approval and receive confirmed f
   await wait(host, '!document.querySelector("#kicks button")');
   guest = await player("join");
   await wait(guest, '!document.querySelector("#join-room").hidden');
-  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await guest.run(`document.querySelector("#player-name").value = "Sky"; document.querySelector("#incoming").value = "${code}"; ${submit}`);
   await approve(host, wait);
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
@@ -404,7 +404,19 @@ test("direct guests join by six-digit code with approval and receive confirmed f
     await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
     assert.equal(await page.run('document.querySelector("#lobby").open'), false);
   }
+  const tag = 'document.querySelector("#fighter-names bdi:not([hidden])")';
+  for (const page of [host, guest]) {
+    await wait(page, tag + '?.textContent === "Sky"');
+    assert.equal(await page.run('document.querySelectorAll("#fighter-names bdi").length'), 1);
+  }
+  await host.shot("build/match-name.png");
+  const start = await guest.run(tag + ".getBoundingClientRect().x");
+  const direction = start < await guest.run("innerWidth / 2") ? "ArrowRight" : "ArrowLeft";
+  await guest.key(direction, true);
+  await wait(guest, `Math.abs(${tag}?.getBoundingClientRect().x - ${start}) > 10`);
+  await guest.key(direction, false);
   await guest.run('dispatchEvent(new Event("pagehide"))');
+  await wait(host, "!" + tag);
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 240');
   assert.equal(await host.run('document.querySelector("#lobby").open'), false);
 });

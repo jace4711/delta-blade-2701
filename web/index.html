@@ -59,10 +59,17 @@
     & #room-code { font-size: 1.45em; border: 0; background: transparent; flex: 1; width: 7ch; min-width: 7ch; padding: 0; }
     & #progress { color: #b9c3e5; font-size: .9em; margin: .6em 0 0; }
   }
-  #guest-names, #kicks {
+  #fighter-names, #guest-names, #kicks {
     --unit: min(.078125vw, .138889vh);
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: calc(1280 * var(--unit)); height: calc(720 * var(--unit)); pointer-events: none;
+  }
+  #fighter-names bdi {
+    position: absolute; left: 0; top: max(4%, calc(var(--y) * var(--unit)));
+    transform: translate(clamp(0px, calc(var(--x) * var(--unit) - 50%), calc(1280 * var(--unit) - 100%)), -100%);
+    box-sizing: border-box; max-width: 16%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    color: white; background: #060a19dc; padding: 0 .4em; border-radius: .25em;
+    font: 700 calc(16 * var(--unit))/1.4 system-ui, sans-serif;
   }
   #guest-names bdi, #kicks button {
     position: absolute; left: calc((42 + var(--col) * 302) * var(--unit)); top: calc((96 + var(--row) * 164) * var(--unit));
@@ -153,6 +160,7 @@
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
+<div id="fighter-names" aria-hidden="true"></div>
 <div id="touch" hidden>
   <div class="stick fighting" aria-label="Move"><i></i></div>
   <button type="button" tabindex="-1" class="round jump fighting" data-pad="0">Jump</button>
