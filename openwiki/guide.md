@@ -17,6 +17,8 @@ sources:
     resource: repo://bots/ai.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
+  - id: openwiki-source-6e62e5ad20aad2c768012209
+    resource: repo://bots/weights.blood
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
   - id: openwiki-source-245683440816df339a9f8fcd
@@ -93,10 +95,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:55:30.196Z" }
+generated: { by: "codex", at: "2027-01-01T01:13:33.769Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:57:02.144Z
+    at: 2027-01-01T01:13:33.769Z
 ---
 
 # Last Strike
@@ -230,13 +232,13 @@ In private and LAN arena rooms, the host sets **CPU difficulty** for the room. I
 
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
-**AI** uses one network with 32,768 hidden neurons to score buttons alongside the planner. All AI fighters in a match share 265,984 bytes of weights on the heap. Each of the 128 trained rows produces 256 variants with different sensitivities to position and movement.
+**AI** uses one network with 32,768 hidden neurons to score buttons alongside the planner. Each neuron has its own 32 input and six output weights. All AI fighters in a match use the same 1,245,184-byte model on the heap.
 
 AI keeps a separate history for each human opponent. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. With seven or eight AI fighters alive, each replans every four ticks to spread the work across frames.
 
 After `npm run build`, run `node tools/ai-bench.mjs` with Chrome installed to time eight AI fighters on Skyline. The benchmark measures 600 ticks after countdown at a 60 Hz target and reports simulation cost separately from browser frame intervals. Fighters can be eliminated during the sample.
 
-Run `node tools/ahead.mjs --train` to print the best button weights against Impossible. Copy the winning rows into `NETWORK` in `bots/ai.blood`. Run `node tools/ahead.mjs --evaluate` to check the embedded AI on separate seeds. It must win at least 99 of 140 first-to-five matches, playing both seats across the seven arenas.
+Run `node tools/ahead.mjs --train` to compare the current model against five candidates fighting Impossible. Each candidate changes one weight per neuron. Set `MUTATION_SEED` to a different integer from 1 through 2147483646 to explore new weights. Copy the winner from `build/weights.blood` to `bots/weights.blood`. Run `node tools/ahead.mjs --evaluate` to check the embedded AI on separate seeds. It must win at least 99 of 140 first-to-five matches, playing both seats across the seven arenas.
 
 Run `node tools/train.mjs` for scripted bot self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
