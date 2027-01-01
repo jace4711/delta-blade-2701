@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:867c0f03c958dce65cb5a760550cf9f5445792af5844c45e35f37cfe5a7263f2",
+  "pageVersion": "sha256:dd14c6fdcea4bc63cae1da71145fc01891a3d6251939b9cb23c548207650566d",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
       "statement": "Use Node.js 24 or newer and nix develop on Apple Silicon. Install dependencies with npm ci --ignore-scripts before building and starting. A rebuild replaces build/web/.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L28-L31",
+          "resource": "repo://.github/workflows/game.yml#L31-L34",
           "version": "repo-lines-v1:sha256:daa3db6ccb064f2e52b6c25a4956875c4c5a3675a8e30e85fa741f95deeb4e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3YzI5NTM5MTYzYjYxZTUxZGE1NzJhZTVmOTNkMjc1MWFlMjk4MjM3YTM2ZTVmOWYwZmY0ZjE4NDMyYzNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFhNDJjYTUyYzIxZDUyMzRjNWYyNTcwODZlNTVjZDJjZWExMWU5NWM4Yjk2NGFlYWE0MjRmYWI5YzA2N2YzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNkN2M4YzM3YzcwZmYxNWQ4OTNmMDdjNThiYWJjOTFhMDhjNTA5YzVkZmEyZGU2YjcyZjIwNGFjODI3YzBhZSJ9"
         },
         {
@@ -105,7 +105,7 @@
       "statement": "On pull requests, Linux Chrome tests guest links against the packaged build using node tools/guest-browser.mjs.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L39-L63",
+          "resource": "repo://.github/workflows/game.yml#L42-L66",
           "version": "repo-lines-v1:sha256:01db4b850b4e2bd64d2474bb5b2ccdf3f1f669401a724bb759f3458e0160eeec:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzZjA2YTAwZWViMDkxMmNkZmM4MzViY2Y3N2U5ZDQwYmVkOTAwMDU2OTk2MTEyZTVhNDRkZmJmYjIwOGNmZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkNDA5ZDdlMjY4ODEyYzhkZGNiYTJmM2RhMzNkMGQ0ZjQ2ZWI4ZTBhZGM4YjQ1ZjUwMDhjZjRiOWJlZDZlMTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2YTQxMTgxYjRiN2I4ZGFjMzE4ZTQxMWJiOGNiM2JkNWM4MTcxNGJhYjZhYjg4YWMzYjY3MmQ1MDdmNjA2N2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY4NTFjZmM3ZGEzNWZhOWRiN2E3ZGJkMDJhNDJmODlhODk1OGM2MTRlYTFkNDg1MTgwOWVmNjJlMjY4MjY5YWUifQ"
         }
       ]
@@ -337,10 +337,24 @@
           "version": "repo-lines-v1:sha256:bc173e7e60226e3e23f542598d41b3e428ffa4299acf5b68916e03c749e81e0e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZGVmMmM4YWJkMjQ0YjA2NTUyYzFmM2E3NWI0NGNlYjNlM2E1NzcyODE3OTFiNjllZWI3NDFiYWU4N2I5NzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2Mzc3OTJjYTQ3MTAyNWFmYzYwNDI2NWE5ODc2NTUwMDYxYzUxYmJjMjEwNjgwMGFiZTliZTVkN2U1NzEyZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
+    },
+    {
+      "id": "claim_7ad5403130654c20a812e6638673bd35",
+      "statement": "Each of the seven selectable fighters comes in eight colors.",
+      "evidence": [
+        {
+          "resource": "repo://game/art.blood#L6-L10",
+          "version": "repo-lines-v1:sha256:56226946d8839766fc526e5134830394baa328f947c8a9fc44618efbede9a319:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjRmNDhjYTM1MjBmZjc0NmFlZjczYjA1ZmU3ZWYxMWZmNGNmNWFmOTlmYjM3NTM5YTYyZGFjNjBhNzlhNjhjZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWIxZDFjZmFlZmJjMzRjZTQ5MjYzYzQ3NzllZGU3NTYxNTMyYTQ3NDU0NTZjZDk1N2U3Nzc0YmM1MjE3Nzc3ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTU0ZmI2ODExNTEyNzFlZTQxYjhlNjMzYzE5ZGQyMjFiYzk4MTkyOTI4YjdlODRlZjA3MDdiZjA1NTQ0NjQ4ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQ0ZjM3MzljNjIxNWIyZDNkNGJkY2U2NDE4ZTRhNTg4OTQ4MTliZTg0NjkzMzM1YmM2YzJmNThjNjVmNTFkYyJ9"
+        },
+        {
+          "resource": "repo://game/art.blood#L81-L90",
+          "version": "repo-lines-v1:sha256:eeb8b59bcffbedb13fe2c107815a3415f2c1f51a48c9238786c9055a457f5c3f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NzUwMWJmMzhjMDc1Mjc2NGVlYjdkMTlhZmQ0MjFmNGIzZTQ4MjlkZWExOTdmOTFlY2I4NTdlMDhmYWZlNGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhZTU0YTRhMTEyYWVmMjVmNjA1MjQ2YWQ2YWQxYzk4YTg1ZGU2MzZkM2QyNGZmMTkyOTVjYWQyNTk4ZWM2N2UiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwM2U1YmJiMjJjMmJiNjM2YjU3YzVmMzZkZWU5YjQ2NmY3MDkyNzY3Y2I0ZTQ4YTVkZjA2NzBkMGI2MzU0MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg4YzA2ZWFjYmEyZTkzODFmNGU3MzRiMmEzNmI5NzhjODg3MDVkMTIzNGQ3OWYwMjMzM2UxZDY0MzdjMTllZTEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:24:44.967Z"
+    "at": "2027-01-01T00:28:39.775Z"
   }
 }

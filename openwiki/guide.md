@@ -17,6 +17,8 @@ sources:
     resource: repo://bots/ai.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
+  - id: openwiki-source-708c6480a89ef81fab53a2c5
+    resource: repo://game/art.blood
   - id: openwiki-source-245683440816df339a9f8fcd
     resource: repo://game/awards.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
@@ -87,10 +89,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:24:44.967Z" }
+generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:24:44.967Z
+    at: 2027-01-01T00:28:39.775Z
 ---
 
 # Delta Blade 2701
@@ -307,7 +309,7 @@ If the lobby reports different versions, refresh both pages, host a new room and
 
 PeerJS Cloud handles signaling. Cloudflare STUN helps discover addresses. Peers can see each other’s IP addresses. If the Quick Play host leaves before arena selection, guests automatically try to restore the lobby. Returning players keep their fighter picks and lock in again. If a private lobby host leaves, a remaining player takes over and gets a new invite code. Restrictive networks may prevent direct connections.
 
-The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a change. Share the URL from the deployment job.
+The [Game workflow](../.github/workflows/game.yml) packages `build/web` on Windows after the build and tests pass. On `main`, Pages publishes that artifact directly. Chrome checks run separately on other refs. To publish it, enable GitHub Actions as the source in **Settings → Pages**. Run the workflow on `main` or push a game change. Pushes confined to `openwiki/**` and root Markdown files skip this workflow. Share the URL from the deployment job.
 
 ### Choose fighters and play
 
@@ -378,9 +380,33 @@ plays whole matches in Chrome and Edge, and saves pictures of all screens in `bu
 [Server and simulation](server.md) explains how the server runs the rules for up to eight players.
 [Credits](credits.md) lists what others have made.
 
+## Fighter moves
+
+All seven fighters use the same [controls](#play) and timing in versus. A heavier suit of armor gives no extra health. The art previews slow down the action. In a match, divide ticks by 60 to get seconds. Count from tick 0 when the action starts.
+
+| Action | Input and result | Timing |
+| --- | --- | --- |
+| Slash | Attack with a sword. Each hit takes 3 of 6 health. | 3 ticks of windup + 6 active + 10 recovery = 19 ticks. The next regular slash can start after 29 ticks. |
+| Deflect | Slash into a flying sword to knock it away or a shuriken to break it. | The 6 active ticks plus 3 extra ticks give a 9 ÷ 60 = 0.15 second window. |
+| Clash | Meet a rival’s slash with your own. Both fighters recoil. | Recoil lasts 14 ÷ 60 ≈ 0.23 seconds. |
+| Sword throw | Throw while armed. A hit knocks out the target. Touch a resting sword to rearm. | Release on tick 4, then 9 ticks of recovery. |
+| Shuriken | Attack or Throw while unarmed. Move during the volley to vary the release point. Each star takes 1 of 6 health. | Three releases on ticks 3, 7 and 11, spaced 4 ticks apart. Wait 48 ÷ 60 = 0.8 seconds between volleys. |
+| Plunge | Hold Down and press Attack in the air with a sword. A hit below you knocks out the target. | 5 ticks of windup. Landing recovery is 9 ÷ 60 = 0.15 seconds after a hit or 24 ÷ 60 = 0.40 seconds after a miss. |
+
 ## Art references
 
-- [Oni](art/oni/README.md) and [Straw-hat Ronin](art/shinobi/README.md)
+Each fighter has a concept, color selection, pose sheet and animated moves. The five newer studies also show a staged duel against Ronin.
+
+| Fighter | What to look for |
+| --- | --- |
+| [Straw-hat Ronin](art/shinobi/README.md) | Wide straw hat and sash |
+| [Oni](art/oni/README.md) | Horned helmet and bronze armor |
+| [Kitsune](art/kitsune/README.md) | Fox mask and three independently moving tails |
+| [Kage](art/kage/README.md) | Pointed hood, split scarf and torn cloak |
+| [Shogun](art/shogun/README.md) | Crescent helmet, back banner and heavy coat |
+| [Raijin](art/raijin/README.md) | Ring of drums with jumping sparks |
+| [Dokuro](art/dokuro/README.md) | Exposed ribs and a flickering heart flame |
+
 - [Shuriken](art/shuriken.png)
 
 ## Versions

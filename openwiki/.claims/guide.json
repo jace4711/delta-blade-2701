@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6927116411a5722f28168788451b0a95faebb23e920e7a34c4915fc106a24163",
+  "pageVersion": "sha256:5c098a120c2995d895e65b5a0584ece58aadf651103f76f995bd0c47e1f906b4",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
       "statement": "Use Node.js 24 or newer and nix develop on Apple Silicon. Install dependencies with npm ci --ignore-scripts before building and starting. A rebuild replaces build/web/.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml#L28-L31",
+          "resource": "repo://.github/workflows/game.yml#L31-L34",
           "version": "repo-lines-v1:sha256:daa3db6ccb064f2e52b6c25a4956875c4c5a3675a8e30e85fa741f95deeb4e7b:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGU3YzI5NTM5MTYzYjYxZTUxZGE1NzJhZTVmOTNkMjc1MWFlMjk4MjM3YTM2ZTVmOWYwZmY0ZjE4NDMyYzNhZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDkyMGVlZWZlYzE3MmM3ODFmNjQxYmY2OThjOTZlY2JjNGNjMDgzYzA2YzBiYTkwNDcwZGJhZWZjMDE1Njg0OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWFhNDJjYTUyYzIxZDUyMzRjNWYyNTcwODZlNTVjZDJjZWExMWU5NWM4Yjk2NGFlYWE0MjRmYWI5YzA2N2YzMCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZWNkN2M4YzM3YzcwZmYxNWQ4OTNmMDdjNThiYWJjOTFhMDhjNTA5YzVkZmEyZGU2YjcyZjIwNGFjODI3YzBhZSJ9"
         },
         {
@@ -246,11 +246,19 @@
     },
     {
       "id": "claim_5050666aa12d480382d61c7c586b978d",
-      "statement": "The Game workflow publishes the tested Windows build directly on main. Chrome checks run only on other refs.",
+      "statement": "The Game workflow skips wiki-only and root Markdown-only pushes. On main it publishes the tested Windows build, with Chrome checks limited to other refs.",
       "evidence": [
         {
-          "resource": "repo://.github/workflows/game.yml",
-          "version": "repo-file-v1:sha256:f33264377d32bfee6cd99ba56735fc5295ffa46781c39e76df3a2909dee7e919"
+          "resource": "repo://.github/workflows/game.yml#L20-L43",
+          "version": "repo-lines-v1:sha256:051efd32d5d9516e94b26801d9b66c0b6a722c95b63f8447e1f2dcbee308ddcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU5ZDgwMTU0ZWQ0MmZjNWM3NzliMTMzMTU3OGI1OGI4OWM4MDFlYWNlNzRmMjRjZDQ4ZWI0YTIzNTc5NDBhOTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUzZWNiOTAyOTI1NDgwNzU1Yjc5MjRmZjJhODcyMjMyNTNmNmNiYzFhNzk0YTg3NmNmZjExOWM0NTFlMTU1OTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxODMyMDQ2MDI4NWNjMTM4MmI0NjYyMmQ2YjMwZTFjMzg1MDVhOTY5YzYxOWU5NThkNWRlNDNjMDRhZDI4ZjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM5OGYxYTRlMzFhOWIxODc2MmQxNDM2OThhYjgxZWNlOTM5ZTcxYjMzN2RhNTM1NDNiYTU3YjdkZjUzZjBkZWEifQ"
+        },
+        {
+          "resource": "repo://.github/workflows/game.yml#L3-L10",
+          "version": "repo-lines-v1:sha256:24a35f549603c0a9fdc6584b6dc523c211c4ee35ac21ca323116ee6591386905:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZTk2ZGM0ODE0OWY1YTgzZDFlZDZkYmIzOWJiYzdlMmI5MDJhYTNkMzRkNmJkNWFlNGIyOTFiNjhkZjBjYTc5YSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWJjNzQ3YjcyNDMyN2M4ZmEwYWYzMTczZjhlOGM5Mzg0NWYwYTc1OTQwYjM3YzU3MWY2NzM3MjQ3MzQzOTU0OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjUzZTdhMWI3YjA4ZTRjMWFmMjZiMWNlMmUyN2Y1YmFhZDcwNTJjZmU1ZDZiYjM2MGQ3NTE5ZTBmMzg1NjA4OSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiN2UyNzQyMjRlOTgyODgxZDk4MWI4YWRkZmRkYzk4ODBiMmYxZDA3ODAzMTVkNzBkNWQ1MTkxYzc1Zjk1YTViMiJ9"
+        },
+        {
+          "resource": "repo://.github/workflows/game.yml#L63-L81",
+          "version": "repo-lines-v1:sha256:b8ec463a0347ea1dbfc7df3b2334e2285a4f14f2ba0321507955f872fc9b395c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjNGNjMjJhY2QyYTJhOTA5ZWNiNjBlMTRjNDFkZWE5NmEyOWRmYzlmOGRjNDcxYTRkMmRhNmRlZDkxMGRmNTciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZWQ3NDA5N2Y5NTE5YTVhN2ZiYTRmYjYwYjkxYWM2NmU5ZTYwN2JjNWE4NjExZDhiMDEzMDk4ZDRjMjA4YzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5NmIxMDIwYmMwZjkyY2MxMjc0MDczZmQ0NmViYjEwNmMxZGFhOGQ3YzlkZTlhYTViNWMxZWY2YWFkNjZjYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -673,10 +681,90 @@
           "version": "repo-file-v1:sha256:cf527cfb87cd2a11b607e3d9e5904857f0588bb4b081e85ffb284882506b1dd3"
         }
       ]
+    },
+    {
+      "id": "claim_9f5a133ef2484119a68bd09a18e24a8e",
+      "statement": "Seven fighter designs use the same versus combat actions, with the build applied when drawing the pose.",
+      "evidence": [
+        {
+          "resource": "repo://game/art.blood#L6-L18",
+          "version": "repo-lines-v1:sha256:a80a49e57a8263aada0ea6342fa20e27bad7ed2e8fa690b8d1007157cb2adb44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZjQ4Y2EzNTIwZmY3NDZhZWY3M2IwNWZlN2VmMTFmZjRjZjVhZjk5ZmIzNzUzOWE2MmRhYzYwYTc5YTY4Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NGZiNjgxMTUxMjcxZWU0MWI4ZTYzM2MxOWRkMjIxYmM5ODE5MjkyOGI3ZTg0ZWYwNzA3YmYwNTU0NDY0OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MThjNWE1MTU0ODU5ODgyYmQzMjE0ZjMwYjZkYzI1NDhiZWEzMmY5OGEyZjBjOWUyMDM3ZDQyNzY3ODIxMjkifQ"
+        },
+        {
+          "resource": "repo://game/play.blood#L436-L441",
+          "version": "repo-lines-v1:sha256:73de4df98bf603d54cde9ff26c2e6ff9cb961c7deb20d2d3929f833bbf9515bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRmYjY5N2M1YWZhNDI1OTIyNzlhNTFmMWM2Yjc5ZWNmMzczMTVkZGRhNTM0M2Y0NGM1MWZlNTQyNDljMjNjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM4MWU0ZTMwN2EzMTMzYmU0NjQ5MTdmMDcwMmFhM2ZjNjRkZGIyNmQ4YzJlYTFlM2EyOTI0NjY4YzY3ZTc4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI5OGI5ODdmYjg2ZTZjMTY4ZDgxMDFkMDU4ODNhYWFmMGE0ZTI5YzliYWRkNWM2MjY1MTE2NTlmYTg2OGEyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc3YzIzYzM4MTEzYjMzZWQzYmZjNDVmMDRmMzI4ODFiYmRlZGM1NzM1ZGU1NDkxYzU1YWRjZmVhZTAxNTZjNyJ9"
+        },
+        {
+          "resource": "repo://sim/step.blood#L340-L375",
+          "version": "repo-lines-v1:sha256:6fcdbabaccd8c0bb5c9f5e730926a9e61f696175ffd7b754685afd48cdca4460:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MzQ4NGU5ZjdiNzIwMTQwNzlmNDEzNWYxNjkwNTY0NjIzMTBhZmMwMTVhMTc1ZTc2NDJlOWVkYTYwODU2OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNDBhOWFhNzUyNjEzOWZlYmViYWY4YzZiMWZiZDRiZmQ3YjJhOGE0NDlkOTc0YjA0NTZiMjRiMDBjYTZjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMDVlM2ZhYjJhYWMzZGNlMDQ3YjhjZTI4MGNmMWYwM2U4YmE0MzdjNmI2MWQ0MjUyY2JkNzgzMjIyMzYyMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YzIwZDJiY2E2OTBkODhmNjY2OGQ2NDY4ZDI0MDQxMzJiNzZiNTJjMDIyNmY1NGE2MTA2ZmEyYzk2MTRkODIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_59e7216e445c413896f0472ccf1d0ee3",
+      "statement": "A slash takes 19 ticks with 6 damaging ticks, a 9-tick deflection window and a 29-tick cooldown. Clash recoil lasts 14 ticks.",
+      "evidence": [
+        {
+          "resource": "repo://sim/state.blood#L131-L136",
+          "version": "repo-lines-v1:sha256:2827aaea3f4a8b26bad12d22d6be85fffaf2d320d3142cf8e1b854890a6ae21f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgxYmM3YmMzZjZlNDRiNjM3MDYyYjNiNDk4ZmU4NWFhZDU5YmRlMjIyMTg2OWZmZjcxMTM4NTdkNGU5MjcxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiMmUyMjYyNjg0OTZlZjlmOTE3NjQ3NTBlM2M4MDZkYjcwM2Q2NTUzMzNlMDQxYTE0ZWJlNGE0Y2UzZWNiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU5NzkwOWMyYTkzOGVmZWRjNTFmZjdjODlhNDI2NGQwYzA5NWZhNDRiYWRjMzIyZGZiYWJkNTY3OGVkMmFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDUxZDIxMWQyZjYyYzE0MDUxOTFhNWE3N2ZhNjI0OWY0YmQxNzczMDQ3ZmFhMDQ4NTFmMmM0NjVkMmY0MjljMCJ9"
+        },
+        {
+          "resource": "repo://sim/step.blood#L329-L336",
+          "version": "repo-lines-v1:sha256:0c2f56a70f99d98895810f9504d2574f669d03fd6ae5c8d52a1efef06180937d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2U1YmQ1Njc4N2IzNjFhNDRiMzZiZTY1OTI0YTRjYjk1ZTYzMjM3ZWU1YTAzM2UyZDRhOGY1ZWEyM2NjMjE2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU2NzliZDZmNTg0ZjE2MGY5YTNlOGQxYTUwNDU4OWE2OWJkZTIyNzEyODNmMmNlOTVkMWI5ODE5NDczMDRkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YwNWUzZmFiMmFhYzNkY2UwNDdiOGNlMjgwY2YxZjAzZThiYTQzN2M2YjYxZDQyNTJjYmQ3ODMyMjIzNjIwMSJ9"
+        },
+        {
+          "resource": "repo://sim/step.blood#L364-L368",
+          "version": "repo-lines-v1:sha256:755178963367ea25b05a520669043385e5e9dd34db03884619db12ea51e93da8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ0ZmQ5OGZkOGI4OGMzMjk1MDJmMTRjYzgzNWY1NGM1MDZkOGVlMzRhZTcyNmM4NDBjMjQ2ZWNjZDFhYzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVhNGI1ZjdiZDg4NjExOWY1ZDZjODBjMmQ4ZjA0MTBjYTgyYzUyYTY1MTQ0Nzk0NDkzYmFkNDgxZGJmNGFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMDkwMzE3ZmY2ZDZiODk4MDhkNDllZmMzMzFkNmEyZWE2MWVhMzFiMTk0MTBkNjZhNGE3M2I5ZTA1YzFhZSJ9"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L56-L72",
+          "version": "repo-lines-v1:sha256:d050017dbd7b7c44d12fe52f004bac25ae20e50833b07f9eae7f4c2089ceb632:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI5ZDBlOWM4Y2U0OTAyOTYyYjU5YWE0MTRlZWVhOTFiN2FiYmRjNDRiOGQwNjFmZWU0ZTVkZjlmMmJiNjkxOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2MGJmZjE3ZDExZTkzODg4MWU4N2MwZTJhYTA2YTY5NGM3Y2NjNjM4YjcwN2IxNGM5MmM3OTI3NTc4ZDhkNDYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFmODRmYTZlODY5MjUyZGI5ZDY5ZGIyMjk0NmFlYjg2MmM5MTk0YzlkY2U5MjAyZDAzMTYwNTBhYjEwMzRmMmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0N2ZlNjJiZDBmMjUwZWM5MWFhZTNiYTM2M2VhZDRmMWQxMTE0ZmRkZDJkYmNhM2I1NTdjNWRhMTI1MWYwY2UifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_a2a5b2ceeca1447ca6da813a63e0595d",
+      "statement": "Sword throws release on tick 4 with 9 recovery ticks. Unarmed volleys fire on ticks 3, 7 and 11 and have a 48-tick cooldown.",
+      "evidence": [
+        {
+          "resource": "repo://sim/step.blood#L353-L357",
+          "version": "repo-lines-v1:sha256:c2c646b38b48ec75b31c82bddc9365241f18e59adda632c629aca1c0206c31f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzllMjc3NzVjOTk3MTEzNTVkMDgwMTE4MmVhZDNhZTc1MmM0MjgxMDk2YmRiNTZkNWEwNjJjMTg5ZTNmMTkzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTlmMzU1OTVkNzNlYjg4ZjQ0NWFjYTMxZGNhZjMxZjkyMDY1YjFhMWE3OThmMjA5ZDNlMWI0YTg1NGZiNzk4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVjODc0Y2RmYzk5NzBiYTA1Njk5Njg3MjM5ODE0N2Y5ZDk3M2NkNTA4MjU4MWJlMTAyZmU1OTUxMjVjYjEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc1Y2I3YTQ5N2M4YTA2ODA3NWRlOTYwNzhiYTEzMDI4M2Q4M2FlZTdiMGZjNTk4MDNmYTcwMGM3YjlkMmE5MyJ9"
+        },
+        {
+          "resource": "repo://sim/step.blood#L478-L502",
+          "version": "repo-lines-v1:sha256:3f6898dd7cf8c0e825ce6a7a6e304c4b26df86e7d157241a0ba9f58fbbf8d0e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NTI2MWUzNDhiNDQ4MThkYTllMjA2NWQ5OWE2MTYwYzRhYjQ1ZjJmNTg3NWFjZTNjYzgyMmY2NWNiOTMzNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNDhiYmNhNjg4ZWE4NTAxNTViMjhhNTI5NjBjZTdlOGZhMGY3Y2NiMTY5OTgwZGMzZTU1NWU5ZTQwYzQ4ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDVkNDU2NzljZDgzNDYzMjMyYTFjMzRkMTNmNTY3NGViOGY3NzU1ZjVhMjVkZmFhODYxYzQwNTE0YmMxYmYifQ"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L75-L76",
+          "version": "repo-lines-v1:sha256:dcde492bb80e8139e256c747bf1ec3551d5b0bc871d213a8005df1cd05f948d4:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU3ODhkMmE1NDdkZTg1NzhlZjE1NTk5YWQ2YTIyYThkZTJjMWFjOGI0MDI2MGNhMzg1NjJmZTE4NjRlNGQxOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMmM5M2FkMWRhN2RhY2JkNGYzNzZmOWExOWM3NmE1YzBkMjhmOGJiZmU0NTRiODc4M2ZmNGU4YjgzNzU2OWFlZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDRlMWQ0NDZhZDJlNDQ2ZWViYzUwNTgyMTlhZTNiOWFkMGQ3MWQxOWVkOWQ3MjZiYTcxOTZlYjc3YzYwNzIwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGMwNDVmYjk2NWZhMTUxMDJkYWUxOWEyODRkNzZiZTZlMTFhY2IyOTZkMWY2N2Q1ZTMwMjVjNzBhMDE1NzVlYyJ9"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L89-L97",
+          "version": "repo-lines-v1:sha256:c7a5644ab023bb56bd6a3f3447e36cff8141b1109d90ef59f27d2e7d5d401a14:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTg5YmQ4YWFkMGFkNzQxMWJhMDdhOTkwMzczMjFmYzZkNDA4Njc1NjU2NjAxMDlmOTc0NGM2NjgwZDM5YmU4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdkZjJjMDBlODZjNWE3ZTYzODdjOWI3MTBkYjA4NGQ4MDRmZTEzYzU2YjQ5MDA1ZDZmYjM1NGU0MjJkNzAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmUwZjc5YjhkMzNhMmRmYmUzNDM0YzUwN2RjMDIzYzkwZWI4ZTA3YzY3Yzc0ZDdhMGYzNGVlNmE2MTlhYTI0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_3705c35da5534ac99a0d6bfb0cc002a1",
+      "statement": "Plunges have 5 ticks of windup and 9 or 24 ticks of landing recovery on a hit or miss, at 60 ticks per second.",
+      "evidence": [
+        {
+          "resource": "repo://sim/step.blood#L331-L334",
+          "version": "repo-lines-v1:sha256:03311a010f1dc7d85c09a6cb09d132b62cf686a9d9bb9ad33030d959b4126319:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1MjFkOTM1MzdhOGQ5NTM5ZjYwMGM3ZGE4NmQ3ZjA1OGUwYmY3ZTc1OGNlMDA4NGQxNDI5MWJjYWE4YTQ0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1NGI3YTM3YWJjODg3MDkyZjlmNjY0MDgwOWNkMmUzYTJlOTg5ODJlYTc3ZDhkZDUwMDJkODc4NjkzNWZjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVmYzU5NTFhNWZkNmYyYmQ0NDA2YTE5MjFmNzhlMDRlMGIyNjg0ZDU4MTBhOGQ3NjM3YzM5MTQ1NGRkMzFjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJhMWZkMWFhNzA0ZDM2NjZkZTNhNTAxMDNmMzMxYmJjOGNhMGU0MmM1NjY1MDc4YWExMGZiZjlhMGZiNzg4NyJ9"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L101-L106",
+          "version": "repo-lines-v1:sha256:ab4fb70832c26a773382d7e61859575fcb68c7db1f8fae9322091829396f3d52:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQzZjUwOTNkMjU1NjQwMzcxZTI4YTgyNjE4YWMyN2M5MTJiMjFkNmU0Zjk1MzFkODgxMjY0OWVhYWVkMDM1ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODAwZmI3ZjQxMzJhMDQ0MGI0YTM1ODBiYmYyZDEzZWU4ZWJkZjFhZGQ0ODk2Njk1MzA5NTZjYmU3YTQyOGNjZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDlkMzI2MTE4ZDJiZDU3MjU0YWE4ZTc0NGVlN2VkODg3ZmE3NWJiNGVjNmQwZWUzMGVlM2MwNmM4NTgyMTI4MyJ9"
+        },
+        {
+          "resource": "repo://sim/tuning.blood#L3-L4",
+          "version": "repo-lines-v1:sha256:36844b5e365f6955af39938fb5eecc081f1f7fbcc360f56350e1b29ca498aa23:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzgxNTJiZjA4ODIzMWZhY2EyZTliMmFiYjkwMjkzMjU5M2UwMjI2ZGY5ZmVmZjM5YTY3ODY3ZDRhY2IwYzE5YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYjg4M2MwMjA4ZTJiYTM0NDI2ODQzMDhiNGUxNzEzYWFjMDA3MzQzOThjZTNlNDllZjcwODU0MTM1MGFjYzQwNiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjIsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkyMzhlNzFmZTYxNzM0MGQwNDFlNDdjODQ2OWY5NDkyYjk3OWQ4MDZiMDQ3OTVkZDQ5OTUwMjM3MWU2Yzk2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTFhYWY0ODY1MGU5NDBhNzc1M2JkNWUyMjk5YmQ5ZDRjODYzYTdjMmE2YTA4MzQxYTNlNjc1N2EwYjY5ZTI0YiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:24:44.967Z"
+    "at": "2027-01-01T00:28:39.775Z"
   }
 }
