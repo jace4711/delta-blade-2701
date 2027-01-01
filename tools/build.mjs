@@ -21,11 +21,15 @@ const wasmHash = hash("sha256", bytes);
 
 // Stamp the fixed-width version label without changing WASM data offsets.
 const git = spawnSync("git", ["--git-dir=.git", "rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8" });
-if (git.status === 0 && /^[a-f0-9]{8}/.test(git.stdout)) {
-  const marker = "DEVBUILD";
+const marker = "DEVBUILD        ";
+const label = process.env.GAME_VERSION || git.stdout?.match(/^[a-f0-9]{8}/)?.[0];
+if (label) {
+  if (!/^(?:v\d+\.\d+\.\d+|[a-f0-9]{8})$/.test(label) || label.length > marker.length) {
+    throw new Error("Invalid or oversized game version");
+  }
   const offset = bytes.indexOf(marker);
   if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD version label");
-  bytes.write(git.stdout.toUpperCase(), offset, marker.length, "ascii");
+  bytes.write(label.toUpperCase().padEnd(marker.length), offset, marker.length, "ascii");
   writeFileSync(game, bytes);
 } else {
   console.warn("Git revision unavailable, showing DEVBUILD");
