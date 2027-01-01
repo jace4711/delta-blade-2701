@@ -3,9 +3,6 @@ type: Reference
 title: "Depot"
 description: "Full multiplayer map, starting positions, sword returns, hazards and tactics for Depot."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
@@ -13,10 +10,17 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Depot
+
+[![Depot at battle scale](../art/depot-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/#depot)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#depot) · [Drawing code](../../../game/scenery.blood)
 
 **864 × 486 units** · Large arena, built for bigger groups. Supports up to eight fighters.
 

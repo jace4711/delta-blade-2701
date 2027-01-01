@@ -3,18 +3,22 @@ type: Reference
 title: "Sakura Valley"
 description: "Full route, hazards, checkpoints, pickup coordinates and enemy locations for campaign level 1."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-2a927ab423cdaa0ffd6f1fbb
     resource: repo://sim/levels.blood
   - id: openwiki-source-da147929d89b65e96b326eaf
     resource: repo://sim/quest.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Sakura Valley
+
+[![Sakura Valley at battle scale](../art/sakura-valley-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/#sakura-valley)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#sakura-valley) · [Drawing code](../../../game/land.blood)
 
 **Level 1** · 3,400 × 360 units · 16 scheduled encounters · 4 placed pickups
 

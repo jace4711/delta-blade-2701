@@ -3,9 +3,6 @@ type: Reference
 title: "Generated arenas"
 description: "Full maps for IDs 16 through 254, with spawn pools, weapon returns, timing and strategies."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-235b16422c9c323d932cb96d
     resource: repo://sim/arena.blood
@@ -13,10 +10,17 @@ sources:
     resource: repo://sim/arenas.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Generated arenas
+
+[![Generated arena 112 at tick zero](../art/generated-112-layout.webp)](https://jace4711.github.io/delta-blade-2701/art/#generated)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#generated) · [Drawing code](../../../game/scenery.blood)
 
 Choose **Generated maps** in the arena menu. The game draws from 239 small layouts. The IDs below are reference numbers for matching terrain. The game chooses the layout for you.
 

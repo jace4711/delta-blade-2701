@@ -95,10 +95,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Last Strike
@@ -243,7 +243,7 @@ Run `node tools/ahead.mjs --train` to compare the current model against five can
 Run `node tools/train.mjs` for scripted bot self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
 When a new build is available, select **New version · Refresh required** at the top of the menu to reload. The button stays hidden during fights. The game never refreshes automatically for an update.
-The game checks the compiled code, page and browser assets. Rebuilding the same files after a test or CI change keeps the same version, even when the Git revision changes.
+The game checks the compiled code, page, browser assets and [environment gallery](https://jace4711.github.io/delta-blade-2701/art/). Rebuilding the same files after a test or CI change keeps the same version, even when the Git revision changes.
 
 Refreshing a local campaign level or campaign menu returns you to the title screen.
 In local arena play, refreshing the same tab preserves your screen and selections.

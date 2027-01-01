@@ -3,9 +3,6 @@ type: Reference
 title: "Last Strike map atlas"
 description: "Full maps, route guides, enemy locations and timing for campaign and multiplayer."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-235b16422c9c323d932cb96d
     resource: repo://sim/arena.blood
@@ -17,12 +14,19 @@ sources:
     resource: repo://sim/quest.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Last Strike map atlas
 
-Pick a map below for a printable diagram and a route guide. To watch the moving platforms and hazard cycles, [open the interactive atlas](atlas.html). On GitHub, choose **Download raw file**, then open the saved HTML in a browser. The maps work offline.
+[![Sakura Valley opening scene](art/sakura-valley-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/) · Compare backdrops with staged encounters, checkpoint lighting and hazard states. The gallery links to the drawing code.
+
+Pick a map below for a printable diagram and a route guide. [Watch the moving platforms and hazards online](https://jace4711.github.io/delta-blade-2701/art/atlas.html) or [download the interactive atlas](atlas.html) for offline use. On GitHub, choose **Download raw file** and open the saved HTML in a browser.
 
 Choose a layout, zoom in and switch off layers to see the footing under a crowded fight. Press **Play** or drag the clock through the first 3,600 ticks (3,600 ÷ 60 = 60 seconds). Only platforms and hazards animate. **Reset** returns to the opening positions.
 

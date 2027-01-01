@@ -3,9 +3,6 @@ type: Reference
 title: "Moonlit Shrine"
 description: "Full route, hazards, checkpoints, pickup coordinates and enemy locations for campaign level 3."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-235b16422c9c323d932cb96d
     resource: repo://sim/arena.blood
@@ -15,10 +12,17 @@ sources:
     resource: repo://sim/quest.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Moonlit Shrine
+
+[![Moonlit Shrine at battle scale](../art/moonlit-shrine-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/#moonlit-shrine)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#moonlit-shrine) · [Drawing code](../../../game/land.blood)
 
 **Level 3** · 4,200 × 360 units · 20 scheduled encounters · 5 placed pickups
 

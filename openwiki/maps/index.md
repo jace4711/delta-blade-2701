@@ -5,4 +5,5 @@
 # Directories
 
 - [arenas](arenas/)
+- [art](art/)
 - [campaign](campaign/)

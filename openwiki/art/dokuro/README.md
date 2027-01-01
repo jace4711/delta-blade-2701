@@ -3,9 +3,6 @@ type: Reference
 title: Dokuro
 description: "Study Dokuro’s design, eight selection colors, battle stance and 16 animated moves and reactions."
 tags: [game, art]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
@@ -22,6 +19,9 @@ sources:
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
 generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Dokuro

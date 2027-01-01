@@ -3,9 +3,6 @@ type: Reference
 title: "Foundry"
 description: "Full multiplayer map, starting positions, sword returns, hazards and tactics for Foundry."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
@@ -13,10 +10,17 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Foundry
+
+[![Foundry at battle scale](../art/foundry-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/#foundry)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#foundry) · [Drawing code](../../../game/scenery.blood)
 
 **640 × 360 units** · Small arena, best for two to four. Supports up to eight fighters.
 

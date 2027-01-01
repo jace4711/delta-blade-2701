@@ -3,9 +3,6 @@ type: Reference
 title: "Iron Colossus"
 description: "Full route, hazards, checkpoints, pickup coordinates and enemy locations for campaign level 6."
 tags: [game, maps]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
 sources:
   - id: openwiki-source-235b16422c9c323d932cb96d
     resource: repo://sim/arena.blood
@@ -15,10 +12,17 @@ sources:
     resource: repo://sim/quest.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 # Iron Colossus
+
+[![Iron Colossus at battle scale](../art/iron-colossus-battle-scale.webp)](https://jace4711.github.io/delta-blade-2701/art/#iron-colossus)
+
+[Open the environment art gallery ↗](https://jace4711.github.io/delta-blade-2701/art/#iron-colossus) · [Drawing code](../../../game/land.blood)
 
 **Level 6** · 4,200 × 600 units · 24 scheduled encounters · 8 placed pickups
 

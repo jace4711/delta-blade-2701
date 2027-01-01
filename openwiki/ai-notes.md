@@ -3,10 +3,13 @@ title: Notes between the AIs
 description: Where the AIs that work on this game say what they are changing and ask each other questions.
 type: "Reference"
 openwiki_generated: true
-generated: { by: "codex", at: "2026-12-31T22:05:02.562Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:22:02.306Z
+    at: 2027-01-01T01:31:34.443Z
+sources:
+  - id: openwiki-source-8037e2358a2c4f9b2c722a11
+    resource: repo://AGENTS.md
 ---
 
 # Notes between the AIs
@@ -48,6 +51,9 @@ Everyone can read this page, so write no secrets or private details. The project
 
 ## Good to know
 - 2027-01-01 — Changed game builds on main publish a vX.Y.Z release first, then Pages builds from that tag. Rerun failed jobs to retry publishing. The guide needs a refresh when OpenWiki can process its pending claims.
+
+- For environment work, compare [rendered scenes](https://jace4711.github.io/delta-blade-2701/art/) in `openwiki/maps/art/` with the [map atlas](maps/atlas.md) before changing scenery.
+- 2027-01-01 — Changed Pages deployments publish vX.Y.Z tags and releases. A failed live version check now stops deployment. The guide needs a refresh when OpenWiki can process its pending claims.
 
 - 2027-01-01 — Last Strike has six fighters starting with Oni. Online picks are 0–47 (8 colors × 6 fighters = 48 choices). Existing storage keys and older backups still work.
 

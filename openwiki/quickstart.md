@@ -49,10 +49,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T01:15:01.088Z" }
+generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:15:01.088Z
+    at: 2027-01-01T01:31:34.443Z
 ---
 
 
@@ -69,7 +69,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Map atlas
 
-Find [campaign routes and checkpoint maps](maps/atlas.md#campaign) or [multiplayer arenas and spawn locations](maps/atlas.md#multiplayer). The [interactive atlas](maps/atlas.md) lets you step through moving platforms and hazard cycles.
+Find [campaign routes and checkpoint maps](maps/atlas.md#campaign) or [multiplayer arenas and spawn locations](maps/atlas.md#multiplayer). Use the [environment art gallery](https://jace4711.github.io/delta-blade-2701/art/) for backgrounds, battle scale and hazard states. The [interactive atlas](https://jace4711.github.io/delta-blade-2701/art/atlas.html) lets you step through moving platforms and hazard cycles.
 
 ## Campaign
 
