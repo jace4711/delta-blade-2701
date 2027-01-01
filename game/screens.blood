@@ -34,7 +34,7 @@ fn Game.draw(mut g: Game) {
             let many = g.pause_lines()
             g.pen.panel(440.0, 170.0, 400.0, 140.0 + many.to_f32() * 48.0, 0x8a2444, 0.96)
             g.pen.mid("PAUSED", WIDE / 2.0, 196.0, 3.0, GOLD, 1.0)
-            let lines: Vec<str> = ["RESUME", if g.quest > 0 { "RESTART THE LEVEL" } else if g.practicing() { "RESTART THE TUTORIAL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.quest > 0 { "LEAVE THE LEVEL" } else if g.practicing() { "LEAVE THE TUTORIAL" } else if g.online() { "CHANGE THE MAP" } else { "LEAVE THE MATCH" }]
+            let lines: Vec<str> = ["RESUME", if g.quest > 0 && g.play.rush { "RESTART THE FIGHT" } else if g.quest > 0 { "RESTART THE LEVEL" } else if g.practicing() { "RESTART THE TUTORIAL" } else { "RESTART" }, "HOW TO PLAY", "SETTINGS", if g.quest > 0 { "LEAVE THE LEVEL" } else if g.practicing() { "LEAVE THE TUTORIAL" } else if g.online() { "CHANGE THE MAP" } else { "LEAVE THE MATCH" }]
             if many > 5 { lines.push("PLAYERS AND BOTS") }
             g.lines(lines, PAUSE_LAYOUT)
             g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     ESC: RESUME", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(1)}: RESUME"))
@@ -146,12 +146,12 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     let line: Option<u64> = match g.screen {
         .Title if x >= 440.0 && x < 840.0 => TITLE_LAYOUT.hit(y, 5),
         .Levels if g.points_of > 0 => { n.back = n.back || click; return },
-        .Levels if click && !g.online() && x >= 700.0 && x < 980.0 && LEVEL_LAYOUT.hit(y, SKILLS_LINE).is_some() => {
-            g.line = LEVEL_LAYOUT.hit(y, SKILLS_LINE) ?? 0
+        .Levels if click && !g.online() && x >= 700.0 && x < 980.0 && g.level_layout().hit(y, SKILLS_LINE).is_some() => {
+            g.line = g.level_layout().hit(y, SKILLS_LINE) ?? 0
             n.right = true
             return
         },
-        .Levels if x >= 300.0 && x < 980.0 => LEVEL_LAYOUT.hit(y, if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES }),
+        .Levels if x >= 300.0 && x < 980.0 => if g.level_layout().hit(y, g.level_lines()) is .Some(row) { .Some(g.level_line(row)) } else { .None },
         .Saves if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 4),
         .ConfirmSave if x >= 400.0 && x < 880.0 => SAVE_LAYOUT.hit(y, 2),
         .Slots if x >= 300.0 && x < 980.0 => SLOT_LAYOUT.hit(y, g.slots.len()),

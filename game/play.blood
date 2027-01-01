@@ -23,6 +23,8 @@ pub struct Play {
     pub fx: Fx
     /// Whether the last kill of each round is shown again.
     pub replays: bool = false
+    /// Whether only the fight at the end of the campaign is played, which was won before.
+    rush: bool = false
     /// For testing: the bots do not think, and take their buttons from `press` as people do.
     steered: bool = false
     replay: Replay

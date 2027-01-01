@@ -36,15 +36,14 @@ pub const RIVAL_EXPERT: u8 = 17
 pub fn is_rival(kind: u8) -> bool { kind == RIVAL_HARD || kind == RIVAL_EXPERT }
 /// The arena at the end of the last level. It has the walls and platforms of the Foundry.
 pub const RING: u8 = FIRST_LEVEL + LEVELS + 1
-/// What happens there: Dokuro, three waves of fighters, and then all of them together.
+/// What happens there: Dokuro, three waves of fighters, and then Dokuro with fighters who keep coming.
 pub const STAGES: u8 = 5
-/// Who comes in a stage besides Dokuro. 0 is nobody.
+/// Who comes in a stage at once, besides Dokuro. 0 is nobody.
 fn wave(stage: u8, two: bool) -> [u8; 3] {
     match stage {
         2 => [RIVAL_HARD, RIVAL_HARD, if two { RIVAL_HARD } else { 0 }],
         3 => [RIVAL_HARD, RIVAL_EXPERT, if two { RIVAL_HARD } else { 0 }],
         4 => [RIVAL_EXPERT, RIVAL_EXPERT, if two { RIVAL_EXPERT } else { 0 }],
-        5 => [RIVAL_EXPERT, if two { RIVAL_HARD } else { 0 }, 0],
         _ => [0; 3],
     }
 }

@@ -2117,10 +2117,11 @@ test "the arena has Dokuro, then three waves from hard to expert, and then all t
             let _ = play(mut s, NOTHING, tune.RING_LULL)
             assert many(s, DOKURO) == (if stage == 1 || stage == 5 { 1 } else { 0 })
             let (hard, expert) = (many(s, RIVAL_HARD), many(s, RIVAL_EXPERT))
-            assert (hard, expert) == (match stage { 1 => (0, 0), 2 => (2 + more, 0), 3 => (1 + more, 1), 4 => (0, 2 + more), _ => (more, 1) })
+            assert (hard, expert) == (match stage { 1 => (0, 0), 2 => (2 + more, 0), 3 => (1 + more, 1), 4 => (0, 2 + more), _ => (0, 0) })
             let copy = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
             assert copy.checksum() == s.checksum() && copy.quest.stage == stage
             clear(mut s)
+            s.quest.lull = 0
             let _ = play(mut s, NOTHING, 1)
         }
         assert s.phase == .MatchOver && s.winner == 0
@@ -2153,4 +2154,67 @@ test "the fighters in the arena do what is pressed for them, and open up when th
     let _ = events
     let thrown = play(mut s, [0, 0, THROW, 0, 0, 0, 0, 0], 12)
     assert count(thrown, .Throw) == 1 && !s.robots[2].armed
+}
+
+test "in the last stage fighters come one at a time, never more than three, until Dokuro falls" {
+    let s = ring(5, false)
+    let _ = play(mut s, NOTHING, tune.RING_LULL)
+    assert many(s, DOKURO) == 1 && s.living() == 2
+    let most: i32 = 0
+    let last: i32 = 0
+    for _ in 0..tune.RING_GAP * 4 {
+        s.robots[0].guard = 100
+        s.robots[2].guard = 100
+        let _ = play(mut s, NOTHING, 1)
+        let now = many(s, RIVAL_HARD) + many(s, RIVAL_EXPERT)
+        assert now <= last + 1
+        most = std.num.max(most, now)
+        last = now
+    }
+    assert most == 3 && last == 3
+    // Another one comes for whoever falls, but not at once.
+    s.robots[4].alive = false
+    s.robots[0].guard = 1000
+    let _ = play(mut s, NOTHING, tune.RING_GAP - 10)
+    assert !s.robots[4].alive
+    let _ = play(mut s, NOTHING, 20)
+    assert s.robots[4].alive
+    // Everybody falls with Dokuro, and that is the end.
+    s.robots[2].guard = 0
+    s.robots[2].act = .Free
+    s.quest.seen[2] = 0
+    s.quest.span[2] = 2
+    s.robots[2].health = 1
+    put(mut s, 2, 60 + 24, 328, -1)
+    put(mut s, 0, 60, 328, 1)
+    let _ = play(mut s, first(ATTACK), 12)
+    assert !s.ruled() && s.living() == 1 && s.phase == .MatchOver
+}
+
+test "nobody can keep diving onto Dokuro, except while it staggers" {
+    for stun in [0i32, 30] {
+        let s = alone(1, false)
+        face(mut s, DOKURO, 0)
+        s.quest.post[2] = 300
+        s.quest.tools = DIVE_SCROLL
+        s.quest.stun[2] = stun
+        s.robots[2].guard = 0
+        let whole = s.robots[2].health
+        put(mut s, 0, 60, 312 - 70, 1)
+        s.robots[0].grounded = false
+        s.robots[0].act = .Plunge
+        s.robots[0].act_tick = tune.PLUNGE_WINDUP
+        for _ in 0..20u64 {
+            let _ = play(mut s, first(DOWN | ATTACK), 1)
+            if s.robots[2].health < whole { break }
+        }
+        assert s.robots[2].health == whole - (if stun == 0 { tune.SLASH_HURT } else { tune.HEAVY_HURT * 2 })
+        assert s.heaped(2) == (stun == 0)
+        if stun > 0 { continue }
+        // It cannot be hurt while it is gone, and comes back with its blow raised.
+        assert s.robots[2].guard > 0
+        s.robots[0].guard = 200
+        let _ = play(mut s, NOTHING, tune.DOKURO_BLINK + 2)
+        assert !s.heaped(2) && s.quest.cue[2] > 0
+    }
 }

@@ -51,7 +51,7 @@ fn arena_target(choice: u8) -> u64 {
     let i = choice.to_u64()
     if i >= GATEWAY_TILE.to_u64() { 16 + i } else if i >= 8 { MENU_ROTATE * 8 + i - 8 } else { menu_id(.Arenas) * 8 + i }
 }
-// After campaign lock-in, targets 40..46 carry the host's highest unlocked level.
+// After campaign lock-in, targets 40..46 carry the host's highest unlocked level, and 47 means that the host won the last one.
 const MENU_CAMPAIGN: u64 = 40
 /// The button above the arenas. The numbers 1 to 7 are the robots next to it.
 const MENU_MODE: u64 = 60
@@ -72,7 +72,7 @@ const EVERY_FIGHTER: u8 = delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN
 fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     let input = stage.input
     if input.pad.just_pressed(421) && !g.guest && g.screen == .Arenas && g.coop_room() {
-        return ((MENU_CAMPAIGN + g.deeds.open - 1) << 20) | (g.settings.goal.to_u64() << 16) | 4096
+        return ((MENU_CAMPAIGN + (if g.deeds.best[SKILLS_LINE - 1] > 0 { SKILLS_LINE } else { g.deeds.open - 1 })) << 20) | (g.settings.goal.to_u64() << 16) | 4096
     }
     if g.screen == .Levels && g.skill_chunk < SKILL_CHUNKS {
         if g.guest { return 0 }
@@ -389,7 +389,7 @@ fn Game.receive_skills(mut g: Game, input: playlet.Input, target: u64) {
     g.skill_bits |= packet(input, 41, 6) << (6 * g.skill_chunk)
     g.skill_chunk += 1
     if g.skill_chunk != SKILL_CHUNKS { return }
-    let d = Deeds { open: g.host_open, earned: (g.skill_bits & 65535).to_i32() }
+    let d = Deeds { open: std.num.min(g.host_open, SKILLS_LINE), earned: (g.skill_bits & 65535).to_i32() }
     for p in 0..2u64 {
         for k in 0..5u64 {
             let rank = ((g.skill_bits >> (16 + 10 * p + 2 * k)) & 3).to_u8()
