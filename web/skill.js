@@ -144,6 +144,12 @@ export function watchSkill(canvas, release, reload, room) {
     release();
     status.textContent = "";
     dialog.querySelector("#skill-code").onclick = transfer;
+    dialog.querySelector("#reset-skill").onclick = () => {
+      if (!confirm("Reset your skill, match record and skill history? The next ten matches place you again. This cannot be undone. The campaign and settings stay. The game will restart and any current match will end.")) return;
+      try { for (const name of [key, "unrated-" + key]) localStorage.removeItem(PREFIX + name); }
+      catch { status.textContent = "Could not reset your skill. Check browser storage and try again."; return; }
+      reload();
+    };
     dialog.showModal();
   });
 }

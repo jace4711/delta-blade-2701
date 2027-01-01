@@ -7,13 +7,17 @@ namespace delta_blade_2701.game
 
 /// How many points an even match between two is worth, times two.
 const STAKES: i32 = 32
-/// The first matches count more, to find out quickly where somebody belongs.
-const FIRST_STAKES: i32 = 96
+/// The first matches count much more, to find out quickly where somebody belongs: the very first one ten times as much, and
+/// each one after it a little less. In a simulation somebody at 80 percent was 12 points off after three matches.
+const FIRST_STAKES: i32 = 320
+const FIRST_FALL: i32 = 28
 const FIRST_MATCHES: i32 = 10
 /// From so many wins or losses in a row on, each one counts more: two times, then two and a half, and then always three times.
 /// Two in a row are only luck. Together with the first matches it is never more than this.
 const STREAK: i32 = 3
-const MOST_STAKES: i32 = 192
+const MOST_STAKES: i32 = 480
+/// How one-sided a match was, out of 100, if it counts as usual.
+const EVEN: i32 = 34
 const BOT_RATINGS: [i32; 8] = delta_blade_2701.bots.RATINGS
 const HISTORY: u64 = 60
 
@@ -87,10 +91,20 @@ fn sped_up(stakes: i32, streak: i32) -> i32 {
     std.num.min(stakes * std.num.min(4 + streak - STREAK, 6) / 2, MOST_STAKES)
 }
 
+/// How one-sided the rounds of a match were, out of 100: 5 to 0 is 100, and 5 to 4 is 11. Too few rounds say nothing.
+fn one_sided(won: i32, rounds: i32) -> i32 {
+    if rounds < 3 { EVEN } else { (won * 2 - rounds).abs() * 100 / rounds }
+}
+
+/// Of the first matches, easy wins and clear losses count up to one and a half times, and close ones three quarters.
+fn first_stakes(matches: i32, clear: i32) -> i32 { (FIRST_STAKES - FIRST_FALL * matches) * (75 + clear * 75 / 100) / 100 }
+
 /// Counts a match against `sides` opponents or teams. `strength` is that of all of them after a win, and of the winner after a loss.
-fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32) {
+/// `clear` is how [[one_sided]] it was.
+fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32, clear: i32) {
     let e = expected(strength - r.now())
-    let stakes = if r.wins + r.losses < FIRST_MATCHES { FIRST_STAKES } else { STAKES }
+    let matches = r.wins + r.losses
+    let stakes = if matches < FIRST_MATCHES { first_stakes(matches, clear) } else { STAKES }
     let by = if won {
         stakes = sped_up(stakes, r.streak(true) + 1)
         r.wins = std.num.min(r.wins + 1, 65535)
@@ -142,7 +156,9 @@ fn Game.rate(mut g: Game) -> bool {
     g.rating.add_rounds(n, me, won)
     let strength = if won || n.second != 0 { sum / many } else { sum }
     let before = g.rating.now()
-    g.rating.count(won, strength, if n.second != 0 { 1 } else { many })
+    // A deathmatch has no rounds, and against several opponents nobody wins most of them.
+    let clear = if n.respawn || (many > 1 && n.second == 0) { EVEN } else { one_sided(n.robots[me].wins, n.round) }
+    g.rating.count(won, strength, if n.second != 0 { 1 } else { many }, clear)
     g.rated = g.rating.now() - before
     true
 }
@@ -213,17 +229,17 @@ fn Game.draw_rating(mut g: Game) {
 test "the rating goes up with a win and down with a loss, and more against somebody stronger" {
     let begin = Rating {}.now()
     let (even, lost) = (Rating {}, Rating {})
-    even.count(true, begin, 1)
-    lost.count(false, begin, 1)
+    even.count(true, begin, 1, EVEN)
+    lost.count(false, begin, 1, EVEN)
     assert even.now() == begin + FIRST_STAKES / 2 && even.wins == 1
     assert lost.now() == begin - FIRST_STAKES / 2 && lost.losses == 1
     let (strong, weak, crowd) = (Rating {}, Rating {}, Rating {})
-    strong.count(true, begin + 400, 1)
-    weak.count(true, begin - 400, 1)
-    crowd.count(false, begin, 7)
-    assert strong.now() > even.now() && weak.now() > begin && weak.now() < begin + 15
+    strong.count(true, begin + 400, 1, EVEN)
+    weak.count(true, begin - 400, 1, EVEN)
+    crowd.count(false, begin, 7, EVEN)
+    assert strong.now() > even.now() && weak.now() > begin && weak.now() < begin + FIRST_STAKES / 8
     assert crowd.now() < begin && crowd.now() > lost.now()
-    for i in 0..200u64 { even.count(i % 2 == 0, begin, 1) }
+    for i in 0..200u64 { even.count(i % 2 == 0, begin, 1, EVEN) }
     assert even.past.len() == HISTORY
     let back = Rating.from_text(even.to_text())
     even.rounds_won = 12
@@ -242,24 +258,24 @@ test "a streak of wins or losses moves the rating faster, and the other ends it"
     let gains: Vec<i32> = []
     for _ in 0..6u64 {
         let before = r.now()
-        r.count(true, before, 1)
+        r.count(true, before, 1, EVEN)
         gains.push(r.now() - before)
     }
     assert gains == [16, 16, 32, 40, 48, 48] && r.streak(true) == 6
     assert Rating.from_text(r.to_text()).streak(true) == 6
     let high = r.now()
-    r.count(false, high, 1)
+    r.count(false, high, 1, EVEN)
     assert r.now() == high - 16 && r.streak(true) == 0 && r.streak(false) == 1
-    r.count(true, r.now(), 1)
+    r.count(true, r.now(), 1, EVEN)
     assert r.now() == high && r.streak(true) == 1 && r.streak(false) == 0
     // Losses in a row do the same, but not against a crowd, where nearly everybody loses.
     let (down, crowd) = (Rating { wins: 5, losses: 5 }, Rating { wins: 5, losses: 5 })
     let drops: Vec<i32> = []
     for _ in 0..5u64 {
         let before = down.now()
-        down.count(false, before, 1)
+        down.count(false, before, 1, EVEN)
         drops.push(before - down.now())
-        crowd.count(false, crowd.now(), 4)
+        crowd.count(false, crowd.now(), 4, EVEN)
     }
     assert drops == [16, 16, 32, 40, 48] && down.streak(false) == 5
     assert crowd.now() == Rating {}.now() - 20
@@ -268,22 +284,31 @@ test "a streak of wins or losses moves the rating faster, and the other ends it"
     let matches: i32 = 0
     while tenths(new.now()) < 800 {
         let before = new.now()
-        new.count(true, before, 1)
+        new.count(true, before, 1, EVEN)
         assert new.now() - before <= MOST_STAKES / 2
         matches += 1
     }
-    assert matches <= 8
+    assert matches <= 4
+    // Easy wins count more than close ones, but only in the first matches.
+    let (easy, close) = (Rating {}, Rating {})
+    easy.count(true, easy.now(), 1, one_sided(5, 5))
+    close.count(true, close.now(), 1, one_sided(5, 9))
+    assert easy.now() - Rating {}.now() == 240 && close.now() > Rating {}.now() && close.now() < Rating {}.now() + FIRST_STAKES / 2
+    let late = Rating { wins: 5, losses: 5 }
+    late.count(true, late.now(), 1, one_sided(5, 5))
+    assert late.now() == Rating {}.now() + STAKES / 2
+    assert one_sided(0, 5) == 100 && one_sided(1, 1) == EVEN
 }
 
 test "the rating settles where the wins and losses belong" {
     // Somebody as good as Impossible, who wins every second match against it.
     let r = Rating {}
-    for i in 0..200u64 { r.count(i % 2 == 0, BOT_RATINGS[4], 1) }
+    for i in 0..200u64 { r.count(i % 2 == 0, BOT_RATINGS[4], 1, EVEN) }
     assert tenths(r.now()) > 950 && tenths(r.now()) < 1050
     // Six of ten lost matches against an equally strong ghost cost a little, and then nothing more.
-    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
+    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1, EVEN) }
     let low = r.now()
-    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1) }
+    for i in 0..200u64 { r.count(i % 5 < 2, BOT_RATINGS[5], 1, EVEN) }
     assert (r.now() - low).abs() < 12 && tenths(r.now()) > tenths(BOT_RATINGS[5]) - 150
 }
 

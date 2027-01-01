@@ -1735,7 +1735,7 @@ test "ten resets in a row with F4 held show the developer options, and only then
         g.press_options(mut stage, n)
     }
     assert g.settings.dev && Settings.from_text(g.settings.to_text()).dev
-    g.rating.count(true, 1500, 1)
+    g.rating.count(true, 1500, 1, 34)
     let jace = g.rating.now()
     g.line = USER_LINE
     g.press_options(mut stage, n)
