@@ -240,3 +240,9 @@ pub const CALL_FAR: i32 = 660
 pub const CALL_FROM: i32 = 320
 /// How far somebody reaches to take a sword that they put down.
 pub const DROP_REACH: i32 = 10
+
+/// How much room there is to the right of a new scroll until its move was made, and for how many ticks the jetpack has to burn.
+pub const DRILL_ROOM: i32 = 130
+pub const DRILL_JET: i32 = 30
+/// This far before a new scroll nobody new comes any more.
+pub const DRILL_QUIET: i32 = 200

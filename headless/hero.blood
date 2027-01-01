@@ -113,6 +113,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
             press[i] = plan(chosen[i], since[i])
             since[i] += 1
             if duel(s, i) is .Some(keys) { press[i] = if delta_blade_2701.sim.roll(mut luck, 100) < clumsy { 0 } else { keys } }
+            if s.quest.drill > 0 { press[i] = s.drill_keys(i) }
             // Strike back at the last moment, when somebody close is about to strike.
             for k in 2..8u64 {
                 let (h, f) = (s.robots[i], s.robots[k])

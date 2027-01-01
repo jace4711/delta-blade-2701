@@ -54,6 +54,9 @@ pub struct Quest {
     pub lift: [i32; 2] = [0; 2]
     /// Foes that bring somebody along who has not come yet: their numbers from 1, or 0.
     pub more: [u8; 4] = [0; 4]
+    /// The scroll whose move the players have to make now, or 0, and how far each of them is: [[DRILLED]] when they have done it.
+    pub drill: u8 = 0
+    pub drilled: [u8; 2] = [0; 2]
 }
 
 pub fn begin_quest(level: u8, two: bool, seed: u64) -> State {
@@ -316,6 +319,88 @@ pub fn State.covered(s: State, i: u64) -> bool {
     false
 }
 
+/// Whoever made the move of a new scroll is this far in [[Quest.drilled]].
+pub const DRILLED: u8 = 200
+
+/// Where the scroll is that nobody has taken yet, or whose move the players are learning, in units. There is at most one in a level.
+fn State.scroll_x(s: State) -> Option<i32> {
+    for k in 0..item_count(s.arena) {
+        let it = item(s.arena, k)
+        if it.kind != HEART && it.kind != FUEL && (s.quest.taken & (1u32 << k.to_u32()) == 0 || s.quest.drill == it.kind) { return .Some(it.x) }
+    }
+    .None
+}
+
+/// Nobody gets farther than this without the move of the scroll, in units.
+pub fn State.drill_wall(s: State) -> i32 { if s.scroll_x() is .Some(x) { x + tune.DRILL_ROOM } else { arena_w(s.arena) } }
+
+/// Whether a scroll lies close ahead. Then nobody new comes before it is taken and its move was made.
+pub fn State.scroll_near(s: State) -> bool {
+    let .Some(x) = s.scroll_x() else { return false }
+    let lead = s.lead()
+    lead >= x - tune.DRILL_QUIET && lead <= x + tune.DRILL_ROOM
+}
+
+/// A new scroll: whoever is there stands still, and nothing of theirs flies any more.
+fn State.begin_drill(mut s: State, tool: u8) {
+    s.quest.drill = tool
+    s.quest.drilled = [0; 2]
+    for i in HEROES..PLAYERS {
+        if !s.robots[i].alive { continue }
+        s.robots[i].act = .Free
+        s.robots[i].vx = 0
+        if s.quest.cue[i] > 0 { s.quest.cue[i] = 0 }
+        s.quest.calm[i] = std.num.max(s.quest.calm[i], 60)
+    }
+    for i in 0..STARS { s.stars[i] = Star {} }
+}
+
+/// Looks whether the players have made the move. The level goes on once everybody who stands has.
+fn State.practise(mut s: State, events: [Event]) {
+    if s.quest.drill == 0 { return }
+    let all = true
+    let anyone = false
+    for i in 0..HEROES {
+        let r = s.robots[i]
+        if !r.alive { continue }
+        anyone = true
+        let at = s.quest.drilled[i]
+        if at != DRILLED {
+            let next = match s.quest.drill {
+                // The dive counts once they are down again.
+                DIVE_SCROLL => if at == 0 { if did_now(events, .Plunge, i) { 1u8 } else { 0 } } else if r.grounded { DRILLED } else { at },
+                // Threw it, and has it back.
+                THROW_SCROLL => if at == 0 { if did_now(events, .Throw, i) { 1 } else { 0 } } else if r.armed && !s.strewn(i) { DRILLED } else { at },
+                JET_SCROLL => if r.jet { if at.to_i32() + 1 >= tune.DRILL_JET { DRILLED } else { at + 1 } } else { at },
+                // Put it down, threw stars, and took it again.
+                _ => if at == 0 { if r.armed { 0 } else { 1 } } else if at == 1 { if did_now(events, .Star, i) { 2 } else if r.armed { 0 } else { 1 } } else if r.armed { DRILLED } else { at },
+            }
+            s.quest.drilled[i] = next
+        }
+        if s.quest.drilled[i] != DRILLED { all = false }
+    }
+    if all && anyone { s.quest.drill = 0 }
+}
+fn did_now(events: [Event], what: What, i: u64) -> bool { std.slice.any(events, { e => e.what == what && e.who == i.to_i32() }) }
+
+/// Whether a sword of this player is somewhere else than in their hand or on their back.
+fn State.strewn(s: State, i: u64) -> bool { std.slice.any(s.swords, { w => w.owner == i.to_i32() && w.mode != .None && w.mode != .Held && w.mode != .Lost }) }
+
+/// What somebody presses who knows the move that is asked for, for bots and tests. 0 without one.
+pub fn State.drill_keys(s: State, i: u64) -> u8 {
+    let r = s.robots[i]
+    let at = s.quest.drilled[i]
+    if s.quest.drill == 0 || !r.alive || at == DRILLED { return 0 }
+    // A button only counts when it goes down.
+    let tap = s.tick % 8 == 0
+    match s.quest.drill {
+        DIVE_SCROLL => if r.grounded { if tap { JUMP } else { 0 } } else if r.vy < 0 { JUMP } else if tap { DOWN | ATTACK } else { DOWN },
+        THROW_SCROLL => if at == 0 { if tap { THROW } else { 0 } } else { CALL },
+        JET_SCROLL => if r.grounded { if tap { JUMP } else { 0 } } else if s.tick % 40 < 4 { 0 } else { JUMP },
+        _ => if at == 0 { if tap { DROP } else { 0 } } else if at == 1 { if tap { ATTACK } else { 0 } } else if s.tick % 40 < 2 || r.act != .Free { 0 } else { CALL },
+    }
+}
+
 fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     if s.phase == .MatchOver {
         s.left = std.num.max(s.left - 1, 0)
@@ -326,12 +411,20 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         s.quest.wait -= 1
         if s.quest.wait == 0 { s.bring_back() }
     }
-    s.summon()
-    s.reinforce()
-    s.fill_nests()
+    // Nobody comes, moves or hurts anyone while the players try a new move.
+    let drill = s.quest.drill > 0
+    if !drill && !s.scroll_near() {
+        s.summon()
+        s.reinforce()
+        s.fill_nests()
+    }
     for i in 0..PLAYERS {
         if !s.robots[i].alive { continue }
         let foe = i >= HEROES
+        if drill {
+            if foe { continue }
+            s.robots[i].guard = std.num.max(s.robots[i].guard, 2)
+        }
         if foe && s.quest.cue[i] < 0 && (if s.quest.kinds[i] == AMBUSHER && !s.robots[i].grounded { s.hang(i, mut out) } else { s.lie(i) }) { continue }
         if foe && flies(s.quest.kinds[i]) {
             s.wing(i, mut out)
@@ -362,6 +455,14 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             if is_boss(s.quest.kinds[i]) { s.robots[i].x = std.num.clamp(s.robots[i].x, (s.quest.post[i] - tune.SHOGUN_HALL) * UNIT, (arena_w(s.arena) - 2 * tune.ROBOT_W) * UNIT) }
         } else {
             s.robots[i].fuel = std.num.min(s.robots[i].fuel, s.full_fuel(i))
+            if s.scroll_x().is_some() {
+                // A partner who is ahead already stays there.
+                let wall = (s.drill_wall() - tune.ROBOT_W / 2) * UNIT
+                if was_x <= wall + tune.ROBOT_W / 2 * UNIT && s.robots[i].x > wall {
+                    s.robots[i].x = wall
+                    s.robots[i].vx = 0
+                }
+            }
             s.hold(i, mut out)
             s.rearm(i, was_x, mut out)
         }
@@ -387,9 +488,10 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.hits(mut out)
     if ruled && !s.ruled() { s.disband(mut out) }
     s.pick_up(mut out)
+    s.practise(out)
     s.find(mut out)
     s.help_up(mut out)
-    s.gates(mut out)
+    if s.quest.drill == 0 { s.gates(mut out) }
 }
 
 /// Whether the shogun or Dokuro stands.
@@ -1177,6 +1279,7 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
             if s.quest.taken & bit != 0 || (it.kind == HEART && !hurt) || (it.kind == FUEL && r.grounded) || !around(it.x * UNIT, it.y * UNIT, 14 * UNIT).meets(body) { continue }
             s.quest.taken |= bit
             if it.kind == HEART { s.robots[i].health = std.num.min(s.robots[i].health + tune.HEART_HEALS, s.full_health(i)) } else if it.kind == FUEL { s.robots[i].fuel = s.full_fuel(i) } else { s.quest.tools = s.quest.tools | it.kind }
+            if it.kind != HEART && it.kind != FUEL { s.begin_drill(it.kind) }
             out.push(Event { what: .Found, who: i.to_i32(), other: it.kind.to_i32(), x: it.x * UNIT, y: it.y * UNIT })
         }
         for k in 0..s.quest.hearts.len() {

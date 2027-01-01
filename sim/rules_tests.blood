@@ -1332,6 +1332,8 @@ fn comers(two: bool, down: bool) -> i32 {
     let s = begin_quest(2, two, 5)
     s.quest.nest = nest_count(s.arena).to_u8()
     s.quest.next = 0
+    // The scroll of this level was taken.
+    s.quest.taken = 1
     if down { s.robots[1].alive = false }
     put(mut s, 0, 160, 312, 1)
     put(mut s, 1, 150, 312, 1)
@@ -1495,11 +1497,11 @@ test "skills help a little, and each level is harder than the one before" {
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
     assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 9)
+    let legacy = bytes.slice(0, bytes.len() - 12)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
     assert shared.quest.skills == [[1, 3, 3, 3, 3, 0, 0]; 2]
-    let recent = bytes.slice(0, bytes.len() - 2)
+    let recent = bytes.slice(0, bytes.len() - 5)
     recent[0] = 13
     let spare = from_bytes(recent) catch { BadBytes => return assert false }
     assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0]
@@ -1710,6 +1712,8 @@ test "bosses do not flicker below a player" { for k in [SHOGUN, DOKURO] { assert
 priv fn guarded(away: i32) -> State {
     let s = alone(1, false)
     face(mut s, GUARD, away)
+    // The scroll of this level was taken.
+    s.quest.taken = 1
     s.quest.watch[2] = true
     s.quest.post[2] = 60 + away
     s.quest.span[2] = -40
@@ -1806,4 +1810,83 @@ test "a level that was saved goes on in the same way, and a match without extras
     let _ = play(mut s, first(RIGHT | JUMP), 60)
     let _ = play(mut copy, first(RIGHT | JUMP), 60)
     assert copy.checksum() == s.checksum()
+}
+
+/// A level whose scroll was just found by the first player.
+priv fn drilled(level: u8, two: bool) -> State {
+    let s = alone(level, two)
+    for k in 0..item_count(s.arena) {
+        let it = item(s.arena, k)
+        if it.kind == HEART || it.kind == FUEL { continue }
+        put(mut s, 0, it.x, it.y + 16, 1)
+        if two { put(mut s, 1, it.x - 60, it.y + 16, 1) }
+        break
+    }
+    let _ = play(mut s, NOTHING, 1)
+    // From here on there would be somebody to come.
+    s.quest.next = 0
+    s
+}
+
+test "after a new scroll nobody comes, and nobody gets on, until the move was made" {
+    for level in 1u8..5 {
+        let s = drilled(level, false)
+        assert s.quest.drill > 0
+        let next = s.quest.next
+        let wall = s.drill_wall()
+        let _ = play(mut s, first(RIGHT), 240)
+        assert s.robots[0].alive
+        assert s.robots[0].middle().0 / UNIT <= wall
+        assert s.quest.next == next
+        assert s.quest.drill != 0
+        for k in HEROES..PLAYERS { assert !s.robots[k].alive }
+        // Saved and read in the middle of it, it is the same.
+        let copy = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
+        assert copy.quest.drill == s.quest.drill && copy.checksum() == s.checksum()
+        for _ in 0..700u64 {
+            if s.quest.drill == 0 { break }
+            let keys = s.drill_keys(0)
+            let _ = play(mut s, first(keys), 1)
+        }
+        assert s.quest.drill == 0
+        assert s.robots[0].armed
+        // Now somebody comes, before a pit can end the run.
+        for _ in 0..200u64 {
+            if s.quest.next > next { break }
+            let _ = play(mut s, first(RIGHT), 1)
+        }
+        assert s.quest.next > next
+    }
+}
+
+test "both of two players have to make the move of a new scroll" {
+    for level in 1u8..5 {
+        let s = drilled(level, true)
+        for _ in 0..700u64 {
+            if s.quest.drilled[0] == DRILLED { break }
+            let keys = s.drill_keys(0)
+            let _ = play(mut s, first(keys), 1)
+        }
+        assert s.quest.drilled[0] == DRILLED && s.quest.drill > 0
+        for _ in 0..700u64 {
+            if s.quest.drill == 0 { break }
+            let keys: [u8; 8] = [0; 8]
+            keys[1] = s.drill_keys(1)
+            let _ = play(mut s, keys, 1)
+        }
+        assert s.quest.drill == 0
+    }
+}
+
+test "nobody comes shortly before a new scroll, and nobody gets past it without it" {
+    for level in 2u8..5 {
+        let s = begin_quest(level, false, 7)
+        assert s.scroll_near()
+        // Over the scroll, without touching it.
+        put(mut s, 0, 260, s.robots[0].y / UNIT + tune.ROBOT_H, 1)
+        let _ = play(mut s, first(RIGHT), 120)
+        assert s.quest.next == 0
+        assert s.robots[0].middle().0 / UNIT <= s.drill_wall()
+        for k in HEROES..PLAYERS { assert !s.robots[k].alive }
+    }
 }

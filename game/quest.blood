@@ -545,11 +545,64 @@ fn Game.draw_levels(mut g: Game) {
 /// What a scroll teaches: its name, the buttons, and what it is good for.
 fn scroll_words(tools: i32, s: Settings) -> (str, str, str) {
     match tools {
-        1 => ("DIVE", "${s.keys(3)}  +  ${s.keys(SLOT_ATTACK)}", "IN THE AIR. ONE HIT IS ENOUGH FOR MOST FOES BELOW YOU"),
+        1 => ("DIVE", "${s.keys(3)}  +  ${s.keys(SLOT_ATTACK)}", "JUMP FIRST, THEN DO THIS IN THE AIR. IT BEATS MOST FOES BELOW YOU WITH ONE HIT"),
         2 => ("SWORD THROW", s.keys(SLOT_THROW), "IT FLIES LEFT OR RIGHT, THEN FALLS. WALK OVER IT TO TAKE IT BACK"),
-        16 => ("JETPACK", "HOLD ${s.keys(SLOT_JUMP)}", "IN THE AIR. LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
+        16 => ("JETPACK", "HOLD ${s.keys(SLOT_JUMP)}", "JUMP AND LET GO, THEN DO THIS IN THE AIR. LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
         _ => ("SHURIKEN", "${s.drop_key()}   THEN   ${s.keys(SLOT_ATTACK)}", "PUT YOUR SWORD DOWN, THEN ATTACK THROWS THREE STARS"),
     }
+}
+
+/// The same, one step after the other, for the practice that follows.
+fn drill_steps(tool: u8, s: Settings) -> Vec<str> {
+    match tool {
+        delta_blade_2701.sim.DIVE_SCROLL => ["JUMP: ${s.keys(SLOT_JUMP)}", "IN THE AIR: HOLD ${s.keys(3)} AND PRESS ${s.keys(SLOT_ATTACK)}"],
+        delta_blade_2701.sim.THROW_SCROLL => ["THROW YOUR SWORD: ${s.keys(SLOT_THROW)}", "GET IT BACK: STAND STILL AND HOLD ${s.drop_key()}"],
+        delta_blade_2701.sim.JET_SCROLL => ["JUMP: ${s.keys(SLOT_JUMP)}", "LET GO, THEN HOLD ${s.keys(SLOT_JUMP)} IN THE AIR"],
+        _ => ["PUT YOUR SWORD DOWN: ${s.drop_key()}", "THROW THREE STARS: ${s.keys(SLOT_ATTACK)}", "GET YOUR SWORD BACK: STAND STILL AND HOLD ${s.drop_key()}"],
+    }
+}
+
+/// Which of these steps a player has to do now.
+fn drill_step(n: delta_blade_2701.sim.State, i: u64) -> u64 {
+    let at = n.quest.drilled[i]
+    match n.quest.drill {
+        delta_blade_2701.sim.DIVE_SCROLL | delta_blade_2701.sim.JET_SCROLL => if n.robots[i].grounded { 0 } else { 1 },
+        _ => at.to_u64(),
+    }
+}
+
+/// The gold line that nobody passes without the move of the scroll.
+fn Play.draw_wall(m: Play, mut p: Pen) {
+    let wall = (m.now.drill_wall().to_f32() * 2.0 - m.eye_x) * m.zoom + WIDE / 2.0
+    p.rect(wall, 0.0, 5.0, HIGH, GOLD, 0.5 + 0.2 * sin(m.time * 4.0))
+    p.rect(wall - 8.0, 0.0, 21.0, HIGH, GOLD, 0.10)
+}
+
+/// What to do before anybody comes, and how far the way is open until then.
+fn Play.draw_drill(m: Play, mut p: Pen, s: Settings) {
+    let n = m.now
+    let mid = WIDE / 2.0
+    let glow = 0.5 + 0.5 * sin(m.time * 4.0)
+    m.draw_wall(mut p)
+    // Whoever is not done yet, and least far.
+    let at: u64 = 99
+    for i in 0..delta_blade_2701.sim.HEROES {
+        if !n.robots[i].alive { continue }
+        let done = n.quest.drilled[i] == delta_blade_2701.sim.DRILLED
+        if !done { at = std.num.min(at, drill_step(n, i)) }
+        if n.two() { p.text(if done { "DONE" } else { "TRY IT" }, if i == 0 { 30.0 } else { WIDE - 258.0 }, 64.0, 1.5, if done { 0x7fe39a } else { GOLD }, 1.0) }
+    }
+    let steps = drill_steps(n.quest.drill, s)
+    let high = 92.0 + steps.len().to_f32() * 34.0
+    p.panel(mid - 440.0, 70.0, 880.0, high, 0xc89a30, 0.94)
+    p.mid("YOUR TURN: ${scroll_words(n.quest.drill.to_i32(), s).0}", mid, 82.0, 2.5, 0xffffff, 1.0)
+    for k in 0..steps.len() {
+        let y = 130.0 + k.to_f32() * 34.0
+        let line = "${k + 1}. ${steps[k]}"
+        if k == at { p.rect(mid - 424.0, y, 848.0, 32.0, 0x8a6a20, 0.45 + 0.3 * glow) }
+        p.mid(line, mid, y, if wide(line, 2.0) > 840.0 { if wide(line, 1.5) > 840.0 { 1.0 } else { 1.5 } } else { 2.0 }, if k < at { 0x7fe39a } else if k == at { GOLD } else { DIM }, 1.0)
+    }
+    p.mid("NO ENEMY COMES UNTIL YOU HAVE DONE IT", mid, 70.0 + high - 24.0, 1.0, INK, 1.0)
 }
 
 /// The level stands still, and a robot shows what it has just learned, until somebody presses a button.
@@ -613,7 +666,7 @@ fn Play.draw_card(m: Play, mut p: Pen, s: Settings) {
     p.rect(mid - w / 2.0, 474.0 + push, w, 4.0, GOLD, a)
     p.mid(press, mid, 510.0 + push - size * 8.0, size, 0xffffff, a)
     p.mid(how, mid, 580.0, 1.5, INK, a)
-    if t > 0.8 { p.mid("PRESS ANY ACTION BUTTON TO GO ON", mid, 640.0, 1.0, GOLD, 0.6 + 0.4 * sin(t * 6.0)) }
+    if t > 0.8 { p.mid("PRESS ANY ACTION BUTTON, THEN TRY IT YOURSELF", mid, 640.0, 1.0, GOLD, 0.6 + 0.4 * sin(t * 6.0)) }
 }
 
 /// Goes on once somebody pressed something, but not before it could be read. The words stay a little longer.
@@ -623,9 +676,8 @@ fn Game.close_card(mut g: Game, input: playlet.Input, dt: f64) {
     if g.online() {
         if !network_nav(input).ok && !std.slice.any(confirmed_inputs(input)[0..2], { mask => mask & (delta_blade_2701.sim.JUMP | delta_blade_2701.sim.ATTACK | delta_blade_2701.sim.THROW) != 0 }) { return }
     } else if !(starter(input) is .Some(_) || g.joiner(input) is .Some(_) || nav(input).ok || input.mouse.just_pressed(0)) { return }
-    let (name, press, _) = scroll_words(g.play.card, g.settings)
+    // The words about the move stay until it was made, see [[Play.draw_drill]].
     g.play.card = 0
-    g.play.say_new(name, press, GOLD)
     g.say(OK_SOUND)
 }
 
@@ -734,6 +786,16 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.mid("TIME ${clock_text(n.clock)}     DEATHS ${q.deaths}     KILLS ${n.robots[0].kills + n.robots[1].kills}", WIDE / 2.0, 344.0, 1.5, INK, 1.0)
         return
     }
+    if q.drill > 0 && q.wait == 0 {
+        m.draw_drill(mut p, s)
+        return
+    }
+    // Somebody jumped over the scroll.
+    if n.scroll_near() && n.lead() > n.drill_wall() - delta_blade_2701.sim.tune.DRILL_ROOM + 30 {
+        m.draw_wall(mut p)
+        p.mid("GO BACK AND TAKE THE SCROLL", WIDE / 2.0, 104.0, 2.0, GOLD, 1.0)
+        return
+    }
     if q.wait > 0 { p.mid("BACK TO THE LAST GATE", WIDE / 2.0, 270.0, 3.0, 0xffb0c0, 1.0) }
     if m.said_age < 330.0 && m.said != "" {
         let a = ((330.0 - m.said_age) / 30.0).min(1.0) * (m.said_age / 8.0).min(1.0)
@@ -835,6 +897,12 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
             let (name, how) = foe_words(kind)
             m.say_new(name, how, 0xff8a9a)
         }
+    }
+    if m.was.quest.drill > 0 && m.now.quest.drill == 0 {
+        m.say_new("WELL DONE", "NOW USE IT. HERE THEY COME", 0x7fe39a)
+        let (x, y) = (m.now.robots[0].middle().0.to_f32() / 128.0, m.now.robots[0].middle().1.to_f32() / 128.0)
+        m.fx.ring(x, y, 170.0, 18.0, 0x7fe39a)
+        m.fx.noise(OK_SOUND, 0.8, x)
     }
     for e in events {
         if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }

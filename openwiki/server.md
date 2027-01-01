@@ -119,7 +119,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version 7 for standard arenas or 14 for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players, and version 14 their sword magnet. The reader also accepts versions 13 and 12, and version 11, whose shared ranks go to both heroes. |
+| 1 | Version 7 for standard arenas or 15 for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players, version 14 their sword magnet, and version 15 the move that is being practised and how far both players are. The reader also accepts versions 14, 13 and 12, and version 11, whose shared ranks go to both heroes. |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
 | 8 × 37 | The swords |
