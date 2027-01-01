@@ -1,7 +1,7 @@
 // Builds the game into `build/web`, a folder of files that any web server can show.
 import { spawnSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { hash } from "node:crypto";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { blood, root, title, tools, wasm } from "./common.mjs";
 
@@ -9,18 +9,19 @@ if (process.platform === "win32") await import("./setup.mjs");
 const out = join(root, "build", "web");
 rmSync(out, { recursive: true, force: true });
 // Keep every browser import and the WASM it loads on the same release.
-const version = randomUUID();
-const assets = join(out, version);
+const assets = join(out, "assets");
 mkdirSync(assets, { recursive: true });
 
 blood(["pkg", "fetch"]);
 const game = join(out, "game.wasm");
 wasm("delta_blade_2701.web", game);
 
+const bytes = readFileSync(game);
+const wasmHash = hash("sha256", bytes);
+
 // Stamp the fixed-width version label without changing WASM data offsets.
 const git = spawnSync("git", ["--git-dir=.git", "rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8" });
 if (git.status === 0 && /^[a-f0-9]{8}/.test(git.stdout)) {
-  const bytes = readFileSync(game);
   const marker = "DEVBUILD";
   const offset = bytes.indexOf(marker);
   if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD version label");
@@ -45,12 +46,21 @@ writeFileSync(join(assets, "playlet.js"), player.replace(load,
   'if (both[0] === "page") { canvas.page = both[1]; continue; } ' +
   'if (both[0] === "stats") { canvas.stats(both[1] === "1"); continue; } if (both[0] === "fight") { if (canvas.fight !== both[1]) { canvas.fight = both[1]; canvas.dispatchEvent(new CustomEvent("fight", { detail: both[1] === "1" })); } continue; } if (both[0] === "skill") { canvas.dispatchEvent(new CustomEvent("skill", { detail: both[1] })); continue; } if (both[0] === "match") { canvas.dispatchEvent(new CustomEvent("match", { detail: both[1] })); continue; } if (both[0] === "rumble") { canvas.dispatchEvent(new CustomEvent("rumble", { detail: both[1] })); continue; } if (both[0] === "multiplayer") { canvas.dispatchEvent(new CustomEvent("multiplayer", { detail: both[1] })); continue; } if (both[0] === "net-input") { canvas.netInput = Number(both[1]); continue; } if (both[0] === "net-state") { canvas.netState = both[1]; continue; } ' + save));
 
-const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
-writeFileSync(join(out, "version.txt"), version);
-writeFileSync(join(out, "index.html"), readFileSync(join(root, "web", "index.html"), "utf8").replaceAll("{{VERSION}}", version).replaceAll("{{COMMIT}}", git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown").replaceAll("{{TITLE}}", () => safe));
 for (const file of ["icon.svg", "main.js", "pads.js", "menu.js", "touch.js", "record.js", "skill.js", "lan.js", "rollback.js", "match.js", "peer.js"]) cpSync(join(root, "web", file), join(assets, file));
 const peerjs = join(root, "node_modules", "peerjs");
 cpSync(join(peerjs, "dist", "peerjs.min.js"), join(assets, "peerjs.min.js"));
+
+const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+const template = readFileSync(join(root, "web", "index.html"), "utf8");
+// Ignore Git stamps and keep the UUID shape recognized by already-open tabs.
+const files = readdirSync(assets).sort().map(name => [name, hash("sha256", readFileSync(join(assets, name)))]);
+const digest = hash("sha256", JSON.stringify([template, safe, wasmHash, files]));
+const version = digest.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+
+const commit = git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown";
+writeFileSync(join(out, "version.txt"), version);
+writeFileSync(join(out, "index.html"), template.replaceAll("{{VERSION}}", version).replaceAll("{{COMMIT}}", commit).replaceAll("{{TITLE}}", () => safe));
 cpSync(join(peerjs, "LICENSE"), join(assets, "peerjs-license.txt"));
 cpSync(game, join(assets, "game.wasm"));
-console.log(`Built: build/web (${Math.round(statSync(game).size / 1000)} KB of game code)`);
+renameSync(assets, join(out, version));
+console.log(`Built: build/web (${Math.round(bytes.length / 1000)} KB of game code)`);
