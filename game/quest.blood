@@ -513,6 +513,8 @@ fn Game.draw_levels(mut g: Game) {
     }
     g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. EACH PLAYER SPENDS THEIR OWN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
     let rows = g.level_layout()
+    // The small text below each name. With one line more there is less room.
+    let small = rows.height - 18.0
     for i in 0..SKILLS_LINE {
         let y = rows.at(i)
         let on = i == g.line && g.bar == 0
@@ -521,12 +523,12 @@ fn Game.draw_levels(mut g: Game) {
         if on { g.pen.streak(302.0, y + 3.0, 676.0, rows.height - 6.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
         g.pen.bold("${i + 1}  $name", 324.0, y + 1.0, 1.5, if open { INK } else { DIM }, 1.0)
-        g.pen.text(LEVEL_HINTS[i], 360.0, y + 22.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(LEVEL_HINTS[i], 360.0, y + small, 1.0, if open { GOLD } else { DIM }, 1.0)
         if g.guest { continue }
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS${if g.online() { "" } else { "  ?" }}"
         g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 1.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 22.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + small, 1.0, if open { INK } else { DIM }, 1.0)
     }
     if g.boss_open() {
         // A little to the right, because it belongs to the level above it.
@@ -535,7 +537,7 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.panel(340.0, y, 640.0, rows.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
         if on { g.pen.streak(342.0, y + 3.0, 636.0, rows.height - 6.0) }
         g.pen.bold("BOSS FIGHT", 364.0, y + 1.0, 1.5, INK, 1.0)
-        g.pen.text("STRAIGHT TO THE ARENA: DOKURO, HIS FIGHTERS, THEN ALL OF THEM", 364.0, y + 22.0, 1.0, GOLD, 1.0)
+        g.pen.text("STRAIGHT TO THE ARENA: DOKURO, HIS FIGHTERS, THEN ALL OF THEM", 364.0, y + small, 1.0, GOLD, 1.0)
         g.pen.text("3 STAGES", 956.0 - wide("3 STAGES", 1.5), y + 1.0, 1.5, GOLD, 1.0)
     }
     let left = d.points(player)
