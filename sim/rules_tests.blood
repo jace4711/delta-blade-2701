@@ -1516,6 +1516,7 @@ priv fn left_behind(armed: bool, away: i32) -> i32 {
         s.robots[0].armed = armed
         s.swords[0] = if armed { s.swords[0] } else if away > 0 { Sword { mode: .Stuck, owner: 0, x: (60 + away) * UNIT, y: 300 * UNIT } } else { Sword {} }
         s.quest.kinds[2] = GUARD
+        s.robots[2].armed = true
         s.leave(2, 100 * UNIT, 200 * UNIT)
         for w in s.swords { if w.mode == .Loose { n += 1 } }
     }
@@ -1573,11 +1574,11 @@ test "skills help a little, and each level is harder than the one before" {
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
     assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 12)
+    let legacy = bytes.slice(0, bytes.len() - 25)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
     assert shared.quest.skills == [[1, 3, 3, 3, 3, 0, 0]; 2]
-    let recent = bytes.slice(0, bytes.len() - 5)
+    let recent = bytes.slice(0, bytes.len() - 18)
     recent[0] = 13
     let spare = from_bytes(recent) catch { BadBytes => return assert false }
     assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0]
@@ -2000,4 +2001,152 @@ test "the practice can be finished with a spare sword, too" {
         }
         assert s.quest.drill == 0
     }
+}
+
+/// A foe with a sword that is about to throw it at the first player.
+priv fn tosser(kind: u8, away: i32) -> State {
+    let s = alone(1, false)
+    face(mut s, kind, away)
+    s.quest.calm[2] = 0
+    s.quest.cue[2] = tune.TOSS_CUE
+    s.quest.toss[2] = 1
+    s
+}
+
+test "a foe throws its sword after a long sign, and it costs one heart" {
+    let s = tosser(GUARD, 150)
+    let quiet = play(mut s, NOTHING, tune.TOSS_CUE - 2)
+    assert count(quiet, .Throw) == 0 && s.robots[2].armed
+    let events = play(mut s, NOTHING, 70)
+    assert count(events, .Throw) == 1 && count(events, .Hit) == 1
+    assert s.robots[0].alive && s.robots[0].health == tune.HEALTH - tune.FOE_HURTS
+}
+
+test "a slash stops the sword of a foe, who then runs to take it again" {
+    let s = tosser(GUARD, 150)
+    let blocked = false
+    for _ in 0..140u64 {
+        let near = std.slice.any(s.swords, { w => w.mode == .Flying && w.owner == 2 && (w.x - s.robots[0].middle().0).abs() < 50 * UNIT })
+        let events = play(mut s, first(if near { ATTACK } else { 0 }), 1)
+        if count(events, .Deflect) > 0 { blocked = true }
+        if blocked { break }
+    }
+    assert blocked && !s.robots[2].armed && s.robots[0].health == tune.HEALTH
+    // The player stays where they are.
+    let took = false
+    for _ in 0..tune.FETCH_TICKS.to_i32() - 20 {
+        s.robots[0].guard = 5
+        put(mut s, 0, 20, 312, 1)
+        let events = play(mut s, NOTHING, 1)
+        if std.slice.any(events, { e => e.what == .Pickup && e.who == 2 }) { took = true }
+        if took { break }
+    }
+    assert took && s.robots[2].armed
+}
+
+test "a foe that finds no sword draws another after a while, and never takes one that a player put down" {
+    let s = alone(1, false)
+    face(mut s, GUARD, 200)
+    s.robots[2].armed = false
+    s.swords[5] = Sword { mode: .Stuck, owner: 0, x: s.robots[2].middle().0, y: s.robots[2].middle().1, wait: -1 }
+    s.robots[0].guard = 1000
+    let _ = play(mut s, NOTHING, 60)
+    assert !s.robots[2].armed && s.swords[5].mode == .Stuck
+    s.robots[0].guard = 1000
+    let _ = play(mut s, NOTHING, tune.FETCH_TICKS.to_i32())
+    assert s.robots[2].armed
+}
+
+test "foes throw now and then, but never without a sign" {
+    let thrown: i32 = 0
+    for seed in 1..4u64 {
+        let s = alone(1, false)
+        s.rng = seed * 7919
+        for t in 0..480 {
+            if t % 80 == 0 && s.quest.toss[2] == 0 { face(mut s, GUARD, 150) }
+            s.quest.calm[2] = 0
+            s.robots[0].guard = 5
+            let warned = s.quest.toss[2] > 0 && s.robots[2].armed || s.robots[2].act == .Throw
+            put(mut s, 0, 60, 312, 1)
+            let n = count(play(mut s, NOTHING, 1), .Throw)
+            assert n == 0 || warned
+            thrown += n
+        }
+    }
+    assert thrown > 0 && thrown < 30
+}
+
+/// The arena at the end of the campaign, at one of its stages, right before somebody comes.
+priv fn ring(stage: u8, two: bool) -> State {
+    let s = begin_quest(LEVELS, two, 5)
+    s.arena = RING
+    s.quest.check = 2
+    s.quest.stage = stage
+    s.bring_back()
+    s
+}
+priv fn clear(mut s: State) { for i in HEROES..PLAYERS { s.robots[i].alive = false } }
+priv fn many(s: State, kind: u8) -> i32 {
+    let n: i32 = 0
+    for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == kind { n += 1 } }
+    n
+}
+
+test "the last gate of the campaign leads into the arena, with full health" {
+    let s = alone(LEVELS, false)
+    s.quest.check = 2
+    s.robots[0].health = 1
+    put(mut s, 0, gate(s.arena, 3).0 + 4, 312, 1)
+    let events = play(mut s, NOTHING, 1)
+    assert s.arena == RING && s.quest.stage == 1 && s.phase == .Fight && s.robots[0].health == s.full_health(0)
+    assert std.slice.any(events, { e => e.what == .Gate && e.other == 11 })
+    assert solid_count(RING) == solid_count(0) && arena_w(RING) == arena_w(0) && arena_h(RING) == arena_h(0)
+}
+
+test "the arena has Dokuro, then three waves from hard to expert, and then all together" {
+    for two in [false, true] {
+        let s = ring(1, two)
+        let more: i32 = if two { 1 } else { 0 }
+        for stage in 1..=STAGES {
+            assert s.quest.stage == stage && s.living() == (if two { 2 } else { 1 })
+            for i in 0..HEROES { s.robots[i].guard = 1000 }
+            let _ = play(mut s, NOTHING, tune.RING_LULL)
+            assert many(s, DOKURO) == (if stage == 1 || stage == 5 { 1 } else { 0 })
+            let (hard, expert) = (many(s, RIVAL_HARD), many(s, RIVAL_EXPERT))
+            assert (hard, expert) == (match stage { 1 => (0, 0), 2 => (2 + more, 0), 3 => (1 + more, 1), 4 => (0, 2 + more), _ => (more, 1) })
+            let copy = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
+            assert copy.checksum() == s.checksum() && copy.quest.stage == stage
+            clear(mut s)
+            let _ = play(mut s, NOTHING, 1)
+        }
+        assert s.phase == .MatchOver && s.winner == 0
+    }
+}
+
+test "whoever falls in the arena begins the same stage again" {
+    let s = ring(3, false)
+    let _ = play(mut s, NOTHING, tune.RING_LULL + 1)
+    assert s.living() == 3
+    s.robots[0].alive = false
+    let _ = play(mut s, NOTHING, tune.RESPAWN + 2)
+    assert s.robots[0].alive && s.quest.stage == 3 && s.living() == 1 && s.robots[0].health == s.full_health(0)
+}
+
+test "the fighters in the arena do what is pressed for them, and open up when they are blocked" {
+    let s = ring(2, false)
+    let _ = play(mut s, NOTHING, tune.RING_LULL)
+    s.robots[0].guard = 1000
+    let was = s.robots[2].middle().0
+    let way = if was > 320 * UNIT { LEFT } else { RIGHT }
+    let _ = play(mut s, [0, 0, way, 0, 0, 0, 0, 0], 20)
+    assert (s.robots[2].middle().0 - was).abs() > 10 * UNIT
+    s.quest.stun[2] = 30
+    s.robots[2].vx = 0
+    let here = s.robots[2].middle().0
+    let _ = play(mut s, [0, 0, way, 0, 0, 0, 0, 0], 20)
+    assert s.robots[2].middle().0 == here && s.quest.stun[2] == 10
+    let events = play(mut s, NOTHING, 40)
+    let _ = events
+    let thrown = play(mut s, [0, 0, THROW, 0, 0, 0, 0, 0], 12)
+    assert count(thrown, .Throw) == 1 && !s.robots[2].armed
 }

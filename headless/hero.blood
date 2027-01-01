@@ -25,7 +25,7 @@ fn worth(s: delta_blade_2701.sim.State, i: u64) -> i32 {
     let r = s.robots[i]
     if !r.alive { return -5000 }
     let x = r.middle().0 / delta_blade_2701.sim.UNIT
-    let v = s.quest.check.to_i32() * 500 + s.quest.tools.to_i32() * 200 + r.health * 90 + (if r.armed { 40 } else { 0 })
+    let v = s.quest.check.to_i32() * 500 + s.quest.stage.to_i32() * 2500 + s.quest.tools.to_i32() * 200 + r.health * 90 + (if r.armed { 40 } else { 0 })
     if s.phase == .MatchOver { v += 3000 }
     let near: i32 = 700
     for k in 2..8u64 {
@@ -65,6 +65,10 @@ fn duel(s: delta_blade_2701.sim.State, i: u64) -> Option<u8> {
         if w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.WAVE_SPEED) { return .Some(delta_blade_2701.sim.JUMP) }
         return .Some((if by < 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }) | hit)
     }
+    for w in s.swords {
+        let by = (w.x - h.middle().0) / delta_blade_2701.sim.UNIT
+        if w.mode == .Flying && w.owner >= 2 && by.abs() < 70 && (by < 0) != (w.vx < 0) { return .Some((if by < 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }) | hit) }
+    }
     if target == 8 { return .Some(0) }
     let to = if s.robots[target].x < h.x { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }
     if s.quest.cue[target] > 4 && s.quest.stun[target] == 0 { return .Some(0) }
@@ -78,6 +82,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
     let luck = seed + 77
     let chosen: [u64; 2] = [0; 2]
     let since: [u32; 2] = [STEP; 2]
+    let crew = delta_blade_2701.bots.Crew.new([0; 8], seed)
     let lost: i32 = 0
     let found: i32 = 0
     let far: i32 = 0
@@ -124,6 +129,23 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
                 since[i] = STEP
             }
         }
+        if s.quest.stage > 0 {
+            // The fighters of the last arena, as in the game.
+            let levels: [u8; 8] = [0; 8]
+            let bots: [bool; 8] = [false; 8]
+            let fresh = false
+            for k in 2..8u64 {
+                let kind = s.quest.kinds[k]
+                if !delta_blade_2701.sim.is_rival(kind) { continue }
+                levels[k] = if kind == delta_blade_2701.sim.RIVAL_EXPERT { 3 } else { 2 }
+                bots[k] = s.robots[k].alive
+                if bots[k] && crew.brains[k].chosen != levels[k] { fresh = true }
+            }
+            if fresh { crew = delta_blade_2701.bots.Crew.new(levels, s.tick.to_u64() + 17) }
+            crew.steady = true
+            let keys = crew.press(s, bots)
+            for k in 2..8u64 { if bots[k] { press[k] = keys[k] } }
+        }
         let was = s
         s = delta_blade_2701.sim.step(s, press).state
         for i in 0..2u64 {
@@ -133,7 +155,8 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
         if s.lead() > far + 8 || s.robots[0].kills + s.robots[1].kills != was.robots[0].kills + was.robots[1].kills { moved = s.tick }
         far = std.num.max(far, s.lead())
     }
-    let numbers: [i32; 6] = [s.tick.to_i32(), s.quest.deaths, lost, found, s.quest.check.to_i32(), far]
+    // In the last arena the stage says more than the place.
+    let numbers: [i32; 6] = [s.tick.to_i32(), s.quest.deaths, lost, found, s.quest.check.to_i32(), if s.quest.stage > 0 { 10000 + s.quest.stage.to_i32() } else { far }]
     for i in 0..6u64 { for b in 0..4u64 { out[i * 4 + b] = (numbers[i] >> (b * 8).to_i32() & 255).to_u8() } }
     // Who is where at the end, to see what stopped it.
     for i in 0..8u64 {

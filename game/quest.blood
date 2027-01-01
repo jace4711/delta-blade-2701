@@ -698,12 +698,26 @@ fn foe_words(kind: u8) -> (str, str) {
         delta_blade_2701.sim.SHOGUN => ("THE IRON SHOGUN", "IT PARRIES. STOP ITS SWORD, THEN CUT. JUMP OVER ITS FIRE"),
         delta_blade_2701.sim.BONES => ("SKELETON", "IT FALLS APART, AND GETS UP AGAIN. STRIKE ITS BONES ONCE MORE"),
         delta_blade_2701.sim.DOKURO => ("DOKURO, THE FERRYMAN", "STOP ITS SWORD, THEN CUT. STRIKE ITS BONES BACK AT IT"),
+        delta_blade_2701.sim.RIVAL_HARD => ("DOKURO'S FIGHTER", "IT FIGHTS LIKE A PLAYER: IT FLIES, THROWS AND BLOCKS. TWO CUTS BEAT IT"),
+        delta_blade_2701.sim.RIVAL_EXPERT => ("DOKURO'S CHAMPION", "FASTER THAN THE OTHERS. STOP ITS BLOW, THEN CUT"),
         _ => ("GUARD", "ONE CUT IS ENOUGH"),
     }
 }
 
 const FURIOUS: str = "THE SHOGUN IS FURIOUS"
 const FALLEN: str = "THE SHOGUN HAS FALLEN"
+/// What a part of the fight in the last arena is called, and what to do. For the players it has three stages, and the waves are the second.
+fn stage_words(stage: i32) -> (str, str) {
+    match stage {
+        1 => ("STAGE 1: DOKURO", "THE ARENA CLOSES. STOP ITS SWORD, THEN CUT"),
+        2 => ("STAGE 2: THE FIRST WAVE", "DOKURO STEPS BACK, AND SENDS ITS FIGHTERS"),
+        3 => ("STAGE 2: THE SECOND WAVE", "ONE OF THEM IS A CHAMPION"),
+        4 => ("STAGE 2: THE LAST WAVE", "ONLY CHAMPIONS NOW"),
+        _ => ("STAGE 3: ALL OF THEM", "DOKURO COMES BACK, AND IT IS NOT ALONE"),
+    }
+}
+const STEPS_BACK: str = "DOKURO STEPS BACK"
+
 const RESTS: str = "DOKURO IS BEATEN"
 const APART: str = "DOKURO FALLS APART"
 
@@ -716,7 +730,9 @@ fn Play.boss_bar(m: Play, mut p: Pen) {
         let kind = n.quest.kinds[i]
         if !r.alive || !delta_blade_2701.sim.is_boss(kind) { continue }
         let dead = kind == delta_blade_2701.sim.DOKURO
-        let (mid, y, w, h) = (WIDE / 2.0, 676.0f32, 760.0f32, 20.0f32)
+        // In the arena it lies in the floor, with the name in it, so that nobody fights behind it.
+        let ring = n.quest.stage > 0
+        let (mid, y, w, h) = (WIDE / 2.0, if ring { 692.0f32 } else { 676.0 }, 760.0f32, 20.0f32)
         let x = mid - w / 2.0
         let left = w * r.health.to_f32() / n.foe_health(kind).to_f32()
         let angry = n.furious(i)
@@ -724,7 +740,7 @@ fn Play.boss_bar(m: Play, mut p: Pen) {
         let color: u32 = if open { GOLD } else if angry { 0xff7a2a } else { 0xe0244c }
         let name = if dead { if n.heaped(i) { "DOKURO - IN PIECES" } else if angry { "DOKURO - FURIOUS" } else { "DOKURO, THE FERRYMAN" } } else if angry { "THE IRON SHOGUN - FURIOUS" } else { "THE IRON SHOGUN" }
         let tab = wide(name, 2.0) + 48.0
-        p.rect(mid - tab / 2.0, y - 44.0, tab, 36.0, 0x07080f, 0.88)
+        if !ring { p.rect(mid - tab / 2.0, y - 44.0, tab, 36.0, 0x07080f, 0.88) }
         p.rect(x - 8.0, y - 8.0, w + 16.0, h + 16.0, 0x07080f, 0.88)
         p.rect(x - 8.0, y - 8.0, w + 16.0, 3.0, color, 1.0)
         p.rect(x, y, w, h, 0x32142a, 1.0)
@@ -737,7 +753,7 @@ fn Play.boss_bar(m: Play, mut p: Pen) {
             p.spot(DIAMOND, at, y + h / 2.0, 30.0, 0x07080f, 1.0, 0.0, 0.0)
             p.spot(DIAMOND, at, y + h / 2.0, 20.0, if angry { 0xff7a2a } else { 0xffffff }, 1.0, 0.0, 0.0)
         }
-        p.mid(name, mid, y - 41.0, 2.0, if open { GOLD } else if angry { 0xffb080 } else { 0xffffff }, 1.0)
+        p.mid(name, mid, if ring { y - 1.0 } else { y - 41.0 }, if ring { 1.0 } else { 2.0 }, if open { GOLD } else if angry { 0xffb080 } else { 0xffffff }, 1.0)
     }
 }
 
@@ -768,10 +784,21 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
     }
     // The way: gates, and who is where.
     let (from, long) = (WIDE / 2.0 - 240.0, 480.0f32)
+    if q.stage > 0 {
+        // The three stages, and the three waves of the second one below them.
+        for k in 1..delta_blade_2701.sim.STAGES + 1 {
+            let big = k == 1 || k == delta_blade_2701.sim.STAGES
+            let x = WIDE / 2.0 + (k.to_f32() - 3.0) * 54.0
+            p.spot(DIAMOND, x, 29.0, if big { 26.0 } else { 17.0 }, 0x07080f, 0.9, 0.0, 0.0)
+            p.spot(DIAMOND, x, 29.0, if big { 19.0 } else { 11.0 }, if k < q.stage { 0x7fe39a } else if k == q.stage { GOLD } else { 0x5a6690 }, 1.0, 0.0, 0.0)
+        }
+    }
     let whole = delta_blade_2701.sim.gate(n.arena, delta_blade_2701.sim.GATES - 1).0.to_f32()
-    p.rect(from - 6.0, 22.0, long + 12.0, 14.0, 0x07080f, 0.85)
-    p.rect(from, 27.0, long * (n.lead().to_f32() / whole).min(1.0), 4.0, 0xffb0c8, 1.0)
-    for g in 1..delta_blade_2701.sim.GATES {
+    if q.stage == 0 {
+        p.rect(from - 6.0, 22.0, long + 12.0, 14.0, 0x07080f, 0.85)
+        p.rect(from, 27.0, long * (n.lead().to_f32() / whole).min(1.0), 4.0, 0xffb0c8, 1.0)
+    }
+    for g in 1..(if q.stage > 0 { 1 } else { delta_blade_2701.sim.GATES }) {
         let x = from + long * delta_blade_2701.sim.gate(n.arena, g).0.to_f32() / whole
         p.spot(DIAMOND, x, 29.0, 16.0, if g <= q.check.to_u64() { 0xffc94a } else { 0x8f9cc4 }, 1.0, 0.0, 0.0)
     }
@@ -796,7 +823,7 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.mid("GO BACK AND TAKE THE SCROLL", WIDE / 2.0, 104.0, 2.0, GOLD, 1.0)
         return
     }
-    if q.wait > 0 { p.mid("BACK TO THE LAST GATE", WIDE / 2.0, 270.0, 3.0, 0xffb0c0, 1.0) }
+    if q.wait > 0 { p.mid(if q.stage > 0 { "THIS STAGE BEGINS AGAIN" } else { "BACK TO THE LAST GATE" }, WIDE / 2.0, 270.0, 3.0, 0xffb0c0, 1.0) }
     if m.said_age < 330.0 && m.said != "" {
         let a = ((330.0 - m.said_age) / 30.0).min(1.0) * (m.said_age / 8.0).min(1.0)
         let w = std.num.max(m.said.len().to_i32() * 24, m.told.len().to_i32() * 12).to_f32() + 60.0
@@ -905,7 +932,11 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         m.fx.noise(OK_SOUND, 0.8, x)
     }
     for e in events {
-        if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
+        if e.what == .Gate && e.other > 10 {
+            let (name, how) = stage_words(e.other - 10)
+            m.say_new(name, how, SOUL)
+            m.fx.noise(GO_SOUND, 0.9, e.x.to_f32() / 128.0)
+        } else if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
         if e.what == .SwordLost && m.met & 0x100000 == 0 {
             m.met |= 0x100000
             m.say_new("SWORD LOST", "STAND STILL AND HOLD ${s.drop_key()}: IT COMES BACK TO YOU", 0xffb0c0)
@@ -927,7 +958,7 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         if e.what == .Death && m.now.quest.kinds[e.who.to_u64()] == delta_blade_2701.sim.DOKURO {
             m.burst(e.x.to_f32() / 128.0, e.y.to_f32() / 128.0, SOUL)
             m.fx.noise(ROUND_SOUND, 0.9, e.x.to_f32() / 128.0)
-            m.say_new(RESTS, "THE DEAD LIE DOWN. RUN THROUGH THE LAST GATE", GOLD)
+            if m.now.quest.stage < delta_blade_2701.sim.STAGES { m.say_new(STEPS_BACK, "IT IS NOT OVER. ITS FIGHTERS ARE NEXT", SOUL) } else { m.say_new(RESTS, "THE DEAD LIE DOWN. THE RIVER IS QUIET", GOLD) }
         }
     }
 }
@@ -1268,4 +1299,25 @@ test "campaign invites a local player or opens a private online lobby" {
     g.press(mut stage)
     assert stage.saves.len() == 1 && stage.saves[0] == ("multiplayer", "campaign")
     assert g.screen == .Levels && !g.pair
+}
+
+test "the bots of the arena fight in the last arena of the campaign, the same in every game" {
+    let games: Vec<Play> = []
+    for _ in 0..2u64 {
+        let g = Game.new()
+        g.begin_level(7)
+        g.play.now.arena = delta_blade_2701.sim.RING
+        g.play.now.quest.check = 2
+        g.play.now.quest.stage = 3
+        g.play.now.quest.lull = 1
+        g.play.now.rng = 99
+        g.play.now.robots[0].guard = 400
+        g.play.was = g.play.now
+        for _ in 0..90u64 { g.play.tick([0; 8]) }
+        games.push(g.play)
+    }
+    let (a, b) = (games[0].now, games[1].now)
+    assert a.checksum() == b.checksum()
+    assert games[0].crew.brains[2].chosen == 2 && games[0].crew.brains[3].chosen == 3
+    for i in 2..4u64 { assert a.robots[i].alive && a.robots[i].before != 0 || a.robots[i].vx != 0 || a.robots[i].kills > 0 }
 }

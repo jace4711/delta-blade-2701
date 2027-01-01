@@ -848,6 +848,7 @@ fn works(mut p: Pen, hot: bool, what: u8, x0: f32, y: f32, k: u64, time: f32, jo
 /// The hiding places, in front of whoever is in them.
 fn Play.covers(m: Play, mut p: Pen, half: f32, time: f32) {
     let q = m.now.quest
+    if q.stage > 0 { return }
     if q.level == 5 { lava(mut p, m.now.arena, m.eye_x, half, time) } else if q.level == 7 { river_water(mut p, m.now.arena, m.eye_x, half, time) }
     for k in 0..delta_blade_2701.sim.nest_count(m.now.arena) {
         let n = delta_blade_2701.sim.nest(m.now.arena, k)
@@ -887,6 +888,7 @@ fn clutter(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
 fn Play.things(m: Play, mut p: Pen, time: f32) {
     let n = m.now
     for g in 1..delta_blade_2701.sim.GATES {
+        if n.quest.stage > 0 { break }
         let at = delta_blade_2701.sim.gate(n.arena, g)
         let (x, y) = (at.0.to_f32() * 2.0, at.1.to_f32() * 2.0)
         let open = g <= n.quest.check.to_u64()
@@ -955,7 +957,8 @@ fn foe_look(kind: u8) -> (u8, u8) {
         delta_blade_2701.sim.MONK => (2, 0), delta_blade_2701.sim.ARCHER => (4, 2), delta_blade_2701.sim.AMBUSHER => (7, 2), delta_blade_2701.sim.THROWER => (3, 2),
         delta_blade_2701.sim.ONI => (5, 0), delta_blade_2701.sim.LANCER => (1, 0), delta_blade_2701.sim.DUELIST => (6, 2),
         delta_blade_2701.sim.TENGU => (7, 0), delta_blade_2701.sim.WISP => (5, 2), delta_blade_2701.sim.KITE => (3, 2),
-        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5), _ => (5, 2),
+        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5),
+        delta_blade_2701.sim.RIVAL_HARD => (3, 1), delta_blade_2701.sim.RIVAL_EXPERT => (1, 4), _ => (5, 2),
     }
 }
 fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN | delta_blade_2701.sim.DOKURO => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
@@ -1112,6 +1115,19 @@ fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y0: f32, part: f32) {
         return
     }
     if cue <= 0 { return }
+    if q.toss[i] > 0 {
+        // A sword is about to fly: where it will go, and how soon.
+        let way = m.now.robots[i].facing.to_f32()
+        let gone = (1.0 - (cue.to_f32() - part) / delta_blade_2701.sim.tune.TOSS_CUE.to_f32()).clamp(0.0, 1.0)
+        let light: u32 = if cue <= 12 { 0xffffff } else { 0xffd050 }
+        for k in 0..12u64 {
+            let at = k.to_f32() / 12.0
+            p.spot(DIAMOND, x + way * (40.0 + k.to_f32() * 26.0), y0, if at < gone { 11.0 } else { 6.0 }, light, if at < gone { 0.95 } else { 0.35 }, 0.0, 0.0)
+        }
+        p.spot(RING, x, y - 10.0, 150.0 - gone * 84.0, light, 0.9, 0.0, 0.93)
+        p.mid("!", x, y0 - 108.0, 3.0, light, 1.0)
+        return
+    }
     let left = ((cue.to_f32() - part) / 24.0).clamp(0.0, 1.0)
     let hot: u32 = if cue <= 9 { 0xffffff } else { 0xff7a5a }
     let side = m.now.robots[i].facing.to_f32()
