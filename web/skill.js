@@ -41,9 +41,10 @@ function valid(key, value) {
       (parts.length === 30 || ["0", "1"].includes(parts[30]));
   }
   if (key.startsWith("campaign-")) {
-    const exact = parts[0] === "v2";
+    const second = parts[0] === "v3";
+    const exact = second || parts[0] === "v2";
     const fields = exact ? parts.slice(1) : parts;
-    if (exact ? fields.length !== 25 : ![7, 9, 15, 19, 25].includes(fields.length)) return false;
+    if (exact ? fields.length !== (second ? 30 : 25) : ![7, 9, 15, 19, 25].includes(fields.length)) return false;
     return fields[0] >= 1 && fields[0] <= 6 && fields.every((p, i) =>
       /^\d{1,10}$/.test(p) && Number(p) <= (exact && i >= 1 && i <= 12 ? 2147483647 : 65535));
   }

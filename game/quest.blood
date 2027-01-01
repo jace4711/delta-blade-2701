@@ -22,7 +22,7 @@ struct Deeds {
     falls: [i32; 6] = [0; 6]
     /// All skill points that were ever earned, and what was learned with them.
     earned: i32 = 0
-    skills: [u8; 5] = [0; 5]
+    skills: [[u8; 5]; 2] = [[0; 5]; 2]
     /// How many of the points came from each level.
     got: [i32; 6] = [0; 6]
 }
@@ -31,36 +31,39 @@ struct Deeds {
 const LEVEL_POINTS: i32 = 10
 
 /// The points that are left.
-fn Deeds.points(d: Deeds) -> i32 {
+fn Deeds.points(d: Deeds, player: u64) -> i32 {
     let left = d.earned
     for k in 0..5u64 {
-        left = std.slice.to_vec(SKILL_COST[k][0..d.skills[k].to_u64()]).fold(left) { points, cost => points - cost }
+        left = std.slice.to_vec(SKILL_COST[k][0..d.skills[player][k].to_u64()]).fold(left) { points, cost => points - cost }
     }
     left
 }
 /// What the next step costs, or 0 if there is none.
-fn Deeds.cost(d: Deeds, k: u64) -> i32 { if d.skills[k] >= delta_blade_2701.sim.SKILL_MOST[k] { 0 } else { SKILL_COST[k][d.skills[k].to_u64()] } }
-fn Deeds.learn(mut d: Deeds, k: u64) -> bool {
-    let cost = d.cost(k)
-    if cost == 0 || cost > d.points() { return false }
-    d.skills[k] += 1
+fn Deeds.cost(d: Deeds, player: u64, k: u64) -> i32 { if d.skills[player][k] >= delta_blade_2701.sim.SKILL_MOST[k] { 0 } else { SKILL_COST[k][d.skills[player][k].to_u64()] } }
+fn Deeds.learn(mut d: Deeds, player: u64, k: u64) -> bool {
+    let cost = d.cost(player, k)
+    if cost == 0 || cost > d.points(player) { return false }
+    d.skills[player][k] += 1
     true
 }
 
 fn Deeds.to_text(d: Deeds) -> str {
-    let out: Vec<str> = ["v2", "${d.open}"]
+    let second = d.skills[1] != [0; 5]
+    let out: Vec<str> = [if second { "v3" } else { "v2" }, "${d.open}"]
     for t in d.best { out.push("$t") }
     for n in d.falls { out.push("$n") }
     out.push("${d.earned}")
-    for n in d.skills { out.push("$n") }
+    for n in d.skills[0] { out.push("$n") }
     for n in d.got { out.push("$n") }
+    if second { for n in d.skills[1] { out.push("$n") } }
     std.text.join(out, ",")
 }
 /// Reads them back, also from the time when there were three or four levels.
 fn Deeds.from_text(text: str) -> Deeds {
-    // Version 2 adds a leading field and stores ticks instead of whole seconds.
+    // Version 2 stores ticks. Version 3 appends Player 2 ranks only when spent.
     let parts = text.split(",")
-    let exact = parts.len() == 26 && parts[0] == "v2"
+    let second = parts.len() == 31 && parts[0] == "v3"
+    let exact = second || (parts.len() == 26 && parts[0] == "v2")
     let n: Vec<i32> = []
     let start: u64 = if exact { 1 } else { 0 }
     for part in parts[start..parts.len()] {
@@ -70,7 +73,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         n.push(value)
     }
     // Times and deaths come first. Then, in saves that are not as old, the points and skills, and what each level gave.
-    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, _ => 0 }
+    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, _ => 0 }
     if many == 0 { return Deeds {} }
     let d = Deeds { open: std.num.clamp(n[0], 1, 6).to_u64() }
     for i in 0..many {
@@ -82,9 +85,11 @@ fn Deeds.from_text(text: str) -> Deeds {
     let at = 1 + many * 2
     if n.len() > at {
         d.earned = n[at]
-        for k in 0..5u64 { d.skills[k] = std.num.clamp(n[at + 1 + k], 0, delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
-        // Nobody has more than they paid for.
-        if d.points() < 0 { d.skills = [0; 5] }
+        for player in 0..(if second { 2u64 } else { 1u64 }) {
+            let offset = if player == 0 { at + 1 } else { 25 }
+            for k in 0..5u64 { d.skills[player][k] = std.num.min(n[offset + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
+            if d.points(player) < 0 { d.skills[player] = [0; 5] }
+        }
     } else {
         // Whoever finished levels before there were points gets them now.
         d.earned = 4 * std.slice.to_vec(d.best).count({ t => t > 0 }).to_i32()
@@ -138,13 +143,16 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
         if n.ok || n.back || n.start || n.left { g.points_of = 0; g.say(NO_SOUND) }
         return
     }
-    g.choose(n, if g.online() { SKILLS_LINE + 1 } else { LEVEL_LINES })
+    g.choose(n, if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES })
     if g.online() {
-        if n.back || (g.line >= SKILLS_LINE && (n.ok || n.start)) {
+        if n.back || (g.line > SKILLS_LINE && (n.ok || n.start)) {
             g.pair = false
             g.go(.Arenas)
         } else if n.ok || n.start {
-            if g.line >= g.host_open {
+            if g.line == SKILLS_LINE {
+                g.editor = 0
+                g.go(.Skills)
+            } else if g.line >= g.host_open {
                 g.say(NO_SOUND)
                 g.note = "THE HOST MUST FINISH THE PREVIOUS LEVEL FIRST"
             } else { g.begin_level(g.line.to_u8() + 1) }
@@ -156,8 +164,20 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
         g.say(OK_SOUND)
         return
     }
+    if g.line == SKILLS_LINE && g.pair {
+        let device = starter(input)
+        for i in 0..2u64 {
+            let d = g.heroes[i]
+            if device == .Some(d) || button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) {
+                g.editor = i
+                g.go(.Skills)
+                return
+            }
+        }
+    }
     if (g.line == SKILLS_LINE || g.line == SAVES_LINE) && (n.ok || n.start) {
         g.say(OK_SOUND)
+        g.editor = 0
         g.go(if g.line == SKILLS_LINE { .Skills } else { .Saves })
         return
     }
@@ -186,28 +206,54 @@ fn Game.press_levels(mut g: Game, input: playlet.Input, n: Nav) {
     }
 }
 
-fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, keys_in: Nav) {
+    let n = keys_in
+    if !g.online() && !g.pair && (n.left || n.right) {
+        g.editor = 1 - g.editor
+        g.note = ""
+        g.say(MOVE_SOUND)
+        return
+    }
+    if !g.online() && g.pair {
+        let device = g.heroes[g.editor]
+        let keys = g.settings.binds[std.num.min(device, 2).to_u64()]
+        let input = stage.input
+        n.up = button(input, device, keys[2], true) || (device >= 2 && button(input, device, 22, true))
+        n.down = button(input, device, keys[3], true) || (device >= 2 && button(input, device, 23, true))
+        n.ok = button(input, device, keys[SLOT_ATTACK], true) || starter(input) == .Some(device) || (g.editor == 0 && n.ok && input.mouse.just_pressed(0))
+        n.start = false
+        n.back = input.hit(playlet.key.ESCAPE) || button(input, device, keys[SLOT_THROW], true)
+    }
     g.choose(n, 7)
     if n.back || n.start || (g.line == 6 && n.ok) {
         g.say(NO_SOUND)
         g.go(.Levels)
         g.line = SKILLS_LINE
     } else if n.ok {
+        let d = if g.online() { g.remote_deeds } else { g.deeds }
         let ok = true
-        if g.line == 5 { g.deeds.skills = [0; 5] } else { ok = g.deeds.learn(g.line) }
+        if g.line == 5 { d.skills[g.editor] = [0; 5] } else { ok = d.learn(g.editor, g.line) }
         g.say(if ok { OK_SOUND } else { NO_SOUND })
-        g.note = if ok { "" } else if g.deeds.cost(g.line) == 0 { "THIS SKILL IS COMPLETE" } else { "NOT ENOUGH SKILL POINTS. FINISH A LEVEL FOR MORE" }
-        if ok { stage.save("campaign-done", g.deeds.to_text()) }
+        g.note = if ok { "" } else if d.cost(g.editor, g.line) == 0 { "THIS SKILL IS COMPLETE" } else { "NOT ENOUGH SKILL POINTS. FINISH A LEVEL FOR MORE" }
+        if !ok { return }
+        if g.online() { g.remote_deeds = d }
+        if !g.guest && !stage.input.pad.just_pressed(254) {
+            g.deeds.skills = d.skills
+            stage.save("campaign-done", g.deeds.to_text())
+        }
     }
 }
 
 fn Game.draw_skills(mut g: Game) {
+    let d = if g.online() { g.remote_deeds } else { g.deeds }
     g.pen.flat()
     land(mut g.pen, 3, 700.0 + g.time * 30.0, g.time * 60.0)
     g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.55)
-    g.heading("SKILLS")
-    g.pen.mid("${g.deeds.points()} SKILL POINTS", WIDE / 2.0, 88.0, 2.0, GOLD, 1.0)
-    g.pen.mid("2 FOR EACH LEVEL YOU FINISH, 2 MORE THE FIRST TIME, 1 MORE WITHOUT A DEATH", WIDE / 2.0, 126.0, 1.0, DIM, 1.0)
+    g.heading("PLAYER ${g.editor + 1} SKILLS")
+    let points = d.points(g.editor)
+    let budget = "$points SKILL POINTS"
+    g.pen.mid(if !g.online() && !g.pair { "LEFT / RIGHT OR CLICK HERE TO SWITCH PLAYER" } else { budget }, WIDE / 2.0, 88.0, 1.5, GOLD, 1.0)
+    g.pen.mid(if !g.online() && !g.pair { budget } else { "2 FOR EACH LEVEL YOU FINISH, 2 MORE THE FIRST TIME, 1 MORE WITHOUT A DEATH" }, WIDE / 2.0, 126.0, 1.0, DIM, 1.0)
     for k in 0..5u64 {
         let y = SKILL_LAYOUT.at(k)
         let on = k == g.line
@@ -225,10 +271,10 @@ fn Game.draw_skills(mut g: Game) {
         for n in 0..delta_blade_2701.sim.SKILL_MOST[k].to_u64() {
             let x = 780.0 + n.to_f32() * 26.0
             g.pen.rect(x, y + 20.0, 20.0, 20.0, 0x05060c, 1.0)
-            g.pen.rect(x + 3.0, y + 23.0, 14.0, 14.0, if n < g.deeds.skills[k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
+            g.pen.rect(x + 3.0, y + 23.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
         }
-        let cost = g.deeds.cost(k)
-        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 18.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= g.deeds.points() { GOLD } else { DIM }, 1.0)
+        let cost = d.cost(g.editor, k)
+        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 18.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
     }
     for k in 5..7u64 {
         let y = SKILL_LAYOUT.at(k)
@@ -236,13 +282,16 @@ fn Game.draw_skills(mut g: Game) {
         g.pen.mid(if k == 5 { "TAKE ALL POINTS BACK" } else { "BACK" }, WIDE / 2.0, y + 8.0, 2.0, if g.line == k { INK } else { DIM }, 1.0)
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 646.0, 1.0, 0xffb0a0, 1.0) }
+    if g.online() && g.player != g.editor { g.foot("WAITING FOR PLAYER ${g.editor + 1}"); return }
+    if !g.online() && g.pair { g.foot("MOVE UP / DOWN TO CHOOSE     ATTACK TO LEARN     THROW TO GO BACK"); return }
+    if !g.online() { g.foot("LEFT / RIGHT: SWITCH PLAYER     UP / DOWN: CHOOSE     ENTER / CLICK: LEARN     BACK: RETURN"); return }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: LEARN     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: LEARN     ${g.settings.pad(1)}: BACK"))
 }
 
 fn Game.begin_level(mut g: Game, level: u8) {
     let s = delta_blade_2701.sim.begin_quest(level, g.pair, g.luck.next().to_u64() + 1)
-    if !g.online() { s.quest.skills = g.deeds.skills }
-    for i in 0..2u64 { if s.robots[i].here { s.robots[i].health = s.full_health() } }
+    s.quest.skills = if g.online() { g.remote_deeds.skills } else { g.deeds.skills }
+    for i in 0..2u64 { if s.robots[i].here { s.robots[i].health = s.full_health(i) } }
     let looks: [u8; 8] = [g.seats[0].look, g.seats[1].look, 0, 0, 0, 0, 0, 0]
     g.play = Play.new(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }, [false; 8], [0; 8], looks)
     g.play.builds = [g.seats[0].build, g.seats[1].build, 0, 0, 0, 0, 0, 0]
@@ -273,15 +322,19 @@ fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
 fn Game.end_level(mut g: Game) {
     let q = g.play.now.quest
     let before = g.deeds.earned
-    if g.online() { g.host_open = std.num.max(g.host_open, std.num.min(q.level.to_u64() + 1, SKILLS_LINE)) }
-    g.record = g.deeds.finish(q.level.to_u64(), g.play.now.clock, q.deaths)
+    if g.online() {
+        g.host_open = std.num.max(g.host_open, std.num.min(q.level.to_u64() + 1, SKILLS_LINE))
+        g.skill_chunk = 0
+        g.skill_bits = 0
+    }
+    g.record = !g.guest && g.deeds.finish(q.level.to_u64(), g.play.now.clock, q.deaths)
     let next = std.num.min(q.level.to_u64(), 5)
     let done = "${delta_blade_2701.sim.level_name(q.level)} DONE IN ${clock_text(g.play.now.clock)}${if g.record { ", YOUR BEST TIME" } else { "" }}.  +${g.deeds.earned - before} SKILL POINTS"
     g.live = false
     g.quest = 0
     g.go(.Levels)
     g.line = next
-    g.note = done
+    g.note = if g.guest { "LEVEL COMPLETE" } else { done }
 }
 
 const CHAPTERS: [str; 6] = [
@@ -312,12 +365,18 @@ const LEVEL_HINTS: [str; 6] = [
 ]
 
 fn Game.draw_levels(mut g: Game) {
+    let d = if g.guest { g.remote_deeds } else { g.deeds }
+    let player: u64 = if g.guest { 1 } else { 0 }
     let level = std.num.min(g.line, 5).to_u8() + 1
     g.pen.flat()
     land(mut g.pen, level, 700.0 + g.time * 30.0, g.time * 60.0)
     g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.45)
     g.heading(if g.online() { "ONLINE CAMPAIGN" } else { "CAMPAIGN" })
-    g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. BASE SKILLS. BOTH PLAYERS EARN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
+    if g.online() && g.skill_chunk < SKILL_CHUNKS {
+        g.pen.mid("LOADING HOST SKILLS", 640.0, 320.0, 2.0, GOLD, 1.0)
+        return
+    }
+    g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. EACH PLAYER SPENDS THEIR OWN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
     for i in 0..SKILLS_LINE {
         let y = LEVEL_LAYOUT.at(i)
         let on = i == g.line
@@ -327,17 +386,19 @@ fn Game.draw_levels(mut g: Game) {
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
         g.pen.bold("${i + 1}  $name", 324.0, y + 3.0, 1.5, if open { INK } else { DIM }, 1.0)
         g.pen.text(LEVEL_HINTS[i], 360.0, y + 27.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        if g.guest { continue }
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS${if g.online() { "" } else { "  ?" }}"
         g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 3.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
         g.pen.text(right, 956.0 - wide(right, 1.0), y + 27.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
-    for k in SKILLS_LINE..LEVEL_LINES {
+    let left = d.points(player)
+    let skill_label = if g.pair && !g.online() { "SKILLS: PRESS ATTACK" } else { "SKILLS: $left POINTS" }
+    for k in SKILLS_LINE..(if g.online() { LEAVE_LINE } else { LEVEL_LINES }) {
         let y = LEVEL_LAYOUT.at(k)
-        if g.online() && k == SAVES_LINE { break }
-        let skills = !g.online() && k == SKILLS_LINE
+        let label = if k == SKILLS_LINE { skill_label } else if !g.online() && k == SAVES_LINE { "SAVES" } else { "BACK" }
         if g.line == k { g.pen.streak(400.0, y, 480.0, 42.0) }
-        g.pen.mid(if skills { "SKILLS: ${g.deeds.points()} POINTS" } else if k == SAVES_LINE { "SAVES" } else { "BACK" }, WIDE / 2.0, y + 6.0, 2.0, if g.line == k { INK } else if skills && g.deeds.points() > 1 { GOLD } else { DIM }, 1.0)
+        g.pen.mid(label, WIDE / 2.0, y + 6.0, 2.0, if g.line == k { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
     for i in 0..2u64 {
@@ -355,10 +416,10 @@ fn Game.draw_levels(mut g: Game) {
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
     if g.points_of > 0 { g.draw_points(g.points_of - 1); return }
-    if g.line < SKILLS_LINE && (g.line < g.deeds.open || g.settings.dev) {
+    if g.line < SKILLS_LINE && (g.line < d.open || g.settings.dev) {
         g.pen.mid(CHAPTERS[g.line], WIDE / 2.0, 664.0, 1.5, INK, 1.0)
     }
-    if g.online() && g.guest { g.foot("WAITING FOR THE HOST TO CHOOSE A LEVEL")
+    if g.online() && g.guest { g.foot("ENTER / A: PLAYER 2 SKILLS     HOST CHOOSES THE LEVEL")
         return
     }
     if g.online() { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: PLAY     ${g.settings.pad(1)}: BACK"))
@@ -525,9 +586,9 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
             p.rect(x + 46.0, 48.0, 140.0 * (q.lift[i].to_f32() / delta_blade_2701.sim.tune.REVIVE.to_f32()), 4.0, GOLD, 1.0)
             continue
         }
-        for k in 0..n.full_health() / 2 {
+        for k in 0..n.full_health(i) / 2 {
             let left = r.health - k * 2
-            heart(mut p, x + 62.0 + k.to_f32() * (if n.full_health() > 6 { 37.0 } else { 44.0 }), 35.0, 30.0, if left >= 1 { 0xff4a6a } else { 0x3a2030 }, 1.0)
+            heart(mut p, x + 62.0 + k.to_f32() * (if n.full_health(i) > 6 { 37.0 } else { 44.0 }), 35.0, 30.0, if left >= 1 { 0xff4a6a } else { 0x3a2030 }, 1.0)
         }
     }
     // The way: gates, and who is where.
@@ -707,10 +768,10 @@ test "deeds come back as they were saved, and only finished levels open the next
     for _ in 0..5 { let _ = d.finish(1, 6000, 0) }
     assert d.got[0] == 10 && d.earned == back.earned + 4
     let before = Deeds.from_text("3,90,120,0,0,1,2,0,0,13,0,1,0,0,0")
-    assert before.earned == 13 && before.got == [9, 4, 0, 0, 0, 0] && before.skills[1] == 1
+    assert before.earned == 13 && before.got == [9, 4, 0, 0, 0, 0] && before.skills[0][1] == 1
     // A heart costs ten, and only once.
     let rich = Deeds { earned: 13 }
-    assert rich.learn(0) && !rich.learn(0) && rich.points() == 3 && rich.learn(2) && !rich.learn(2) && rich.points() == 1
+    assert rich.learn(0, 0) && !rich.learn(0, 0) && rich.points(0) == 3 && rich.learn(0, 2) && !rich.learn(0, 2) && rich.points(0) == 1
     assert Deeds.from_text(rich.to_text()).skills == rich.skills
     assert old.open == 4 && old.best[2] == 7800 && old.falls[2] == 5 && Deeds.from_text("3,90,120,0,1,2,0").open == 3
     assert Deeds.from_text("9,x").open == 1 && Deeds.from_text("").open == 1
@@ -719,7 +780,7 @@ test "deeds come back as they were saved, and only finished levels open the next
 test "saves from the time of four levels keep everything, and whoever finished the fourth can play the fifth" {
     let old = Deeds.from_text("4,90,120,130,140,0,1,2,3,16,1,0,0,0,0,5,4,4,3")
     assert old.open == 5 && old.best == [5400, 7200, 7800, 8400, 0, 0] && old.falls == [0, 1, 2, 3, 0, 0]
-    assert old.earned == 16 && old.points() == 6 && old.skills == [1, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0]
+    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0]
     // From before there were points.
     let older = Deeds.from_text("4,90,120,130,140,0,1,2,3")
     assert older.open == 5 && older.earned == 16 && older.got == [4, 4, 4, 4, 0, 0]
@@ -790,17 +851,26 @@ test "finishing a level opens the next one, counts for no rating, and goes back 
     assert g.screen == .Levels && !g.live && g.quest == 0 && g.line == 1 && g.deeds.open == 2 && g.deeds.best[0] == 5400
 }
 
-test "online campaign uses shared base stats and confirmed actions for scrolls" {
+test "online campaign uses host skills and keeps guest progress untouched" {
     let g = Game.new()
     g.network_match(3, 1)
     g.guest = true
     g.go(.Arenas)
-    g.deeds.skills[0] = 1
+    g.deeds.skills[0][0] = 1
     assert g.set_up(MENU_CAMPAIGN + 1)
+    let host = Deeds { earned: 12, skills: [[0, 1, 0, 0, 0], [1, 0, 0, 0, 1]] }
+    for chunk in 0..SKILL_CHUNKS {
+        let mask = host.skill_packet(chunk)
+        let wire = playlet.Input.new()
+        for bit in 0..6u64 { if mask & (256u64 << bit) != 0 { wire.pad.press(41 + bit.to_u16()) } }
+        g.receive_skills(wire, mask >> 20)
+    }
+    assert g.remote_deeds.skills == host.skills && g.remote_deeds.earned == host.earned
     let stage = playlet.Stage.new()
     stage.input.pad.press(45)
     g.press(mut stage)
-    assert g.quest == 2 && g.play.now.quest.skills[0] == 0 && g.play.now.robots[1].here
+    assert g.quest == 2 && g.play.now.quest.skills == host.skills && g.play.now.robots[1].here
+    assert g.play.now.robots[1].health == g.play.now.robots[0].health + 2
     g.play.card = 1
     let input = playlet.Input.new()
     input.keys.press(playlet.key.ENTER)
@@ -811,7 +881,7 @@ test "online campaign uses shared base stats and confirmed actions for scrolls" 
     assert g.play.card == 0
     g.play.now.clock = 120
     g.end_level()
-    assert g.host_open == 3 && g.deeds.open == 3 && g.deeds.skills[0] == 1 && g.deeds.got[1] == 5
+    assert g.host_open == 3 && g.deeds.open == 1 && g.deeds.skills[0][0] == 1 && g.deeds.got[1] == 0
 }
 
 test "chapter lines fit the campaign menu and clear banner" {
@@ -819,4 +889,34 @@ test "chapter lines fit the campaign menu and clear banner" {
     for i in 0..CHAPTERS.len() {
         assert wide(CHAPTERS[i], 1.5) <= WIDE && wide(CODAS[i], 1.5) <= WIDE
     }
+}
+
+test "solo edits both trees and couch partners can spend only their own points" {
+    let g = Game.new()
+    g.deeds = Deeds.from_text("4,90,120,130,0,1,2,3,0,12,0,1,0,0,0,4,4,4,0")
+    assert g.deeds.points(0) == 10 && g.deeds.points(1) == 12
+    g.go(.Skills)
+    let switch = playlet.Stage.new()
+    switch.input.keys.press(playlet.key.RIGHT)
+    g.press(mut switch)
+    let buy = playlet.Stage.new()
+    buy.input.keys.press(playlet.key.ENTER)
+    g.press(mut buy)
+    let saved = Deeds.from_text(buy.saved.get("campaign-done") ?? "")
+    assert saved.points(0) == 10 && saved.points(1) == 2 && saved.skills == g.deeds.skills
+    g.pair = true
+    g.go(.Levels)
+    g.line = SKILLS_LINE
+    let partner = playlet.Stage.new()
+    partner.input.keys.press(playlet.key.K)
+    g.press(mut partner)
+    assert g.screen == .Skills && g.editor == 1
+    g.line = 5
+    g.press(mut buy)
+    assert g.deeds.points(1) == 2
+    g.press(mut partner)
+    assert g.deeds.points(1) == 12 && g.deeds.points(0) == 10
+    g.deeds = saved
+    g.begin_level(1)
+    assert g.play.now.robots[1].health == g.play.now.robots[0].health + 2
 }

@@ -7,7 +7,7 @@ namespace delta_blade_2701.sim
 /// Changes whenever the layout does. Bytes with another version are refused.
 pub const VERSION: u8 = 7
 /// The same with the campaign and the option to put the sword down at the end. Other matches do not need them.
-pub const LONG_VERSION: u8 = 11
+pub const LONG_VERSION: u8 = 12
 
 pub struct BadBytes {}
 
@@ -131,7 +131,7 @@ fn Star.pass(mut w: Star, mut t: Tape) {
     t.i32(mut w.vy)
 }
 
-fn State.pass(mut s: State, mut t: Tape, long: bool) {
+fn State.pass(mut s: State, mut t: Tape, version: u8) {
     t.u32(mut s.tick)
     s.phase = PHASES[t.pick(phase_number(s.phase), 4)]
     t.i32(mut s.left)
@@ -148,24 +148,31 @@ fn State.pass(mut s: State, mut t: Tape, long: bool) {
     for i in 0..PLAYERS { s.robots[i].pass(mut t) }
     for i in 0..PLAYERS { s.swords[i].pass(mut t) }
     for i in 0..STARS { s.stars[i].pass(mut t) }
-    if !long { return }
+    if version == VERSION { return }
     t.bool(mut s.drop)
     s.quest.pass(mut t)
+    if version == LONG_VERSION {
+        for k in 0..5u64 { t.u8(mut s.quest.skills[1][k]) }
+    } else { s.quest.skills[1] = s.quest.skills[0] }
 }
 
 pub fn State.to_bytes(s: State) -> Vec<u8> {
     let long = s.drop || s.quest.level > 0
-    let t = Tape { bytes: [if long { LONG_VERSION } else { VERSION }], at: 0, writing: true, bad: false }
+    let version = if long { LONG_VERSION } else { VERSION }
+    let t = Tape { bytes: [version], at: 0, writing: true, bad: false }
     let copy = s
-    copy.pass(mut t, long)
+    copy.pass(mut t, version)
     move t.bytes
 }
 
 pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
     let s = begin(Setup { here: [false; 8] })
     let t = Tape { bytes: bytes.to_vec(), at: 1, writing: false, bad: false }
-    if bytes.len() == 0 || (bytes[0] != VERSION && bytes[0] != LONG_VERSION) { fail BadBytes {} }
-    s.pass(mut t, bytes[0] == LONG_VERSION)
+    if bytes.is_empty() || (bytes[0] != VERSION && bytes[0] != 11 && bytes[0] != LONG_VERSION) { fail BadBytes {} }
+    s.pass(mut t, bytes[0])
+    for tree in s.quest.skills {
+        for k in 0..5u64 { if tree[k] > SKILL_MOST[k] { fail BadBytes {} } }
+    }
     if t.bad || t.at != bytes.len() { fail BadBytes {} }
     // Numbers that are used as places in lists have to be there.
     let q = s.quest

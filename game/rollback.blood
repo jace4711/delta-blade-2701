@@ -56,11 +56,30 @@ const MENU_RESPAWN: u64 = 62
 const MENU_GOAL: u64 = 63
 const MENU_TEAMS: u64 = 55
 fn menu_id(screen: Screen) -> u64 {
-    match screen { .Arenas => 1, .Paused => 2, .Result | .Levels => 3, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
+    match screen { .Arenas => 1, .Paused => 2, .Result | .Levels => 3, .Skills => 5, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
 
 fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     let input = stage.input
+    if g.screen == .Levels && g.skill_chunk < SKILL_CHUNKS {
+        if g.guest { return 0 }
+        return (g.settings.goal.to_u64() << 16) | g.deeds.skill_packet(g.skill_chunk)
+    }
+    // Guests have seven input bits. Reserve 64 for opening skills and 80..86 for row clicks.
+    if g.guest && (g.screen == .Levels || g.screen == .Skills) {
+        let keys = nav(input)
+        g.point(stage, mut keys)
+        if input.mouse.just_pressed(0) && keys.target > 0 {
+            if g.screen == .Levels { return if keys.target == menu_id(.Levels) * 8 + SKILLS_LINE { 64 } else { 0 } }
+            return 80 + keys.target % 8
+        }
+        if g.screen == .Levels { return if keys.ok || keys.start { 64 } else { 0 } }
+        if keys.back || keys.start { return 72 }
+        if keys.ok { return 68 }
+        if keys.up { return 65 }
+        if keys.down { return 66 }
+        return 0
+    }
     let bindings = if g.guest { Settings.new() } else { g.settings }
     let mask = bindings.press(input, 0).to_u64()
     if g.guest { mask |= bindings.press(input, 1).to_u64() }
@@ -297,4 +316,33 @@ test "online campaign shortcut leaves Select free for fullscreen" {
     assert g.sample(stage) >> 20 == 0
     stage.input.pad.press(PAD_FIRST + 11)
     assert g.sample(stage) >> 20 == MENU_CAMPAIGN + 5
+}
+
+// Send the budget (16 bits) and ten ranks (2 bits each) through six confirmed menu inputs.
+// Each target identifies its chunk so repeats during network delay are harmless.
+const SKILL_CHUNKS: u64 = 6
+const SKILL_TARGET: u64 = 32
+
+fn Deeds.skill_packet(d: Deeds, chunk: u64) -> u64 {
+    let bits = d.earned.to_u64()
+    for p in 0..2u64 {
+        for k in 0..5u64 { bits |= d.skills[p][k].to_u64() << (16 + 10 * p + 2 * k) }
+    }
+    ((SKILL_TARGET + chunk) << 20) | (((bits >> (6 * chunk)) & 63) << 8)
+}
+
+fn Game.receive_skills(mut g: Game, input: playlet.Input, target: u64) {
+    if target != SKILL_TARGET + g.skill_chunk { return }
+    g.skill_bits |= packet(input, 41, 6) << (6 * g.skill_chunk)
+    g.skill_chunk += 1
+    if g.skill_chunk != SKILL_CHUNKS { return }
+    let d = Deeds { open: g.host_open, earned: (g.skill_bits & 65535).to_i32() }
+    for p in 0..2u64 {
+        for k in 0..5u64 {
+            let rank = ((g.skill_bits >> (16 + 10 * p + 2 * k)) & 3).to_u8()
+            d.skills[p][k] = std.num.min(rank, delta_blade_2701.sim.SKILL_MOST[k])
+        }
+        if d.points(p) < 0 { d.skills[p] = [0; 5] }
+    }
+    g.remote_deeds = d
 }

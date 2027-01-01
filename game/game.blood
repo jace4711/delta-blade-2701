@@ -101,6 +101,10 @@ pub struct Game {
     /// The level of the campaign that is played, or 0. Then one or two devices, and how far they got.
     quest: u8 = 0
     host_open: u64 = 1
+    editor: u64 = 0
+    remote_deeds: Deeds = Deeds {}
+    skill_chunk: u64 = 0
+    skill_bits: u64 = 0
     pair: bool = false
     heroes: [u8; 2] = [0, 1]
     deeds: Deeds = Deeds {}
@@ -433,6 +437,9 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
     if g.screen != .Arenas { return false }
     if item >= MENU_CAMPAIGN && item < MENU_CAMPAIGN + SKILLS_LINE && g.coop_room() {
         g.host_open = item - MENU_CAMPAIGN + 1
+        g.skill_bits = 0
+        g.skill_chunk = 0
+        g.previous = [0; 8]
         g.pair = true
         g.go(.Levels)
         g.line = g.host_open - 1
@@ -600,7 +607,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 g.play.bots[i] = true
             }
         }
-        if (g.quest > 0 || g.screen == .Levels) && !g.coop_room() {
+        if (g.quest > 0 || g.screen.campaign()) && !g.coop_room() {
             g.live = false
             g.quest = 0
             g.pair = false
@@ -608,6 +615,31 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
             return
         }
         let target = packet(stage.input, 49, 6)
+        if g.screen == .Levels || g.screen == .Skills {
+            if g.screen == .Levels && g.skill_chunk < SKILL_CHUNKS {
+                g.receive_skills(stage.input, target)
+                return
+            }
+            let guest = confirmed_inputs(stage.input)[1]
+            let fresh = guest != g.previous[1]
+            g.previous[1] = guest
+            if g.screen == .Levels && fresh && guest == 64 {
+                g.editor = 1
+                g.go(.Skills)
+                return
+            }
+            if g.screen == .Skills && g.editor == 1 {
+                if !fresh { return }
+                let action = nav(playlet.Input.new())
+                action.up = guest == 65
+                action.down = guest == 66
+                action.back = guest == 72
+                action.ok = guest == 68
+                if guest >= 80 && guest <= 86 { g.line = guest.to_u64() - 80; action.ok = true }
+                g.press_skills(mut stage, action)
+                return
+            }
+        }
         if n.ok && g.set_up(target) { return }
         if target != 0 {
             let i = target % 8
@@ -621,7 +653,8 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     g.bar = 0
                     g.arena = i.to_u8()
                 },
-                .Levels if i <= SKILLS_LINE => g.line = i,
+                .Levels if i <= SKILLS_LINE + 1 => g.line = i,
+                .Skills if i < 7 => g.line = i,
                 .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
                 .Options if i < g.options() => g.line = i,
@@ -1257,7 +1290,7 @@ impl playlet.App for Game {
             if app.quest > 0 {
                 if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
                     app.end_level()
-                    if !server { stage.save("campaign-done", app.deeds.to_text()) }
+                    if !server && !app.guest { stage.save("campaign-done", app.deeds.to_text()) }
                 }
             } else if app.play.now.phase == .MatchOver && app.play.now.left <= 0 {
                 if !server { app.save_result(mut stage) }
@@ -1279,6 +1312,8 @@ impl playlet.App for Game {
                 "quick-end"
             } else if app.screen == .Fight && app.play.card > 0 {
                 "scroll,${app.play.card},${s.checksum()}"
+            } else if app.screen == .Skills {
+                "skills,${app.editor},${app.line},${app.remote_deeds.points(app.editor)}"
             } else if app.screen == .Levels {
                 "levels,${app.line},${app.host_open}"
             } else if app.screen == .Join || app.screen == .Arenas {

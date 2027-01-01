@@ -487,7 +487,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let big = 1.0 / m.zoom.max(0.1)
     if tags && m.now.second != 0 && m.now.quest.level == 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
     if tags && hero && (m.now.quest.level == 0 || m.now.robots[1].here) { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
-    let full = m.now.full_fuel()
+    let full = m.now.full_fuel(i)
     if hero && m.now.can(delta_blade_2701.sim.JET_SCROLL) && r.fuel < full {
         let k = r.fuel.to_f32() / full.to_f32()
         let bx = mx - side * 35.0 - 3.0
@@ -500,7 +500,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
         for k in 0..3u64 { p.sprite(p.art.star, mx + (k.to_f32() - 1.0) * 14.0, top - 15.0, 0.9, 0.0, false, 0.0, if ready { 1.0 } else { 0.25 }, 1.0) }
     }
     // What it can still take, under the feet, once it was hurt.
-    let all = if hero { m.now.full_health() } else { m.now.foe_health(std.num.max(kind, 1)) }
+    let all = if hero { m.now.full_health(i) } else { m.now.foe_health(std.num.max(kind, 1)) }
     // The shogun has a bar of its own, at the edge of the picture.
     if r.health < all && r.health > 0 && (hero || kind != delta_blade_2701.sim.SHOGUN) {
         let left = mx - all.to_f32() * 4.0

@@ -1296,7 +1296,7 @@ test "foes share the players, and a heart is only for whoever takes it and needs
     s.quest.hearts[0] = Heart { on: true, x: 120 * UNIT, y: 300 * UNIT, left: 700 }
     s.robots[0].health = 2
     let _ = play(mut s, NOTHING, 5)
-    assert s.quest.hearts[0].on && s.robots[1].health == s.full_health()
+    assert s.quest.hearts[0].on && s.robots[1].health == s.full_health(1)
     s.robots[1].health = 2
     let _ = play(mut s, NOTHING, 5)
     assert !s.quest.hearts[0].on && s.robots[1].health == 4 && s.robots[0].health == 2
@@ -1404,8 +1404,8 @@ test "a jetpack of the campaign has half of the fuel, and fuel in the air fills 
 /// Somebody with these skills after a second of running.
 fn runner(skills: [u8; 5]) -> (State, i32) {
     let s = alone(1, false)
-    s.quest.skills = skills
-    s.robots[0].health = s.full_health()
+    s.quest.skills[0] = skills
+    s.robots[0].health = s.full_health(0)
     put(mut s, 0, 60, 312, 1)
     let _ = play(mut s, first(RIGHT), 60)
     (s, s.robots[0].x)
@@ -1416,8 +1416,8 @@ test "skills help a little, and each level is harder than the one before" {
     let (best, far) = runner([1, 3, 3, 3, 3])
     let from = 60 * UNIT
     assert far > near && (far - from) * 100 < (near - from) * 112
-    assert plain.full_health() == tune.HEALTH && best.full_health() == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
-    assert best.full_fuel() > plain.full_fuel() && best.full_fuel() < FUEL_FULL * 3 / 4
+    assert plain.full_health(0) == tune.HEALTH && best.full_health(0) == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
+    assert best.full_fuel(0) > plain.full_fuel(0) && best.full_fuel(0) < FUEL_FULL * 3 / 4
     let _ = play(mut plain, first(ATTACK), 1)
     let _ = play(mut best, first(ATTACK), 1)
     assert plain.robots[0].slash_wait - best.robots[0].slash_wait == 6
@@ -1430,7 +1430,15 @@ test "skills help a little, and each level is harder than the one before" {
     }
     let bytes: Vec<u8> = best.to_bytes()
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
-    assert back.quest.skills == [1, 3, 3, 3, 3]
+    assert back.quest.skills[0] == [1, 3, 3, 3, 3]
+    assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
+    let legacy = bytes.slice(0, bytes.len() - 5)
+    legacy[0] = 11
+    let shared = from_bytes(legacy) catch { BadBytes => return assert false }
+    assert shared.quest.skills[1] == best.quest.skills[0]
+    best.quest.skills[1] = [0, 1, 2, 3, 1]
+    let both = from_bytes(best.to_bytes()) catch { BadBytes => return assert false }
+    assert both.quest.skills == best.quest.skills && both.checksum() != back.checksum()
 }
 
 test "a tengu swoops at a player, who can stop it with a slash" {

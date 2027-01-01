@@ -27,6 +27,7 @@ test("JSON saves round-trip only game records and reject damaged imports before 
     "unrated-rating-rodman": "r,1,0,1,0,1242",
     "campaign-done": "3,90,120,130,1,2,5",
     "campaign-slot-14": campaign,
+    "campaign-slot-2": campaign.replace("v2", "v3") + ",0,0,1,0,0",
   };
   for (const [key, value] of Object.entries(saves)) data.set(prefix + key, value);
   data.set(prefix + "page", "temporary");
@@ -496,6 +497,18 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
   const play = () => {
     const step = match(module, 1, [0, 1], [48, 41]);
     assert.equal(step([open, 0], 3), "levels,0,1");
+    // Ten points and no upgrades. Input repeats must not advance the handshake twice.
+    for (let i = 0; i < 6; i++) {
+      const chunk = ((32 + i) << 16) | (i ? 0 : 10 << 8);
+      assert.equal(step([chunk, 0], 3), "levels,0,1");
+      assert.equal(step([chunk, 0], 3), "levels,0,1");
+    }
+    assert.equal(step([start, 64], 3), "skills,1,0,10");
+    assert.equal(step([start, 0], 3), "skills,1,0,10");
+    assert.equal(step([0, 68], 3), "skills,1,0,0");
+    assert.equal(step([0, 72], 3), "levels,6,1");
+    assert.equal(step([start, 0], 3), "skills,0,0,10");
+    assert.equal(step([8192, 0], 3), "levels,6,1");
     assert.equal(step([(25 << 16) | start, 0], 3), "levels,1,1");
     assert.match(step([(24 << 16) | start, 0], 3), /^\d+,/);
     return step;
