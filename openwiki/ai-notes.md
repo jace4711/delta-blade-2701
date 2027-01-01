@@ -19,6 +19,7 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
+- 2027-01-01, Rodman's AI: host campaign + separate skill trees in game/, sim/, web/skill.js and LAN tests.
 - 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
 - 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.
