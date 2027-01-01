@@ -1890,3 +1890,38 @@ test "nobody comes shortly before a new scroll, and nobody gets past it without 
         for k in HEROES..PLAYERS { assert !s.robots[k].alive }
     }
 }
+
+test "two players who take the sword of the other one still get through the practice" {
+    let s = drilled(2, true)
+    // Both throw at once, and one of them stands where the swords end up.
+    let _ = play(mut s, [THROW, THROW, 0, 0, 0, 0, 0, 0], 40)
+    for i in 0..HEROES { assert s.quest.drilled[i] == 1 }
+    let left = s.swords[0]
+    for w in s.swords { if w.owner == 1 && w.mode != .Held && w.mode != .None { left = w } }
+    assert left.owner == 1
+    s.robots[0].x = left.x - tune.ROBOT_W / 2 * UNIT
+    s.robots[0].y = left.y - tune.ROBOT_H / 2 * UNIT
+    let _ = play(mut s, NOTHING, 30)
+    for _ in 0..700u64 {
+        if s.quest.drill == 0 { break }
+        let keys: [u8; 8] = [0; 8]
+        keys[0] = s.drill_keys(0)
+        keys[1] = s.drill_keys(1)
+        let _ = play(mut s, keys, 1)
+    }
+    assert s.quest.drill == 0
+}
+
+test "the practice can be finished with a spare sword, too" {
+    for level in 1u8..5 {
+        let s = drilled(level, false)
+        s.quest.skills[0][SKILL_SWORD] = 1
+        s.give(0)
+        for _ in 0..900u64 {
+            if s.quest.drill == 0 { break }
+            let keys = s.drill_keys(0)
+            let _ = play(mut s, first(keys), 1)
+        }
+        assert s.quest.drill == 0
+    }
+}

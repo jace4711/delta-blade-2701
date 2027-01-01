@@ -369,8 +369,8 @@ fn State.practise(mut s: State, events: [Event]) {
             let next = match s.quest.drill {
                 // The dive counts once they are down again.
                 DIVE_SCROLL => if at == 0 { if did_now(events, .Plunge, i) { 1u8 } else { 0 } } else if r.grounded { DRILLED } else { at },
-                // Threw it, and has it back.
-                THROW_SCROLL => if at == 0 { if did_now(events, .Throw, i) { 1 } else { 0 } } else if r.armed && !s.strewn(i) { DRILLED } else { at },
+                // Threw it, and took a sword again. It may be that of the partner.
+                THROW_SCROLL => if at == 0 { if did_now(events, .Throw, i) { 1 } else { 0 } } else if did_now(events, .Pickup, i) { DRILLED } else { at },
                 JET_SCROLL => if r.jet { if at.to_i32() + 1 >= tune.DRILL_JET { DRILLED } else { at + 1 } } else { at },
                 // Put it down, threw stars, and took it again.
                 _ => if at == 0 { if r.armed { 0 } else { 1 } } else if at == 1 { if did_now(events, .Star, i) { 2 } else if r.armed { 0 } else { 1 } } else if r.armed { DRILLED } else { at },
@@ -383,9 +383,6 @@ fn State.practise(mut s: State, events: [Event]) {
 }
 fn did_now(events: [Event], what: What, i: u64) -> bool { std.slice.any(events, { e => e.what == what && e.who == i.to_i32() }) }
 
-/// Whether a sword of this player is somewhere else than in their hand or on their back.
-fn State.strewn(s: State, i: u64) -> bool { std.slice.any(s.swords, { w => w.owner == i.to_i32() && w.mode != .None && w.mode != .Held && w.mode != .Lost }) }
-
 /// What somebody presses who knows the move that is asked for, for bots and tests. 0 without one.
 pub fn State.drill_keys(s: State, i: u64) -> u8 {
     let r = s.robots[i]
@@ -395,7 +392,7 @@ pub fn State.drill_keys(s: State, i: u64) -> u8 {
     let tap = s.tick % 8 == 0
     match s.quest.drill {
         DIVE_SCROLL => if r.grounded { if tap { JUMP } else { 0 } } else if r.vy < 0 { JUMP } else if tap { DOWN | ATTACK } else { DOWN },
-        THROW_SCROLL => if at == 0 { if tap { THROW } else { 0 } } else { CALL },
+        THROW_SCROLL => if at == 0 || r.armed { if tap { THROW } else { 0 } } else { CALL },
         JET_SCROLL => if r.grounded { if tap { JUMP } else { 0 } } else if s.tick % 40 < 4 { 0 } else { JUMP },
         _ => if at == 0 { if tap { DROP } else { 0 } } else if at == 1 { if tap { ATTACK } else { 0 } } else if s.tick % 40 < 2 || r.act != .Free { 0 } else { CALL },
     }
