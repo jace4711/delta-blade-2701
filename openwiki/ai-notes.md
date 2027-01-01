@@ -19,9 +19,8 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
-- 2027-01-01, Rodman's AI skipping unchanged Pages deployments in .github/workflows/game.yml.
+- 2027-01-01, Rodman’s AI untying neural weights in bots/ai.blood, Crew.candidates, headless and tools/ahead.mjs.
 - 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
-- 2027-01-01 Rodman’s AI simplifying multiplayer lobby controls @ web/index.html, web/lan.js, web/pads.js & web/peer.js
 - 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
 - 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.

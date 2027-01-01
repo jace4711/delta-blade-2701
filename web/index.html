@@ -32,7 +32,33 @@
   button:disabled { opacity: .55; cursor: default; }
   #lobby:has(#direct:not([hidden])) { inset: auto 0 2vh; background: #0b0d16f5; max-height: 94vh; border: 1px solid #405078; }
   #direct .row, #picks, #capacity { flex-wrap: wrap; }
-  #lobby:has(#picks:not([hidden])) { inset: calc(50% + min(5vw, 8.89vh)) 0 0; max-height: calc(50% - min(5vw, 8.89vh)); }
+  #lobby:has(#picks[hidden]) :is(#mode, #access), #lobby:has(#outgoing[hidden]) #access { display: none; }
+  #lobby summary { display: none; }
+  #lobby:has(#picks:not([hidden])) {
+    inset: calc(50% + min(5vw, 8.89vh)) 0 0; max-height: calc(50% - min(5vw, 8.89vh));
+    box-sizing: border-box; width: min(42em, 96vw); padding: .65em 1.2em;
+    & header, & #picks, & #sharing { display: flex; align-items: center; justify-content: space-between; gap: .6em; }
+    & header { position: relative; }
+    & #mode { color: #ffe27a; font-size: 1.5em; text-align: left; }
+    & #notice { color: #cfd8ff; font-size: .9em; font-weight: normal; }
+    & #mode:not([hidden]) + #notice { margin-left: auto; }
+    & summary { display: block; padding: .35em .7em; cursor: pointer; border: 2px solid #405078; list-style: none; }
+    & summary::-webkit-details-marker { display: none; }
+    & details .row { position: absolute; right: 0; top: 100%; z-index: 1; margin: 0; padding: .5em; background: #0b0d16; flex-direction: column; }
+    & #picks { border-block: 2px solid #405078; margin: .65em 0; padding: .7em 0; font-weight: bold; }
+    & #picks [value=fighter] { padding: 0; border: 0; background: transparent; text-transform: none; letter-spacing: normal; }
+    & kbd, & #picks span button { display: inline-grid; place-items: center; font: inherit; width: 2.3em; min-height: 2.3em; padding: 0; border: 2px solid #405078; box-sizing: border-box; }
+    & #picks [value=fighter]:hover kbd { border-color: #ffb0c0; }
+    & #picks .primary { min-width: 8em; }
+    & #sharing { flex-wrap: wrap; }
+    & #sharing .row { align-items: center; margin: 0; max-width: 100%; }
+    & #invite:has(input:not([hidden])) { width: 100%; }
+    & #invite input { flex: 1; min-width: 0; }
+    & #outgoing { flex: 1; }
+    & #outgoing label { color: inherit; }
+    & #room-code { font-size: 1.45em; border: 0; background: transparent; flex: 1; width: 7ch; min-width: 7ch; padding: 0; }
+    & #progress { color: #b9c3e5; font-size: .9em; margin: .6em 0 0; }
+  }
   #kicks {
     --unit: min(.078125vw, .138889vh);
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
@@ -93,9 +119,27 @@
   #full.quiet:not(:hover) { opacity: .45; }
   @media (max-height: 550px), (max-width: 580px) {
     dialog { font-size: 13px; }
+    #lobby:has(#picks:not([hidden])) {
+      padding: .4em .6em;
+      & #mode { font-size: 1.15em; }
+      & #picks { margin: .35em 0; padding: .4em 0; }
+      & #picks .primary { min-width: 0; }
+      & #sharing { justify-content: center; }
+    }
     dialog p, #notice, label { margin: 2px 0; }
     button, input, select { padding: 4px 6px; min-height: 32px; }
     .row:not([hidden]) { gap: 6px; margin: 4px; }
+  }
+  @media (max-width: 480px) {
+    #lobby:has(#picks:not([hidden])) {
+      & #sharing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      & #outgoing:not([hidden]) { display: contents; }
+      & #room-code, & #invite button { width: 100%; }
+      & #outgoing label { margin: 0; }
+      & #picks .primary { flex-grow: 1; }
+      & #invite:has(input:not([hidden])) { grid-column: 1 / -1; }
+      & #invite input:not([hidden]) + button { width: auto; }
+    }
   }
 </style>
 <canvas tabindex="0" aria-label="{{TITLE}}, a sword fight between robots"></canvas>
@@ -149,11 +193,21 @@
 </dialog>
 <dialog id="lobby" aria-label="Multiplayer lobby" aria-describedby="notice">
   <div id="players" class="sr" aria-live="polite"></div>
-  <p id="notice" role="status" autofocus tabindex="-1"></p>
+  <header>
+    <strong id="mode" hidden>Campaign co-op</strong>
+    <p id="notice" role="status" autofocus tabindex="-1"></p>
+    <details open>
+      <summary aria-label="Lobby options">•••</summary>
+      <div class="row">
+        <button type="button" id="access">Close room</button>
+        <button type="button" class="back">Leave lobby</button>
+      </div>
+    </details>
+  </header>
   <div class="row" id="picks" hidden>
-    <button type="button" value="fighter">W/S · Fighter</button>
-    <button type="button" value="previous" aria-label="Previous color">A · ←</button>
-    <button type="button" value="next" aria-label="Next color">D · Color →</button>
+    <button type="button" value="fighter"><kbd>W</kbd> <kbd>S</kbd> Fighter</button>
+    <span><button type="button" value="previous" aria-label="Previous color">A</button>
+      <button type="button" value="next" aria-label="Next color">D</button> Color</span>
     <button type="button" class="primary" value="lock">Lock in</button>
   </div>
   <label id="lan-campaign" hidden><input type="checkbox"> Campaign co-op</label>
@@ -173,10 +227,11 @@
       <button type="button" value="accept">Admit</button>
       <button type="button" value="deny">Decline</button>
     </div>
-    <div class="row" hidden id="outgoing">
-      <label for="room-code">Room code</label>
-      <input id="room-code" readonly><button type="button">Copy code</button>
-      <button type="button" id="access">Close room</button>
+    <div id="sharing">
+      <div class="row" hidden id="outgoing">
+        <label for="room-code">Room code</label>
+        <input id="room-code" readonly><button type="button">Copy code</button>
+      </div>
     </div>
     <form id="join-room" class="row" hidden>
       <input id="incoming" aria-label="Six-digit room code" placeholder="Six-digit code" inputmode="numeric"
@@ -190,10 +245,7 @@
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>
   </div>
-  <div class="row">
-    <button type="button" class="back">Leave lobby</button>
-    <button id="rejoin" class="primary" type="button" hidden>Rejoin lobby</button>
-  </div>
+  <button id="rejoin" class="primary" type="button" hidden>Rejoin lobby</button>
   <p class="hint pad-only">A: choose · B: leave · LB / RB: color · Y: fighter · Start: lock in</p>
 </dialog>
 <script type="module" src="./{{VERSION}}/main.js"></script>

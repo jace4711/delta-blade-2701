@@ -433,3 +433,57 @@ test("declining a code and closing a private room revoke pending access", async 
   await host.run('document.querySelector("#access").click()');
   assert.notEqual(await host.run(invite), first);
 });
+
+test("campaign lobby simplifies invites and preserves manual copy after reopening", async t => {
+  const server = await serve("build/web", 0);
+  t.after(() => server.close());
+  const page = await open("chrome");
+  t.after(() => page.close());
+  await page.goto(`http://127.0.0.1:${server.address().port}/#direct-campaign`);
+  await page.run(`
+    Object.defineProperty(window, "Peer", { set() {}, get: () => class {
+      open = true;
+      on(event, callback) { if (event === "open") queueMicrotask(callback); }
+      destroy() {}
+    }});
+    document.querySelector("#consent [value=connect]").click();
+  `);
+  await t.waitFor(async () => assert.ok(await page.run('!document.querySelector("#picks").hidden')), { timeout: 10000 });
+  const before = await page.run('document.querySelector("#players").textContent');
+  await page.key("KeyW", true);
+  await page.key("KeyW", false);
+  await t.waitFor(async () => assert.notEqual(await page.run('document.querySelector("#players").textContent'), before));
+  await page.run('document.querySelector("#lobby summary").focus()');
+  await page.key("Space", true);
+  await page.key("Space", false);
+  assert.ok(await page.run('document.querySelector("#lobby details").open'));
+  await page.key("Escape", true);
+  await page.key("Escape", false);
+  assert.ok(await page.run('document.querySelector("#lobby").open && !document.querySelector("#lobby details").open'));
+  for (const [width, height] of [[480, 800], [481, 800], [390, 844], [844, 390], [320, 640]]) {
+    await page.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    assert.ok(await page.run('document.querySelector("#outgoing button").offsetTop === document.querySelector("#invite button").offsetTop'));
+  }
+  await page.run(`
+    const field = document.querySelector("#invite input");
+    const copyLink = document.querySelector("#invite button");
+    const first = field.value;
+    navigator.clipboard.writeText = async text => { window.copied = text; };
+    copyLink.click();
+  `);
+  assert.ok(await page.run("copied === first && !field.getClientRects().length"));
+  await page.run('document.querySelector("#lobby summary").click()');
+  assert.ok(await page.run('document.querySelector("#access").getClientRects().length'));
+  await page.run('document.querySelector("#access").click()');
+  assert.ok(await page.run('document.querySelector("#invite").hidden'));
+  await page.run('document.querySelector("#lobby summary").click(); document.querySelector("#access").click()');
+  assert.ok(await page.run('field.value !== first && copyLink.textContent === "Copy link"'));
+  await page.run('navigator.clipboard.writeText = () => Promise.reject(); copyLink.click()');
+  assert.ok(await page.run("document.activeElement === field && field.selectionEnd === field.value.length"));
+  await page.run(`
+    const pad = { connected: true, axes: [0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
+    navigator.getGamepads = () => [pad];
+    pad.buttons[1].pressed = true;
+  `);
+  await t.waitFor(async () => assert.ok(await page.run('document.activeElement.matches("#lobby .back")')));
+});

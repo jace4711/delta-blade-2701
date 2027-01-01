@@ -11,6 +11,8 @@ export function enableCopy(field, copy, notice) {
       copy.textContent = "Copied!";
     } catch {
       copy.textContent = label;
+      field.hidden = false;
+      field.focus();
       field.select();
       notice.textContent = "Copy the selected text using your keyboard.";
     }
@@ -44,6 +46,8 @@ export function connect(token, canvas, word, game, direct) {
   const frames = budget(180, 600), rosters = budget(150, 250);
   let running = false, sent = 0, draw = true;
   const lobby = document.querySelector("#lobby");
+  const options = lobby.querySelector("details");
+  const mode = lobby.querySelector("#mode");
   const notice = document.querySelector("#notice");
   const rejoin = document.querySelector("#rejoin");
   const lock = document.querySelector("[value=lock]");
@@ -78,12 +82,19 @@ export function connect(token, canvas, word, game, direct) {
       if (target && !event.repeat) choose(target.value);
       return;
     }
-    if (event.code === "Enter" && event.target.matches("button:not(#picks button)")) return;
+    if (event.code === "Enter" && event.target.matches("button:not(#picks button), summary")) return;
     const command = (host ? event.code === "Enter" : ["KeyF", "KeyK"].includes(event.code)) ? "lock" : keys.get(event.code);
     if (!command) return;
     event.preventDefault();
     if (!event.repeat) choose(command);
   });
+  lobby.oncancel = event => {
+    if (!choices.hidden && options.open) {
+      event.preventDefault();
+      options.open = false;
+      options.querySelector("summary").focus();
+    }
+  };
   notice.textContent = "Joining lobby…";
   rejoin.onclick = () => location.reload();
   const leave = document.querySelector("#leave");
@@ -109,6 +120,8 @@ export function connect(token, canvas, word, game, direct) {
     if (!links.length) return;
     const field = invite.querySelector("input");
     const copy = invite.querySelector("button");
+    field.hidden = !!direct;
+    copy.textContent = "Copy link";
     field.value = links[0];
     if (links.length > 1) {
       const network = document.createElement("select");
@@ -144,7 +157,9 @@ export function connect(token, canvas, word, game, direct) {
       for (const option of limit.options) option.disabled = option.value !== "0" && Number(option.value) < players.at(-1);
     }
     const ready = new Set(message.ready);
+    if (choices.hidden) options.open = false;
     choices.hidden = false;
+    mode.hidden = !campaign;
     bits(game, 249, 1);
     if (campaign) bits(game, 421, 1);
     seats(game, players, id, picks, guests, cpu, cpus);
@@ -193,7 +208,7 @@ export function connect(token, canvas, word, game, direct) {
     const hint = players.length < 2
       ? bots ? "Lock in to play against CPUs" : "Waiting for guests"
       : host ? "Enter to lock · Highlight a guest and press K or click Kick" : "F or K to lock";
-    notice.textContent = `${campaign ? "Campaign co-op · " : ""}${ready.size}/${players.length} ready · ${hint}`;
+    notice.textContent = `${ready.size}/${players.length} ready · ${hint}`;
     if ((bots || players.length >= 2) && ready.size === players.length) starting = setTimeout(stop, 10000);
   }
 
@@ -257,6 +272,7 @@ export function connect(token, canvas, word, game, direct) {
     const snapshot = { generation, pick: picks[players.indexOf(id)], first: successor === id };
     clearTimeout(starting);
     starting = players = undefined;
+    options.open = true;
     choices.hidden = true;
     grid.textContent = "";
     notice.textContent = "Host left · Reconnecting lobby…";
@@ -425,6 +441,7 @@ export function connect(token, canvas, word, game, direct) {
         lastInput = lastMasks = undefined;
         draw = true;
         players = undefined;
+        options.open = true;
         choices.hidden = true;
         // The next match follows at once when someone joined.
         if (state !== "quick-end") return;
@@ -457,6 +474,7 @@ export function connect(token, canvas, word, game, direct) {
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
+    options.open = true;
     capacity.hidden = choices.hidden = kicks.hidden = true;
     invite.hidden = true;
     document.querySelector("#direct").hidden = true;
