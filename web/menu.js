@@ -55,7 +55,7 @@ export function padMenu({ scope, back, shortcut, leave }) {
     show(input);
   }
   function choose(e) {
-    if (e.matches("input")) {
+    if (e.matches('input[inputmode="numeric"]')) {
       edit = { input: e, at: 0 };
       e.value = /^\d+$/.test(e.value) ? e.value : "0";
       show(e);
