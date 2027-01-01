@@ -93,15 +93,26 @@ test "AI uses its own policy with a four tick reaction delay" {
     assert online_level(0) == 1 && online_level(7) == 1 && online_level(255) == 1
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     assert policy(s, 0, 1, Habits {}, c.network.view_of()) != [0i32; 6]
+}
+
+// The network is large, and one test may only take so many steps. So each of these runs it once or twice.
+/// What a network of candidate bytes makes of the start of a fight.
+priv fn judged(candidate: [u8]) -> [i32; 6] {
+    let c = Crew.new([0; 8], 1)
+    c.candidates(candidate)
+    policy(delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }), 0, 1, Habits {}, c.network.view_of())
+}
+test "a candidate without weights has no opinion" {
     let candidate = Vec.filled(AI_WEIGHTS, 128u8)
-    c.candidates(candidate.view_of())
-    assert policy(s, 0, 1, Habits {}, c.network.view_of()) == [0i32; 6]
+    assert judged(candidate.view_of()) == [0i32; 6]
+}
+test "the first and the last neuron of a candidate count" {
+    let candidate = Vec.filled(AI_WEIGHTS, 128u8)
     candidate[38] = 144
     candidate[38 + 32] = 129
     candidate[AI_WEIGHTS - 38] = 144
     candidate[AI_WEIGHTS - 1] = 130
-    c.candidates(candidate.view_of())
-    assert policy(s, 0, 1, Habits {}, c.network.view_of()) == [1i32, 0, 0, 0, 0, 2]
+    assert judged(candidate.view_of()) == [1i32, 0, 0, 0, 0, 2]
 }
 
 test "AI learns each human's fighting habits even in solo play" {
@@ -137,14 +148,15 @@ test "AI learns nothing from other bots, and forgets by the next match" {
     assert c.habits[0][1].ranged == 0
 }
 
-test "AI answers the habits it has learned" {
+/// How much more the AI wants choice `k` against somebody with these habits.
+priv fn answer(h: Habits, k: u64) -> i32 {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
     let c = Crew.new([AI; 8], 17)
-    let base = policy(s, 0, 1, Habits {}, c.network.view_of())
-    assert policy(s, 0, 1, Habits { ranged: 2 }, c.network.view_of())[0] > base[0]
-    assert policy(s, 0, 1, Habits { reach: 6 }, c.network.view_of())[4] > base[4]
-    assert policy(s, 0, 1, Habits { reach: -6 }, c.network.view_of())[1] > base[1]
-    assert policy(s, 0, 1, Habits { evasions: 4 }, c.network.view_of())[5] < base[5]
+    policy(s, 0, 1, h, c.network.view_of())[k] - policy(s, 0, 1, Habits {}, c.network.view_of())[k]
 }
+test "AI answers somebody who throws a lot" { assert answer(Habits { ranged: 2 }, 0) > 0 }
+test "AI answers somebody who strikes from far" { assert answer(Habits { reach: 6 }, 4) > 0 }
+test "AI answers somebody who strikes from near" { assert answer(Habits { reach: -6 }, 1) > 0 }
+test "AI answers somebody who evades" { assert answer(Habits { evasions: 4 }, 5) < 0 }

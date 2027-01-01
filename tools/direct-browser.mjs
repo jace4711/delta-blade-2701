@@ -415,6 +415,21 @@ test("external Quick Play links wait for consent and cancel without signaling", 
   assert.equal(await page.run("typeof window.Peer"), "undefined");
 });
 
+test("the join form remembers a name across reloads until cleared", async t => {
+  const server = await serve("build/web", 0);
+  t.after(() => server.close());
+  const page = await open("chrome");
+  t.after(() => page.close());
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  const field = 'document.querySelector("#player-name")';
+  await page.goto(url + "#direct-join");
+  for (const [visit, name] of ["  Alex  ", "Kai", ""].entries()) {
+    await page.run(`${field}.value = "${name}"; ${field}.dispatchEvent(new Event("input"))`);
+    await page.goto(url + "?" + visit + "#direct-join");
+    assert.equal(await page.run(field + ".value"), name.trim());
+  }
+});
+
 test("guests with the same name can join separate seats", async t => {
   const { host, guest, player, code, wait } = await lobby(t);
   for (const page of [guest, await player("join")]) {
