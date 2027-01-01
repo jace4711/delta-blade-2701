@@ -1,9 +1,10 @@
 // Builds the game into `build/web`, a folder of files that any web server can show.
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { hash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { blood, root, title, tools, wasm } from "./common.mjs";
+import { releaseLabel } from "./release.mjs";
 
 if (process.platform === "win32") await import("./setup.mjs");
 const out = join(root, "build", "web");
@@ -21,18 +22,16 @@ const wasmHash = hash("sha256", bytes);
 
 // Stamp the fixed-width version label without changing WASM data offsets.
 const git = spawnSync("git", ["--git-dir=.git", "rev-parse", "--verify", "HEAD"], { cwd: root, encoding: "utf8" });
-const marker = "DEVBUILD        ";
-const label = process.env.GAME_VERSION || git.stdout?.match(/^[a-f0-9]{8}/)?.[0];
+const marker = "DEVBUILD".padEnd(16);
+const tags = git.status === 0
+  ? execFileSync("git", ["tag", "--points-at", "HEAD", "--sort=-version:refname"], { cwd: root, encoding: "utf8" }).split(/\r?\n/)
+  : [];
+const label = releaseLabel(tags, process.env.GAME_VERSION);
 if (label) {
-  if (!/^(?:v\d+\.\d+\.\d+|[a-f0-9]{8})$/.test(label) || label.length > marker.length) {
-    throw new Error("Invalid or oversized game version");
-  }
   const offset = bytes.indexOf(marker);
   if (offset < 0 || offset !== bytes.lastIndexOf(marker)) throw new Error("Expected one DEVBUILD version label");
   bytes.write(label.toUpperCase().padEnd(marker.length), offset, marker.length, "ascii");
   writeFileSync(game, bytes);
-} else {
-  console.warn("Git revision unavailable, showing DEVBUILD");
 }
 
 // The other half of Playlet's browser host is a script in its package.
@@ -67,6 +66,7 @@ const version = digest.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
 
 const commit = git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown";
 writeFileSync(join(out, "version.txt"), version);
+if (process.argv.includes("--check")) process.exit(0);
 writeFileSync(join(out, "index.html"), template.replaceAll("{{VERSION}}", version).replaceAll("{{COMMIT}}", commit).replaceAll("{{TITLE}}", () => safe));
 cpSync(join(peerjs, "LICENSE"), join(assets, "peerjs-license.txt"));
 cpSync(game, join(assets, "game.wasm"));

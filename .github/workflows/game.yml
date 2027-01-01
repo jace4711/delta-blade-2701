@@ -24,7 +24,7 @@ jobs:
     outputs:
       version: ${{ steps.release.outputs.version }}
       previous: ${{ steps.release.outputs.previous }}
-      unchanged: ${{ steps.live.outputs.unchanged }}
+      content: ${{ steps.live.outputs.content }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,9 +39,11 @@ jobs:
         id: release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: node tools/release.mjs
-      - name: Build the WebAssembly game and fetch Blood dependencies
-        env:
-          GAME_VERSION: ${{ steps.release.outputs.version }}
+      - name: Compile the game for tests and compare content without assembling Pages
+        if: steps.release.outputs.version != ''
+        run: npm run build -- --check
+      - name: Build browser test fixture
+        if: steps.release.outputs.version == ''
         run: npm run build
       - run: node --test tools/release.test.mjs
       - name: Run Blood tests
@@ -56,14 +58,14 @@ jobs:
           built=$(cat build/web/version.txt)
           live=$(curl -fsS --retry 2 --max-time 10 "$SITE/version.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
           [[ -n "$built" && -n "$live" ]]
-          if [[ "$live" == "$built" ]]; then
-            echo "Already published $built"
-            echo "unchanged=true" >> "$GITHUB_OUTPUT"
+          if [[ "$live" != "$built" ]]; then
+            echo "content=$built" >> "$GITHUB_OUTPUT"
           fi
-      - name: Package static game
-        if: steps.live.outputs.unchanged != 'true'
+      - name: Package browser test fixture
+        if: steps.release.outputs.version == ''
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: browser-test
           path: build/web
 
   browser:
@@ -82,8 +84,8 @@ jobs:
         run: npm ci --ignore-scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: github-pages
-      - name: Extract the Pages build
+          name: browser-test
+      - name: Extract the browser test fixture
         run: |
           mkdir -p build/web
           tar -xf artifact.tar -C build/web
@@ -92,9 +94,50 @@ jobs:
       - name: Play a match in Chrome
         run: npm run test:browser -- chrome --match
 
-  pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.game.outputs.unchanged != 'true'
+  release:
+    if: needs.game.outputs.content != ''
     needs: game
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the tested commit and publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.game.outputs.version }}
+          PREVIOUS: ${{ needs.game.outputs.previous }}
+        run: |
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --generate-notes --notes-start-tag "$PREVIOUS"
+
+  site:
+    needs: [game, release]
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.game.outputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Build Pages from the tagged release
+        shell: bash
+        env:
+          GAME_VERSION: ${{ needs.game.outputs.version }}
+          TESTED_CONTENT: ${{ needs.game.outputs.content }}
+        run: |
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          npm ci --ignore-scripts
+          npm run build
+          [[ "$(cat build/web/version.txt)" == "$TESTED_CONTENT" ]]
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: build/web
+
+  pages:
+    needs: site
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -106,18 +149,3 @@ jobs:
       - name: Publish game
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-  release:
-    needs: [game, pages]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Tag the deployed commit and publish release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.game.outputs.version }}
-          PREVIOUS: ${{ needs.game.outputs.previous }}
-        run: |
-          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --generate-notes --notes-start-tag "$PREVIOUS"

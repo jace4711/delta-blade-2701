@@ -3,6 +3,14 @@ import { appendFileSync } from "node:fs";
 
 const stable = /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
+export function releaseLabel(tags, requested) {
+  const label = requested ?? tags.find(tag => stable.test(tag));
+  if (label !== undefined && (!stable.test(label) || !tags.includes(label) || label.length > 16)) {
+    throw new Error("Expected a vX.Y.Z release tag on HEAD that fits the game label");
+  }
+  return label;
+}
+
 export function nextVersion(previous, messages) {
   const [, major, minor, patch] = stable.exec(previous);
   if (messages.some(m => /^\w+(?:\([^)]+\))?!: /.test(m) || /^BREAKING[ -]CHANGE: /m.test(m))) {
