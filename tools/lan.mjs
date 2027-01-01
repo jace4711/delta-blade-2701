@@ -62,7 +62,7 @@ export async function room(host, guest, invites, address, port) {
         if (peers.get(seat.id) !== seat || binary) return ws.close(1008);
         const command = data.toString();
         if (!(step ? inputs : actions)()) return ws.close(1008, "Message rate exceeded");
-        if (seat.id === 0 && /^cpus [0-7] [0-4]$/.test(command)) {
+        if (seat.id === 0 && /^cpus [0-7] [0-5]$/.test(command)) {
           if (step) return;
           const [, count, level] = command.split(" ").map(Number);
           if (!count || count >= Math.max(...peers.keys())) {

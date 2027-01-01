@@ -9,7 +9,7 @@ import { root, wasm } from "./common.mjs";
 const bits = n => [0, 1, 2, 3, 4, 5, 6, 7].filter(i => n >> i & 1);
 
 /// The parts of a file. `state` is the one before the first press, as in openwiki/server.md; `presses` has eight bytes a tick.
-/// `people` and `bots` are seats, and `levels` go from 0 (Easy) to 4 (Impossible), 5 is the ghost, 6 was a second one, and 7 is Baby.
+/// `people` and `bots` are seats, and `levels` go from 0 (Easy) to 4 (Impossible), 5 is the ghost, 6 was a second one, 7 is Baby and 8 is AI.
 export function read(file) {
   return gunzipSync(readFileSync(file)).toString().trim().split("\n").map(line => {
     const [build, session, time, people, bots, levels, state, presses, checksum] = line.split(";");
@@ -50,7 +50,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       const end = step(part.state, part.presses);
       if (!end || checksum(end) !== part.checksum) { wrong++; continue; }
       ticks += part.presses.length / 8;
-      const against = part.bots.map(i => ["Easy", "Medium", "Hard", "Expert", "Impossible", "Ghost", "Old ghost", "Baby"][part.levels[i]]).join("+") || "no bots";
+      const against = part.bots.map(i => ["Easy", "Medium", "Hard", "Expert", "Impossible", "Ghost", "Old ghost", "Baby", "AI"][part.levels[i]]).join("+") || "no bots";
       const who = part.people.length + " people vs " + against;
       levels[who] = (levels[who] ?? 0) + part.presses.length / 8 / 3600;
     }

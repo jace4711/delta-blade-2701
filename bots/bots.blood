@@ -45,22 +45,34 @@ const HARD: Skill = Skill { late: 13, think: 4, parry: 80, strike: 85, toss: 14,
 const EXPERT: Skill = Skill { late: 10, think: 2, parry: 92, strike: 94, toss: 16, rest: 5, wary: 88, bait: 55 }
 const IMPOSSIBLE: Skill = Skill { late: 8, think: 1, parry: 100, strike: 100, toss: 0, rest: 0, wary: 95, bait: 55 }
 
+/// Original contiguous scripted levels from Easy through Impossible.
 pub const LEVELS: u8 = 5
 /// As strong as whoever plays against it, see `ghost.blood`.
 pub const GHOST: u8 = 5
 /// The older Impossible, which does not look ahead. Nobody can choose it, but a ghost plays like it for a while.
 pub const SHARP: u8 = 6
-pub const ALL_LEVELS: u8 = 7
 /// For somebody's first match. It came last, so that the numbers of the others stay what they were.
 pub const BABY: u8 = 7
+pub const AI: u8 = 8
+pub const ALL_LEVELS: u8 = 8
+
+/// Wire codes 1 through 5 predate Ghost and Baby. Zero and unknown codes default to Medium.
+pub fn online_level(code: u8) -> u8 {
+    [1u8, 0, 1, 2, 3, 4, AI, 1][std.num.min(code, 7u8).to_u64()]
+}
+
 /// All levels from weak to strong, as the menu shows them, and then the ghost.
-pub const IN_ORDER: [u8; 7] = [BABY, 0, 1, 2, 3, 4, GHOST]
+pub const IN_ORDER: [u8; 8] = [BABY, 0, 1, 2, 3, 4, AI, GHOST]
 const TOP: u8 = LEVELS - 1
 /// Impossible, the older one, and the ghost.
 fn sharp(level: u8) -> bool { level >= TOP && level != BABY }
-fn level_index(level: u8) -> u64 { if level <= BABY { level.to_u64() } else { 2 } }
-pub fn level_name(level: u8) -> str { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST", "GHOST", "BABY"][level_index(level)].clone() }
-fn skill(level: u8) -> Skill { [EASY, MEDIUM, HARD, EXPERT, IMPOSSIBLE, IMPOSSIBLE, IMPOSSIBLE, BABY_SKILL][level_index(level)] }
+fn level_index(level: u8) -> u64 { if level == AI { TOP.to_u64() } else if level <= BABY { level.to_u64() } else { 2 } }
+pub fn level_name(level: u8) -> str { if level == AI { "AI" } else { ["EASY", "MEDIUM", "HARD", "EXPERT", "IMPOSSIBLE", "GHOST", "GHOST", "BABY"][level_index(level)].clone() } }
+fn skill(level: u8) -> Skill {
+    if level == AI { return Skill { late: 4, ..IMPOSSIBLE } }
+    let skills = [EASY, MEDIUM, HARD, EXPERT, IMPOSSIBLE, IMPOSSIBLE, IMPOSSIBLE, BABY_SKILL]
+    skills[level_index(level)]
+}
 
 /// What it does about somebody who is too close to block: get away, go for them, jump at them, or throw first.
 @derive(Copy, Eq)
@@ -140,14 +152,16 @@ pub struct Crew {
     past: Vec<delta_blade_2701.sim.State>
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
+    network: [i8; 456] = NETWORK
     seen: u64
 }
 
 pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
     let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
     for i in 0..delta_blade_2701.sim.PLAYERS {
-        c.brains[i].level = level_index(levels[i]).to_u8()
+        c.brains[i].level = if levels[i] <= AI { levels[i] } else { 2 }
         c.brains[i].chosen = c.brains[i].level
+        if levels[i] == AI { c.brains[i].ahead = AI_PLAN }
         c.brains[i].weights = MODELS[level_index(levels[i])]
         c.brains[i].luck = seed ^ ((i + 1) << 40)
         for _ in 0..3u64 { let _ = delta_blade_2701.sim.roll(mut c.brains[i].luck, 4) }
@@ -169,8 +183,12 @@ const MODELS: [[i8; 9]; 8] = [
     [30, 9, 2, 2, 0, 14, 3, 8, 0],
 ]
 
-/// Headless self-play supplies two candidate networks in place of the shipped ones.
+/// Headless training supplies one AI network or two sets of scripted tuning weights.
 pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
+    if bytes.len() == NETWORK.len() {
+        for i in 0..NETWORK.len() { c.network[i] = (bytes[i].to_i32() - 128).to_i8() }
+        return
+    }
     if bytes.len() != 10 && bytes.len() != 18 { return }
     let width = bytes.len() / 2
     for i in 0..2u64 {
@@ -214,7 +232,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
-        if c.brains[i].level == TOP { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i]) }
+        if c.brains[i].level == TOP || c.brains[i].level == AI { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network) }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]
         if way_x(out[i]) == -me.facing && out[i] & (ATTACK | THROW) == 0 && c.brains[i].alarm == 0 &&
@@ -615,7 +633,7 @@ fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: de
     0
 }
 
-test "every level needs a human time to see a throw" {
+test "every scripted level needs a human time to see a throw" {
     for level in 0..BABY + 1 { assert skill(level).late >= 8 && skill(level).late < MEMORY }
     assert skill(1).late == 16 && skill(TOP).late == 8
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })

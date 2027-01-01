@@ -77,9 +77,10 @@ fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 
 }
 
 /// Another way to look ahead for one bot, two bytes for each number, to compare them.
-pub fn Crew.ahead(mut c: Crew, who: u64, bytes: [u8]) {
-    if bytes.len() < 32 { return }
-    for i in 0..16u64 { c.brains[who].ahead[i] = bytes[i * 2].to_i32() + bytes[i * 2 + 1].to_i32() * 256 }
+pub fn Crew.ahead(mut c: Crew, who: u64, bytes: [u8]) -> bool {
+    if who >= c.brains.len() || bytes.len() < 32 || std.bytes.load_u16_le(bytes, 22) == 0 { return false }
+    for i in 0..16u64 { c.brains[who].ahead[i] = std.bytes.load_u16_le(bytes, i * 2).to_i32() }
+    true
 }
 
 /// The closest opponent, or itself if there is none.
@@ -104,7 +105,7 @@ fn Crew.imagine(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
     if late == 0 { return s }
     let t = c.past[(c.seen - 1 - late) % MEMORY]
     let moves: [u8; 8] = [0; 8]
-    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = drift(t.robots[i]) }
+    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = if c.brains[who].chosen == AI { t.robots[i].before } else { drift(t.robots[i]) } }
     for n in 0..late {
         moves[who] = c.pressed[(c.seen - 1 - late + n) % MEMORY][who]
         t = delta_blade_2701.sim.step(t, moves).state
@@ -153,7 +154,7 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 }
 
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
-fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8) -> u8 {
+fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8]) -> u8 {
     let w = b.ahead
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
@@ -176,6 +177,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     let (me, them) = (s.robots[who], s.robots[foe])
     let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
     let react = skill(b.level).late.to_i32()
+    let scores = if b.chosen == AI { policy(s, who, foe, network) } else { [0i32; 6] }
     let best: i32 = -99999999
     let first = usual
     b.idea = 255
@@ -197,6 +199,11 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                     if !t.robots[i].alive { continue }
                     all[i] = if i == who { if done == 0 { start } else if done < w[10] { hold } else { charge(t, who, foe) } } else if guess == 0 || done < w[14] || (guess == 2 && i != foe) { moves[i] } else { charge(t, i, who) }
                 }
+                // After seeing the windup the opponent can block a long throw.
+                if b.chosen == AI && press & THROW != 0 && done >= react && t.robots[foe].act == .Free {
+                    let from = meets_soon(t, foe)
+                    if from != 0 { all[foe] = from | ATTACK }
+                }
                 if guess == 2 {
                     if done == 0 { all[foe] = THROW | turned(LEFT, right) } else if done < 12 { all[foe] = 0 }
                     let from = if done >= react && t.robots[who].alive { meets_soon(t, who) } else { 0 }
@@ -208,6 +215,11 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
             results[guess] = value(t, who, foe, left, w) - b.stale(t.robots[who])
         }
         sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
+        if b.chosen == AI {
+            let buttons = turned(start, right)
+            let keys = [RIGHT, LEFT, JUMP, DOWN, ATTACK, THROW]
+            for j in 0..keys.len() { if buttons & keys[j] != 0 { sum += scores[j] / 8192 } }
+        }
         if sum > best {
             best = sum
             first = start

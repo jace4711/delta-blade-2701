@@ -158,7 +158,7 @@ fn Game.page(g: Game) -> str {
 
 fn Game.restore_page(mut g: Game, text: str) {
     let p = std.json.decode<Page>(text) catch { std.json.Bad => return }
-    if p.screen.campaign() || p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.BABY }) { return }
+    if p.screen.campaign() || p.seats.len() != 8 || p.seat >= 8 || p.arena > 11 || p.mode >= 4 || std.slice.any(p.seats, { s => s.device >= DEVICES || s.look >= LOOKS || s.level > delta_blade_2701.bots.AI }) { return }
     let lines = match p.screen {
         .Title => 5u64, .Result => 4, .Paused => 5, .Options => g.options(), .Keys => SLOTS * 3 + 1, .Music => MUSIC_LINES, _ => 1,
     }
@@ -670,7 +670,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
     if g.screen == .Title || g.screen == .Multiplayer {
         if stage.input.pad.just_pressed(249) || stage.input.pad.just_pressed(251) {
             let code = packet(stage.input, 357, 3).to_u8()
-            let level: u8 = if code > 0 && code <= delta_blade_2701.bots.LEVELS { code - 1 } else { 1 }
+            let level = delta_blade_2701.bots.online_level(code)
             g.guest_limit = packet(stage.input, 241, 3)
             let people = packet(stage.input, 229, 8)
             for i in 0..delta_blade_2701.sim.PLAYERS {
@@ -695,7 +695,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 if cpu == 0 || g.seats[i].who != .Nobody { continue }
                 let color = 0u8
                 while std.slice.any(g.seats, { s => s.who != .Nobody && s.look == color }) { color += 1 }
-                g.seats[i] = Seat { who: .Bot, look: color, level: cpu - 1, locked: true }
+                g.seats[i] = Seat { who: .Bot, look: color, level: delta_blade_2701.bots.online_level(cpu), locked: true }
                 people |= 1u64 << i
             }
             g.roster = if g.guest_limit > 0 { (2u64 << g.guest_limit) - 1 } else { people }
@@ -1612,7 +1612,7 @@ test "first local seat toggles the same human and never adds a bot" {
     }
 }
 
-test "empty seats cycle through Ghost, Impossible and Expert and back" {
+test "empty seats cycle through Ghost, AI, Impossible and Expert and back" {
     let g = Game.new()
     g.seat = 7
     let input = playlet.Input.new()
@@ -1621,11 +1621,14 @@ test "empty seats cycle through Ghost, Impossible and Expert and back" {
     g.press_join(input, up)
     assert g.seats[7].who == .Bot && g.seats[7].level == delta_blade_2701.bots.GHOST
     g.press_join(input, up)
+    assert delta_blade_2701.bots.level_name(g.seats[7].level) == "AI"
+    g.press_join(input, up)
     assert delta_blade_2701.bots.level_name(g.seats[7].level) == "IMPOSSIBLE"
     g.press_join(input, up)
     assert delta_blade_2701.bots.level_name(g.seats[7].level) == "EXPERT"
     input.keys.release(playlet.key.UP)
     input.keys.press(playlet.key.DOWN)
+    g.press_join(input, nav(input))
     g.press_join(input, nav(input))
     g.press_join(input, nav(input))
     g.press_join(input, nav(input))

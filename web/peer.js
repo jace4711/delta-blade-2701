@@ -4,7 +4,7 @@ import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, run, seats
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
 
-export const LEVELS = ["", "Easy", "Medium", "Hard", "Expert", "Impossible"];
+export const LEVELS = ["", "Easy", "Medium", "Hard", "Expert", "Impossible", "AI"];
 
 const rooms = Array.from({ length: 8 }, (_, i) => i);
 

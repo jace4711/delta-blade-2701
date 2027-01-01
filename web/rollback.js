@@ -8,7 +8,7 @@ export function bits(game, base, value) {
   }
 }
 
-// `cpu` is how good the bots on the guest seats are. `cpus` has a number for each seat: 0 for no bot, or 1 to 5.
+// `cpu` is how good the bots on the guest seats are. `cpus` has a number for each seat: 0 for no bot, or 1 to 6.
 export function seats(game, players, id, picks = players, guests = 0, cpu = 1, cpus = []) {
   // P1 lobby bits above the ready flag. Zero means the legacy Medium default.
   bits(game, 357, cpu + 1);

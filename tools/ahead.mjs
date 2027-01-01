@@ -1,46 +1,96 @@
-// Lets ways to look ahead fight each other, for `AHEAD` in bots/ahead.blood:
-// `node tools/ahead.mjs matches index=value,index=value ...` plays each variant against the older bot of level 5, or that of
-// LEVEL. Two that look ahead wait for each other for long, so they say little about each other.
-import { readFileSync } from "node:fs";
+// node tools/ahead.mjs 42 9=30,10=8 ... compares planners against Old Impossible (override with LEVEL).
+// node tools/ahead.mjs --train prints the best AI network. --evaluate checks the shipped AI against Impossible.
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { root, wasm } from "./common.mjs";
 
 const file = join(root, "build", "ahead.wasm");
 export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
+
 if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(file), {});
   const w = instance.exports;
   w.__wasm_call_ctors?.();
-  const data = w.blood_alloc(128, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
-  const bytes = (way) => way.flatMap((v) => [v & 255, v >> 8]);
-  for (const { n, way, against, from, to } of workerData) {
-    let wins = 0, ticks = 0;
-    const start = performance.now();
-    for (let i = from; i < to; i++) {
-      const first = i % 2, a = { level: 4, way }, b = against, pair = first ? [b, a] : [a, b];
-      const input = [(i >> 1) % 4, 2, pair[0].level, pair[1].level, 0, 0, 0, 0, 0, 0, 5, ...bytes(pair[0].way), ...bytes(pair[1].way)];
-      new Uint8Array(w.memory.buffer, data, input.length).set(input);
-      const bad = Number(w.delta_blade_2701(5, BigInt(90001 + i * 7919), data, input.length, out, 256));
-      const view = new DataView(w.memory.buffer);
-      if (bad) { wins += 0.5; continue; }
-      if (view.getInt32(out + 8, true) === first) wins++;
-      ticks += view.getUint32(out, true);
-    }
-    parentPort.postMessage([n, wins, ticks, performance.now() - start]);
+  const data = w.blood_alloc(512, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
+  const { jobs, op, start, opponent, goal } = workerData;
+  const bytes = way => way.flatMap(v => [v & 255, v >> 8]);
+  for (const { n, i, way } of jobs) {
+    const seat = i % 2, pair = Math.floor(i / 2);
+    const levels = [op === 5 ? 4 : 8, opponent];
+    if (seat) levels.reverse();
+    const input = [pair % 7, 2, ...levels, 0, 0, 0, 0, 0, 0, goal];
+    if (op === 5) input.push(...bytes(seat ? SHIPPED : way), ...bytes(seat ? way : SHIPPED));
+    if (op === 9) input.push(...way.map(x => x + 128));
+    new Uint8Array(w.memory.buffer, data, input.length).set(input);
+    const seed = BigInt(start + pair * 7919);
+    const before = performance.now();
+    assert.equal(w.delta_blade_2701(op, seed, data, input.length, out, 256), 0n, `seed ${seed} seat ${seat}`);
+    const view = new DataView(w.memory.buffer);
+    const winner = view.getInt32(out + 8, true);
+    assert.ok(winner === 0 || winner === 1);
+    parentPort.postMessage([n, winner === seat, view.getUint32(out, true), performance.now() - before]);
   }
 } else {
-  const many = Number(process.argv[2]), cores = 10, jobs = [];
+  const [mode, ...args] = process.argv.slice(2);
+  const train = mode === "--train", evaluate = mode === "--evaluate";
+  const op = train ? 9 : evaluate ? 1 : 5;
+  const many = train ? 42 : evaluate ? 140 : Number(mode);
+  const start = train ? 11800123 : evaluate ? 12800001 : 90001;
+  const opponent = op === 5 ? Number(process.env.LEVEL ?? 6) : 4;
+  assert.ok(Number.isSafeInteger(many) && many > 0 && Number.isInteger(opponent) && opponent >= 0 && opponent <= 8);
+  const ways = [];
+  if (train) {
+    const source = readFileSync(join(root, "bots", "ai.blood"), "utf8");
+    const net = source.match(/const NETWORK: \[i8; 456\] = \[([^\]]+)\]/)[1].match(/-?\d+/g).map(Number);
+    assert.equal(net.length, 456);
+    // Keep the 32 feature weights of each neuron. Mutate the six button weights.
+    let rand = 12345;
+    ways.push(net);
+    for (let n = 1; n < 6; n++) ways.push(net.map((x, i) => {
+      if (i % 38 < 32) return x;
+      rand = rand * 16807 % 2147483647;
+      return Math.min(127, Math.max(-128, x + rand % 17 - 8));
+    }));
+  } else if (evaluate) ways.push([]);
+  else for (const text of args) {
+    const way = [...SHIPPED];
+    for (const set of text.split(",")) {
+      assert.match(set, /^\d+=\d+$/);
+      const [i, v] = set.split("=").map(Number);
+      assert.ok(i < way.length && v <= 65535 && (i !== 11 || v > 0));
+      way[i] = v;
+    }
+    ways.push(way);
+  }
+  assert.ok(ways.length);
+  mkdirSync(join(root, "build"), { recursive: true });
   wasm("delta_blade_2701.headless", join("build", "ahead.wasm"));
-  const ways = process.argv.slice(3).map((text) => { const way = [...SHIPPED]; for (const set of text.split(",")) { const [i, v] = set.split("=").map(Number); way[i] = v; } return way; });
-  const against = { level: Number(process.env.LEVEL ?? 5), way: SHIPPED };
-  // One variant after the other, so that the first results come early.
-  ways.forEach((way, n) => { for (let i = 0; i < many; i += 10) jobs.push({ n, way, against, from: i, to: Math.min(i + 10, many) }); });
-  const sum = ways.map(() => [0, 0, 0, 0]);
-  const show = (n) => console.log(`${process.argv[3 + n].padEnd(28)} ${(sum[n][0] / many * 100).toFixed(1).padStart(5)}%   ${(sum[n][2] / sum[n][1] * 1000).toFixed(0)} µs a tick   ${(sum[n][1] / many / 60).toFixed(0)} s a match`);
+  const jobs = ways.flatMap((way, n) => Array.from({ length: many }, (_, i) => ({ way, n, i })));
+  const cores = Math.min(10, availableParallelism(), jobs.length);
+  const results = ways.map(() => ({ wins: 0, played: 0, ticks: 0, ms: 0 }));
   await Promise.all(Array.from({ length: cores }, (_, c) => new Promise((done, failed) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: jobs.filter((_, i) => i % cores === c) });
-    worker.on("message", ([n, wins, ticks, ms]) => { sum[n][0] += wins; sum[n][1] += ticks; sum[n][2] += ms; if (++sum[n][3] * 10 >= many) show(n); });
-    worker.on("error", failed); worker.on("exit", done);
+    const workerData = { jobs: jobs.filter((_, i) => i % cores === c), op, start, opponent, goal: train ? 1 : 5 };
+    const worker = new Worker(new URL(import.meta.url), { workerData });
+    worker.on("message", ([n, won, ticks, ms]) => {
+      const r = results[n];
+      r.wins += Number(won);
+      r.ticks += ticks;
+      r.ms += ms;
+      r.played++;
+      if (evaluate && r.played % 28 === 0 && r.played < many) console.log(`AI: ${r.wins} wins in ${r.played} matches so far`);
+      if (r.played === many) console.log(`${args[n] ?? "AI " + n}: ${r.wins}/${many} (${(100 * r.wins / many).toFixed(1)}%)  ${Math.round(1000 * r.ms / r.ticks)} µs/tick  ${Math.round(r.ticks / many / 60)} s/match`);
+    });
+    worker.on("error", failed);
+    worker.on("exit", code => code ? failed(new Error(`Worker exited ${code}`)) : done());
   })));
+  assert.ok(results.every(r => r.played === many));
+  if (evaluate) assert.ok(results[0].wins * 10 > many * 7, "AI must win more than 70%");
+  if (train) {
+    const wins = results.map(r => r.wins);
+    const best = ways[wins.indexOf(Math.max(...wins))];
+    for (let i = 0; i < best.length; i += 38) console.log("    " + best.slice(i, i + 38).join(", ") + ",");
+  }
 }
