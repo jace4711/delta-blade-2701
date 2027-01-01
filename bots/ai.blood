@@ -123,6 +123,7 @@ test "AI learns each human's fighting habits even in solo play" {
     let c = Crew.new([AI; 8], 17)
     // What it remembers does not depend on the network, and without one the test is quick enough.
     c.network = []
+    c.brains[0].ahead[9] = 1
     c.steady = true
     for _ in 0..skill(AI).late { let _ = c.press(s, bots) }
     assert c.habits[0][1].ranged == 0
