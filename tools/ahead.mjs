@@ -97,7 +97,7 @@ if (!isMainThread) {
     worker.on("exit", code => code ? failed(new Error(`Worker exited ${code}`)) : done());
   })));
   assert.ok(results.every(r => r.played === many));
-  if (evaluate) assert.ok(results[0].wins * 10 > many * 7, "AI must win more than 70%");
+  if (evaluate) assert.ok(results[0].wins * 100 > many * 95, "AI must win more than 95%");
   if (train) {
     const wins = results.map(r => r.wins);
     const best = ways[wins.indexOf(Math.max(...wins))];

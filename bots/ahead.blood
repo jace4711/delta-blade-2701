@@ -99,17 +99,55 @@ fn closest(s: delta_blade_2701.sim.State, who: u64) -> u64 {
     foe
 }
 
-/// What a bot believes is going on now. It saw the others `late` ticks ago and guesses that they went on in the same way.
+// A button mask uses seven bits. 255 leaves each rollout free to guess its own response.
+const NO_FORECAST: [u8; 8] = [255; 8]
+
+/// What a bot believes is going on now. It projects from what it saw `late` ticks ago.
 /// Only itself it feels at once.
-fn Crew.imagine(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> delta_blade_2701.sim.State {
-    if late == 0 { return s }
+fn Crew.project(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> (delta_blade_2701.sim.State, [u8; 8]) {
+    let prediction = NO_FORECAST
+    if late == 0 { return (s, prediction) }
     let t = c.past[(c.seen - 1 - late) % MEMORY]
     let moves: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = if c.brains[who].chosen == AI { t.robots[i].before } else { drift(t.robots[i]) } }
-    for n in 0..late {
-        moves[who] = c.pressed[(c.seen - 1 - late + n) % MEMORY][who]
+    let delay = skill(TOP).late
+    let foe = if c.brains[who].chosen == AI { closest(t, who) } else { who }
+    let forecast = foe != who && late == 4 && c.seen > late + delay &&
+        (s.tick + who.to_u32()) % c.brains[who].ahead[11].to_u32() == 0 && t.phase == .Fight &&
+        (t.robots[who].x - t.robots[foe].x).abs() < 240 * UNIT &&
+        !std.slice.any([0u64, 1, 2, 3, 4, 5, 6, 7], { j => j != who && j != foe && t.robots[j].alive })
+    // Predict a skilled rival from public history. Never borrow the other player's brain or live inputs.
+    let rival = Brain { level: TOP, chosen: TOP, luck: 17, weights: MODELS[TOP.to_u64()] }
+    let present = t
+    // Four unseen ticks to reach the present, then eight ticks of likely replies.
+    let actions = [0u8; 12]
+    let history = [t; 4]
+    let profile = [Habits {}; 8]
+    for n in 0..(late + (if forecast { 8 } else { 0 })) {
+        if forecast && n < late { history[n] = t }
+        if n == late { present = t }
+        if forecast && t.phase == .Fight {
+            if (t.tick + foe.to_u32()) % AHEAD[11].to_u32() == 0 {
+                // Once the simulated rival reaches our observation cutoff it can only see projected states.
+                let old = if n < delay { c.past[(c.seen - 1 - late + n - delay) % MEMORY] } else { history[n - delay] }
+                let view = old
+                let drive: [u8; 8] = [0; 8]
+                drive[who] = drift(view.robots[who])
+                for k in 0..delay {
+                    drive[foe] = if n + k < delay { c.past[(c.seen - late + n + k - delay) % MEMORY].robots[foe].before } else { actions[n + k - delay] }
+                    view = delta_blade_2701.sim.step(view, drive).state
+                }
+                view.robots[foe] = t.robots[foe]
+                view.tick = t.tick
+                let normal = rival.press(foe, t.robots[foe], old, t.clock, delay.to_i32(), [true; 8], true, mut profile)
+                moves[foe] = rival.look_ahead(view, foe, normal, [], [Habits {}; 8], [true; 8], false, NO_FORECAST)
+            } else if rival.idea != 255 { moves[foe] = rival.idea }
+        }
+        if forecast { actions[n] = moves[foe] }
+        if n < late { moves[who] = c.pressed[(c.seen - 1 - late + n) % MEMORY][who] } else { prediction[n - late] = moves[foe] }
         t = delta_blade_2701.sim.step(t, moves).state
     }
+    if forecast { t = present }
     t.tick = s.tick
     t.clock = s.clock
     t.phase = s.phase
@@ -125,7 +163,7 @@ fn Crew.imagine(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
         if real.mode == .Held && real.owner != me { t.robots[real.owner.to_u64()].armed = true }
         t.swords[k] = real
     }
-    t
+    (t, prediction)
 }
 
 /// The button side from which a sword comes that a slash would meet if it began now, or 0.
@@ -154,7 +192,7 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 }
 
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
-fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8], crowded: bool) -> u8 {
+fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8], crowded: bool, prediction: [u8; 8]) -> u8 {
     let w = b.ahead
     if crowded && b.chosen == AI { w[11] = 4 }
     let foe = closest(s, who)
@@ -201,7 +239,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                     all[i] = if i == who { if done == 0 { start } else if done < w[10] { hold } else { charge(t, who, foe) } } else if guess == 0 || done < w[14] || (guess == 2 && i != foe) { moves[i] } else { charge(t, i, who) }
                 }
                 // After seeing the windup the opponent can block a long throw.
-                if b.chosen == AI && press & THROW != 0 && done >= react && t.robots[foe].act == .Free {
+                if b.chosen == AI && press & THROW != 0 && done >= skill(TOP).late.to_i32() && t.robots[foe].act == .Free {
                     let from = meets_soon(t, foe)
                     if from != 0 { all[foe] = from | ATTACK }
                 }
@@ -210,6 +248,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                     let from = if done >= react && t.robots[who].alive { meets_soon(t, who) } else { 0 }
                     if from != 0 && t.robots[who].act == .Free && t.robots[who].before & ATTACK == 0 { all[who] = from | ATTACK }
                 }
+                if done.to_u64() < prediction.len() && prediction[done.to_u64()] != 255 { all[foe] = prediction[done.to_u64()] }
                 t = delta_blade_2701.sim.step(t, all).state
                 left -= 1
             }
@@ -241,4 +280,24 @@ test "Impossible slashes whoever is in reach" {
     let c = Crew.new([TOP; 8], 17)
     for _ in 0..9u64 { if near.robots[1].alive { near = delta_blade_2701.sim.step(near, c.press(near, bots)).state } }
     assert !near.robots[1].alive && near.robots[0].alive
+}
+
+test "duel forecasts ignore unseen changes in enemy inputs" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.tick = 120
+    s.robots[1].x = s.robots[0].x + 64 * UNIT
+    let c = Crew.new([TOP; 8], 17)
+    c.brains[0].chosen = AI
+    c.brains[0].ahead = AI_PLAN
+    c.past = std.slice.to_vec([s; 13])
+    c.seen = 13
+    let (before, plan) = c.project(s, 0, 4)
+    assert plan != NO_FORECAST
+    s.robots[1].before = JUMP | THROW
+    for i in 9..13u64 { c.past[i] = s }
+    let (after, again) = c.project(s, 0, 4)
+    assert plan == again && before.robots[1].x == after.robots[1].x
+    c.past[8].robots[2].alive = true
+    assert c.project(s, 0, 4).1 == NO_FORECAST
 }

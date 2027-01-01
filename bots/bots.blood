@@ -237,7 +237,8 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
         if c.brains[i].level == TOP || c.brains[i].level == AI {
-            out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6)
+            let (view, prediction) = c.project(s, i, late)
+            out[i] = c.brains[i].look_ahead(view, i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6, prediction)
         }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]
@@ -652,9 +653,9 @@ test "every scripted level needs a human time to see a throw" {
     s.swords[1].mode = .Flying
     s.robots[1].armed = false
     let _ = c.press(s, bots)
-    assert c.imagine(s, 0, late).swords[1].mode == .Held
+    assert c.project(s, 0, late).0.swords[1].mode == .Held
     for _ in 0..late { let _ = c.press(s, bots) }
-    assert c.imagine(s, 0, late).swords[1].mode != .Held
+    assert c.project(s, 0, late).0.swords[1].mode != .Held
 }
 
 test "CPU rush turns once when crossing a target and can turn back after nine ticks" {
