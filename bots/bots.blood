@@ -215,6 +215,18 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
         if c.brains[i].level == TOP { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i]) }
+        // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
+        let me = s.robots[i]
+        if way_x(out[i]) == -me.facing && out[i] & (ATTACK | THROW) == 0 && c.brains[i].alarm == 0 &&
+            std.slice.any([1u64, 2, 3, 4, 5, 6, 7, 8], { ago =>
+                ago < c.seen && c.past[(at + MEMORY - ago) % MEMORY].robots[i].facing != me.facing
+            }) {
+            let mx = me.middle().0 / UNIT
+            if !hot(s.arena, s.clock, mx) && (me.grounded || ground(s.arena, s.clock, mx, me.middle().1 / UNIT + 12) < 1000) {
+                out[i] &= ~(LEFT | RIGHT)
+                c.brains[i].was = out[i]
+            }
+        }
     }
     c.pressed[at] = out
     out
@@ -619,6 +631,22 @@ test "every level needs a human time to see a throw" {
     assert c.imagine(s, 0, late).swords[1].mode == .Held
     for _ in 0..late { let _ = c.press(s, bots) }
     assert c.imagine(s, 0, late).swords[1].mode != .Held
+}
+
+test "CPU rush turns once when crossing a target and can turn back after nine ticks" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    let c = Crew.new([3; 8], 17)
+    c.brains[0].plan = .Rush
+    c.brains[0].plan_left = 20
+    s.robots[0].facing = 1
+    s.robots[1].x = 300 * UNIT
+    s.robots[1].y = -400 * UNIT
+    for tick in 0..10 {
+        s.robots[0].x = (if tick == 0 { 301 } else { 299 }) * UNIT
+        s = delta_blade_2701.sim.step(s, c.press(s, [true, false, false, false, false, false, false, false])).state
+        assert s.robots[0].facing == (if tick < 9 { -1 } else { 1 })
+    }
 }
 
 test "no bot stays in one place, whatever the others do" {
