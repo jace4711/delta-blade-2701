@@ -108,8 +108,8 @@ test "a candidate without weights has no opinion" {
 }
 test "the first and the last neuron of a candidate count" {
     let candidate = Vec.filled(AI_WEIGHTS, 128u8)
-    candidate[38] = 144
-    candidate[38 + 32] = 129
+    candidate[0] = 144
+    candidate[32] = 129
     candidate[AI_WEIGHTS - 38] = 144
     candidate[AI_WEIGHTS - 1] = 130
     assert judged(candidate.view_of()) == [1i32, 0, 0, 0, 0, 2]
