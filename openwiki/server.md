@@ -5,6 +5,8 @@ description: "Understand input masks, rollback and the saved state format."
 tags: [game, server]
 openwiki_generated: true
 sources:
+  - id: openwiki-source-9594c7c34ccbf1b197f2711d
+    resource: repo://bots/bots.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
@@ -35,14 +37,14 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
+generated: { by: "codex", at: "2027-01-01T00:24:44.967Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:21:56.530Z
+    at: 2027-01-01T00:24:44.967Z
 ---
 # The rules on a server, or on every player's computer
 
-Private and LAN hosts choose one CPU level. Quick Play hosts can set each bot separately. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–5, with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
+Private and LAN hosts choose one CPU level. Quick Play hosts can set each bot separately. The roster carries it to the clients and to the backup simulation. At setup, Playlet buttons 357–359 encode levels 1–6 (Easy through Impossible, then AI), with zero defaulting to Medium. Human seats keep that level for a possible CPU takeover. No difficulty field is needed in each gameplay frame.
 
 The LAN tests use [one server](../tools/lan.mjs) for two to eight players.
 It runs [the game](../web/match.js) at 60 ticks per second and sends eight input slots

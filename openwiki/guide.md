@@ -11,6 +11,10 @@ sources:
     resource: repo://AGENTS.md
   - id: openwiki-source-9f25b4f413c17f24b66e2a24
     resource: repo://bots/adaptation.blood
+  - id: openwiki-source-c558d5b3b095bffb211e026c
+    resource: repo://bots/ahead.blood
+  - id: openwiki-source-96f934a8ae2be1886c93fa7d
+    resource: repo://bots/ai.blood
   - id: openwiki-source-9594c7c34ccbf1b197f2711d
     resource: repo://bots/bots.blood
   - id: openwiki-source-245683440816df339a9f8fcd
@@ -49,6 +53,10 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
+  - id: openwiki-source-d709ccce813c7831136056e1
+    resource: repo://tools/ahead.mjs
+  - id: openwiki-source-224ea2bdcad01cb7396c4f33
+    resource: repo://tools/ai-bench.mjs
   - id: openwiki-source-dbf1ad606a31ec06b3648a11
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
@@ -79,10 +87,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
+generated: { by: "codex", at: "2027-01-01T00:24:44.967Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:21:56.530Z
+    at: 2027-01-01T00:24:44.967Z
 ---
 
 # Delta Blade 2701
@@ -194,17 +202,23 @@ Whatever you choose PLAY with is player 1. To change to a controller on the join
 On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
-Each CPU uses nine signed bytes of weights for slash timing, spacing and defense. On an empty local seat in slots 2–8, press Up once for Ghost or twice for Impossible. All five levels can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
+On an empty local seat in slots 2–8, press Up once for Ghost, twice for AI or three times for Impossible. The scripted bots use nine signed bytes for slash timing, spacing and defense. They can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
 
-With two or more human players, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. With one human or none, this adaptation stays off.
+With two or more human players, each CPU learns how far away you swing, how often you use ranged attacks, and how you dodge or parry. It tracks each human separately and starts fresh in the next match. When you play solo, only AI learns your habits. Its neural network uses them to adjust how it approaches you, when it swings and how often it throws. No bot learns habits from another bot.
 
-When adapting, the CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90%, Impossible 100% and Ghost 50%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
+With multiple humans, the CPU adjusts attack timing and defense toward a target share of rounds against you. Easy aims for 20%, Medium 50%, Hard 80%, Expert 90%, Impossible and AI 100% and Ghost 50%. Only rounds won by you or that CPU count toward the pair’s score. Results depend on how you play, and even Impossible can lose.
 
 In private rooms and LAN, the host sets **CPU difficulty** for the room. It defaults to Medium. Choose 1–7 **Guest seats** to fill vacancies with CPUs. Private and LAN rooms start on **Humans only**.
 
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
-Run `node tools/train.mjs` for local self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
+**AI** uses a single network with 128 hidden neurons to score buttons alongside the planner. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. With seven or eight AI fighters alive, each replans every four ticks to spread the work across frames.
+
+After `npm run build`, run `node tools/ai-bench.mjs` with Chrome installed to time eight AI fighters on Skyline. The benchmark measures 600 ticks after countdown at a 60 Hz target and reports simulation cost separately from browser frame intervals. Fighters can be eliminated during the sample.
+
+Run `node tools/ahead.mjs --train` to print the best button weights against Impossible. Copy the winning rows into `NETWORK` in `bots/ai.blood`. Run `node tools/ahead.mjs --evaluate` to check the embedded AI on separate seeds. It must win at least 99 of 140 first-to-five matches, playing both seats across the seven arenas.
+
+Run `node tools/train.mjs` for scripted bot self-play. Easy, Medium and Hard keep their slash weights fixed. Expert trains against Hard and Impossible against Expert, including slash timing. The trainer swaps seats and checks the embedded models on separate seeds.
 
 When a new build is available, select **New version · Refresh required** at the top of the menu to reload. The button stays hidden during fights. The game never refreshes automatically for an update.
 
@@ -253,7 +267,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - In local **Settings → Export / Import Saves**, choose **Export JSON** to download `delta-blade-2701.json`. It includes campaign progress, manual slots, both profiles’ ratings and match records, arena choices and settings. Recordings and unfinished matches stay out of the file.
 - To move your saves, open the same menu in the other browser and choose **Import JSON**. Select the file and confirm to replace matching entries and restart the game. Entries missing from the file stay as they are. Export the destination browser’s saves first if you want to keep a copy.
 - **Skill code** still lets you transfer just the skill record. In online play this is **Export / Import Skill**. With the developer options, **Select user** switches between Jace and Rodman, who each have their own.
-- **Bots have human reaction times.** They see everyone else late: Baby by 0.52 seconds, Easy 0.37, Medium 0.27, Hard 0.22, Expert 0.17, Impossible 0.13. A sword thrown from closer than that cannot be blocked on sight, so near an armed opponent they back off, jump, throw first or attack, and better levels do so more often. `node tools/reactions.mjs matches.gz` measures reactions in recorded matches.
+- **Scripted bots have human reaction times.** They see everyone else late by these amounts. Baby by 0.52 seconds, Easy 0.37, Medium 0.27, Hard 0.22, Expert 0.17, Impossible 0.13. A sword thrown from closer than that cannot be blocked on sight, so near an armed opponent they back off, jump, throw first or attack, and better levels do so more often. `node tools/reactions.mjs matches.gz` measures reactions in recorded matches.
 - **Ghost** is about as strong as you, so an even match is likely, and it gets stronger as your skill goes up. It plays like one of the two bots next to your skill for a second or two at a time, and more often like the better one the better you are. It cannot be weaker than Baby or stronger than Impossible. `node tools/ghost.mjs` checks how strong it really is.
 - **Impossible** looks 0.6 seconds ahead: it plays out what it could do with the real rules, and does what ends best.
 - **The last kill** of each round is shown again at 70 % speed. Hold any button to skip it: more than half of the players have to do it together, and bots have no vote. The numbers are at the top of [game/replay.blood](../game/replay.blood).

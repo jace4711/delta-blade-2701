@@ -47,14 +47,14 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
+generated: { by: "codex", at: "2027-01-01T00:24:44.967Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:21:56.530Z
+    at: 2027-01-01T00:24:44.967Z
 ---
 
 
-The host sets **CPU difficulty** for the whole room, from Easy through Impossible. In private and LAN rooms, change **Guest seats** from **Humans only** to a number to fill vacant seats with CPUs.
+Private and LAN hosts can choose Easy, Medium, Hard, Expert, Impossible or AI under **CPU difficulty**. AI is the strongest bot. In private and LAN rooms, change **Guest seats** from **Humans only** to a number to fill vacant seats with CPUs.
 # Build, play and test Delta Blade 2701
 
 [Full guide](guide.md) · [Server and simulation](server.md) · [Oni](art/oni/README.md) · [Ronin](art/shinobi/README.md) · [Credits](credits.md)

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:2e2fd2c6d5831081f53ad3ab5c3e6a8411308a72b50434bb19e53326180d892a",
+  "pageVersion": "sha256:478bb96987c55e87fdf9101aa81695800475a2a7fbcfd1926caaeb0e5599342b",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -34,7 +34,7 @@
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:6f448e81341773a97630a94a1b812fd668512e6db81af0b754ba63a849966ae0"
+          "version": "repo-file-v1:sha256:51c4f9c0e9f7374c6458e4ba088a2ab8b2db896ebe6b645cfa2ce8ecf2a571a2"
         }
       ]
     },
@@ -68,7 +68,7 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:39df36b4f315236f41c0c66d479e62453cb05087e238872569c22d467f710495"
+          "version": "repo-file-v1:sha256:8ff4bef2145e9d4394642462fc953f48eaed911c41bf70682bf236b601e26670"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -156,11 +156,11 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:016ddcc8ed2f842a82488702480deb6acdcddc90308aecfedcc7ce4f007e90c2"
+          "version": "repo-file-v1:sha256:47deb88127cd5b83db425c0979165f7a8679843d6c1c060171bd2625666a3c68"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0fdff422ec1131168e2c081c18d1ec8c9a1d5f8680eab81f2b6f64528986aa62"
+          "version": "repo-file-v1:sha256:82da69c889713164241883d4f22351deefd6c7f43e6b24269dfc6625ac1dd243"
         }
       ]
     },
@@ -170,11 +170,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
+          "version": "repo-file-v1:sha256:c21eea96ac3cf9ae54fd3cfbb8828aa8e70951626c8264ca8307e3e54d97fdb9"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0fdff422ec1131168e2c081c18d1ec8c9a1d5f8680eab81f2b6f64528986aa62"
+          "version": "repo-file-v1:sha256:82da69c889713164241883d4f22351deefd6c7f43e6b24269dfc6625ac1dd243"
         }
       ]
     },
@@ -184,7 +184,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
+          "version": "repo-file-v1:sha256:c21eea96ac3cf9ae54fd3cfbb8828aa8e70951626c8264ca8307e3e54d97fdb9"
         }
       ]
     },
@@ -194,7 +194,7 @@
       "evidence": [
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0fdff422ec1131168e2c081c18d1ec8c9a1d5f8680eab81f2b6f64528986aa62"
+          "version": "repo-file-v1:sha256:82da69c889713164241883d4f22351deefd6c7f43e6b24269dfc6625ac1dd243"
         }
       ]
     },
@@ -212,7 +212,7 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0fdff422ec1131168e2c081c18d1ec8c9a1d5f8680eab81f2b6f64528986aa62"
+          "version": "repo-file-v1:sha256:82da69c889713164241883d4f22351deefd6c7f43e6b24269dfc6625ac1dd243"
         }
       ]
     },
@@ -254,27 +254,27 @@
     },
     {
       "id": "claim_4c79141f12854412987fc588098803dd",
-      "statement": "Roster difficulty reaches clients and backup hosts via setup bits 357–359, with Medium as the zero fallback and the same level retained for replacement CPUs.",
+      "statement": "Roster difficulty reaches clients and backups via setup bits 357–359. Codes 1–5 select Easy through Impossible, 6 selects AI, and zero defaults to Medium. Human seats keep the room difficulty for replacement CPUs.",
       "evidence": [
         {
+          "resource": "repo://bots/bots.blood",
+          "version": "repo-file-v1:sha256:eff71cacb5d037076778072669c3c34aa03437bf1433c838cd47ecded45bcb6d"
+        },
+        {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
+          "version": "repo-file-v1:sha256:c21eea96ac3cf9ae54fd3cfbb8828aa8e70951626c8264ca8307e3e54d97fdb9"
         },
         {
           "resource": "repo://tools/lan.mjs",
-          "version": "repo-file-v1:sha256:5783416c6526b457923966e94ecc0cd3a3e767f58eeb37b6a90cfc5924b56f35"
-        },
-        {
-          "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:09790e13f0134afc5253e1bcec2521673a3ac0542d06dce887cfa6b4f3596fd0"
+          "version": "repo-file-v1:sha256:e300cfbb7229105a12854e5cd79b53ab1ab9eea02c275b9796307614e03ad895"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0fdff422ec1131168e2c081c18d1ec8c9a1d5f8680eab81f2b6f64528986aa62"
+          "version": "repo-file-v1:sha256:82da69c889713164241883d4f22351deefd6c7f43e6b24269dfc6625ac1dd243"
         },
         {
           "resource": "repo://web/rollback.js",
-          "version": "repo-file-v1:sha256:6f448e81341773a97630a94a1b812fd668512e6db81af0b754ba63a849966ae0"
+          "version": "repo-file-v1:sha256:51c4f9c0e9f7374c6458e4ba088a2ab8b2db896ebe6b645cfa2ce8ecf2a571a2"
         }
       ]
     },
@@ -377,6 +377,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:21:56.530Z"
+    "at": "2027-01-01T00:24:44.967Z"
   }
 }
