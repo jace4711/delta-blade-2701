@@ -1626,6 +1626,52 @@ test "a lantern ghost drops fire, and a kite archer shoots" {
     assert count(play(mut t, NOTHING, 70), .Star) == 1
 }
 
+/// How often a foe turns around again within a fifth of a second, while a player hangs about `x` beside and `y` above it
+/// and sways a little. That looks like a glitch.
+priv fn flickers(kind: u8, x: i32, y: i32) -> i32 { flickers_at(kind, 200, x, y) }
+
+/// The same for a foe that begins at `from`. The ground ends at 560.
+priv fn flickers_at(kind: u8, from: i32, x: i32, y: i32) -> i32 {
+    let s = alone(1, false)
+    face(mut s, kind, from - 60)
+    s.quest.calm[2] = 0
+    let (n, turned): (i32, i32) = (0, -100)
+    for tick in 0i32..240 {
+        let (fx, feet) = (s.robots[2].middle().0 / UNIT, s.robots[2].y / UNIT + tune.ROBOT_H)
+        // It keeps its place in the world for a while, so that the foe can walk below it.
+        if tick % 80 == 0 {
+            put(mut s, 0, std.num.max(fx - x, 20), feet - y, 1)
+            // To turn because of that is no flicker.
+            turned = -100
+        }
+        let sway = if tick / 6 % 2 == 0 { 1 } else { -1 }
+        s.robots[0].vx = 0
+        s.robots[0].vy = 0
+        s.robots[0].x += sway * UNIT
+        s.robots[0].health = tune.HEALTH
+        s.robots[0].guard = 9
+        s.robots[0].grounded = true
+        let was = s.robots[2].facing
+        let held = s.robots[0]
+        let _ = play(mut s, NOTHING, 1)
+        s.robots[0] = held
+        if s.robots[2].facing == was { continue }
+        if tick - turned < 12 { n += 1 }
+        turned = tick
+    }
+    n
+}
+
+test "foes on foot do not flicker below a player" { for k in [GUARD, MONK, ONI, LANCER] { assert flickers(k, 30, 60) == 0 } }
+test "other foes on foot do not flicker below a player" { for k in [DUELIST, SMITH, BONES, AMBUSHER] { assert flickers(k, 30, 60) == 0 } }
+test "foes that shoot do not flicker when a player comes close" { for k in [ARCHER, THROWER] { assert flickers(k, 88, 0) == 0 && flickers(k, 30, 60) == 0 } }
+test "foes that fly do not flicker when a player is right below or above" { for k in [TENGU, WISP, KITE] { assert flickers(k, 0, -60) == 0 && flickers(k, 0, 40) == 0 } }
+test "foes do not flicker at the edge of a pit" {
+    for k in [GUARD, MONK, SMITH] { assert flickers_at(k, 535, 10, 60) == 0 }
+    for k in [ARCHER, THROWER] { assert flickers_at(k, 520, 70, 0) == 0 }
+}
+test "bosses do not flicker below a player" { for k in [SHOGUN, DOKURO] { assert flickers(k, 30, 60) == 0 } }
+
 /// A guard on the right that looks at the player, who is 100 units away.
 priv fn guarded(away: i32) -> State {
     let s = alone(1, false)
