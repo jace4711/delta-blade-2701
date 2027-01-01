@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pageVersion": "sha256:1f019ac842b32c6809704a5af1ae867ae03a9fd90aa735c14fcdade3d3fa7612",
+  "claims": [
+    {
+      "id": "claim_bb8e2aa2b8ee45d8be1dd56c24106ab6",
+      "statement": "Contributors coordinate concurrent work by reading the shared notes, adding a short entry before starting and removing it when finished.",
+      "evidence": [
+        {
+          "resource": "repo://AGENTS.md#L5-L5",
+          "version": "repo-lines-v1:sha256:6fe26014fd17f80a6adb2a766e65c9b33095e7174625ca3d929b1f07c60be859:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZlMjYwMTRmZDE3ZjgwYTZhZGIyYTc2NmU2NWM5YjMzMDk1ZTcxNzQ2MjVjYTNkOTI5YjFmMDdjNjBiZTg1OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNmZlMjYwMTRmZDE3ZjgwYTZhZGIyYTc2NmU2NWM5YjMzMDk1ZTcxNzQ2MjVjYTNkOTI5YjFmMDdjNjBiZTg1OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiY2RmY2JhZTA1NGRkYTM3ODIwMzg0MmU1NWU2ZTk4OGI3NDA1OTU3ZGQ1YThiYzBkZTczYjk3MTA3MTNhNDlkZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjAyNGY1NDhjZGZmMGMxMzcxZmQxNzJhZGRiMWRlMjgzOTIzM2RiNDBjZjYxYzZlZTRlMDMzNjZiOWNmMjNjMiJ9"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "by": "openwiki/0.7.0",
+    "at": "2027-01-01T01:22:02.306Z"
+  }
+}
