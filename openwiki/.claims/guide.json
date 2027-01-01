@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:447048fb85daa70d41eb085ab267aceb9d1a2d2d2d61eeef2d21a66f44f0d20c",
+  "pageVersion": "sha256:1016fb82dbc882fe626ae5dc46635f7f76edf6f6f23e4e75b57b02ec1d505807",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -364,7 +364,7 @@
       "evidence": [
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:eff71cacb5d037076778072669c3c34aa03437bf1433c838cd47ecded45bcb6d"
+          "version": "repo-file-v1:sha256:13aa3b787815007731406a5eb3fb309d326b9d665e2f76e679dfa572ce0d6926"
         },
         {
           "resource": "repo://game/game.blood",
@@ -410,11 +410,11 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:8532afe64026fb2ce90f1257cc8905c93598efe488c923843521da54bd455a68"
+          "version": "repo-file-v1:sha256:c3963dab79b84bd7219cfb07c0ebd4263dd66d2b8a6d6657500ab8dc93e07a19"
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:eff71cacb5d037076778072669c3c34aa03437bf1433c838cd47ecded45bcb6d"
+          "version": "repo-file-v1:sha256:13aa3b787815007731406a5eb3fb309d326b9d665e2f76e679dfa572ce0d6926"
         },
         {
           "resource": "repo://game/play.blood",
@@ -432,7 +432,7 @@
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:eff71cacb5d037076778072669c3c34aa03437bf1433c838cd47ecded45bcb6d"
+          "version": "repo-file-v1:sha256:13aa3b787815007731406a5eb3fb309d326b9d665e2f76e679dfa572ce0d6926"
         }
       ]
     },
@@ -654,7 +654,7 @@
     },
     {
       "id": "claim_80a1c172e6474fcc85bae2e423c5f6ba",
-      "statement": "AI has 128 hidden neurons, four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs trains against Impossible and checks 140 first-to-five matches. tools/ai-bench.mjs times eight AI fighters.",
+      "statement": "AI shares 265,984 bytes of heap weights per crew across 32,768 hidden neurons (128 trained rows with 256 variants each) and has four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs trains against Impossible and checks 140 first-to-five matches. tools/ai-bench.mjs times eight AI fighters.",
       "evidence": [
         {
           "resource": "repo://bots/ahead.blood",
@@ -662,15 +662,15 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:8532afe64026fb2ce90f1257cc8905c93598efe488c923843521da54bd455a68"
+          "version": "repo-file-v1:sha256:c3963dab79b84bd7219cfb07c0ebd4263dd66d2b8a6d6657500ab8dc93e07a19"
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:eff71cacb5d037076778072669c3c34aa03437bf1433c838cd47ecded45bcb6d"
+          "version": "repo-file-v1:sha256:13aa3b787815007731406a5eb3fb309d326b9d665e2f76e679dfa572ce0d6926"
         },
         {
           "resource": "repo://tools/ahead.mjs",
-          "version": "repo-file-v1:sha256:659f2b24764c3c05af8eff999643f5c63b71c5691a9f5fc10093b936e9b97e47"
+          "version": "repo-file-v1:sha256:a74716192d95cba6faf5a3460eec9929997b3bb3de0defcfeb8d0f12e8c49c64"
         },
         {
           "resource": "repo://tools/ai-bench.mjs",
@@ -919,6 +919,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:49:53.197Z"
+    "at": "2027-01-01T00:53:30.968Z"
   }
 }

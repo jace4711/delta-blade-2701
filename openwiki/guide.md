@@ -93,10 +93,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:49:53.197Z" }
+generated: { by: "codex", at: "2027-01-01T00:53:30.968Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:49:53.197Z
+    at: 2027-01-01T00:53:30.968Z
 ---
 
 # Last Strike
@@ -230,7 +230,9 @@ In private and LAN arena rooms, the host sets **CPU difficulty** for the room. I
 
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
-**AI** uses a single network with 128 hidden neurons to score buttons alongside the planner. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. With seven or eight AI fighters alive, each replans every four ticks to spread the work across frames.
+**AI** uses one network with 32,768 hidden neurons to score buttons alongside the planner. All AI fighters in a match share 265,984 bytes of weights on the heap. Each of the 128 trained rows produces 256 variants with different sensitivities to position and movement.
+
+AI keeps a separate history for each human opponent. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. With seven or eight AI fighters alive, each replans every four ticks to spread the work across frames.
 
 After `npm run build`, run `node tools/ai-bench.mjs` with Chrome installed to time eight AI fighters on Skyline. The benchmark measures 600 ticks after countdown at a 60 Hz target and reports simulation cost separately from browser frame intervals. Fighters can be eliminated during the sample.
 
