@@ -1266,7 +1266,7 @@ test "a skeleton falls apart, and gets up again unless somebody strikes the heap
     let t = s
     let _ = play(mut s, NOTHING, tune.BONES_DOWN + 2)
     assert !s.heaped(2) && s.robots[2].alive && s.robots[2].health == s.foe_health(BONES)
-    let _ = play(mut t, NOTHING, 30)
+    let _ = play(mut t, NOTHING, tune.QUEST_SLASH_WAIT - 12)
     assert count(play(mut t, first(ATTACK), 12), .Death) == 1 && !t.robots[2].alive
 }
 
@@ -1277,7 +1277,7 @@ test "Dokuro falls apart twice, calls skeletons up, and everybody falls with it"
     s.quest.span[2] = 0
     let whole = s.foe_health(DOKURO)
     for times in 1..=2i32 {
-        let _ = play(mut s, NOTHING, 30)
+        let _ = play(mut s, NOTHING, tune.QUEST_SLASH_WAIT)
         face(mut s, DOKURO, 24)
         put(mut s, 0, 60, 312, 1)
         s.quest.post[2] = 300
@@ -1294,7 +1294,7 @@ test "Dokuro falls apart twice, calls skeletons up, and everybody falls with it"
     let called: u64 = 0
     for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == BONES { called += 1 } }
     assert called > 0
-    let _ = play(mut s, NOTHING, 30)
+    let _ = play(mut s, NOTHING, tune.QUEST_SLASH_WAIT)
     face(mut s, DOKURO, 24)
     put(mut s, 0, 60, 312, 1)
     s.quest.span[2] = 2

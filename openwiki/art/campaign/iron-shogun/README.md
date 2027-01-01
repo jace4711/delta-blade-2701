@@ -40,7 +40,7 @@ A huge iron wheel turns behind the gold armor. The warning ring closes around it
 
 | Campaign levels | Solo health | Co-op health | First area |
 | --- | --- | --- | --- |
-| 6 | 54 | 81 | Iron Colossus |
+| 6 | 36 | 54 | Iron Colossus |
 
 The final fight takes place in the hall at the end of Iron Colossus. The Shogun stays in the hall. A Duelist can reinforce the boss in co-op.
 
@@ -50,7 +50,7 @@ The final fight takes place in the hall at the end of Iron Colossus. The Shogun 
 
 **First phase.** The violet wheel turns slowly. An alert Shogun can parry from the front. At 78 horizontal units or closer when the warning ends, it dashes with the sword. Face it and slash to block. Farther away, expect one ground wave. Jump it or cut it.
 
-**Furious phase.** The wheel burns red and spins faster. The change happens at 27 health solo (54 ÷ 2) or 40 in co-op (81 ÷ 2 rounded down). Frontal parries stop. A distant slam now sends fire both ways and an arrow forward above it. Return the arrow with a slash and jump clear of the low wave. Watch for a leap and a downward strike.
+**Furious phase.** The wheel burns red and spins faster. The change happens at 18 health solo (36 ÷ 2) or 27 in co-op (54 ÷ 2). Frontal parries stop. A distant slam now sends fire both ways and an arrow forward above it. Return the arrow with a slash and jump clear of the low wave. Watch for a leap and a downward strike.
 
 **Finishing the fight.** Stopping the sword gives 38 ÷ 60 ≈ 0.63 seconds of stagger. A follow-up cut deals 3 × 2 = 6. Defeating the boss clears the remaining enemies and their projectiles and opens the final gate.
 

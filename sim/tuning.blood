@@ -127,7 +127,7 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 /// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
 /// tengu, lantern ghost, kite archer, smith, shogun, skeleton, Dokuro. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 15] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 54, 3, 60]
+pub const FOE_HEALTH: [i32; 15] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
 pub const FOE_CUE: [i32; 15] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27]
 /// After a block a foe stands open for so long, and every blow counts twice.
@@ -211,8 +211,8 @@ pub const BONE_FAN: i32 = 42
 pub const SMITH_NEAR: i32 = 42
 /// For two players: the health of an oni, how many hiding places of 100 are taken, and of three foes, how many bring somebody along.
 pub const PAIR_ONI: i32 = 18
-pub const PAIR_SHOGUN: i32 = 81
-pub const PAIR_DOKURO: i32 = 90
+pub const PAIR_SHOGUN: i32 = 54
+pub const PAIR_DOKURO: i32 = 63
 pub const PAIR_NESTS: u32 = 65
 pub const PAIR_MORE: u64 = 1
 /// How far the one who comes along stands from the other.

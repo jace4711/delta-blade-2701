@@ -185,9 +185,9 @@ Choose a foe for its concept art, encounters, battle scene, move animations and 
 | [Lantern ghost](art/campaign/lantern-ghost/README.md) | 2 | 2 | Move out from under the eye when the paper brightens. |
 | [Kite archer](art/campaign/kite-archer/README.md) | 2 | 2 | Follow the bow beneath the kite and return the arrow. |
 | [Smith](art/campaign/smith/README.md) | 6 | 6 | Stop the hammer up close. Jump over or cut the ground fire at range. |
-| [Iron Shogun](art/campaign/iron-shogun/README.md) | 54 | 81 | Watch the wheel. Red flames signal the second phase. |
+| [Iron Shogun](art/campaign/iron-shogun/README.md) | 36 | 54 | Watch the wheel. Red flames signal the second phase. |
 | Skeleton | 3 | 3 | Falls apart when cut and gets up after about three seconds. Strike the bones, or beat it at once with a thrown sword or a dive. |
-| Dokuro | 60 | 90 | Falls apart at two marks, calls skeletons and comes back behind you. |
+| Dokuro | 42 | 63 | Falls apart at two marks, calls skeletons and comes back behind you. |
 
 **Read the warning.** The light turns white near the end of the windup. Level 1 adds a thin ring. Later levels shorten the base warning and the pause between attacks. From level 2 the Guard, Duelist and Ambusher can cancel a warning. Wait for the swing before committing.
 
