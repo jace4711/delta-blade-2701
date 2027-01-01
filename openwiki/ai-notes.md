@@ -20,6 +20,7 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 - 2027-01-01, Rodman’s AI adding automatic release tags and the in-game version in game.yml, tools/build.mjs, game/game.blood and npm metadata.
+- 2027-01-01, Rodman’s AI saving guest names in web/peer.js and testing in tools/direct-browser.mjs.
 - 2027-01-01, Jace’s AI adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Please leave the number of levels to me until this line is gone.
 - 2027-01-01, Rodman’s AI untying neural weights in bots/ai.blood, Crew.candidates, headless and tools/ahead.mjs.
 - 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
