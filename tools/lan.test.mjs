@@ -6,6 +6,51 @@ import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
 import { match, run } from "../web/match.js";
 import { NEWS } from "../web/rollback.js";
+import { backup, restore } from "../web/skill.js";
+
+test("JSON saves round-trip only game records and reject damaged imports before writing", () => {
+  const prefix = "delta-blade-2701.";
+  const data = new Map();
+  const storage = {
+    getItem: key => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: key => data.delete(key),
+  };
+  assert.throws(() => backup(storage), /No saved/);
+  const campaign = ["v2", 2, 6001, ...Array(11).fill(0), 5, 0, 1, 0, 0, 0, 5, 0, 0, 0, 0, 0].join(",");
+  const saves = {
+    settings: [5, 10, 10, 1, 1, 5, ...Array(30).fill(0)].join(","),
+    arena: '{"arena":3,"mode":0,"drop":true}',
+    rating: "r,4,3,1,2,1242,1300",
+    "rating-rodman": "1,2,1500",
+    "unrated-rating": "r,0,1,0,1,1242",
+    "unrated-rating-rodman": "r,1,0,1,0,1242",
+    "campaign-done": "3,90,120,130,1,2,5",
+    "campaign-slot-14": campaign,
+  };
+  for (const [key, value] of Object.entries(saves)) data.set(prefix + key, value);
+  data.set(prefix + "page", "temporary");
+  data.set("other", "private");
+  const json = backup(storage);
+  assert.deepEqual(JSON.parse(json).saves, saves);
+  data.clear();
+  data.set(prefix + "campaign-slot-1", campaign);
+  data.set(prefix + "settings", "original");
+  const before = new Map(data);
+  assert.equal(restore(storage, json, () => false), false);
+  for (const bad of ["{", "null", "{}", json.replace('"version": 1', '"version": 2'), json.replace("campaign-slot-14", "campaign-slot-15"),
+    json.replace("rating-rodman", "__proto__"), json.replace(campaign, "v2,2"), json.replace("1242,1300", "99999")]) {
+    assert.throws(() => restore(storage, bad, () => true));
+    assert.deepEqual(data, before);
+  }
+  assert.throws(() => restore({ ...storage, setItem(key, value) {
+    if (key === prefix + "rating") throw new Error("quota");
+    storage.setItem(key, value);
+  } }, json, () => true), /Previous saves were kept/);
+  assert.deepEqual(data, before);
+  assert.equal(restore(storage, json, () => true), true);
+  assert.deepEqual(JSON.parse(backup(storage)).saves, { ...saves, "campaign-slot-1": campaign });
+});
 
 async function pair(t, first = "blue") {
   const server = await room("blue", "orange", ["http://game.test/#guest=orange"], "127.0.0.1", 0);

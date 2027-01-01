@@ -578,7 +578,7 @@ fn Game.draw_options(mut g: Game) {
         g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
         if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
         let ink: u32 = if on { 0xffffff } else { INK }
-        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => "EXPORT / IMPORT SKILL", PADS_LINE => "CONTROLLER BUTTONS", RUMBLE_LINE => "CONTROLLER RUMBLE", USER_LINE if i < last => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
+        g.pen.bold(match i { 0 => "MUSIC", 1 => "SOUND EFFECTS", 2 => "SCREEN SHAKE", 3 => "FLASHING EFFECTS", 4 => "POINTS TO WIN", 5 => "CHANGE THE CONTROLS", 6 => "PERFORMANCE HUD", 7 => "BACK TO NORMAL SETTINGS", MOVE_LINE => if g.online() { "EXPORT / IMPORT SKILL" } else { "EXPORT / IMPORT SAVES" }, PADS_LINE => "CONTROLLER BUTTONS", RUMBLE_LINE => "CONTROLLER RUMBLE", USER_LINE if i < last => "SELECT USER", _ => "DONE" }, 270.0, y + 5.0, 2.0, ink, 1.0)
         if i == 0 {
             g.pen.rect(TRACKS_LEFT, y + 5.0, TRACKS_WIDE, 30.0, if on { GOLD } else { 0x2a3558 }, 1.0)
             g.pen.mid("CHOOSE TRACKS >", TRACKS_LEFT + TRACKS_WIDE / 2.0, y + 12.0, 1.0, if on { 0x12141f } else { INK }, 1.0)

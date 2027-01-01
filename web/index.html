@@ -14,9 +14,13 @@
   #traffic span + span::before { content: "↑"; }
   #word { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 2em; }
   dialog { position: fixed; inset: calc(50% + min(5vw, 8.89vh)) 0 0; margin: 0 auto; width: min(820px, 94vw); max-height: calc(50% - min(5vw, 8.89vh)); border: 0; padding: 0; background: transparent; color: #e6ecff; text-align: center; font-size: clamp(13px, 1.35vw, 18px); }
-  #consent { inset: 0; margin: auto; height: fit-content; width: min(32em, 80vw); padding: 1.4em; background: #11192b; border: 1px solid #465776; border-radius: .7em; }
-  #consent::backdrop { background: #080a14bb; }
+  #consent, #saves { inset: 0; margin: auto; height: fit-content; width: min(32em, 80vw); padding: 1.4em; background: #11192b; border: 1px solid #465776; border-radius: .7em; }
+  #consent::backdrop, #saves::backdrop { background: #080a14bb; }
   dialog::backdrop { background: transparent; }
+  #saves h2 { margin: 0 0 .5em; color: #ffe27a; font-size: 1.35em; }
+  #saves .row { flex-wrap: wrap; margin: 1em 0; }
+  #saves button { flex: 1 1 12em; }
+  #saves [role="status"] { color: #ffe27a; }
   dialog p { margin: .5em 0; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #notice, label:not([hidden]) { display: block; color: #ffe27a; font-weight: bold; margin: .5em 0; }
@@ -105,6 +109,20 @@
 <div id="record" data-build="{{COMMIT}}" hidden><span></span><button type="button" class="keep">Save file</button><button type="button" class="drop">Delete</button></div>
 <div id="stats" hidden><div id="rate"></div><div id="traffic" hidden><span></span><span></span></div></div>
 <p id="word" role="status">Loading ...</p>
+<dialog id="saves" aria-labelledby="save-title">
+  <h2 id="save-title">GAME SAVES</h2>
+  <p>Back up campaign progress, save slots, both players’ records and settings.</p>
+  <div class="row">
+    <button id="export-save" class="primary" autofocus>Export JSON</button>
+    <button id="import-save">Import JSON</button>
+  </div>
+  <input hidden id="save-file" type="file" accept=".json,application/json">
+  <p role="status"></p>
+  <div class="row">
+    <button id="skill-code">Skill code</button>
+    <button class="back">Back</button>
+  </div>
+</dialog>
 <dialog id="multiplayer" aria-label="Multiplayer">
   <div class="row">
     <button class="primary" data-direct="quick">Quick Play</button>

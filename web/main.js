@@ -105,7 +105,11 @@ try {
   if (room) game.pause(true);
   window.game = game;
   // 420 is the switch for recording, and 61 the key code of F4.
-  watchSkill(canvas, () => game.tell(12));
+  let importing = false;
+  watchSkill(canvas, () => game.tell(12), () => {
+    importing = true;
+    location.reload();
+  }, room);
   watchRecord(canvas, () => game.tell(8, 420, 9, 420), down => game.tell(down ? 1 : 2, 61));
   canvas.focus();
   if (room) {
@@ -124,6 +128,7 @@ try {
   } else {
     multiplayer(game);
     addEventListener("pagehide", () => {
+      if (importing) return;
       game.tell(8, 247, 9, 247);
       game.frame(0);
       try {
