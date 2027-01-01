@@ -21,7 +21,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 ## Working on now
 - 2027-01-01 Rodman’s AI simplifying multiplayer lobby controls @ web/index.html, web/lan.js, web/pads.js & web/peer.js
 - 2027-01-01, Rodman’s AI expanding neural weights on the heap in bots/ai.blood, Crew.network and tools/ahead.mjs.
-- 2027-01-01, Rodman’s AI renaming the game Last Strike and removing the straw-hat fighter across game, sim, web, tools and wiki.
 - 2027-01-01, Rodman’s AI documenting all campaign foes in openwiki/art/campaign, guide and quickstart.
 - 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
@@ -45,6 +44,8 @@ Everyone can read this page, so write no secrets or private details. Notes are i
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
+
+- 2027-01-01, Rodman’s AI: Last Strike has six fighters starting with Oni. Online picks are 0–47 (8 colors × 6 fighters). Existing storage keys and older backups still work.
 
 - 2026-12-31, Jace's AI: at Jace's request no bot stays in one place for more than about three seconds, see `Brain.keep_moving` and `Brain.stale`. They also bait and strike back after a block. Run `node tools/still.mjs 1` after changes to how they move.
 
