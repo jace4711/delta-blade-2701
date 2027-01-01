@@ -59,13 +59,22 @@
     & #room-code { font-size: 1.45em; border: 0; background: transparent; flex: 1; width: 7ch; min-width: 7ch; padding: 0; }
     & #progress { color: #b9c3e5; font-size: .9em; margin: .6em 0 0; }
   }
-  #kicks {
+  #guest-names, #kicks {
     --unit: min(.078125vw, .138889vh);
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: calc(1280 * var(--unit)); height: calc(720 * var(--unit)); pointer-events: none;
   }
-  #kicks button {
+  #guest-names bdi, #kicks button {
     position: absolute; left: calc((42 + var(--col) * 302) * var(--unit)); top: calc((96 + var(--row) * 164) * var(--unit));
+  }
+  #guest-names bdi {
+    margin: calc(46 * var(--unit)) 0 0 calc(94 * var(--unit)); width: calc(180 * var(--unit));
+    background: #0b0d16; color: #fff; font: 700 calc(19 * var(--unit))/1.5 system-ui, sans-serif;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  #guest-names .mine { color: #ffe27a; }
+  #guest-names .mine::before { content: "You · "; }
+  #kicks button {
     width: calc(288 * var(--unit)); height: calc(148 * var(--unit)); min-height: 0;
     background: transparent; border: 0; padding: 0; pointer-events: auto; font-size: calc(17 * var(--unit));
   }
@@ -201,6 +210,7 @@
     <details open>
       <summary aria-label="Lobby options">•••</summary>
       <div class="row">
+        <form hidden id="share-name"><button>Share name</button></form>
         <button type="button" id="access">Close room</button>
         <button type="button" class="back">Leave lobby</button>
       </div>
@@ -245,6 +255,7 @@
     <p class="hint pad-only">Press A on the code. Up and down change a digit, A goes on.</p>
     <p role="status" id="progress"></p>
   </section>
+  <div id="guest-names" aria-hidden="true"></div>
   <div id="kicks" hidden></div>
   <div id="invite" class="row" hidden>
     <input readonly aria-label="Guest link"><button type="button">Copy link</button>

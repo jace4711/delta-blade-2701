@@ -1,5 +1,5 @@
 import { directRoom, LEVELS } from "./peer.js";
-import { budget, fighters, finished, pickCount, validTarget } from "./match.js";
+import { budget, fighters, finished, pickCount, validName, validTarget } from "./match.js";
 import { begin, bits, confirm, controls, NEWS, seats } from "./rollback.js";
 
 export function enableCopy(field, copy, notice) {
@@ -53,6 +53,29 @@ export function connect(token, canvas, word, game, direct) {
   const lock = document.querySelector("[value=lock]");
   const invite = document.querySelector("#invite");
   const kicks = document.querySelector("#kicks");
+  const labels = document.querySelector("#guest-names");
+  const share = document.querySelector("#share-name");
+  const playerName = document.querySelector("#player-name");
+  if (direct !== "host" && direct !== "campaign") {
+    const nameKey = "delta-blade-2701.player-name";
+    try {
+      const saved = localStorage.getItem(nameKey);
+      if (validName(saved)) playerName.value = saved;
+    } catch { /* Storage may be disabled. */ }
+    playerName.oninput = () => {
+      const name = playerName.value.trim();
+      playerName.setCustomValidity(name && !validName(name) ? "Remove control characters from your name." : "");
+      try {
+        if (validName(name)) localStorage.setItem(nameKey, name);
+        else localStorage.removeItem(nameKey);
+      } catch { /* The current name still works without storage. */ }
+    };
+  }
+  share.onsubmit = event => {
+    event.preventDefault();
+    const name = playerName.value.trim();
+    if (!host && validName(name)) choose("name " + name);
+  };
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
   const choices = document.querySelector("#picks");
@@ -140,6 +163,11 @@ export function connect(token, canvas, word, game, direct) {
     enableCopy(field, copy, notice);
   }
 
+  function position(element, player) {
+    element.style.setProperty("--col", campaign ? player + 1 : player % 4);
+    element.style.setProperty("--row", Math.floor(player / 4));
+  }
+
   function roster(message) {
     ({ id, players, picks, guests, cpus, generation, successor } = message);
     host = id === 0;
@@ -168,14 +196,29 @@ export function connect(token, canvas, word, game, direct) {
     seats(game, players, id, picks, guests, cpu, cpus);
     for (const player of ready) bits(game, 356 + player * 8, 1);
     game.frame(0);
-    const roster = new Map(players.map((player, index) => [player, picks[index]]));
+    const roster = new Map(players.map((player, index) => [player, index]));
+    labels.replaceChildren();
+    share.hidden = host || !!message.names?.[roster.get(id)];
+    if (!share.hidden && playerName.form !== share) {
+      playerName.required = true;
+      share.prepend(playerName);
+    }
     const descriptions = (campaign ? names.slice(0, 2) : names).map((_, i) => {
-      const pick = roster.get(i);
+      const index = roster.get(i);
+      const pick = picks[index];
       if (pick === undefined && cpus?.[i]) return `P${i + 1} CPU ${LEVELS[cpus[i]]}`;
       if (pick === undefined) return `P${i + 1} ${guests ? i <= guests ? "CPU" : "Closed" : "Open"}`;
+      const name = message.names?.[index];
+      if (name) {
+        const label = document.createElement("bdi");
+        label.textContent = name;
+        label.classList.toggle("mine", i === id);
+        position(label, i);
+        labels.append(label);
+      }
       const role = i === id ? "You" : "Connected";
       const fighter = fighters[pick >> 3];
-      return `P${i + 1} ${names[pick % names.length]}: ${role}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
+      return `P${i + 1} ${names[pick % names.length]}: ${role}${name ? " · " + name : ""}${i === 0 ? " (Host)" : ""}, ${fighter}${ready.has(i) ? ", ready" : ""}`;
     });
     grid.textContent = descriptions.join(". ") + (guests ? `. CPU difficulty: ${difficulty.value}` : "");
     kicks.hidden = !host || players.length < 2;
@@ -193,8 +236,7 @@ export function connect(token, canvas, word, game, direct) {
       if (!button) {
         button = document.createElement("button");
         button.value = command;
-        button.style.setProperty("--col", campaign ? player + 1 : player % 4);
-        button.style.setProperty("--row", Math.floor(player / 4));
+        position(button, player);
         const label = document.createElement("span");
         label.textContent = "Kick P" + (player + 1);
         button.append(label);
@@ -278,6 +320,8 @@ export function connect(token, canvas, word, game, direct) {
     options.open = true;
     choices.hidden = true;
     grid.textContent = "";
+    labels.replaceChildren();
+    share.hidden = true;
     notice.textContent = "Host left · Reconnecting lobby…";
     notice.focus();
     return snapshot;
@@ -373,6 +417,8 @@ export function connect(token, canvas, word, game, direct) {
             !message.picks.every(n => Number.isInteger(n) && n >= 0 && n < pickCount)) throw new Error("Invalid picks");
         if (message.ready !== undefined && (!Array.isArray(message.ready) || message.ready.length > message.players.length ||
             new Set(message.ready).size !== message.ready.length || !message.ready.every(i => message.players.includes(i)))) throw new Error("Invalid ready seats");
+        if (message.names !== undefined && (!Array.isArray(message.names) || message.names.length !== message.players.length ||
+            message.names[0] !== "" || !message.names.every(name => name === "" || validName(name)))) throw new Error("Invalid guest names");
         socket.roster?.(message);
         return roster(message);
       }
@@ -477,6 +523,8 @@ export function connect(token, canvas, word, game, direct) {
     lobby.classList.add("offline");
     if (!lobby.open) lobby.showModal();
     grid.textContent = "";
+    labels.replaceChildren();
+    share.hidden = true;
     options.open = true;
     capacity.hidden = choices.hidden = kicks.hidden = true;
     invite.hidden = true;

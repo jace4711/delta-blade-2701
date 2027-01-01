@@ -250,6 +250,14 @@ test("a direct invite link joins without typing a code", async t => {
   await consent(guest, wait);
   await wait(guest, '!document.querySelector("#picks").hidden');
   await wait(host, '!!document.querySelector("#kicks button")');
+  assert.ok(await host.run('document.querySelector("#share-name").hidden'));
+  await guest.run('document.querySelector("#lobby summary").click()');
+  await wait(guest, 'document.querySelector("#share-name button").getClientRects().length');
+  await guest.run('document.querySelector("#player-name").value = "<Kai>"; document.querySelector("#share-name button").click()');
+  for (const page of [host, guest]) {
+    await wait(page, 'document.querySelector("#guest-names bdi")?.textContent === "<Kai>"');
+    assert.ok(await page.run('document.querySelector("#players").textContent.includes("<Kai>")'));
+  }
 });
 
 test("direct rooms reject a different build before seating the guest", async t => {
@@ -432,7 +440,8 @@ test("the join form remembers a name across reloads until cleared", async t => {
 
 test("guests with the same name can join separate seats", async t => {
   const { host, guest, player, code, wait } = await lobby(t);
-  for (const page of [guest, await player("join")]) {
+  const other = await player("join");
+  for (const page of [guest, other]) {
     await wait(page, '!document.querySelector("#join-room").hidden');
     await page.run(`document.querySelector("#player-name").value = "Alex";
       document.querySelector("#incoming").value = "${code}";
@@ -443,6 +452,17 @@ test("guests with the same name can join separate seats", async t => {
     await wait(page, '!document.querySelector("#picks").hidden');
   }
   await wait(host, 'document.querySelectorAll("#kicks button").length === 2');
+  for (const page of [host, guest, other]) {
+    await wait(page, 'document.querySelectorAll("#guest-names bdi").length === 2');
+    assert.deepEqual(await page.run('Array.from(document.querySelectorAll("#guest-names bdi"), e => e.textContent)'), ["Alex", "Alex"]);
+    assert.ok(await page.run('document.querySelector("#share-name").hidden'));
+  }
+  await guest.shot("build/guest-names.png");
+  await host.shot("build/lobby-names.png");
+  await host.run('dispatchEvent(new Event("pagehide"))');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host)")');
+  await wait(guest, 'document.querySelectorAll("#guest-names bdi").length === 1');
+  assert.ok(await guest.run('document.querySelector("#share-name").hidden'));
 });
 
 test("declining a code and closing a private room revoke pending access", async t => {

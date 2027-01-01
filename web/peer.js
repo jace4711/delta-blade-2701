@@ -1,8 +1,7 @@
-import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, pickCount, run, seats } from "./match.js";
+import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, pickCount, run, seats, validName } from "./match.js";
 
 // The build puts every release in its own UUID directory.
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
-const codeRequest = /^code(?: ([^\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]{1,20}))?$/u;
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
 
 export const LEVELS = ["", "Easy", "Medium", "Hard", "Expert", "Impossible", "AI"];
@@ -93,20 +92,6 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const input = panel.querySelector("#incoming");
   const form = panel.querySelector("#join-room");
   const playerName = form.querySelector("#player-name");
-  if (role === "join") {
-    const nameKey = "delta-blade-2701.player-name";
-    try {
-      const saved = localStorage.getItem(nameKey);
-      if (saved && saved.length <= playerName.maxLength && codeRequest.test(`code ${saved}`)) playerName.value = saved;
-    } catch { /* Storage may be disabled. */ }
-    playerName.oninput = () => {
-      const name = playerName.value.trim();
-      try {
-        if (name && codeRequest.test(`code ${name}`)) localStorage.setItem(nameKey, name);
-        else localStorage.removeItem(nameKey);
-      } catch { /* The current name still works without storage. */ }
-    };
-  }
   let serial = 0;
   const progress = panel.querySelector("#progress");
   const local = { id: 0, seq: 0, held: 0 };
@@ -345,21 +330,22 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         return channel.close();
       }
       if (typeof data !== "string" || !approval.hidden || step) return channel.close();
-      const request = codeRequest.exec(data);
-      if (!request) return channel.close();
-      approval.querySelector("bdi").textContent = request[1]?.trim() || "Someone";
+      const request = /^code(?: (.{1,20}))?$/.exec(data);
+      if (!request || (request[1] && !validName(request[1]))) return channel.close();
+      const guestName = request[1]?.trim() ?? "";
+      approval.querySelector("bdi").textContent = guestName || "Someone";
       approval.channel = channel;
       approval.hidden = false;
       approval.onclick = event => {
         if (approval.channel !== channel || !event.target.matches("button")) return;
         finish();
-        if (event.target.value === "accept") admit(channel);
+        if (event.target.value === "accept") admit(channel, guestName);
         else channel.close();
       };
     });
   }
 
-  function admit(channel) {
+  function admit(channel, name = "") {
     const limit = campaign ? 1 : Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
     if (closed || locked || (step && !quick) || !channel.open || id === undefined) return channel.close();
@@ -388,7 +374,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         waiting.values().some(p => p.channel.peer === channel.peer)) return channel.close();
     pending.delete(channel);
     channel.send(version);
-    const seat = { id, channel, seq: 0, held: 0, kick: "kick " + ++serial };
+    const seat = { id, name, channel, seq: 0, held: 0, kick: "kick " + ++serial };
     if (returning) seat.pick = channel.metadata.pick;
     bind(seat);
     (step ? waiting : peers).set(id, seat);
@@ -529,7 +515,11 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     peers.clear();
     step = backup;
     backup = undefined;
-    for (const seat of [local, ...others]) seat.pick = rosterInfo.picks[rosterInfo.players.indexOf(seat.id)];
+    for (const seat of [local, ...others]) {
+      const index = rosterInfo.players.indexOf(seat.id);
+      seat.pick = rosterInfo.picks[index];
+      seat.name = rosterInfo.names?.[index];
+    }
     if (!step) local.id = 0;
     local.seq = local.held = 0;
     local.mask = undefined;
