@@ -106,8 +106,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
     if candidates.len() == 64 {
         if !crew.ahead(0, candidates[0..32]) || !crew.ahead(1, candidates[32..64]) { return 99 }
     }
-    let players: i32 = 0
-    for h in setup.here { if h { players += 1 } }
+    let players = std.iter.filter_map_fold(setup.here, 0i32, { h => h }, { _ => 1i32 }, { move n, move one => n + one })
     let counts: [u32; 24] = [0; 24]
     let quiet: u32 = 0
     let longest: u32 = 0
@@ -138,14 +137,13 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
             } else { still[i] += 1 }
             if still[i] > 1800 { return 6 }
         }
-        let swords: i32 = 0
         for r in s.robots {
             if !r.here || !r.alive { continue }
             // One part less on each side: touching a wall is not being in it.
             if delta_blade_2701.sim.touching(s.arena, s.clock, r.body().wider(-1)).hit { return 2 }
             if r.x < 0 || r.x > (delta_blade_2701.sim.arena_w(s.arena) - 16) * 256 || r.y < 0 { return 3 }
         }
-        for w in s.swords { if w.mode != .None { swords += 1 } }
+        let swords = std.iter.filter_map_fold(s.swords, 0i32, { w => w.mode != .None }, { _ => 1i32 }, { move n, move one => n + one })
         if swords != players { return 4 }
     }
     let at: u64 = 0

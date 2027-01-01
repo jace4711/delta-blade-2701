@@ -131,11 +131,11 @@ fn Crew.imagine(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
 /// The button side from which a sword comes that a slash would meet if it began now, or 0.
 fn meets_soon(s: delta_blade_2701.sim.State, who: u64) -> u8 {
     let (mx, my) = s.robots[who].middle()
-    for w in s.swords {
-        if w.mode != .Flying || w.owner == who.to_i32() || s.allied(w.owner, who.to_i32()) { continue }
+    if std.slice.find_index(s.swords, { w =>
         let (dx, dy) = ((w.x - mx) / UNIT, (w.y - my) / UNIT)
-        if dx * w.vx < 0 && dx.abs() < 70 && dy.abs() < 24 { return if dx > 0 { RIGHT } else { LEFT } }
-    }
+        w.mode == .Flying && w.owner != who.to_i32() && !s.allied(w.owner, who.to_i32()) &&
+            dx * w.vx < 0 && dx.abs() < 70 && dy.abs() < 24
+    }) is .Some(i) { return if s.swords[i].x > mx { RIGHT } else { LEFT } }
     0
 }
 
