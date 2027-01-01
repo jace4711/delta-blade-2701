@@ -353,7 +353,7 @@ fn Game.draw_skills(mut g: Game) {
             0 => ("EXTRA HEART", "A FOURTH HEART")
             1 => ("FORTUNE", "FOES LEAVE HEARTS MORE OFTEN")
             2 => ("SWIFT LEGS", "RUN 3% FASTER")
-            3 => ("SWIFT HAND", "SLASH AND THROW SHURIKEN A LITTLE SOONER")
+            3 => ("SWIFT HAND", "SLASH UP TO TWICE AS FAST, AND THROW SHURIKEN SOONER")
             4 => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
             _ => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
         }

@@ -66,51 +66,42 @@ pub struct Item { pub kind: u8, pub x: i32, pub y: i32 }
 
 // ---- 1: Sakura valley. The sword, and later the plunge. -------------------------------------------
 
-const VALLEY: [(i32, i32, i32, i32); 19] = [
-    (0, 312, 560, 48), (630, 312, 420, 48), (1050, 284, 260, 76), (1310, 312, 330, 48), (1710, 312, 250, 48), (2030, 296, 200, 64), (2300, 312, 1100, 48),
-    (300, 256, 90, 12), (420, 204, 110, 12), (760, 254, 100, 12), (890, 202, 120, 12), (1120, 230, 90, 12), (1400, 256, 90, 12), (1500, 204, 110, 12),
-    (1770, 256, 90, 12), (2420, 256, 100, 12), (2540, 204, 120, 12), (2700, 256, 90, 12), (2960, 254, 120, 12),
+const VALLEY: [(i32, i32, i32, i32); 13] = [
+    (0, 312, 560, 48), (630, 312, 190, 48), (820, 284, 180, 76), (1000, 312, 330, 48), (1390, 312, 510, 48), (300, 256, 90, 12), (420, 204, 110, 12), (860, 228, 90, 12),
+    (1040, 256, 90, 12), (1130, 204, 110, 12), (1450, 256, 90, 12), (1560, 204, 120, 12), (1700, 256, 90, 12),
 ]
-const VALLEY_FOES: [Foe; 16] = [
-    Foe { kind: 1, x: 520, y: 312, at: 170 }, Foe { kind: 1, x: 840, y: 312, at: 470 }, Foe { kind: 1, x: 950, y: 202, at: 600 }, Foe { kind: 1, x: 1000, y: 312, at: 640 }, Foe { kind: 1, x: 1530, y: 312, at: 1175, guard: 70 },
-    Foe { kind: 1, x: 1550, y: 204, at: 1190, guard: 35 }, Foe { kind: 1, x: 1840, y: 312, at: 1450, guard: 60 }, Foe { kind: 8, x: 2085, y: 296, at: 1700 }, Foe { kind: 1, x: 2480, y: 312, at: 2140 }, Foe { kind: 1, x: 2590, y: 204, at: 2220 },
-    Foe { kind: 1, x: 2700, y: 312, at: 2360 }, Foe { kind: 7, x: 2860, y: 312, at: 2500 }, Foe { kind: 1, x: 3000, y: 254, at: 2640 }, Foe { kind: 1, x: 3100, y: 312, at: 2760 }, Foe { kind: 1, x: 3260, y: 312, at: 2900 },
-    Foe { kind: 8, x: 3290, y: 312, at: 2960 },
+const VALLEY_FOES: [Foe; 8] = [
+    Foe { kind: 1, x: 520, y: 312, at: 170 }, Foe { kind: 1, x: 670, y: 312, at: 300 }, Foe { kind: 1, x: 1090, y: 312, at: 720, guard: 60 }, Foe { kind: 1, x: 1185, y: 204, at: 830, guard: 35 }, Foe { kind: 8, x: 1230, y: 312, at: 890 },
+    Foe { kind: 1, x: 1640, y: 312, at: 1280 }, Foe { kind: 7, x: 1740, y: 312, at: 1380 }, Foe { kind: 8, x: 1800, y: 312, at: 1450 },
 ]
-const VALLEY_NESTS: [Nest; 25] = [
-    Nest { what: 4, x: 250, y: 312 }, Nest { what: 1, x: 360, y: 312 }, Nest { what: 2, x: 470, y: 110 }, Nest { what: 3, x: 700, y: 312 }, Nest { what: 2, x: 790, y: 130 },
-    Nest { what: 1, x: 900, y: 312 }, Nest { what: 4, x: 1010, y: 312 }, Nest { what: 2, x: 1165, y: 110 }, Nest { what: 5, x: 1345, y: 312 }, Nest { what: 5, x: 1435, y: 312 },
-    Nest { what: 5, x: 1610, y: 312 }, Nest { what: 5, x: 1745, y: 312 }, Nest { what: 5, x: 1925, y: 312 }, Nest { what: 4, x: 2070, y: 296 }, Nest { what: 3, x: 2190, y: 296 },
-    Nest { what: 1, x: 2370, y: 312 }, Nest { what: 2, x: 2475, y: 110 }, Nest { what: 3, x: 2560, y: 312 }, Nest { what: 1, x: 2650, y: 312 }, Nest { what: 4, x: 2790, y: 312 },
-    Nest { what: 2, x: 2880, y: 120 }, Nest { what: 3, x: 2930, y: 312 }, Nest { what: 1, x: 3050, y: 312 }, Nest { what: 2, x: 3160, y: 110 }, Nest { what: 4, x: 3220, y: 312 },
+const VALLEY_NESTS: [Nest; 16] = [
+    Nest { what: 4, x: 250, y: 312 }, Nest { what: 1, x: 360, y: 312 }, Nest { what: 2, x: 470, y: 110 }, Nest { what: 3, x: 655, y: 312 }, Nest { what: 4, x: 800, y: 312 },
+    Nest { what: 2, x: 905, y: 110 }, Nest { what: 1, x: 960, y: 284 }, Nest { what: 5, x: 1025, y: 312 }, Nest { what: 5, x: 1115, y: 312 }, Nest { what: 5, x: 1205, y: 312 },
+    Nest { what: 4, x: 1310, y: 312 }, Nest { what: 3, x: 1430, y: 312 }, Nest { what: 1, x: 1530, y: 312 }, Nest { what: 2, x: 1620, y: 110 }, Nest { what: 4, x: 1690, y: 312 },
+    Nest { what: 3, x: 1780, y: 312 },
 ]
-const VALLEY_ITEMS: [Item; 4] = [Item { kind: 1, x: 1350, y: 296 }, Item { kind: 0, x: 1545, y: 190 }, Item { kind: 0, x: 2595, y: 190 }, Item { kind: 0, x: 3020, y: 240 }]
+const VALLEY_ITEMS: [Item; 3] = [Item { kind: 1, x: 770, y: 296 }, Item { kind: 0, x: 1185, y: 190 }, Item { kind: 0, x: 1620, y: 190 }]
 /// Where a level begins, its checkpoints, and its end: the place of the feet.
-const VALLEY_GATES: [(i32, i32); 4] = [(60, 312), (1170, 284), (2130, 296), (3345, 312)]
+const VALLEY_GATES: [(i32, i32); 4] = [(60, 312), (700, 312), (1270, 312), (1845, 312)]
 
 // ---- 2: Lantern rooftops. The sword can be thrown. ------------------------------------------------
 
-const ROOFS: [(i32, i32, i32, i32); 24] = [
-    (0, 312, 420, 48), (490, 290, 260, 70), (820, 266, 240, 94), (1130, 300, 300, 60), (1500, 276, 220, 84), (1790, 312, 380, 48), (2240, 284, 220, 76), (2530, 262, 240, 98), (2840, 300, 260, 60), (3170, 312, 630, 48),
-    (260, 256, 90, 12), (560, 236, 90, 12), (900, 212, 90, 12), (1200, 246, 110, 12), (1310, 194, 100, 12), (1560, 222, 90, 12), (1860, 256, 90, 12), (1960, 204, 120, 12),
-    (2290, 230, 90, 12), (2590, 208, 100, 12), (2900, 246, 100, 12), (3260, 256, 100, 12), (3400, 204, 130, 12), (3560, 256, 90, 12),
+const ROOFS: [(i32, i32, i32, i32); 13] = [
+    (0, 312, 420, 48), (490, 290, 260, 70), (820, 266, 220, 94), (1110, 312, 380, 48), (1560, 312, 600, 48), (260, 256, 90, 12), (560, 236, 90, 12), (880, 212, 90, 12),
+    (1180, 256, 90, 12), (1280, 204, 120, 12), (1640, 256, 100, 12), (1770, 204, 130, 12), (1940, 256, 90, 12),
 ]
-const ROOFS_FOES: [Foe; 19] = [
-    Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 1, x: 640, y: 290, at: 290 }, Foe { kind: 3, x: 945, y: 212, at: 590 }, Foe { kind: 2, x: 1000, y: 266, at: 650 }, Foe { kind: 7, x: 1250, y: 300, at: 900 },
-    Foe { kind: 3, x: 1360, y: 194, at: 980 }, Foe { kind: 2, x: 1900, y: 312, at: 1595, guard: 60 }, Foe { kind: 3, x: 2020, y: 204, at: 1660, guard: 30 }, Foe { kind: 1, x: 2085, y: 312, at: 1700, guard: 45 }, Foe { kind: 1, x: 2340, y: 284, at: 1980 },
-    Foe { kind: 8, x: 2420, y: 284, at: 2030 }, Foe { kind: 3, x: 2640, y: 208, at: 2280 }, Foe { kind: 1, x: 2720, y: 262, at: 2400 }, Foe { kind: 7, x: 3310, y: 312, at: 2980 }, Foe { kind: 2, x: 3420, y: 312, at: 3060 },
-    Foe { kind: 3, x: 3460, y: 204, at: 3090 }, Foe { kind: 1, x: 3600, y: 312, at: 3250 }, Foe { kind: 8, x: 3650, y: 312, at: 3260 }, Foe { kind: 2, x: 3700, y: 312, at: 3330 },
+const ROOFS_FOES: [Foe; 10] = [
+    Foe { kind: 1, x: 390, y: 312, at: 150 }, Foe { kind: 3, x: 600, y: 236, at: 260 }, Foe { kind: 2, x: 700, y: 290, at: 350 }, Foe { kind: 2, x: 1270, y: 312, at: 920, guard: 50 }, Foe { kind: 3, x: 1340, y: 204, at: 980, guard: 30 },
+    Foe { kind: 1, x: 1390, y: 312, at: 1040, guard: 30 }, Foe { kind: 7, x: 1800, y: 312, at: 1440 }, Foe { kind: 3, x: 1835, y: 204, at: 1480 }, Foe { kind: 8, x: 1930, y: 312, at: 1570 }, Foe { kind: 2, x: 2000, y: 312, at: 1650 },
 ]
-const ROOFS_NESTS: [Nest; 26] = [
-    Nest { what: 4, x: 300, y: 312 }, Nest { what: 1, x: 380, y: 312 }, Nest { what: 2, x: 600, y: 120 }, Nest { what: 3, x: 700, y: 290 }, Nest { what: 4, x: 860, y: 266 },
-    Nest { what: 2, x: 980, y: 100 }, Nest { what: 3, x: 1030, y: 266 }, Nest { what: 4, x: 1180, y: 300 }, Nest { what: 2, x: 1360, y: 80 }, Nest { what: 1, x: 1395, y: 300 },
-    Nest { what: 4, x: 1530, y: 276 }, Nest { what: 3, x: 1680, y: 276 }, Nest { what: 5, x: 1820, y: 312 }, Nest { what: 5, x: 1960, y: 312 }, Nest { what: 5, x: 2145, y: 312 },
-    Nest { what: 4, x: 2270, y: 284 }, Nest { what: 1, x: 2430, y: 284 }, Nest { what: 2, x: 2560, y: 90 }, Nest { what: 3, x: 2740, y: 262 }, Nest { what: 4, x: 2870, y: 300 },
-    Nest { what: 1, x: 3070, y: 300 }, Nest { what: 4, x: 3210, y: 312 }, Nest { what: 2, x: 3370, y: 90 }, Nest { what: 3, x: 3490, y: 312 }, Nest { what: 2, x: 3560, y: 90 },
-    Nest { what: 1, x: 3640, y: 312 },
+const ROOFS_NESTS: [Nest; 17] = [
+    Nest { what: 4, x: 300, y: 312 }, Nest { what: 1, x: 380, y: 312 }, Nest { what: 2, x: 600, y: 120 }, Nest { what: 3, x: 720, y: 290 }, Nest { what: 4, x: 900, y: 266 },
+    Nest { what: 2, x: 980, y: 100 }, Nest { what: 3, x: 1020, y: 266 }, Nest { what: 5, x: 1140, y: 312 }, Nest { what: 5, x: 1230, y: 312 }, Nest { what: 5, x: 1320, y: 312 },
+    Nest { what: 1, x: 1470, y: 312 }, Nest { what: 3, x: 1600, y: 312 }, Nest { what: 2, x: 1690, y: 90 }, Nest { what: 4, x: 1740, y: 312 }, Nest { what: 3, x: 1860, y: 312 },
+    Nest { what: 2, x: 1910, y: 90 }, Nest { what: 1, x: 1980, y: 312 },
 ]
-const ROOFS_ITEMS: [Item; 4] = [Item { kind: 2, x: 200, y: 296 }, Item { kind: 0, x: 1360, y: 180 }, Item { kind: 0, x: 2020, y: 190 }, Item { kind: 0, x: 2950, y: 232 }]
-const ROOFS_GATES: [(i32, i32); 4] = [(60, 312), (1590, 276), (2960, 300), (3740, 312)]
+const ROOFS_ITEMS: [Item; 4] = [Item { kind: 2, x: 200, y: 296 }, Item { kind: 0, x: 925, y: 198 }, Item { kind: 0, x: 1340, y: 190 }, Item { kind: 0, x: 1690, y: 242 }]
+const ROOFS_GATES: [(i32, i32); 4] = [(60, 312), (860, 266), (1430, 312), (2100, 312)]
 
 // ---- 3: Moonlit shrine. Shuriken, and a sword that can be put down. -------------------------------
 
@@ -120,11 +111,11 @@ const SHRINE: [(i32, i32, i32, i32); 23] = [
     (3450, 254, 110, 12), (3640, 202, 130, 12), (3840, 254, 110, 12),
 ]
 const SHRINE_MOVERS: [Mover; 1] = [Mover { w: 80, h: 12, x0: 1420, y0: 304, x1: 1630, y1: 304, ticks: 120, rest: 40 }]
-const SHRINE_FOES: [Foe; 20] = [
+const SHRINE_FOES: [Foe; 18] = [
     Foe { kind: 1, x: 640, y: 312, at: 300 }, Foe { kind: 5, x: 810, y: 206, at: 440 }, Foe { kind: 2, x: 1010, y: 282, at: 650 }, Foe { kind: 3, x: 1265, y: 256, at: 890 }, Foe { kind: 5, x: 1850, y: 256, at: 1480, guard: 25 },
-    Foe { kind: 8, x: 1840, y: 312, at: 1490, guard: 60 }, Foe { kind: 3, x: 1990, y: 204, at: 1600, guard: 35 }, Foe { kind: 2, x: 2060, y: 312, at: 1690, guard: 50 }, Foe { kind: 7, x: 2320, y: 290, at: 1960 }, Foe { kind: 5, x: 2315, y: 236, at: 1980 },
-    Foe { kind: 2, x: 2620, y: 266, at: 2250 }, Foe { kind: 5, x: 2610, y: 212, at: 2280 }, Foe { kind: 1, x: 3300, y: 312, at: 2980 }, Foe { kind: 5, x: 3500, y: 254, at: 3140 }, Foe { kind: 6, x: 3680, y: 312, at: 3330 },
-    Foe { kind: 8, x: 3800, y: 312, at: 3440 }, Foe { kind: 3, x: 3700, y: 202, at: 3480 }, Foe { kind: 5, x: 3890, y: 254, at: 3600 }, Foe { kind: 7, x: 4000, y: 312, at: 3660 }, Foe { kind: 2, x: 4040, y: 312, at: 3700 },
+    Foe { kind: 8, x: 1840, y: 312, at: 1490, guard: 60 }, Foe { kind: 3, x: 1990, y: 204, at: 1600, guard: 35 }, Foe { kind: 2, x: 2060, y: 312, at: 1690, guard: 50 }, Foe { kind: 7, x: 2320, y: 290, at: 1960 }, Foe { kind: 2, x: 2620, y: 266, at: 2250 },
+    Foe { kind: 5, x: 2610, y: 212, at: 2280 }, Foe { kind: 1, x: 3300, y: 312, at: 2980 }, Foe { kind: 5, x: 3500, y: 254, at: 3140 }, Foe { kind: 6, x: 3680, y: 312, at: 3330 }, Foe { kind: 8, x: 3800, y: 312, at: 3440 },
+    Foe { kind: 5, x: 3890, y: 254, at: 3600 }, Foe { kind: 7, x: 4000, y: 312, at: 3660 }, Foe { kind: 2, x: 4040, y: 312, at: 3700 },
 ]
 const SHRINE_NESTS: [Nest; 26] = [
     Nest { what: 3, x: 280, y: 312 }, Nest { what: 1, x: 470, y: 312 }, Nest { what: 4, x: 620, y: 312 }, Nest { what: 3, x: 840, y: 312 }, Nest { what: 2, x: 870, y: 100 },
@@ -152,14 +143,13 @@ const CASTLE_HAZARDS: [Hazard; 3] = [
     Hazard { area: Rect { x: 2604, y: 0, w: 22, h: 600 }, late: 40, quiet: 120, warn: 50, deadly: 40 },
     Hazard { area: Rect { x: 3358, y: 0, w: 22, h: 600 }, late: 90, quiet: 120, warn: 50, deadly: 40 },
 ]
-const CASTLE_FOES: [Foe; 31] = [
+const CASTLE_FOES: [Foe; 28] = [
     Foe { kind: 9, x: 480, y: 330, at: 250 }, Foe { kind: 1, x: 640, y: 540, at: 440 }, Foe { kind: 10, x: 850, y: 380, at: 600 }, Foe { kind: 1, x: 1020, y: 500, at: 800 }, Foe { kind: 9, x: 1060, y: 380, at: 860 },
-    Foe { kind: 8, x: 1420, y: 500, at: 1180 }, Foe { kind: 3, x: 1520, y: 360, at: 1230 }, Foe { kind: 10, x: 1380, y: 230, at: 1235 }, Foe { kind: 9, x: 1560, y: 200, at: 1330 }, Foe { kind: 1, x: 1850, y: 320, at: 1600, guard: 50 },
-    Foe { kind: 3, x: 2005, y: 250, at: 1650, guard: 30 }, Foe { kind: 8, x: 2040, y: 320, at: 1700, guard: 40 }, Foe { kind: 11, x: 2230, y: 260, at: 1960 }, Foe { kind: 10, x: 2300, y: 180, at: 2020 }, Foe { kind: 1, x: 2420, y: 340, at: 2100 },
-    Foe { kind: 9, x: 2745, y: 200, at: 2470 }, Foe { kind: 11, x: 2860, y: 250, at: 2560 }, Foe { kind: 2, x: 2750, y: 310, at: 2570 }, Foe { kind: 10, x: 3000, y: 150, at: 2720 }, Foe { kind: 3, x: 3010, y: 250, at: 2760 },
-    Foe { kind: 9, x: 3240, y: 220, at: 2960 }, Foe { kind: 5, x: 3270, y: 330, at: 3020 }, Foe { kind: 11, x: 3400, y: 220, at: 3150 }, Foe { kind: 8, x: 3500, y: 260, at: 3230 }, Foe { kind: 9, x: 3560, y: 150, at: 3300 },
-    Foe { kind: 10, x: 3800, y: 180, at: 3480 }, Foe { kind: 6, x: 3850, y: 330, at: 3560 }, Foe { kind: 9, x: 3950, y: 150, at: 3640 }, Foe { kind: 2, x: 3990, y: 330, at: 3700 }, Foe { kind: 11, x: 4080, y: 300, at: 3760 },
-    Foe { kind: 8, x: 4050, y: 330, at: 3800 },
+    Foe { kind: 8, x: 1420, y: 500, at: 1180 }, Foe { kind: 3, x: 1520, y: 360, at: 1230 }, Foe { kind: 9, x: 1560, y: 200, at: 1330 }, Foe { kind: 1, x: 1850, y: 320, at: 1600, guard: 50 }, Foe { kind: 3, x: 2005, y: 250, at: 1650, guard: 30 },
+    Foe { kind: 8, x: 2040, y: 320, at: 1700, guard: 40 }, Foe { kind: 11, x: 2230, y: 260, at: 1960 }, Foe { kind: 10, x: 2300, y: 180, at: 2020 }, Foe { kind: 1, x: 2420, y: 340, at: 2100 }, Foe { kind: 9, x: 2745, y: 200, at: 2470 },
+    Foe { kind: 11, x: 2860, y: 250, at: 2560 }, Foe { kind: 2, x: 2750, y: 310, at: 2570 }, Foe { kind: 3, x: 3010, y: 250, at: 2760 }, Foe { kind: 9, x: 3240, y: 220, at: 2960 }, Foe { kind: 5, x: 3270, y: 330, at: 3020 },
+    Foe { kind: 11, x: 3400, y: 220, at: 3150 }, Foe { kind: 8, x: 3500, y: 260, at: 3230 }, Foe { kind: 9, x: 3560, y: 150, at: 3300 }, Foe { kind: 10, x: 3800, y: 180, at: 3480 }, Foe { kind: 6, x: 3850, y: 330, at: 3560 },
+    Foe { kind: 2, x: 3990, y: 330, at: 3700 }, Foe { kind: 11, x: 4080, y: 300, at: 3760 }, Foe { kind: 8, x: 4050, y: 330, at: 3800 },
 ]
 const CASTLE_NESTS: [Nest; 24] = [
     Nest { what: 4, x: 310, y: 540 }, Nest { what: 1, x: 620, y: 540 }, Nest { what: 3, x: 700, y: 540 }, Nest { what: 4, x: 1000, y: 500 }, Nest { what: 2, x: 1070, y: 390 },
@@ -188,13 +178,13 @@ const FORGE_HAZARDS: [Hazard; 3] = [
     Hazard { area: Rect { x: 2948, y: 0, w: 26, h: 300 }, late: 60, quiet: 150, warn: 60, deadly: 40 },
     Hazard { area: Rect { x: 3686, y: 0, w: 18, h: 312 }, late: 30, quiet: 170, warn: 60, deadly: 40 },
 ]
-const FORGE_FOES: [Foe; 30] = [
-    Foe { kind: 1, x: 420, y: 312, at: 170 }, Foe { kind: 12, x: 720, y: 300, at: 470 }, Foe { kind: 1, x: 790, y: 300, at: 540 }, Foe { kind: 3, x: 760, y: 194, at: 570 }, Foe { kind: 10, x: 1130, y: 190, at: 880 },
-    Foe { kind: 8, x: 1225, y: 300, at: 1000 }, Foe { kind: 12, x: 1520, y: 300, at: 1260 }, Foe { kind: 3, x: 1520, y: 246, at: 1270 }, Foe { kind: 7, x: 1760, y: 276, at: 1450 }, Foe { kind: 9, x: 1820, y: 150, at: 1520 },
-    Foe { kind: 1, x: 2060, y: 300, at: 1720, guard: 50 }, Foe { kind: 3, x: 2220, y: 194, at: 1820, guard: 35 }, Foe { kind: 2, x: 2300, y: 300, at: 1860, guard: 50 }, Foe { kind: 8, x: 2420, y: 300, at: 1960, guard: 35 }, Foe { kind: 10, x: 2590, y: 150, at: 2260 },
-    Foe { kind: 7, x: 2735, y: 300, at: 2420 }, Foe { kind: 12, x: 3060, y: 300, at: 2790 }, Foe { kind: 5, x: 3055, y: 246, at: 2800 }, Foe { kind: 9, x: 3100, y: 150, at: 2860 }, Foe { kind: 6, x: 3330, y: 282, at: 3020 },
-    Foe { kind: 11, x: 3440, y: 220, at: 3100 }, Foe { kind: 1, x: 3530, y: 312, at: 3250 }, Foe { kind: 12, x: 3640, y: 312, at: 3330 }, Foe { kind: 5, x: 3610, y: 256, at: 3340 }, Foe { kind: 8, x: 3800, y: 312, at: 3460 },
-    Foe { kind: 3, x: 3780, y: 204, at: 3500 }, Foe { kind: 9, x: 3900, y: 150, at: 3560 }, Foe { kind: 6, x: 3950, y: 312, at: 3640 }, Foe { kind: 12, x: 4040, y: 312, at: 3720 }, Foe { kind: 7, x: 4060, y: 312, at: 3780 },
+const FORGE_FOES: [Foe; 27] = [
+    Foe { kind: 1, x: 420, y: 312, at: 170 }, Foe { kind: 12, x: 720, y: 300, at: 470 }, Foe { kind: 1, x: 790, y: 300, at: 540 }, Foe { kind: 10, x: 1130, y: 190, at: 880 }, Foe { kind: 8, x: 1225, y: 300, at: 1000 },
+    Foe { kind: 12, x: 1520, y: 300, at: 1260 }, Foe { kind: 3, x: 1520, y: 246, at: 1270 }, Foe { kind: 7, x: 1760, y: 276, at: 1450 }, Foe { kind: 9, x: 1820, y: 150, at: 1520 }, Foe { kind: 1, x: 2060, y: 300, at: 1720, guard: 50 },
+    Foe { kind: 3, x: 2220, y: 194, at: 1820, guard: 35 }, Foe { kind: 2, x: 2300, y: 300, at: 1860, guard: 50 }, Foe { kind: 8, x: 2420, y: 300, at: 1960, guard: 35 }, Foe { kind: 10, x: 2590, y: 150, at: 2260 }, Foe { kind: 7, x: 2735, y: 300, at: 2420 },
+    Foe { kind: 12, x: 3060, y: 300, at: 2790 }, Foe { kind: 9, x: 3100, y: 150, at: 2860 }, Foe { kind: 6, x: 3330, y: 282, at: 3020 }, Foe { kind: 11, x: 3440, y: 220, at: 3100 }, Foe { kind: 1, x: 3530, y: 312, at: 3250 },
+    Foe { kind: 12, x: 3640, y: 312, at: 3330 }, Foe { kind: 5, x: 3610, y: 256, at: 3340 }, Foe { kind: 8, x: 3800, y: 312, at: 3460 }, Foe { kind: 3, x: 3780, y: 204, at: 3500 }, Foe { kind: 6, x: 3950, y: 312, at: 3640 },
+    Foe { kind: 12, x: 4040, y: 312, at: 3720 }, Foe { kind: 7, x: 4060, y: 312, at: 3780 },
 ]
 const FORGE_NESTS: [Nest; 29] = [
     Nest { what: 4, x: 310, y: 312 }, Nest { what: 1, x: 440, y: 312 }, Nest { what: 4, x: 580, y: 300 }, Nest { what: 2, x: 660, y: 110 }, Nest { what: 3, x: 830, y: 300 },
@@ -219,12 +209,12 @@ const COLOSSUS_HAZARDS: [Hazard; 2] = [
     Hazard { area: Rect { x: 1480, y: 0, w: 26, h: 240 }, late: 0, quiet: 150, warn: 60, deadly: 40 },
     Hazard { area: Rect { x: 3508, y: 0, w: 22, h: 600 }, late: 40, quiet: 130, warn: 60, deadly: 40 },
 ]
-const COLOSSUS_FOES: [Foe; 24] = [
+const COLOSSUS_FOES: [Foe; 22] = [
     Foe { kind: 2, x: 420, y: 540, at: 200 }, Foe { kind: 12, x: 740, y: 520, at: 470 }, Foe { kind: 3, x: 745, y: 464, at: 500 }, Foe { kind: 9, x: 960, y: 300, at: 700 }, Foe { kind: 10, x: 1090, y: 170, at: 800 },
-    Foe { kind: 8, x: 1400, y: 240, at: 1215 }, Foe { kind: 3, x: 1400, y: 134, at: 1230 }, Foe { kind: 12, x: 1545, y: 240, at: 1360 }, Foe { kind: 7, x: 1575, y: 240, at: 1400 }, Foe { kind: 5, x: 1570, y: 186, at: 1405 },
-    Foe { kind: 11, x: 1850, y: 240, at: 1660 }, Foe { kind: 9, x: 1960, y: 200, at: 1740 }, Foe { kind: 1, x: 2000, y: 330, at: 1810 }, Foe { kind: 2, x: 2170, y: 290, at: 1910 }, Foe { kind: 10, x: 2335, y: 130, at: 2080 },
-    Foe { kind: 8, x: 2740, y: 300, at: 2490, guard: 50 }, Foe { kind: 3, x: 2745, y: 194, at: 2520, guard: 30 }, Foe { kind: 12, x: 2900, y: 300, at: 2560, guard: 40 }, Foe { kind: 1, x: 2985, y: 300, at: 2640, guard: 35 }, Foe { kind: 6, x: 3180, y: 360, at: 3030 },
-    Foe { kind: 9, x: 3290, y: 150, at: 3060 }, Foe { kind: 2, x: 3410, y: 220, at: 3150 }, Foe { kind: 11, x: 3420, y: 130, at: 3240 }, Foe { kind: 13, x: 3950, y: 270, at: 3620 },
+    Foe { kind: 8, x: 1400, y: 240, at: 1215 }, Foe { kind: 3, x: 1400, y: 134, at: 1230 }, Foe { kind: 12, x: 1545, y: 240, at: 1360 }, Foe { kind: 7, x: 1575, y: 240, at: 1400 }, Foe { kind: 11, x: 1850, y: 240, at: 1660 },
+    Foe { kind: 9, x: 1960, y: 200, at: 1740 }, Foe { kind: 1, x: 2000, y: 330, at: 1810 }, Foe { kind: 2, x: 2170, y: 290, at: 1910 }, Foe { kind: 10, x: 2335, y: 130, at: 2080 }, Foe { kind: 8, x: 2740, y: 300, at: 2490, guard: 50 },
+    Foe { kind: 3, x: 2745, y: 194, at: 2520, guard: 30 }, Foe { kind: 12, x: 2900, y: 300, at: 2560, guard: 40 }, Foe { kind: 1, x: 2985, y: 300, at: 2640, guard: 35 }, Foe { kind: 6, x: 3180, y: 360, at: 3030 }, Foe { kind: 2, x: 3410, y: 220, at: 3150 },
+    Foe { kind: 11, x: 3420, y: 130, at: 3240 }, Foe { kind: 13, x: 3950, y: 270, at: 3620 },
 ]
 const COLOSSUS_NESTS: [Nest; 20] = [
     Nest { what: 4, x: 300, y: 540 }, Nest { what: 1, x: 460, y: 540 }, Nest { what: 3, x: 600, y: 520 }, Nest { what: 1, x: 680, y: 520 }, Nest { what: 3, x: 960, y: 380 },
@@ -249,13 +239,12 @@ const RIVER_HAZARDS: [Hazard; 3] = [
     Hazard { area: Rect { x: 2140, y: 0, w: 24, h: 300 }, late: 50, quiet: 150, warn: 60, deadly: 40 },
     Hazard { area: Rect { x: 3352, y: 0, w: 20, h: 290 }, late: 90, quiet: 160, warn: 60, deadly: 40 },
 ]
-const RIVER_FOES: [Foe; 26] = [
-    Foe { kind: 14, x: 405, y: 312, at: 165 }, Foe { kind: 10, x: 640, y: 190, at: 390 }, Foe { kind: 14, x: 900, y: 300, at: 620 }, Foe { kind: 3, x: 1035, y: 194, at: 720 }, Foe { kind: 14, x: 1050, y: 300, at: 740 },
-    Foe { kind: 7, x: 1200, y: 300, at: 890 }, Foe { kind: 8, x: 1330, y: 280, at: 1010 }, Foe { kind: 9, x: 1690, y: 150, at: 1385 }, Foe { kind: 14, x: 1760, y: 300, at: 1440, guard: 50 }, Foe { kind: 3, x: 1910, y: 194, at: 1530, guard: 35 },
-    Foe { kind: 2, x: 1940, y: 300, at: 1560, guard: 50 }, Foe { kind: 14, x: 2075, y: 300, at: 1680, guard: 40 }, Foe { kind: 8, x: 2160, y: 300, at: 1860 }, Foe { kind: 10, x: 2310, y: 150, at: 1980 }, Foe { kind: 14, x: 2575, y: 300, at: 2250 },
-    Foe { kind: 5, x: 2650, y: 246, at: 2330 }, Foe { kind: 12, x: 2755, y: 300, at: 2440 }, Foe { kind: 11, x: 2940, y: 220, at: 2620 }, Foe { kind: 9, x: 3050, y: 140, at: 2730 }, Foe { kind: 10, x: 3080, y: 140, at: 2780 },
-    Foe { kind: 3, x: 3295, y: 184, at: 3112 }, Foe { kind: 14, x: 3330, y: 290, at: 3116 }, Foe { kind: 2, x: 3475, y: 312, at: 3180 }, Foe { kind: 14, x: 3530, y: 312, at: 3200 }, Foe { kind: 7, x: 3600, y: 312, at: 3270 },
-    Foe { kind: 15, x: 3960, y: 312, at: 3620 },
+const RIVER_FOES: [Foe; 23] = [
+    Foe { kind: 14, x: 405, y: 312, at: 165 }, Foe { kind: 10, x: 640, y: 190, at: 390 }, Foe { kind: 14, x: 900, y: 300, at: 620 }, Foe { kind: 3, x: 1035, y: 194, at: 720 }, Foe { kind: 7, x: 1200, y: 300, at: 890 },
+    Foe { kind: 8, x: 1330, y: 280, at: 1010 }, Foe { kind: 9, x: 1690, y: 150, at: 1385 }, Foe { kind: 14, x: 1760, y: 300, at: 1440, guard: 50 }, Foe { kind: 3, x: 1910, y: 194, at: 1530, guard: 35 }, Foe { kind: 2, x: 1940, y: 300, at: 1560, guard: 50 },
+    Foe { kind: 14, x: 2075, y: 300, at: 1680, guard: 40 }, Foe { kind: 8, x: 2160, y: 300, at: 1860 }, Foe { kind: 10, x: 2310, y: 150, at: 1980 }, Foe { kind: 14, x: 2575, y: 300, at: 2250 }, Foe { kind: 5, x: 2650, y: 246, at: 2330 },
+    Foe { kind: 12, x: 2755, y: 300, at: 2440 }, Foe { kind: 11, x: 2940, y: 220, at: 2620 }, Foe { kind: 9, x: 3050, y: 140, at: 2730 }, Foe { kind: 3, x: 3295, y: 184, at: 3112 }, Foe { kind: 14, x: 3330, y: 290, at: 3116 },
+    Foe { kind: 14, x: 3530, y: 312, at: 3200 }, Foe { kind: 7, x: 3600, y: 312, at: 3270 }, Foe { kind: 15, x: 3960, y: 312, at: 3620 },
 ]
 const RIVER_NESTS: [Nest; 22] = [
     Nest { what: 4, x: 290, y: 312 }, Nest { what: 1, x: 385, y: 312 }, Nest { what: 3, x: 855, y: 300 }, Nest { what: 4, x: 950, y: 300 }, Nest { what: 2, x: 1035, y: 110 },
@@ -270,7 +259,7 @@ const RIVER_GATES: [(i32, i32); 4] = [(60, 312), (1375, 280), (3110, 290), (4140
 // ---- Which list belongs to which level ------------------------------------------------------------
 
 pub fn is_level(arena: u8) -> bool { arena > FIRST_LEVEL && arena <= FIRST_LEVEL + LEVELS }
-fn level_w(id: u8) -> i32 { match id - FIRST_LEVEL { 1 => 3400, 2 => 3800, _ => 4200 } }
+fn level_w(id: u8) -> i32 { match id - FIRST_LEVEL { 1 => 1900, 2 => 2160, _ => 4200 } }
 fn level_h(id: u8) -> i32 { if id - FIRST_LEVEL == 4 || id - FIRST_LEVEL == 6 { 600 } else { 360 } }
 fn level_movers(id: u8) -> u64 { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS.len(), 4 => CASTLE_MOVERS.len(), 5 => FORGE_MOVERS.len(), 6 => COLOSSUS_MOVERS.len(), 7 => RIVER_MOVERS.len(), _ => 0 } }
 fn level_mover(id: u8, i: u64) -> Mover { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS[i], 4 => CASTLE_MOVERS[i], 5 => FORGE_MOVERS[i], 6 => COLOSSUS_MOVERS[i], _ => RIVER_MOVERS[i] } }

@@ -26,6 +26,8 @@ verified:
 
 [Open full map](lantern-rooftops.svg) · [Map key](../atlas.md#reading-a-map) · [All levels](../atlas.md#campaign)
 
+> **Out of date.** On 2027-01-01 this level was shortened to 2,160 units with 10 scheduled encounters. The maps, coordinates and tables on this page still show the old layout. `sim/levels.blood` has the new one.
+
 ## Route and checkpoints
 
 | Start | C1 | C2 | Exit |

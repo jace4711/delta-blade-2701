@@ -290,7 +290,7 @@ test "any unarmed robot can take any loose sword, and an armed one cannot" {
 
 // ---- Shuriken ----
 
-test "a sword can slash again after 0.48 seconds, and be thrown before that" {
+test "a sword can slash again after 0.58 seconds, and be thrown before that" {
     let s = fight(2)
     put(mut s, 1, 600, 176, 1)
     let slashes: Vec<i32> = []
@@ -1109,7 +1109,7 @@ test "one slash beats a guard, and an oni takes four" {
         t.quest.calm[2] = 500
         let _ = play(mut t, first(ATTACK), 12)
         assert t.robots[2].health == tune.FOE_HEALTH[5] - n.to_i32() * tune.SLASH_HURT
-        let _ = play(mut t, NOTHING, 30)
+        let _ = play(mut t, NOTHING, tune.QUEST_SLASH_WAIT - 12)
     }
     assert !t.robots[2].alive
 }
@@ -1179,7 +1179,7 @@ test "an ambusher takes two slashes, but one thrown sword" {
     let _ = play(mut s, first(ATTACK), 12)
     assert s.robots[2].alive && s.robots[2].health == tune.FOE_HEALTH[3] - tune.SLASH_HURT
     put(mut s, 2, s.robots[0].middle().0 / UNIT + 24, 312, -1)
-    let _ = play(mut s, NOTHING, 30)
+    let _ = play(mut s, NOTHING, tune.QUEST_SLASH_WAIT - 12)
     put(mut s, 2, s.robots[0].middle().0 / UNIT + 24, 312, -1)
     let _ = play(mut s, first(ATTACK), 12)
     assert !s.robots[2].alive
@@ -1379,18 +1379,18 @@ test "checkpoints are open to whoever gets there, but the last gate waits until 
     let s = alone(1, true)
     face(mut s, GUARD, 60)
     s.robots[1].alive = false
-    put(mut s, 0, 1168, 284, 1)
+    put(mut s, 0, 698, 312, 1)
     // Its foe is near. One that is far behind is forgotten.
-    put(mut s, 2, 1080, 284, 1)
+    put(mut s, 2, 645, 312, 1)
     let events = play(mut s, first(RIGHT), 20)
     assert count(events, .Gate) == 1 && s.quest.check == 1 && s.robots[1].alive && s.robots[1].health == tune.HEALTH / 2
     let t = alone(1, false)
     face(mut t, GUARD, 60)
     t.quest.check = 2
-    put(mut t, 0, 3343, 312, 1)
-    put(mut t, 2, 3200, 312, 1)
+    put(mut t, 0, 1843, 312, 1)
+    put(mut t, 2, 1700, 312, 1)
     let _ = play(mut t, first(RIGHT), 20)
-    assert t.phase == .Fight && t.lead() < 3345
+    assert t.phase == .Fight && t.lead() < 1845
     t.robots[2].alive = false
     let _ = play(mut t, first(RIGHT), 20)
     assert t.phase == .MatchOver
@@ -1399,9 +1399,9 @@ test "checkpoints are open to whoever gets there, but the last gate waits until 
 test "a thrown sword of the campaign falls after three quarters of a picture, and never comes back by itself" {
     let s = alone(2, false)
     s.quest.tools = THROW_SCROLL
-    put(mut s, 0, 3180, 312, 1)
+    put(mut s, 0, 1580, 312, 1)
     for i in 0..solid_count(s.arena) { let _ = solid(s.arena, i) }
-    put(mut s, 0, 3190, 312, 1)
+    put(mut s, 0, 1590, 312, 1)
     let from = s.robots[0].middle().0 / UNIT
     let _ = play(mut s, first(THROW), 100)
     let w = s.swords[0]
@@ -1420,7 +1420,7 @@ test "a checkpoint gives a new sword and takes the lost one away" {
     let s = alone(2, false)
     s.robots[0].armed = false
     s.swords[0] = Sword { mode: .Stuck, owner: 0, x: 900 * UNIT, y: 260 * UNIT }
-    put(mut s, 0, 1586, 276, 1)
+    put(mut s, 0, 856, 266, 1)
     let _ = play(mut s, first(RIGHT), 20)
     assert s.robots[0].armed
     let all: i32 = 0
@@ -1483,7 +1483,7 @@ test "skills help a little, and each level is harder than the one before" {
     assert best.full_fuel(0) > plain.full_fuel(0) && best.full_fuel(0) < FUEL_FULL * 3 / 4
     let _ = play(mut plain, first(ATTACK), 1)
     let _ = play(mut best, first(ATTACK), 1)
-    assert plain.robots[0].slash_wait - best.robots[0].slash_wait == 6
+    assert plain.robots[0].slash_wait == 54 && best.robots[0].slash_wait == 27
     let old = alone(1, false)
     for level in 2..LEVELS + 1 {
         let s = alone(level, false)
@@ -1572,6 +1572,21 @@ test "the last skill carries a second sword, so that somebody can throw one and 
     assert t.holds(0) == 1 && u.holds(0) == 2
 }
 
+test "a player of the campaign slashes every 0.9 seconds, and every 0.45 with the whole skill" {
+    for (steps, wait) in [(0u8, 54i32), (1u8, 45i32), (2u8, 36i32), (3u8, 27i32)] {
+        let s = begin_quest(1, false, 5)
+        s.quest.next = foe_count(s.arena).to_u8()
+        s.quest.nest = nest_count(s.arena).to_u8()
+        s.quest.skills[0][SKILL_HAND] = steps
+        let slashes: Vec<i32> = []
+        for t in 0..180i32 {
+            if count(play(mut s, if t % 2 == 0 { first(ATTACK) } else { NOTHING }, 1), .Slash) == 1 { slashes.push(t) }
+        }
+        assert slashes.len() >= 3
+        for i in 1..slashes.len() { assert slashes[i] - slashes[i - 1] >= wait && slashes[i] - slashes[i - 1] <= wait + 1 }
+    }
+}
+
 test "for two players most of the easy foes are harder ones" {
     for level in 1..LEVELS + 1 {
         let easy: i32 = 0
@@ -1644,7 +1659,7 @@ test "a guard sees whoever stands before it, and calls the others" {
 
 test "nobody sees a player who crouches in the grass, and the gate opens for them" {
     let s = guarded(100)
-    let n = nest(s.arena, 8)
+    let n = nest(s.arena, 7)
     assert n.what == GRASS
     put(mut s, 0, n.x, n.y, 1)
     put(mut s, 2, n.x + 80, n.y, -1)
@@ -1687,8 +1702,8 @@ test "when everybody fell they go on from the last gate, and so do its foes" {
     s.robots[0].alive = false
     s.robots[0].health = 0
     let _ = play(mut s, NOTHING, tune.RESPAWN + 2)
-    assert s.robots[0].alive && s.robots[0].health == tune.HEALTH && s.lead() > 1100
-    assert foe(s.arena, s.quest.next.to_u64()).at >= 1170 || s.living() > 1
+    assert s.robots[0].alive && s.robots[0].health == tune.HEALTH && s.lead() > 640
+    assert foe(s.arena, s.quest.next.to_u64()).at >= 700 || s.living() > 1
 }
 
 test "a sword can be put down and is only taken again on purpose" {

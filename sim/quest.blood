@@ -273,7 +273,7 @@ fn State.bring_back(mut s: State) {
     for i in 0..nest_count(s.arena) {
         let n = nest(s.arena, i)
         if n.x < from + 120 { s.quest.nest = (i + 1).to_u8() }
-        if roll(mut s.rng, 100) < (if s.two() { tune.PAIR_NESTS } else { tune.NEST_CHANCE }) && n.what != GRASS { s.quest.nests |= 1u32 << i.to_u32() }
+        if roll(mut s.rng, 100) < (if s.two() { tune.PAIR_NESTS } else { tune.NEST_CHANCE }) * tune.NEST_SHARE[s.quest.level.to_u64() - 1] / 100 && n.what != GRASS { s.quest.nests |= 1u32 << i.to_u32() }
     }
 }
 
@@ -339,11 +339,13 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         let press = if foe && s.quest.watch[i] { s.keep_watch(i, mut out) } else if foe { s.mind(i, mut out) } else { s.learned(i, inputs[i]) }
         if !s.can(JET_SCROLL) || foe { s.robots[i].fuel = 0 }
         s.robots[i].carry(s.arena, s.clock)
+        let waited = s.robots[i].slash_wait
         let legs = if foe { 100 } else { 100 + s.skill(i, SKILL_LEGS) * tune.SKILL_SPEED }
         s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, mut out)
+        // It only goes up when a slash begins.
+        if s.robots[i].slash_wait > waited { s.robots[i].slash_wait = if foe { tune.FOE_SLASH_WAIT } else { tune.QUEST_SLASH_WAIT - s.skill(i, SKILL_HAND) * tune.SKILL_SLASH } }
         if !foe {
             // A faster hand can begin again sooner.
-            if s.robots[i].slash_wait == tune.SLASH_WAIT { s.robots[i].slash_wait -= s.skill(i, SKILL_HAND) * tune.SKILL_SLASH }
             if s.robots[i].star_wait == tune.STAR_WAIT { s.robots[i].star_wait -= s.skill(i, SKILL_HAND) * tune.SKILL_STAR }
         }
         if foe {
