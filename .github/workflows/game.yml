@@ -21,6 +21,8 @@ jobs:
   game:
     runs-on: windows-2025
     timeout-minutes: 15
+    outputs:
+      unchanged: ${{ steps.live.outputs.unchanged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -34,7 +36,20 @@ jobs:
         run: npm run build
       - name: Run Blood tests
         run: npm test
+      - name: Compare the built game with GitHub Pages
+        id: live
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        shell: bash
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          built=$(cat build/web/version.txt)
+          if live=$(curl -fsS --max-time 10 "$SITE/version.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT") && [[ -n "$built" && "$live" == "$built" ]]; then
+            echo "Already published $built"
+            echo "unchanged=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Package static game
+        if: steps.live.outputs.unchanged != 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: build/web
@@ -66,7 +81,7 @@ jobs:
         run: npm run test:browser -- chrome --match
 
   pages:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.game.outputs.unchanged != 'true'
     needs: game
     runs-on: ubuntu-latest
     permissions:
