@@ -273,8 +273,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let feet = my + 12
     b.rest = std.num.max(b.rest - 1, 0)
     b.alarm = std.num.max(b.alarm - 1, 0)
-    let health: i32 = 0
-    for r in old.robots { if r.alive { health += r.health } }
+    let health = std.iter.filter_map_fold(old.robots, 0i32, { r => r.alive }, { r => r.health }, { move total, move hp => total + hp })
     b.calm = if health == b.health { b.calm + 1 } else { 0 }
     b.health = health
 
