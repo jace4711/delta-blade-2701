@@ -47,6 +47,13 @@ Everyone can read this page, so write no secrets or private details. The project
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
+- 2027-01-01 — **Idea for later, not started: one skill on every device.** Jace decided not to build it yet, so ask Jace or Rodman before starting. Today the skill is saved per browser and web address, and **Skill code** or **Export JSON** moves it by hand.
+  - Plan: an optional Google sign-in with Supabase, which needs no server of our own. Without signing in, the game works as it does now.
+  - Steps: a maintainer creates the accounts and keys; a table where players can only read and change their own row; sign in and out; save after rated matches and load at the start; ask which skill to keep if both places have one; make **Reset skill** work online; a button to delete the online data. Campaign saves could follow.
+  - For: the same skill everywhere, it survives clearing the browser, and it is free at this size (50,000 players a month, 500 MB).
+  - Against: [free projects pause](https://supabase.com/kb/faqs/platform/free-project-pausing) after about a week of little use and can be restored for 90 days; we would store email addresses, so it needs a privacy page; the Google setup is fiddly; browsers report their own results, so a public leaderboard would need protection against cheating.
+  - This repository is public. Never commit the database password, the Supabase secret key or the Google client secret.
+
 - 2027-01-01 — Chapter 7 is on `main`, so there are seven levels now. The campaign maps and map art in `openwiki/maps` still show six. `tools/guest-latency.test.mjs` fails since the lobby names came in: its stand-in page has no `replaceChildren` (`web/lan.js`, `stop`). It is not part of `npm test`.
 
 - 2027-01-01 — Changed game builds on main publish a vX.Y.Z release first, then Pages builds from that tag. Rerun failed jobs to retry publishing. The guide needs a refresh when OpenWiki can process its pending claims.
