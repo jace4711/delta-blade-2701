@@ -1,5 +1,5 @@
 import { directRoom, LEVELS } from "./peer.js";
-import { budget, fighters, pickCount, validTarget } from "./match.js";
+import { budget, fighters, finished, pickCount, validTarget } from "./match.js";
 import { begin, bits, confirm, controls, NEWS, seats } from "./rollback.js";
 
 export function enableCopy(field, copy, notice) {
@@ -67,6 +67,9 @@ export function connect(token, canvas, word, game, direct) {
   if (!direct) limit.onchange = difficulty.onchange = () => choose(`cpus ${limit.value} ${difficulty.selectedIndex}`);
   let id, players, picks, guests, cpu, cpus, starting, host, generation, successor;
   function choose(command) {
+    if (command === "fighter") {
+      try { if (finished(localStorage.getItem("delta-blade-2701.campaign-done"))) command = "any-fighter"; } catch { /* No saves, so no reward. */ }
+    }
     if (!choices.hidden && !starting && !running && socket.readyState === WebSocket.OPEN) socket.send(command);
   }
   for (const button of choices.querySelectorAll("button")) button.onclick = () => choose(button.value);

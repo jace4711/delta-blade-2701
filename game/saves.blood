@@ -68,6 +68,7 @@ fn Game.press_saves(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.line = SAVES_LINE
     } else {
         g.deeds = d
+        g.lock_reward()
         stage.save("campaign-done", g.deeds.to_text())
         g.note = if g.slot == 0 { "NEW CAMPAIGN" } else { "LOADED SLOT ${g.slot}" }
         g.line = g.deeds.open - 1

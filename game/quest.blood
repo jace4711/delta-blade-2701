@@ -31,6 +31,15 @@ struct Deeds {
 /// The most points that one level gives.
 const LEVEL_POINTS: i32 = 10
 
+/// Whether every level was finished, which gives the last fighter.
+fn Deeds.done(d: Deeds) -> bool { std.slice.all(d.best, { t => t > 0 }) }
+
+/// Takes the last fighter away from seats that have it, if the campaign in use is not finished.
+fn Game.lock_reward(mut g: Game) {
+    if g.deeds.done() { return }
+    for i in 0..g.seats.len() { if g.seats[i].build == REWARD { g.seats[i].build = 0 } }
+}
+
 /// The points that are left.
 fn Deeds.points(d: Deeds, player: u64) -> i32 {
     let left = d.earned
@@ -345,6 +354,7 @@ fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
 fn Game.end_level(mut g: Game) {
     let q = g.play.now.quest
     let before = g.deeds.earned
+    let locked = !g.deeds.done()
     if g.online() {
         g.host_open = std.num.max(g.host_open, std.num.min(q.level.to_u64() + 1, SKILLS_LINE))
         g.skill_chunk = 0
@@ -357,7 +367,7 @@ fn Game.end_level(mut g: Game) {
     g.quest = 0
     g.go(.Levels)
     g.line = next
-    g.note = if g.guest { "LEVEL COMPLETE" } else { done }
+    g.note = if g.guest { "LEVEL COMPLETE" } else if locked && g.deeds.done() { "CAMPAIGN COMPLETE!  YOU UNLOCKED A NEW FIGHTER: ${build_name(REWARD)}" } else { done }
 }
 
 const CHAPTERS: [str; 6] = [
@@ -869,6 +879,29 @@ test "a level begins from the title, a second controller joins, and leaving goes
     leave.input.keys.press(playlet.key.ENTER)
     g.press(mut leave)
     assert g.screen == .Levels && g.quest == 0 && !g.live
+}
+
+test "the last fighter can be chosen once every level is finished" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    g.go(.Join)
+    let change = nav(playlet.Input.new())
+    change.pick = delta_blade_2701.sim.DOWN
+    for _ in 0..REWARD { g.press_join(playlet.Input.new(), change) }
+    assert g.seats[0].build == 0
+    g.deeds.best = [60, 60, 60, 60, 60, 0]
+    g.begin_level(6)
+    g.play.now.phase = .MatchOver
+    g.play.now.clock = 5400
+    g.end_level()
+    assert g.deeds.done() && g.note.contains("DOKURO")
+    g.go(.Join)
+    for _ in 0..REWARD { g.press_join(playlet.Input.new(), change) }
+    assert g.seats[0].build == REWARD
+    // Another campaign that is not finished takes it away again.
+    g.deeds = Deeds {}
+    g.lock_reward()
+    assert g.seats[0].build == 0
 }
 
 test "finishing a level opens the next one, counts for no rating, and goes back to the levels" {

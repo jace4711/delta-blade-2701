@@ -170,6 +170,7 @@ fn Game.restore_page(mut g: Game, text: str) {
         .Some(delta_blade_2701.sim.from_bytes(p.state) catch { delta_blade_2701.sim.BadBytes => return })
     } else { .None }
     let _ = std.slice.copy_from(mut g.seats, p.seats)
+    g.lock_reward()
     g.mode = p.mode
     g.second = p.second
     g.crowd = g.crowd_now()
@@ -541,7 +542,7 @@ fn Game.select_online(mut g: Game, input: playlet.Input) {
         if g.seats[i].who == .Nobody { continue }
         let pressed = masks[i] & delta_blade_2701.sim.ATTACK != 0
         if pressed && !g.selecting[i] {
-            g.seats[i].build = next_build(g.seats[i].build)
+            g.seats[i].build = next_build(g.seats[i].build, masks[i] & EVERY_FIGHTER == EVERY_FIGHTER)
             g.say(MOVE_SOUND)
         }
         g.selecting[i] = pressed
@@ -906,7 +907,7 @@ fn Game.press_join(mut g: Game, input: playlet.Input, n: Nav) {
         return
     }
     if change && s.who != .Nobody {
-        g.seats[g.seat].build = next_build(s.build)
+        g.seats[g.seat].build = next_build(s.build, g.deeds.done())
         g.say(MOVE_SOUND)
     }
     if n.up || n.down {
@@ -1518,7 +1519,7 @@ test "confirmed attack switches only the online fighter who pressed it" {
     input.pad.press(38)
     g.select_online(input)
     // Each press goes on to the next fighter, and after the last one comes the first.
-    assert g.seats[0].build == 1 && g.seats[7].build == 2 && next_build(BUILDS - 1) == 0
+    assert g.seats[0].build == 1 && g.seats[7].build == 2 && next_build(BUILDS - 1, true) == 0
 }
 
 test "mouse selects a scaled menu row once and leaves keyboard navigation alone" {

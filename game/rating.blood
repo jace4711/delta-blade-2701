@@ -10,7 +10,7 @@ const STAKES: i32 = 32
 /// The first matches count more, to find out quickly where somebody belongs.
 const FIRST_STAKES: i32 = 96
 const FIRST_MATCHES: i32 = 10
-/// From so many wins in a row on, each one counts more: two times, then two and a half, and then always three times.
+/// From so many wins or losses in a row on, each one counts more: two times, then two and a half, and then always three times.
 /// Two in a row are only luck. Together with the first matches it is never more than this.
 const STREAK: i32 = 3
 const MOST_STAKES: i32 = 192
@@ -69,18 +69,19 @@ fn expected(lead: i32) -> i32 {
     if lead > 0 { 100 - p } else { p }
 }
 
-/// How many of the last matches were won, one after the other. The history knows it, as far back as it goes.
-fn Rating.streak(r: Rating) -> i32 {
+/// How many of the last matches were won, or lost, one after the other. The history knows it, as far back as it goes.
+fn Rating.streak(r: Rating, won: bool) -> i32 {
     let n: i32 = 0
     let i = r.past.len() - 1
-    while i > 0 && r.past[i] > r.past[i - 1] {
+    while i > 0 && (if won { r.past[i] > r.past[i - 1] } else { r.past[i] < r.past[i - 1] }) {
         n += 1
         i -= 1
     }
     n
 }
 
-/// Somebody who keeps winning is better than the rating says, so it follows faster. `streak` has the new win in it.
+/// Somebody who keeps winning is better than the rating says, and somebody who keeps losing is not as good, so it follows
+/// faster. `streak` has the new match in it.
 fn sped_up(stakes: i32, streak: i32) -> i32 {
     if streak < STREAK { return stakes }
     std.num.min(stakes * std.num.min(4 + streak - STREAK, 6) / 2, MOST_STAKES)
@@ -91,11 +92,12 @@ fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32) {
     let e = expected(strength - r.now())
     let stakes = if r.wins + r.losses < FIRST_MATCHES { FIRST_STAKES } else { STAKES }
     let by = if won {
-        stakes = sped_up(stakes, r.streak() + 1)
+        stakes = sped_up(stakes, r.streak(true) + 1)
         r.wins = std.num.min(r.wins + 1, 65535)
         std.num.max((stakes * (100 - e) + 50) / 100, 1)
     } else {
-        // With many opponents most matches are lost, so each loss costs less.
+        // With many opponents most matches are lost, so each loss costs less, and several in a row mean nothing.
+        if sides <= 1 { stakes = sped_up(stakes, r.streak(false) + 1) }
         r.losses = std.num.min(r.losses + 1, 65535)
         -std.num.max((stakes * e / std.num.max(sides, 1) + 50) / 100, 1)
     }
@@ -193,8 +195,9 @@ fn Game.draw_rating(mut g: Game) {
     let r = g.rating
     let now = tenths(r.now())
     let by = now - tenths(r.past[r.past.len() - 2])
-    let streak = r.streak()
-    let change = if streak >= STREAK { "+${percent(by)}, $streak WINS IN A ROW" } else if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
+    let streak = r.streak(g.rated > 0)
+    let row = if streak < STREAK { "" } else if g.rated > 0 { ", $streak WINS IN A ROW" } else { ", $streak LOSSES IN A ROW" }
+    let change = if g.rated > 0 { "+${percent(by)}$row" } else { "-${percent(-by)}$row" }
     g.pen.mid("${g.whose()} SKILL ${percent(now)} ($change)", 330.0, 616.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
     g.pen.mid(r.record(), 330.0, 640.0, 1.0, INK, 1.0)
     let least = r.past.fold(r.now()) { a, b => std.num.min(a, b) }
@@ -233,7 +236,7 @@ test "the rating goes up with a win and down with a loss, and more against someb
     for text in ["", "1,2", "a,1,1000", "1,2,", "1,2,99999"] { assert Rating.from_text(text).now() == begin }
 }
 
-test "a streak of wins raises the rating faster, and a loss ends it" {
+test "a streak of wins or losses moves the rating faster, and the other ends it" {
     // After the first matches, always against somebody equally strong.
     let r = Rating { wins: 5, losses: 5 }
     let gains: Vec<i32> = []
@@ -242,13 +245,24 @@ test "a streak of wins raises the rating faster, and a loss ends it" {
         r.count(true, before, 1)
         gains.push(r.now() - before)
     }
-    assert gains == [16, 16, 32, 40, 48, 48] && r.streak() == 6
-    assert Rating.from_text(r.to_text()).streak() == 6
+    assert gains == [16, 16, 32, 40, 48, 48] && r.streak(true) == 6
+    assert Rating.from_text(r.to_text()).streak(true) == 6
     let high = r.now()
     r.count(false, high, 1)
-    assert r.now() == high - 16 && r.streak() == 0
+    assert r.now() == high - 16 && r.streak(true) == 0 && r.streak(false) == 1
     r.count(true, r.now(), 1)
-    assert r.now() == high && r.streak() == 1
+    assert r.now() == high && r.streak(true) == 1 && r.streak(false) == 0
+    // Losses in a row do the same, but not against a crowd, where nearly everybody loses.
+    let (down, crowd) = (Rating { wins: 5, losses: 5 }, Rating { wins: 5, losses: 5 })
+    let drops: Vec<i32> = []
+    for _ in 0..5u64 {
+        let before = down.now()
+        down.count(false, before, 1)
+        drops.push(before - down.now())
+        crowd.count(false, crowd.now(), 4)
+    }
+    assert drops == [16, 16, 32, 40, 48] && down.streak(false) == 5
+    assert crowd.now() == Rating {}.now() - 20
     // Somebody new gets to 80 percent with few wins, and no single one counts too much.
     let new = Rating {}
     let matches: i32 = 0
