@@ -2,7 +2,7 @@
 /// than the picture. Its rules are in `quest.blood`.
 namespace delta_blade_2701.sim
 
-pub const LEVELS: u8 = 6
+pub const LEVELS: u8 = 7
 /// Level 1 is arena 8, level 2 is arena 9, and so on.
 pub const FIRST_LEVEL: u8 = 7
 
@@ -24,8 +24,14 @@ pub const WISP: u8 = 10
 pub const KITE: u8 = 11
 /// Beats the ground with its hammer, and fire runs along it.
 pub const SMITH: u8 = 12
-/// The lord of the colossus, at the end of the last level. Below half of its health it fights in another way.
+/// The lord of the colossus, at the end of level 6. Below half of its health it fights in another way.
 pub const SHOGUN: u8 = 13
+/// A skeleton. A cut only makes it fall apart, and it gets up again unless somebody strikes the heap.
+pub const BONES: u8 = 14
+/// The keeper of the river, at the end of the last level. It falls apart twice, and calls others up each time.
+pub const DOKURO: u8 = 15
+/// Whoever holds the last gate: it stays in its hall, and all others fall with it.
+pub fn is_boss(kind: u8) -> bool { kind == SHOGUN || kind == DOKURO }
 pub fn flies(kind: u8) -> bool { kind == TENGU || kind == WISP || kind == KITE }
 
 /// Someone to fight: what kind, where the feet are, and how far a player has to get until it comes.
@@ -229,33 +235,74 @@ const COLOSSUS_NESTS: [Nest; 20] = [
 const COLOSSUS_ITEMS: [Item; 8] = [Item { kind: 0, x: 1400, y: 120 }, Item { kind: 32, x: 1900, y: 235 }, Item { kind: 32, x: 2335, y: 225 }, Item { kind: 0, x: 2745, y: 180 }, Item { kind: 0, x: 3410, y: 206 }, Item { kind: 32, x: 3518, y: 190 }, Item { kind: 0, x: 3750, y: 198 }, Item { kind: 0, x: 4030, y: 198 }]
 const COLOSSUS_GATES: [(i32, i32); 4] = [(60, 540), (1590, 240), (3010, 300), (4140, 270)]
 
+// ---- 7: River of souls. The dead get up again, and ferries cross the river. -----------------------
+
+const RIVER: [(i32, i32, i32, i32); 20] = [
+    (0, 312, 440, 48), (820, 300, 420, 60), (1310, 280, 260, 80), (1640, 300, 560, 60), (2420, 300, 360, 60), (3090, 290, 290, 70), (3450, 312, 750, 48),
+    (220, 256, 90, 12), (880, 246, 90, 12), (980, 194, 110, 12), (1400, 226, 90, 12), (1710, 246, 100, 12), (1850, 194, 120, 12), (2010, 246, 100, 12),
+    (2600, 246, 100, 12), (3140, 236, 90, 12), (3250, 184, 90, 12), (3640, 256, 100, 12), (3790, 204, 110, 12), (3960, 256, 100, 12),
+]
+const RIVER_MOVERS: [Mover; 2] = [Mover { w: 90, h: 12, x0: 450, y0: 308, x1: 720, y1: 304, ticks: 150, rest: 40 }, Mover { w: 80, h: 12, x0: 2790, y0: 300, x1: 3000, y1: 296, ticks: 120, rest: 40 }]
+/// Spirits that rise out of the ground.
+const RIVER_HAZARDS: [Hazard; 3] = [
+    Hazard { area: Rect { x: 1130, y: 0, w: 24, h: 300 }, late: 0, quiet: 150, warn: 60, deadly: 40 },
+    Hazard { area: Rect { x: 2140, y: 0, w: 24, h: 300 }, late: 50, quiet: 150, warn: 60, deadly: 40 },
+    Hazard { area: Rect { x: 3352, y: 0, w: 20, h: 290 }, late: 90, quiet: 160, warn: 60, deadly: 40 },
+]
+const RIVER_FOES: [Foe; 26] = [
+    Foe { kind: 14, x: 405, y: 312, at: 165 }, Foe { kind: 10, x: 640, y: 190, at: 390 }, Foe { kind: 14, x: 900, y: 300, at: 620 }, Foe { kind: 3, x: 1035, y: 194, at: 720 }, Foe { kind: 14, x: 1050, y: 300, at: 740 },
+    Foe { kind: 7, x: 1200, y: 300, at: 890 }, Foe { kind: 8, x: 1330, y: 280, at: 1010 }, Foe { kind: 9, x: 1690, y: 150, at: 1385 }, Foe { kind: 14, x: 1760, y: 300, at: 1440, guard: 50 }, Foe { kind: 3, x: 1910, y: 194, at: 1530, guard: 35 },
+    Foe { kind: 2, x: 1940, y: 300, at: 1560, guard: 50 }, Foe { kind: 14, x: 2075, y: 300, at: 1680, guard: 40 }, Foe { kind: 8, x: 2160, y: 300, at: 1860 }, Foe { kind: 10, x: 2310, y: 150, at: 1980 }, Foe { kind: 14, x: 2575, y: 300, at: 2250 },
+    Foe { kind: 5, x: 2650, y: 246, at: 2330 }, Foe { kind: 12, x: 2755, y: 300, at: 2440 }, Foe { kind: 11, x: 2940, y: 220, at: 2620 }, Foe { kind: 9, x: 3050, y: 140, at: 2730 }, Foe { kind: 10, x: 3080, y: 140, at: 2780 },
+    Foe { kind: 3, x: 3295, y: 184, at: 3112 }, Foe { kind: 14, x: 3330, y: 290, at: 3116 }, Foe { kind: 2, x: 3475, y: 312, at: 3180 }, Foe { kind: 14, x: 3530, y: 312, at: 3200 }, Foe { kind: 7, x: 3600, y: 312, at: 3270 },
+    Foe { kind: 15, x: 3960, y: 312, at: 3620 },
+]
+const RIVER_NESTS: [Nest; 22] = [
+    Nest { what: 4, x: 290, y: 312 }, Nest { what: 1, x: 385, y: 312 }, Nest { what: 3, x: 855, y: 300 }, Nest { what: 4, x: 950, y: 300 }, Nest { what: 2, x: 1035, y: 110 },
+    Nest { what: 1, x: 1190, y: 300 }, Nest { what: 3, x: 1345, y: 280 }, Nest { what: 4, x: 1450, y: 280 }, Nest { what: 1, x: 1540, y: 280 }, Nest { what: 5, x: 1675, y: 300 },
+    Nest { what: 5, x: 1800, y: 300 }, Nest { what: 5, x: 1890, y: 300 }, Nest { what: 5, x: 2055, y: 300 }, Nest { what: 4, x: 2445, y: 300 }, Nest { what: 1, x: 2540, y: 300 },
+    Nest { what: 3, x: 2625, y: 300 }, Nest { what: 4, x: 2700, y: 300 }, Nest { what: 3, x: 3120, y: 290 }, Nest { what: 1, x: 3205, y: 290 }, Nest { what: 4, x: 3290, y: 290 },
+    Nest { what: 1, x: 3480, y: 312 }, Nest { what: 3, x: 3560, y: 312 },
+]
+const RIVER_ITEMS: [Item; 6] = [Item { kind: 0, x: 1035, y: 180 }, Item { kind: 0, x: 1910, y: 180 }, Item { kind: 32, x: 2310, y: 225 }, Item { kind: 0, x: 2650, y: 232 }, Item { kind: 0, x: 3295, y: 170 }, Item { kind: 0, x: 3845, y: 190 }]
+const RIVER_GATES: [(i32, i32); 4] = [(60, 312), (1375, 280), (3110, 290), (4140, 312)]
+
 // ---- Which list belongs to which level ------------------------------------------------------------
 
 pub fn is_level(arena: u8) -> bool { arena > FIRST_LEVEL && arena <= FIRST_LEVEL + LEVELS }
 fn level_w(id: u8) -> i32 { match id - FIRST_LEVEL { 1 => 3400, 2 => 3800, _ => 4200 } }
 fn level_h(id: u8) -> i32 { if id - FIRST_LEVEL == 4 || id - FIRST_LEVEL == 6 { 600 } else { 360 } }
-fn level_movers(id: u8) -> u64 { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS.len(), 4 => CASTLE_MOVERS.len(), 5 => FORGE_MOVERS.len(), 6 => COLOSSUS_MOVERS.len(), _ => 0 } }
-fn level_mover(id: u8, i: u64) -> Mover { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS[i], 4 => CASTLE_MOVERS[i], 5 => FORGE_MOVERS[i], _ => COLOSSUS_MOVERS[i] } }
-fn level_hazards(id: u8) -> u64 { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS.len(), 5 => FORGE_HAZARDS.len(), 6 => COLOSSUS_HAZARDS.len(), _ => 0 } }
-fn level_hazard(id: u8, i: u64) -> Hazard { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS[i], 5 => FORGE_HAZARDS[i], _ => COLOSSUS_HAZARDS[i] } }
-fn level_solids(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY.len(), 2 => ROOFS.len(), 3 => SHRINE.len(), 4 => CASTLE.len(), 5 => FORGE.len(), _ => COLOSSUS.len() } }
+fn level_movers(id: u8) -> u64 { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS.len(), 4 => CASTLE_MOVERS.len(), 5 => FORGE_MOVERS.len(), 6 => COLOSSUS_MOVERS.len(), 7 => RIVER_MOVERS.len(), _ => 0 } }
+fn level_mover(id: u8, i: u64) -> Mover { match id - FIRST_LEVEL { 3 => SHRINE_MOVERS[i], 4 => CASTLE_MOVERS[i], 5 => FORGE_MOVERS[i], 6 => COLOSSUS_MOVERS[i], _ => RIVER_MOVERS[i] } }
+fn level_hazards(id: u8) -> u64 { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS.len(), 5 => FORGE_HAZARDS.len(), 6 => COLOSSUS_HAZARDS.len(), 7 => RIVER_HAZARDS.len(), _ => 0 } }
+fn level_hazard(id: u8, i: u64) -> Hazard { match id - FIRST_LEVEL { 4 => CASTLE_HAZARDS[i], 5 => FORGE_HAZARDS[i], 6 => COLOSSUS_HAZARDS[i], _ => RIVER_HAZARDS[i] } }
+fn level_solids(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY.len(), 2 => ROOFS.len(), 3 => SHRINE.len(), 4 => CASTLE.len(), 5 => FORGE.len(), 6 => COLOSSUS.len(), _ => RIVER.len() } }
 fn level_solid(id: u8, i: u64) -> Rect {
-    let b = match id - FIRST_LEVEL { 1 => VALLEY[i], 2 => ROOFS[i], 3 => SHRINE[i], 4 => CASTLE[i], 5 => FORGE[i], _ => COLOSSUS[i] }
+    let b = match id - FIRST_LEVEL { 1 => VALLEY[i], 2 => ROOFS[i], 3 => SHRINE[i], 4 => CASTLE[i], 5 => FORGE[i], 6 => COLOSSUS[i], _ => RIVER[i] }
     Rect { x: b.0, y: b.1, w: b.2, h: b.3 }
 }
-pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), 3 => SHRINE_FOES.len(), 4 => CASTLE_FOES.len(), 5 => FORGE_FOES.len(), _ => COLOSSUS_FOES.len() } }
-pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], 3 => SHRINE_FOES[i], 4 => CASTLE_FOES[i], 5 => FORGE_FOES[i], _ => COLOSSUS_FOES[i] } }
-pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), 3 => SHRINE_NESTS.len(), 4 => CASTLE_NESTS.len(), 5 => FORGE_NESTS.len(), _ => COLOSSUS_NESTS.len() } }
-pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], 3 => SHRINE_NESTS[i], 4 => CASTLE_NESTS[i], 5 => FORGE_NESTS[i], _ => COLOSSUS_NESTS[i] } }
+pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(), 2 => ROOFS_FOES.len(), 3 => SHRINE_FOES.len(), 4 => CASTLE_FOES.len(), 5 => FORGE_FOES.len(), 6 => COLOSSUS_FOES.len(), _ => RIVER_FOES.len() } }
+pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], 3 => SHRINE_FOES[i], 4 => CASTLE_FOES[i], 5 => FORGE_FOES[i], 6 => COLOSSUS_FOES[i], _ => RIVER_FOES[i] } }
+pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), 3 => SHRINE_NESTS.len(), 4 => CASTLE_NESTS.len(), 5 => FORGE_NESTS.len(), 6 => COLOSSUS_NESTS.len(), _ => RIVER_NESTS.len() } }
+pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], 3 => SHRINE_NESTS[i], 4 => CASTLE_NESTS[i], 5 => FORGE_NESTS[i], 6 => COLOSSUS_NESTS[i], _ => RIVER_NESTS[i] } }
+/// For two players most of the easy ones are somebody harder. The first of a level stays as it is.
+fn tougher(kind: u8, level: u8, n: u64) -> u8 {
+    if n == 0 || n % 5 == 4 { return kind }
+    match kind {
+        GUARD => match n % 3 { 0 => MONK, 1 => if level > 1 { LANCER } else { AMBUSHER }, _ => DUELIST },
+        AMBUSHER => if level < 3 { kind } else if n % 2 == 0 { LANCER } else { DUELIST },
+        _ => kind,
+    }
+}
 /// Now and then one of these comes instead of a guard.
-fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else if level == 5 { SMITH } else if level >= 4 { TENGU } else { THROWER } } }
+fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else if level == 7 { BONES } else if level == 5 { SMITH } else if level >= 4 { TENGU } else { THROWER } } }
 /// Who waits in a thicket, in a heap or behind a post.
-fn lurker(level: u8, n: u32) -> u8 { match n { 0 => GUARD, 1 => if level >= 3 { DUELIST } else { GUARD }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
-pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), 4 => CASTLE_ITEMS.len(), 5 => FORGE_ITEMS.len(), _ => COLOSSUS_ITEMS.len() } }
-pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], 4 => CASTLE_ITEMS[i], 5 => FORGE_ITEMS[i], _ => COLOSSUS_ITEMS[i] } }
+fn lurker(level: u8, n: u32) -> u8 { match n { 0 => if level == 7 { BONES } else { GUARD }, 1 => if level >= 3 { DUELIST } else { GUARD }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
+pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), 4 => CASTLE_ITEMS.len(), 5 => FORGE_ITEMS.len(), 6 => COLOSSUS_ITEMS.len(), _ => RIVER_ITEMS.len() } }
+pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], 4 => CASTLE_ITEMS[i], 5 => FORGE_ITEMS[i], 6 => COLOSSUS_ITEMS[i], _ => RIVER_ITEMS[i] } }
 /// The last of them is the end.
 pub const GATES: u64 = 4
-pub fn gate(id: u8, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], 3 => SHRINE_GATES[i], 4 => CASTLE_GATES[i], 5 => FORGE_GATES[i], _ => COLOSSUS_GATES[i] } }
+pub fn gate(id: u8, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], 3 => SHRINE_GATES[i], 4 => CASTLE_GATES[i], 5 => FORGE_GATES[i], 6 => COLOSSUS_GATES[i], _ => RIVER_GATES[i] } }
 /// What players can do at the start of a level, before its scrolls.
 fn level_tools(level: u8) -> u8 { match level { 1 => 0, 2 => DIVE_SCROLL, 3 => DIVE_SCROLL | THROW_SCROLL, 4 => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL, _ => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL | JET_SCROLL } }
-pub fn level_name(level: u8) -> str { match level { 1 => "SAKURA VALLEY", 2 => "LANTERN ROOFTOPS", 3 => "MOONLIT SHRINE", 4 => "SKY CASTLE", 5 => "EMBER FORGE", _ => "IRON COLOSSUS" } }
+pub fn level_name(level: u8) -> str { match level { 1 => "SAKURA VALLEY", 2 => "LANTERN ROOFTOPS", 3 => "MOONLIT SHRINE", 4 => "SKY CASTLE", 5 => "EMBER FORGE", 6 => "IRON COLOSSUS", _ => "RIVER OF SOULS" } }

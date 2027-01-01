@@ -1258,6 +1258,54 @@ test "whoever serves the shogun falls with it, its fire goes out, and the last g
     assert !s.ruled() && !s.shut() && s.quest.more == [0; 4] && !s.stars[0].on
 }
 
+test "a skeleton falls apart, and gets up again unless somebody strikes the heap" {
+    let s = alone(1, false)
+    face(mut s, BONES, 24)
+    let events = play(mut s, first(ATTACK), 12)
+    assert count(events, .Death) == 0 && count(events, .Hit) == 1 && s.heaped(2) && s.shut()
+    let t = s
+    let _ = play(mut s, NOTHING, tune.BONES_DOWN + 2)
+    assert !s.heaped(2) && s.robots[2].alive && s.robots[2].health == s.foe_health(BONES)
+    let _ = play(mut t, NOTHING, 30)
+    assert count(play(mut t, first(ATTACK), 12), .Death) == 1 && !t.robots[2].alive
+}
+
+test "Dokuro falls apart twice, calls skeletons up, and everybody falls with it" {
+    let s = alone(1, false)
+    face(mut s, DOKURO, 24)
+    s.quest.post[2] = 300
+    s.quest.span[2] = 0
+    let whole = s.foe_health(DOKURO)
+    for times in 1..=2i32 {
+        let _ = play(mut s, NOTHING, 30)
+        face(mut s, DOKURO, 24)
+        put(mut s, 0, 60, 312, 1)
+        s.quest.post[2] = 300
+        s.quest.span[2] = times - 1
+        s.quest.seen[2] = 0
+        s.robots[2].guard = 0
+        s.robots[0].guard = 90
+        s.robots[2].health = whole * (3 - times) / 3 + 1
+        let _ = play(mut s, first(ATTACK), 12)
+        // However strong the blow was, no third is ever skipped.
+        assert s.heaped(2) && s.robots[2].health == whole * (3 - times) / 3 && s.quest.span[2] == times
+        assert s.furious(2) == (times == 2) && s.ruled() && s.shut()
+    }
+    let called: u64 = 0
+    for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == BONES { called += 1 } }
+    assert called > 0
+    let _ = play(mut s, NOTHING, 30)
+    face(mut s, DOKURO, 24)
+    put(mut s, 0, 60, 312, 1)
+    s.quest.span[2] = 2
+    s.quest.seen[2] = 0
+    s.robots[2].guard = 0
+    s.robots[2].health = tune.SLASH_HURT
+    s.robots[0].guard = 60
+    let _ = play(mut s, first(ATTACK), 12)
+    assert !s.ruled() && s.living() == 1
+}
+
 test "whoever crouches next to a fallen partner brings them back with one heart" {
     let s = alone(1, true)
     put(mut s, 0, 100, 312, 1)
@@ -1417,7 +1465,7 @@ test "a jetpack of the campaign has half of the fuel, and fuel in the air fills 
 }
 
 /// Somebody with these skills after a second of running.
-fn runner(skills: [u8; 5]) -> (State, i32) {
+fn runner(skills: [u8; 6]) -> (State, i32) {
     let s = alone(1, false)
     s.quest.skills[0] = skills
     s.robots[0].health = s.full_health(0)
@@ -1427,8 +1475,8 @@ fn runner(skills: [u8; 5]) -> (State, i32) {
 }
 
 test "skills help a little, and each level is harder than the one before" {
-    let (plain, near) = runner([0; 5])
-    let (best, far) = runner([1, 3, 3, 3, 3])
+    let (plain, near) = runner([0; 6])
+    let (best, far) = runner([1, 3, 3, 3, 3, 1])
     let from = 60 * UNIT
     assert far > near && (far - from) * 100 < (near - from) * 112
     assert plain.full_health(0) == tune.HEALTH && best.full_health(0) == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
@@ -1445,15 +1493,77 @@ test "skills help a little, and each level is harder than the one before" {
     }
     let bytes: Vec<u8> = best.to_bytes()
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
-    assert back.quest.skills[0] == [1, 3, 3, 3, 3]
+    assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 5)
+    let legacy = bytes.slice(0, bytes.len() - 7)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
-    assert shared.quest.skills[1] == best.quest.skills[0]
-    best.quest.skills[1] = [0, 1, 2, 3, 1]
+    assert shared.quest.skills == [[1, 3, 3, 3, 3, 0]; 2]
+    best.quest.skills[1] = [0, 1, 2, 3, 1, 0]
     let both = from_bytes(best.to_bytes()) catch { BadBytes => return assert false }
     assert both.quest.skills == best.quest.skills && both.checksum() != back.checksum()
+}
+
+test "a sword that is called comes back in one and a half to four seconds, and waits while its owner runs" {
+    // How long it takes from this far away.
+    for (far, ticks) in [(40i32, 100i32), (300, 165), (620, 240), (2000, 240)] {
+        let s = alone(1, false)
+        s.robots[0].armed = false
+        s.swords[0] = Sword { mode: .Stuck, owner: 0, x: s.robots[0].middle().0 + far * UNIT, y: s.robots[0].middle().1 }
+        let _ = play(mut s, first(CALL), ticks - 4)
+        assert !s.robots[0].armed && s.swords[0].mode == .Called
+        let _ = play(mut s, first(CALL), 8)
+        assert s.robots[0].armed && s.swords[0].mode == .Held && s.holds(0) == 1
+    }
+    let s = alone(1, false)
+    s.robots[0].armed = false
+    s.swords[0] = Sword { mode: .Stuck, owner: 0, x: s.robots[0].middle().0 + 620 * UNIT, y: s.robots[0].middle().1 }
+    let _ = play(mut s, first(CALL), 180)
+    let there = s.swords[0]
+    let _ = play(mut s, first(LEFT), 30)
+    assert s.swords[0] == there && !s.robots[0].armed
+    let _ = play(mut s, NOTHING, 30)
+    let _ = play(mut s, first(CALL), 90)
+    assert s.robots[0].armed
+    // One that is gone comes back too. But one that was just put down stays there until the button is let go.
+    let t = alone(4, false)
+    t.robots[0].armed = false
+    t.swords[0] = Sword {}
+    let _ = play(mut t, NOTHING, 20)
+    let _ = play(mut t, first(CALL), 241)
+    assert t.robots[0].armed
+    let _ = play(mut t, first(DROP), 1)
+    let _ = play(mut t, first(CALL), 250)
+    assert !t.robots[0].armed
+    let _ = play(mut t, NOTHING, 2)
+    let _ = play(mut t, first(CALL), 100)
+    assert t.robots[0].armed
+}
+
+test "the last skill carries a second sword, so that somebody can throw one and still has one" {
+    let s = alone(4, false)
+    s.quest.skills[0][SKILL_SWORD] = 1
+    s.equip()
+    assert s.holds(0) == 2 && s.robots[0].armed
+    let _ = play(mut s, NOTHING, 20)
+    let _ = play(mut s, first(THROW), 1)
+    let _ = play(mut s, NOTHING, 40)
+    assert s.holds(0) == 1 && s.robots[0].armed
+    let t = alone(4, false)
+    t.swords[5] = Sword { mode: .Stuck, x: t.robots[0].middle().0, y: t.robots[0].middle().1 }
+    let u = t
+    let _ = play(mut t, NOTHING, 2)
+    u.quest.skills[0][SKILL_SWORD] = 1
+    let _ = play(mut u, NOTHING, 2)
+    assert t.holds(0) == 1 && u.holds(0) == 2
+}
+
+test "for two players most of the easy foes are harder ones" {
+    for level in 1..LEVELS + 1 {
+        let easy: i32 = 0
+        for n in 0..20u64 { if tougher(GUARD, level, n) == GUARD { easy += 1 } }
+        assert easy == 5 && tougher(GUARD, level, 0) == GUARD && tougher(ONI, level, 1) == ONI
+    }
 }
 
 test "a tengu swoops at a player, who can stop it with a slash" {

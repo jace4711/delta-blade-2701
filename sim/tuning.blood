@@ -123,10 +123,10 @@ pub const KILLS_PER_ROUND: i32 = 4
 // ---- The campaign ----
 
 /// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
-/// tengu, lantern ghost, kite archer, smith, shogun. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 13] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 54]
+/// tengu, lantern ghost, kite archer, smith, shogun, skeleton, Dokuro. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
+pub const FOE_HEALTH: [i32; 15] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 54, 3, 60]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 13] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26]
+pub const FOE_CUE: [i32; 15] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27]
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -148,8 +148,8 @@ pub const LEAVE_FAR: i32 = 533
 /// The jetpack of the campaign burns for this much of the usual time, in percent.
 pub const QUEST_FUEL: i32 = 50
 /// Each level is harder than the one before: how long a foe shows its blow, and how long it waits between two, in percent.
-pub const HARDER_CUE: [i32; 6] = [106, 96, 90, 84, 82, 80]
-pub const HARDER_CALM: [i32; 6] = [120, 100, 80, 64, 60, 56]
+pub const HARDER_CUE: [i32; 7] = [106, 96, 90, 84, 82, 80, 80]
+pub const HARDER_CALM: [i32; 7] = [120, 100, 80, 64, 60, 56, 54]
 /// What each step of a skill gives: speed and fuel in percent, ticks between slashes and between throws, and hearts of 60 foes.
 pub const SKILL_SPEED: i32 = 3
 pub const SKILL_FUEL: i32 = 8
@@ -187,13 +187,27 @@ pub const SHOGUN_NEAR: i32 = 78
 pub const SHOGUN_STAGGER: i32 = 38
 /// How far to the left of its place its hall goes. It never leaves it.
 pub const SHOGUN_HALL: i32 = 380
+/// A skeleton lies in a heap for so long until it gets up again. Right after it fell nothing hurts the heap, so that it
+/// takes a blow of its own.
+pub const BONES_DOWN: i32 = 170
+pub const BONES_GUARD: i32 = 10
+/// Dokuro: how long it lies after it lost a third of its health, and when it only goes to the other side of somebody. How
+/// close it has to be for the sword, its dash, and how far from a player it gets up.
+pub const DOKURO_DOWN: i32 = 130
+pub const DOKURO_BLINK: i32 = 46
+pub const DOKURO_NEAR: i32 = 74
+pub const DOKURO_DASH: i32 = 270
+pub const DOKURO_APART: i32 = 105
+/// How much its bones fly up and down.
+pub const BONE_FAN: i32 = 42
 /// How close a smith strikes with the hammer itself instead of sending fire.
 pub const SMITH_NEAR: i32 = 42
 /// For two players: the health of an oni, how many hiding places of 100 are taken, and of three foes, how many bring somebody along.
 pub const PAIR_ONI: i32 = 18
 pub const PAIR_SHOGUN: i32 = 81
-pub const PAIR_NESTS: u32 = 75
-pub const PAIR_MORE: u64 = 2
+pub const PAIR_DOKURO: i32 = 90
+pub const PAIR_NESTS: u32 = 65
+pub const PAIR_MORE: u64 = 1
 /// How far the one who comes along stands from the other.
 pub const PAIR_APART: i32 = 40
 /// A foe goes for its own player, unless the other one is closer than this.
@@ -205,5 +219,15 @@ pub const REVIVE_HEALTH: i32 = 2
 /// How far the two players can be apart.
 pub const LEASH: i32 = 500
 pub const LEVEL_OVER: i32 = 150
+/// Ticks until a sword that was called is back: the least, the most, and one more for so many units of the way.
+pub const CALL_LEAST: i32 = 90
+pub const CALL_MOST: i32 = 240
+pub const CALL_EACH: i32 = 4
+/// Whoever moves slower than this stands still.
+pub const CALL_STILL: i32 = 12
+/// A sword that is called from farther away than this begins here, just outside the picture.
+pub const CALL_FAR: i32 = 660
+/// How far away a sword comes from that fell out of the world.
+pub const CALL_FROM: i32 = 320
 /// How far somebody reaches to take a sword that they put down.
 pub const DROP_REACH: i32 = 10

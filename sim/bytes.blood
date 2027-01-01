@@ -7,7 +7,7 @@ namespace delta_blade_2701.sim
 /// Changes whenever the layout does. Bytes with another version are refused.
 pub const VERSION: u8 = 7
 /// The same with the campaign and the option to put the sword down at the end. Other matches do not need them.
-pub const LONG_VERSION: u8 = 12
+pub const LONG_VERSION: u8 = 13
 
 pub struct BadBytes {}
 
@@ -67,11 +67,11 @@ fn Tape.pick(mut t: Tape, at: u8, count: u64) -> u64 {
 }
 
 const ACTS: [Act; 7] = [.Free, .Slash, .Throw, .Star, .Plunge, .Landed, .Recoil]
-const MODES: [SwordMode; 6] = [.None, .Held, .Flying, .Loose, .Stuck, .Lost]
+const MODES: [SwordMode; 7] = [.None, .Held, .Flying, .Loose, .Stuck, .Lost, .Called]
 const PHASES: [Phase; 4] = [.Countdown, .Fight, .RoundOver, .MatchOver]
 
 fn act_number(a: Act) -> u8 { match a { .Free => 0, .Slash => 1, .Throw => 2, .Star => 3, .Plunge => 4, .Landed => 5, .Recoil => 6 } }
-fn mode_number(m: SwordMode) -> u8 { match m { .None => 0, .Held => 1, .Flying => 2, .Loose => 3, .Stuck => 4, .Lost => 5 } }
+fn mode_number(m: SwordMode) -> u8 { match m { .None => 0, .Held => 1, .Flying => 2, .Loose => 3, .Stuck => 4, .Lost => 5, .Called => 6 } }
 fn phase_number(p: Phase) -> u8 { match p { .Countdown => 0, .Fight => 1, .RoundOver => 2, .MatchOver => 3 } }
 
 fn Robot.pass(mut r: Robot, mut t: Tape) {
@@ -110,7 +110,7 @@ fn Robot.pass(mut r: Robot, mut t: Tape) {
 }
 
 fn Sword.pass(mut w: Sword, mut t: Tape) {
-    w.mode = MODES[t.pick(mode_number(w.mode), 6)]
+    w.mode = MODES[t.pick(mode_number(w.mode), 7)]
     t.i32(mut w.owner)
     t.i32(mut w.x)
     t.i32(mut w.y)
@@ -151,9 +151,13 @@ fn State.pass(mut s: State, mut t: Tape, version: u8) {
     if version == VERSION { return }
     t.bool(mut s.drop)
     s.quest.pass(mut t)
-    if version == LONG_VERSION {
-        for k in 0..5u64 { t.u8(mut s.quest.skills[1][k]) }
-    } else { s.quest.skills[1] = s.quest.skills[0] }
+    // Version 11 had one list of skills for both players, and 12 did not have the last skill.
+    if version == 11 {
+        s.quest.skills[1] = s.quest.skills[0]
+        return
+    }
+    for k in 0..5u64 { t.u8(mut s.quest.skills[1][k]) }
+    if version == LONG_VERSION { for i in 0..HEROES { t.u8(mut s.quest.skills[i][SKILL_SWORD]) } }
 }
 
 pub fn State.to_bytes(s: State) -> Vec<u8> {
@@ -168,10 +172,10 @@ pub fn State.to_bytes(s: State) -> Vec<u8> {
 pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
     let s = begin(Setup { here: [false; 8] })
     let t = Tape { bytes: bytes.to_vec(), at: 1, writing: false, bad: false }
-    if bytes.is_empty() || (bytes[0] != VERSION && bytes[0] != 11 && bytes[0] != LONG_VERSION) { fail BadBytes {} }
+    if bytes.is_empty() || (bytes[0] != VERSION && bytes[0] != 11 && bytes[0] != 12 && bytes[0] != LONG_VERSION) { fail BadBytes {} }
     s.pass(mut t, bytes[0])
     for tree in s.quest.skills {
-        for k in 0..5u64 { if tree[k] > SKILL_MOST[k] { fail BadBytes {} } }
+        for k in 0..SKILLS { if tree[k] > SKILL_MOST[k] { fail BadBytes {} } }
     }
     if t.bad || t.at != bytes.len() { fail BadBytes {} }
     // Numbers that are used as places in lists have to be there.

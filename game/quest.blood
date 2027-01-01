@@ -3,15 +3,18 @@
 namespace delta_blade_2701.game
 
 const PARTNER_LAYOUT: Rows = Rows { top: 130.0, step: 42.0, height: 42.0 }
-const LEVEL_LAYOUT: Rows = Rows { top: 224.0, step: 46.0, height: 44.0 }
-/// The lines of the campaign screen: the six levels, skills, saves and back.
-const LEVEL_LINES: u64 = 9
-const SKILLS_LINE: u64 = 6
-const SAVES_LINE: u64 = 7
-const LEAVE_LINE: u64 = 8
-const SKILL_LAYOUT: Rows = Rows { top: 158.0, step: 70.0, height: 62.0 }
+const LEVEL_LAYOUT: Rows = Rows { top: 222.0, step: 41.5, height: 40.0 }
+/// The lines of the campaign screen: the seven levels, skills, saves and back.
+const LEVEL_LINES: u64 = 10
+const SKILLS_LINE: u64 = 7
+const SAVES_LINE: u64 = 8
+const LEAVE_LINE: u64 = 9
+/// The lines of the skills: one for each, then taking all points back, and the way back.
+const SKILL_LINES: u64 = 8
+const RESET_LINE: u64 = 6
+const SKILL_LAYOUT: Rows = Rows { top: 152.0, step: 61.0, height: 56.0 }
 /// What the next step of each skill costs.
-const SKILL_COST: [[i32; 3]; 5] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4]]
+const SKILL_COST: [[i32; 3]; 6] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4], [10, 0, 0]]
 
 /// How far somebody got, and how well.
 @derive(Copy)
@@ -19,13 +22,13 @@ struct Deeds {
     /// The levels that can be played: up to this one.
     open: u64 = 1
     /// The best time of each in ticks, or 0, and the fewest deaths.
-    best: [i32; 6] = [0; 6]
-    falls: [i32; 6] = [0; 6]
+    best: [i32; 7] = [0; 7]
+    falls: [i32; 7] = [0; 7]
     /// All skill points that were ever earned, and what was learned with them.
     earned: i32 = 0
-    skills: [[u8; 5]; 2] = [[0; 5]; 2]
+    skills: [[u8; 6]; 2] = [[0; 6]; 2]
     /// How many of the points came from each level.
-    got: [i32; 6] = [0; 6]
+    got: [i32; 7] = [0; 7]
 }
 
 /// The most points that one level gives.
@@ -43,7 +46,7 @@ fn Game.lock_reward(mut g: Game) {
 /// The points that are left.
 fn Deeds.points(d: Deeds, player: u64) -> i32 {
     let left = d.earned
-    for k in 0..5u64 {
+    for k in 0..delta_blade_2701.sim.SKILLS {
         left = std.slice.to_vec(SKILL_COST[k][0..d.skills[player][k].to_u64()]).fold(left) { points, cost => points - cost }
     }
     left
@@ -58,54 +61,56 @@ fn Deeds.learn(mut d: Deeds, player: u64, k: u64) -> bool {
 }
 
 fn Deeds.to_text(d: Deeds) -> str {
-    let second = d.skills[1] != [0; 5]
-    let out: Vec<str> = [if second { "v3" } else { "v2" }, "${d.open}"]
+    let out: Vec<str> = ["v4", "${d.open}"]
     for t in d.best { out.push("$t") }
     for n in d.falls { out.push("$n") }
     out.push("${d.earned}")
     for n in d.skills[0] { out.push("$n") }
     for n in d.got { out.push("$n") }
-    if second { for n in d.skills[1] { out.push("$n") } }
+    for n in d.skills[1] { out.push("$n") }
     std.text.join(out, ",")
 }
-/// Reads them back, also from the time when there were three or four levels.
+/// Reads them back, also from the time when there were three, four or six levels.
 fn Deeds.from_text(text: str) -> Deeds {
-    // Version 2 stores ticks. Version 3 appends Player 2 ranks only when spent.
+    // Since version 2 times are in ticks. Version 3 had the skills of player 2 at the end if there were any. Version 4 has
+    // seven levels and six skills, and always both players.
     let parts = text.split(",")
-    let second = parts.len() == 31 && parts[0] == "v3"
+    let now = parts.len() == 36 && parts[0] == "v4"
+    let second = now || (parts.len() == 31 && parts[0] == "v3")
     let exact = second || (parts.len() == 26 && parts[0] == "v2")
     let n: Vec<i32> = []
     let start: u64 = if exact { 1 } else { 0 }
     for part in parts[start..parts.len()] {
         if part.is_empty() || std.text.skip_bytes(part, 0, std.text.is_ascii_digit) != part.len() { return Deeds {} }
         let value = std.num.parse_i32(part) catch { std.Malformed | std.Overflow => return Deeds {} }
-        if value > 65535 && (!exact || n.is_empty() || n.len() > 12) { return Deeds {} }
+        if value > 65535 && (!exact || n.is_empty() || n.len() > (if now { 14 } else { 12 })) { return Deeds {} }
         n.push(value)
     }
     // Times and deaths come first. Then, in saves that are not as old, the points and skills, and what each level gave.
-    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, _ => 0 }
+    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, 35 if now => 7, _ => 0 }
+    let skills: u64 = if now { 6 } else { 5 }
     if many == 0 { return Deeds {} }
-    let d = Deeds { open: std.num.clamp(n[0], 1, 6).to_u64() }
+    let d = Deeds { open: std.num.clamp(n[0], 1, delta_blade_2701.sim.LEVELS.to_i32()).to_u64() }
     for i in 0..many {
         d.best[i] = n[1 + i] * (if exact { 1 } else { 60 })
         d.falls[i] = n[1 + many + i]
         // Whoever finished what was the last level then can go on now.
-        if d.best[i] > 0 { d.open = std.num.min(std.num.max(d.open, i + 2), 6) }
+        if d.best[i] > 0 { d.open = std.num.min(std.num.max(d.open, i + 2), delta_blade_2701.sim.LEVELS.to_u64()) }
     }
     let at = 1 + many * 2
     if n.len() > at {
         d.earned = n[at]
         for player in 0..(if second { 2u64 } else { 1u64 }) {
-            let offset = if player == 0 { at + 1 } else { 25 }
-            for k in 0..5u64 { d.skills[player][k] = std.num.min(n[offset + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
-            if d.points(player) < 0 { d.skills[player] = [0; 5] }
+            let offset = if player == 0 { at + 1 } else { at + 1 + skills + many }
+            for k in 0..skills { d.skills[player][k] = std.num.min(n[offset + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
+            if d.points(player) < 0 { d.skills[player] = [0; 6] }
         }
     } else {
         // Whoever finished levels before there were points gets them now.
         d.earned = 4 * std.slice.to_vec(d.best).count({ t => t > 0 }).to_i32()
     }
-    if n.len() > at + 6 {
-        for i in 0..many { d.got[i] = std.num.clamp(n[at + 6 + i], 0, LEVEL_POINTS) }
+    if n.len() > at + 1 + skills {
+        for i in 0..many { d.got[i] = std.num.clamp(n[at + 1 + skills + i], 0, LEVEL_POINTS) }
     } else {
         // Older saves only know the sum: four for each finished level, and the rest from the first one on.
         let rest = d.earned
@@ -124,7 +129,7 @@ fn Deeds.from_text(text: str) -> Deeds {
 /// Counts a level that was finished. Returns whether it was the best so far.
 fn Deeds.finish(mut d: Deeds, level: u64, ticks: i32, deaths: i32) -> bool {
     let i = level - 1
-    d.open = std.num.min(std.num.max(d.open, level + 1), 6)
+    d.open = std.num.min(std.num.max(d.open, level + 1), delta_blade_2701.sim.LEVELS.to_u64())
     // Two points each time, two more for the first time, and one for not falling once, until the level has given all it has.
     let more = std.num.min(2 + (if d.best[i] == 0 { 2 } else { 0 }) + (if deaths == 0 { 1 } else { 0 }), LEVEL_POINTS - d.got[i])
     d.got[i] += more
@@ -256,15 +261,15 @@ fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, keys_in: Nav) {
         n.start = false
         n.back = input.hit(playlet.key.ESCAPE) || button(input, device, keys[SLOT_THROW], true)
     }
-    g.choose(n, 7)
-    if n.back || n.start || (g.line == 6 && n.ok) {
+    g.choose(n, SKILL_LINES)
+    if n.back || n.start || (g.line == RESET_LINE + 1 && n.ok) {
         g.say(NO_SOUND)
         g.go(.Levels)
         g.line = SKILLS_LINE
     } else if n.ok {
         let d = if g.online() { g.remote_deeds } else { g.deeds }
         let ok = true
-        if g.line == 5 { d.skills[g.editor] = [0; 5] } else { ok = d.learn(g.editor, g.line) }
+        if g.line == RESET_LINE { d.skills[g.editor] = [0; 6] } else { ok = d.learn(g.editor, g.line) }
         g.say(if ok { OK_SOUND } else { NO_SOUND })
         g.note = if ok { "" } else if d.cost(g.editor, g.line) == 0 { "THIS SKILL IS COMPLETE" } else { "NOT ENOUGH SKILL POINTS. FINISH A LEVEL FOR MORE" }
         if !ok { return }
@@ -286,32 +291,33 @@ fn Game.draw_skills(mut g: Game) {
     let budget = "$points SKILL POINTS"
     g.pen.mid(if !g.online() && !g.pair { "LEFT / RIGHT OR CLICK HERE TO SWITCH PLAYER" } else { budget }, WIDE / 2.0, 88.0, 1.5, GOLD, 1.0)
     g.pen.mid(if !g.online() && !g.pair { budget } else { "2 FOR EACH LEVEL YOU FINISH, 2 MORE THE FIRST TIME, 1 MORE WITHOUT A DEATH" }, WIDE / 2.0, 126.0, 1.0, DIM, 1.0)
-    for k in 0..5u64 {
+    for k in 0..delta_blade_2701.sim.SKILLS {
         let y = SKILL_LAYOUT.at(k)
         let on = k == g.line
-        g.pen.panel(300.0, y, 680.0, 62.0, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
-        if on { g.pen.streak(302.0, y + 3.0, 676.0, 56.0) }
+        g.pen.panel(300.0, y, 680.0, SKILL_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+        if on { g.pen.streak(302.0, y + 3.0, 676.0, SKILL_LAYOUT.height - 6.0) }
         let (name, what) = match k {
             0 => ("EXTRA HEART", "A FOURTH HEART")
             1 => ("FORTUNE", "FOES LEAVE HEARTS MORE OFTEN")
             2 => ("SWIFT LEGS", "RUN 3% FASTER")
             3 => ("SWIFT HAND", "SLASH AND THROW SHURIKEN A LITTLE SOONER")
-            _ => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
+            4 => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
+            _ => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
         }
-        g.pen.bold(name, 324.0, y + 8.0, 2.0, INK, 1.0)
-        g.pen.text(what, 324.0, y + 41.0, 1.0, GOLD, 1.0)
+        g.pen.bold(name, 324.0, y + 5.0, 2.0, INK, 1.0)
+        g.pen.text(what, 324.0, y + 36.0, 1.0, GOLD, 1.0)
         for n in 0..delta_blade_2701.sim.SKILL_MOST[k].to_u64() {
             let x = 780.0 + n.to_f32() * 26.0
-            g.pen.rect(x, y + 20.0, 20.0, 20.0, 0x05060c, 1.0)
-            g.pen.rect(x + 3.0, y + 23.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
+            g.pen.rect(x, y + 17.0, 20.0, 20.0, 0x05060c, 1.0)
+            g.pen.rect(x + 3.0, y + 20.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
         }
         let cost = d.cost(g.editor, k)
-        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 18.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
+        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 15.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
     }
-    for k in 5..7u64 {
+    for k in RESET_LINE..SKILL_LINES {
         let y = SKILL_LAYOUT.at(k)
         if g.line == k { g.pen.streak(400.0, y, 480.0, 42.0) }
-        g.pen.mid(if k == 5 { "TAKE ALL POINTS BACK" } else { "BACK" }, WIDE / 2.0, y + 8.0, 2.0, if g.line == k { INK } else { DIM }, 1.0)
+        g.pen.mid(if k == RESET_LINE { "TAKE ALL POINTS BACK" } else { "BACK" }, WIDE / 2.0, y + 8.0, 2.0, if g.line == k { INK } else { DIM }, 1.0)
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 646.0, 1.0, 0xffb0a0, 1.0) }
     if g.online() && g.player != g.editor { g.foot("WAITING FOR PLAYER ${g.editor + 1}"); return }
@@ -323,7 +329,7 @@ fn Game.draw_skills(mut g: Game) {
 fn Game.begin_level(mut g: Game, level: u8) {
     let s = delta_blade_2701.sim.begin_quest(level, g.pair, g.luck.next().to_u64() + 1)
     s.quest.skills = if g.online() { g.remote_deeds.skills } else { g.deeds.skills }
-    for i in 0..2u64 { if s.robots[i].here { s.robots[i].health = s.full_health(i) } }
+    s.equip()
     let looks: [u8; 8] = [g.seats[0].look, g.seats[1].look, 0, 0, 0, 0, 0, 0]
     g.play = Play.new(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }, [false; 8], [0; 8], looks)
     g.play.builds = [g.seats[0].build, g.seats[1].build, 0, 0, 0, 0, 0, 0]
@@ -361,7 +367,7 @@ fn Game.end_level(mut g: Game) {
         g.skill_bits = 0
     }
     g.record = !g.guest && g.deeds.finish(q.level.to_u64(), g.play.now.clock, q.deaths)
-    let next = std.num.min(q.level.to_u64(), 5)
+    let next = std.num.min(q.level.to_u64(), SKILLS_LINE - 1)
     let done = "${delta_blade_2701.sim.level_name(q.level)} DONE IN ${clock_text(g.play.now.clock)}${if g.record { ", YOUR BEST TIME" } else { "" }}.  +${g.deeds.earned - before} SKILL POINTS"
     g.live = false
     g.quest = 0
@@ -370,37 +376,40 @@ fn Game.end_level(mut g: Game) {
     g.note = if g.guest { "LEVEL COMPLETE" } else if locked && g.deeds.done() { "CAMPAIGN COMPLETE!  YOU UNLOCKED A NEW FIGHTER: ${build_name(REWARD)}" } else { done }
 }
 
-const CHAPTERS: [str; 6] = [
+const CHAPTERS: [str; 7] = [
     "LAST NIGHT THE SHOGUN TOOK OUR BELL. THIS MORNING THE CHERRY TREES RANG.",
     "WE HUNG A LANTERN ON EVERY ROOF THAT HEARD THE BELL LEAVE THE VALLEY.",
     "THE SHRINE KEEPER KNOWS WHY THE SHOGUN NEEDS A BELL.",
     "THE CASTLE FLOATS ON A HUNDRED BELLS. OURS IS THE ONLY ONE STILL RINGING.",
     "THE SMITHS HAVE ORDERS TO CAST A HEART BIG ENOUGH TO MOVE A MOUNTAIN.",
     "WITH EVERY BEAT THE COLOSSUS TAKES ONE MORE STEP TOWARD HOME.",
+    "THE CHILD RANG OUR BELL ONCE. THAT NIGHT THE DEAD RANG BACK.",
 ]
 
-const CODAS: [str; 6] = [
+const CODAS: [str; 7] = [
     "A TRAIL OF BRONZE SHAVINGS LEADS UP TO THE ROOFS.",
     "THE LAST LANTERN SWINGS ABOVE THE SHRINE. THERE IS NO WIND.",
     "THE KEEPER SIGNS WITH BOTH HANDS. A BELL REMEMBERS THE WAY HOME.",
     "BELOW THE CASTLE A HAMMER ANSWERS EVERY RING.",
     "THE MOULD IS EMPTY. FROM INSIDE THE GIANT YOU HEAR THE VALLEY BELL.",
     "AT DAWN WE HANG THE BELL BACK IN ITS TREE. THIS TIME A CHILD RINGS IT.",
+    "DOKURO LAUGHS, AND PUTS DOWN THE OAR. THE DEAD SLEEP. THE FERRYMAN WALKS WITH YOU.",
 ]
 
-const LEVEL_HINTS: [str; 6] = [
+const LEVEL_HINTS: [str; 7] = [
     "THE SWORD, AND THE DIVE",
     "THROW THE SWORD",
     "SHURIKEN, AND PUTTING THE SWORD DOWN",
     "THE JETPACK, AND FOES THAT FLY",
     "SMITHS, AND FIRE ALONG THE GROUND",
     "UP THROUGH THE GIANT, TO THE IRON SHOGUN",
+    "THE DEAD GET UP AGAIN. STRIKE THEIR BONES",
 ]
 
 fn Game.draw_levels(mut g: Game) {
     let d = if g.guest { g.remote_deeds } else { g.deeds }
     let player: u64 = if g.guest { 1 } else { 0 }
-    let level = std.num.min(g.line, 5).to_u8() + 1
+    let level = std.num.min(g.line, SKILLS_LINE - 1).to_u8() + 1
     g.pen.flat()
     land(mut g.pen, level, 700.0 + g.time * 30.0, g.time * 60.0)
     g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.45)
@@ -417,13 +426,13 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.panel(300.0, y, 680.0, LEVEL_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
         if on { g.pen.streak(302.0, y + 3.0, 676.0, LEVEL_LAYOUT.height - 6.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
-        g.pen.bold("${i + 1}  $name", 324.0, y + 3.0, 1.5, if open { INK } else { DIM }, 1.0)
-        g.pen.text(LEVEL_HINTS[i], 360.0, y + 27.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.bold("${i + 1}  $name", 324.0, y + 1.0, 1.5, if open { INK } else { DIM }, 1.0)
+        g.pen.text(LEVEL_HINTS[i], 360.0, y + 22.0, 1.0, if open { GOLD } else { DIM }, 1.0)
         if g.guest { continue }
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS${if g.online() { "" } else { "  ?" }}"
-        g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 3.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 1.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 27.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + 22.0, 1.0, if open { INK } else { DIM }, 1.0)
     }
     let left = d.points(player)
     let skill_label = if g.pair && !g.online() { "SKILLS: PRESS ATTACK" } else { "SKILLS: $left POINTS" }
@@ -431,8 +440,8 @@ fn Game.draw_levels(mut g: Game) {
         let y = LEVEL_LAYOUT.at(k)
         let label = if k == SKILLS_LINE { skill_label } else if !g.online() && k == SAVES_LINE { "SAVES" } else { "BACK" }
         let on = g.bar == 0 && g.line == k
-        if on { g.pen.streak(400.0, y, 480.0, 42.0) }
-        g.pen.mid(label, WIDE / 2.0, y + 6.0, 2.0, if on { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
+        if on { g.pen.streak(400.0, y, 480.0, 38.0) }
+        g.pen.mid(label, WIDE / 2.0, y + 4.0, 2.0, if on { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
     for i in 0..2u64 {
@@ -475,7 +484,7 @@ fn scroll_words(tools: i32, s: Settings) -> (str, str, str) {
         1 => ("DIVE", "${s.keys(3)}  +  ${s.keys(SLOT_ATTACK)}", "IN THE AIR. ONE HIT IS ENOUGH FOR MOST FOES BELOW YOU"),
         2 => ("SWORD THROW", s.keys(SLOT_THROW), "IT FLIES LEFT OR RIGHT, THEN FALLS. WALK OVER IT TO TAKE IT BACK"),
         16 => ("JETPACK", "HOLD ${s.keys(SLOT_JUMP)}", "IN THE AIR. LAND, OR FLY INTO BLUE FUEL, TO FILL IT"),
-        _ => ("SHURIKEN", "${match s.hand { 0 => "H", 1 => ";", 2 => s.pad(3), _ => "H / ; / ${s.pad(3)}" }}   THEN   ${s.keys(SLOT_ATTACK)}", "PUT YOUR SWORD DOWN, THEN ATTACK THROWS THREE STARS"),
+        _ => ("SHURIKEN", "${s.drop_key()}   THEN   ${s.keys(SLOT_ATTACK)}", "PUT YOUR SWORD DOWN, THEN ATTACK THROWS THREE STARS"),
     }
 }
 
@@ -571,27 +580,33 @@ fn foe_words(kind: u8) -> (str, str) {
         delta_blade_2701.sim.KITE => ("KITE ARCHER", "STRIKE THE ARROW BACK, OR FLY UP TO IT"),
         delta_blade_2701.sim.SMITH => ("SMITH", "ITS HAMMER SENDS FIRE ALONG THE GROUND. JUMP OVER IT, OR CUT IT"),
         delta_blade_2701.sim.SHOGUN => ("THE IRON SHOGUN", "IT PARRIES. STOP ITS SWORD, THEN CUT. JUMP OVER ITS FIRE"),
+        delta_blade_2701.sim.BONES => ("SKELETON", "IT FALLS APART, AND GETS UP AGAIN. STRIKE ITS BONES ONCE MORE"),
+        delta_blade_2701.sim.DOKURO => ("DOKURO, THE FERRYMAN", "STOP ITS SWORD, THEN CUT. STRIKE ITS BONES BACK AT IT"),
         _ => ("GUARD", "ONE CUT IS ENOUGH"),
     }
 }
 
 const FURIOUS: str = "THE SHOGUN IS FURIOUS"
 const FALLEN: str = "THE SHOGUN HAS FALLEN"
+const RESTS: str = "DOKURO IS BEATEN"
+const APART: str = "DOKURO FALLS APART"
 
-/// The name of the shogun and what it can still take, along the lower edge and for as long as it stands. It loses its
-/// temper at the mark in the middle. The bar turns to gold while the shogun stands open.
+/// The name of the shogun or of Dokuro and what it can still take, along the lower edge and for as long as it stands. The shogun
+/// loses its temper at the mark in the middle, and Dokuro falls apart at two marks. The bar turns to gold while it stands open.
 fn Play.boss_bar(m: Play, mut p: Pen) {
     let n = m.now
     for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
         let r = n.robots[i]
-        if !r.alive || n.quest.kinds[i] != delta_blade_2701.sim.SHOGUN { continue }
+        let kind = n.quest.kinds[i]
+        if !r.alive || !delta_blade_2701.sim.is_boss(kind) { continue }
+        let dead = kind == delta_blade_2701.sim.DOKURO
         let (mid, y, w, h) = (WIDE / 2.0, 676.0f32, 760.0f32, 20.0f32)
         let x = mid - w / 2.0
-        let left = w * r.health.to_f32() / n.foe_health(delta_blade_2701.sim.SHOGUN).to_f32()
+        let left = w * r.health.to_f32() / n.foe_health(kind).to_f32()
         let angry = n.furious(i)
         let open = n.quest.stun[i] > 0
         let color: u32 = if open { GOLD } else if angry { 0xff7a2a } else { 0xe0244c }
-        let name = if angry { "THE IRON SHOGUN - FURIOUS" } else { "THE IRON SHOGUN" }
+        let name = if dead { if n.heaped(i) { "DOKURO - IN PIECES" } else if angry { "DOKURO - FURIOUS" } else { "DOKURO, THE FERRYMAN" } } else if angry { "THE IRON SHOGUN - FURIOUS" } else { "THE IRON SHOGUN" }
         let tab = wide(name, 2.0) + 48.0
         p.rect(mid - tab / 2.0, y - 44.0, tab, 36.0, 0x07080f, 0.88)
         p.rect(x - 8.0, y - 8.0, w + 16.0, h + 16.0, 0x07080f, 0.88)
@@ -600,9 +615,12 @@ fn Play.boss_bar(m: Play, mut p: Pen) {
         p.rect(x, y, left, h, color, 1.0)
         p.rect(x, y, left, 5.0, 0xffffff, if angry { 0.35 + 0.25 * sin(m.time * 9.0) } else { 0.35 })
         p.glow(x + left, y + h / 2.0, 110.0, color, 0.7)
-        p.rect(mid - 2.0, y - 5.0, 4.0, h + 10.0, 0x07080f, 1.0)
-        p.spot(DIAMOND, mid, y + h / 2.0, 30.0, 0x07080f, 1.0, 0.0, 0.0)
-        p.spot(DIAMOND, mid, y + h / 2.0, 20.0, if angry { 0xff7a2a } else { 0xffffff }, 1.0, 0.0, 0.0)
+        for k in 0..(if dead { 2u64 } else { 1 }) {
+            let at = if dead { x + w * (k + 1).to_f32() / 3.0 } else { mid }
+            p.rect(at - 2.0, y - 5.0, 4.0, h + 10.0, 0x07080f, 1.0)
+            p.spot(DIAMOND, at, y + h / 2.0, 30.0, 0x07080f, 1.0, 0.0, 0.0)
+            p.spot(DIAMOND, at, y + h / 2.0, 20.0, if angry { 0xff7a2a } else { 0xffffff }, 1.0, 0.0, 0.0)
+        }
         p.mid(name, mid, y - 41.0, 2.0, if open { GOLD } else if angry { 0xffb080 } else { 0xffffff }, 1.0)
     }
 }
@@ -664,19 +682,19 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.mid("RUN ${s.keys(0)}   ${s.keys(1)}", WIDE / 2.0, 100.0, 1.0, INK, 0.9)
         p.mid("JUMP ${s.keys(SLOT_JUMP)}     SWORD ${s.keys(SLOT_ATTACK)}", WIDE / 2.0, 122.0, 1.0, INK, 0.9)
         p.mid("STRIKE JUST BEFORE A FOE DOES, AND ITS BLOW IS STOPPED", WIDE / 2.0, 146.0, 1.5, GOLD, 1.0)
-    } else if n.last_gate() && n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid(if n.ruled() { "THE LAST GATE OPENS WHEN THE SHOGUN FALLS" } else { "THE LAST GATE OPENS WHEN NOBODY IS AFTER YOU" }, WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
+    } else if n.last_gate() && n.shut() && n.lead() > delta_blade_2701.sim.gate(n.arena, q.check.to_u64() + 1).0 - 60 { p.mid(if n.ruled() { if q.level == delta_blade_2701.sim.LEVELS { "THE LAST GATE OPENS WHEN DOKURO IS BEATEN" } else { "THE LAST GATE OPENS WHEN THE SHOGUN FALLS" } } else { "THE LAST GATE OPENS WHEN NOBODY IS AFTER YOU" }, WIDE / 2.0, 104.0, 1.5, 0xffb0c0, 1.0) }
 }
 
 /// The hall trembles after the shogun lost its temper, and longer after it fell, with one blast after another. A death
 /// sets the shaking anew later in the same tick, so this goes by the age of the words.
 fn Play.quake(mut m: Play) {
-    let fell = m.said == FALLEN
-    let (long, strong): (f32, f32) = if fell { (120.0, 24.0) } else if m.said == FURIOUS { (45.0, 14.0) } else { return }
+    let fell = m.said == FALLEN || m.said == RESTS
+    let (long, strong): (f32, f32) = if fell { (120.0, 24.0) } else if m.said == FURIOUS || m.said == APART { (45.0, 14.0) } else { return }
     if m.said_age > long { return }
     m.fx.shake = m.fx.shake.max(strong * (1.0 - m.said_age / long))
     if !fell || m.said_age % 7.0 != 0.0 { return }
     for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
-        if m.now.quest.kinds[i] != delta_blade_2701.sim.SHOGUN { continue }
+        if !delta_blade_2701.sim.is_boss(m.now.quest.kinds[i]) { continue }
         let (x, y) = (m.now.robots[i].middle().0.to_f32() / 128.0 + m.fx.any(-140.0, 140.0), m.now.robots[i].middle().1.to_f32() / 128.0 + m.fx.any(-120.0, 30.0))
         m.fx.sparks(x, y, 16, 11.0, 0xffb04a)
         m.fx.smoke(x, y, 8, 24.0, 0x8a7a92)
@@ -706,9 +724,22 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         let r = m.now.robots[i]
         if r.alive && m.was.robots[i].alive && m.was.quest.cue[i] < 0 && m.now.quest.cue[i] >= 0 {
             // Out of the leaves, the ash or the steam.
-            m.fx.smoke(r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, 10, 26.0, match m.now.quest.level { 1 => 0xffb4d0, 2 => 0xb09080, 5 => 0x8a6a5c, 6 => 0xb4e4dc, _ => 0xf0f8ff })
+            m.fx.smoke(r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, 10, 26.0, match m.now.quest.level { 1 => 0xffb4d0, 2 => 0xb09080, 5 => 0x8a6a5c, 6 => 0xb4e4dc, 7 => 0x8ad8b8, _ => 0xf0f8ff })
         }
-        if r.alive && m.was.robots[i].alive && m.now.furious(i) && !m.was.furious(i) {
+        let bones = m.now.quest.kinds[i] == delta_blade_2701.sim.DOKURO
+        if r.alive && m.now.heaped(i) != m.was.heaped(i) && m.was.robots[i].alive {
+            // It falls into pieces, or it gets up.
+            let (x, y) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
+            m.fx.smoke(x, y + 14.0, 10, 20.0, 0xa8d8c0)
+            m.fx.sparks(x, y, 18, 8.0, BONE)
+            m.fx.noise(LOST_SOUND, 0.5, x)
+            // A short heap only takes it to the other side of somebody.
+            if bones && m.now.heaped(i) && m.now.quest.span[i] != m.was.quest.span[i] {
+                m.burst(x, y, SOUL)
+                m.say_new(APART, if m.now.furious(i) { "IT COMES BACK FURIOUS, AND FROM BEHIND" } else { "IT CALLS THE DEAD, AND COMES BACK FROM BEHIND" }, SOUL)
+            }
+        }
+        if r.alive && m.was.robots[i].alive && m.now.furious(i) && !m.was.furious(i) && !bones {
             m.burst(r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, 0xff5a1a)
             m.fx.noise(GO_SOUND, 0.8, r.middle().0.to_f32() / 128.0)
             m.say_new(FURIOUS, "IT GUARDS NO MORE. JUMP OVER ITS FIRE, AND STRIKE ITS ARROW BACK", 0xff9a5a)
@@ -730,8 +761,8 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         // They come out of a cloud of smoke.
         let (x, y) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
         m.fx.smoke(x, y + 10.0, 12, 18.0, 0xc8c0d8)
-        if kind == delta_blade_2701.sim.SHOGUN {
-            m.burst(x, y, 0xff3a5a)
+        if delta_blade_2701.sim.is_boss(kind) {
+            m.burst(x, y, if bones { SOUL } else { 0xff3a5a })
             m.fx.shake = 16.0
             m.fx.noise(DRAW_SOUND, 0.8, x)
         }
@@ -745,7 +776,11 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
         if e.what == .SwordLost && m.met & 0x100000 == 0 {
             m.met |= 0x100000
-            m.say_new("SWORD LOST", "TAKE ONE FROM A FOE THAT YOU BEAT, OR GET TO THE NEXT CHECKPOINT", 0xffb0c0)
+            m.say_new("SWORD LOST", "STAND STILL AND HOLD ${s.drop_key()}: IT COMES BACK TO YOU", 0xffb0c0)
+        }
+        if e.what == .Throw && e.who < delta_blade_2701.sim.HEROES.to_i32() && m.met & 0x200000 == 0 && m.now.holds(e.who.to_u64()) == 0 {
+            m.met |= 0x200000
+            m.say_new("CALL YOUR SWORD", "STAND STILL AND HOLD ${s.drop_key()}: IT FLIES BACK TO YOU", 0xd8f0ff)
         }
         if e.what == .Found && e.other > 0 && e.other != delta_blade_2701.sim.FUEL.to_i32() {
             m.card = e.other
@@ -756,6 +791,11 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
             m.burst(e.x.to_f32() / 128.0, e.y.to_f32() / 128.0, 0xffc94a)
             m.fx.noise(ROUND_SOUND, 0.9, e.x.to_f32() / 128.0)
             m.say_new(FALLEN, "THE GIANT IS SILENT. RUN THROUGH THE LAST GATE", GOLD)
+        }
+        if e.what == .Death && m.now.quest.kinds[e.who.to_u64()] == delta_blade_2701.sim.DOKURO {
+            m.burst(e.x.to_f32() / 128.0, e.y.to_f32() / 128.0, SOUL)
+            m.fx.noise(ROUND_SOUND, 0.9, e.x.to_f32() / 128.0)
+            m.say_new(RESTS, "THE DEAD LIE DOWN. RUN THROUGH THE LAST GATE", GOLD)
         }
     }
 }
@@ -798,18 +838,18 @@ test "deeds come back as they were saved, and only finished levels open the next
     assert d.finish(1, 6000, 3) && d.open == 2 && d.best[0] == 6000
     assert !d.finish(1, 7000, 1) && d.best[0] == 6000 && d.falls[0] == 1
     assert d.finish(2, 9000, 0) && d.open == 3 && d.finish(4, 600, 0)
-    let exact = Deeds { best: [61, 4000000, 0, 0, 0, 0], falls: [70000, 0, 0, 0, 0, 0] }
+    let exact = Deeds { best: [61, 4000000, 0, 0, 0, 0, 0], falls: [70000, 0, 0, 0, 0, 0, 0] }
     assert Deeds.from_text(exact.to_text()).best == exact.best && Deeds.from_text(exact.to_text()).falls == exact.falls
     let back = Deeds.from_text(d.to_text())
     assert back.open == 5 && back.best[1] == 9000 && back.falls[0] == 1 && back.best[3] == 600
     let old = Deeds.from_text("3,90,120,130,1,2,5")
     assert old.earned == 12 && back.earned > 4 && back.earned == d.earned
     // Each level gives ten points at most, and older saves keep all of theirs.
-    assert back.got == d.got && d.got[0] == 6 && d.got[1] == 5 && old.got == [4, 4, 4, 0, 0, 0]
+    assert back.got == d.got && d.got[0] == 6 && d.got[1] == 5 && old.got == [4, 4, 4, 0, 0, 0, 0]
     for _ in 0..5 { let _ = d.finish(1, 6000, 0) }
     assert d.got[0] == 10 && d.earned == back.earned + 4
     let before = Deeds.from_text("3,90,120,0,0,1,2,0,0,13,0,1,0,0,0")
-    assert before.earned == 13 && before.got == [9, 4, 0, 0, 0, 0] && before.skills[0][1] == 1
+    assert before.earned == 13 && before.got == [9, 4, 0, 0, 0, 0, 0] && before.skills[0][1] == 1
     // A heart costs ten, and only once.
     let rich = Deeds { earned: 13 }
     assert rich.learn(0, 0) && !rich.learn(0, 0) && rich.points(0) == 3 && rich.learn(0, 2) && !rich.learn(0, 2) && rich.points(0) == 1
@@ -820,20 +860,33 @@ test "deeds come back as they were saved, and only finished levels open the next
 
 test "saves from the time of four levels keep everything, and whoever finished the fourth can play the fifth" {
     let old = Deeds.from_text("4,90,120,130,140,0,1,2,3,16,1,0,0,0,0,5,4,4,3")
-    assert old.open == 5 && old.best == [5400, 7200, 7800, 8400, 0, 0] && old.falls == [0, 1, 2, 3, 0, 0]
-    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0]
+    assert old.open == 5 && old.best == [5400, 7200, 7800, 8400, 0, 0, 0] && old.falls == [0, 1, 2, 3, 0, 0, 0]
+    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0, 0]
     // From before there were points.
     let older = Deeds.from_text("4,90,120,130,140,0,1,2,3")
-    assert older.open == 5 && older.earned == 16 && older.got == [4, 4, 4, 4, 0, 0]
+    assert older.open == 5 && older.earned == 16 && older.got == [4, 4, 4, 4, 0, 0, 0]
     assert Deeds.from_text("3,90,120,0,0,0,1,0,0,8,0,0,0,0,0,4,4,0,0").open == 3
     // The new levels are saved like the others, and the last one opens nothing more.
-    assert old.finish(5, 12000, 2) && old.open == 6 && old.finish(6, 18000, 0) && old.open == 6
+    assert old.finish(5, 12000, 2) && old.open == 6 && old.finish(6, 18000, 0) && old.open == 7 && !old.done()
+    assert old.finish(7, 19000, 1) && old.open == 7 && old.done()
     let back = Deeds.from_text(old.to_text())
-    assert back.open == 6 && back.best == old.best && back.falls == old.falls
-    assert back.earned == 25 && back.skills == old.skills && back.got == [5, 4, 4, 3, 4, 5]
+    assert back.open == 7 && back.best == old.best && back.falls == old.falls
+    assert back.earned == 29 && back.skills == old.skills && back.got == [5, 4, 4, 3, 4, 5, 4]
 }
 
-test "keys and mouse reach the six levels, the skills and the way back" {
+test "saves from the time of six levels open the seventh, and keep the skills of both players" {
+    let one = Deeds.from_text("v2,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5")
+    assert one.open == 7 && !one.done() && one.best == [61, 62, 63, 64, 65, 66, 0] && one.falls == [0, 1, 2, 3, 4, 70000, 0]
+    assert one.earned == 40 && one.skills == [[1, 2, 0, 0, 1, 0], [0; 6]] && one.got == [5, 6, 7, 8, 9, 5, 0]
+    let two = Deeds.from_text("v3,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5,0,3,0,1,0")
+    assert two.skills == [[1, 2, 0, 0, 1, 0], [0, 3, 0, 1, 0, 0]] && two.got == one.got
+    // The second sword costs ten, and both players can have it.
+    assert two.learn(0, 5) && two.learn(1, 5) && !two.learn(1, 5)
+    let back = Deeds.from_text(two.to_text())
+    assert back.skills == two.skills && back.best == two.best && back.falls == two.falls && back.got == two.got && back.earned == 40
+}
+
+test "keys and mouse reach the seven levels, the skills and the way back" {
     let g = Game.new()
     g.go(.Levels)
     for i in 0..LEVEL_LINES { assert LEVEL_LAYOUT.hit(LEVEL_LAYOUT.at(i) + 20.0, LEVEL_LINES) is .Some(k) && k == i }
@@ -853,12 +906,12 @@ test "keys and mouse reach the six levels, the skills and the way back" {
     g.press(mut away)
     assert g.screen == .Levels && g.line == SKILLS_LINE
     g.press(mut up)
-    // The sixth level is still locked.
+    // The last level is still locked.
     g.press(mut enter)
-    assert g.screen == .Levels && g.line == 5
-    g.deeds.open = 6
+    assert g.screen == .Levels && g.line == 6
+    g.deeds.open = 7
     g.press(mut enter)
-    assert g.screen == .Fight && g.quest == 6 && g.play.now.quest.level == 6
+    assert g.screen == .Fight && g.quest == 7 && g.play.now.quest.level == 7
 }
 
 test "a level begins from the title, a second controller joins, and leaving goes back to the levels" {
@@ -889,8 +942,8 @@ test "the last fighter can be chosen once every level is finished" {
     change.pick = delta_blade_2701.sim.DOWN
     for _ in 0..REWARD { g.press_join(playlet.Input.new(), change) }
     assert g.seats[0].build == 0
-    g.deeds.best = [60, 60, 60, 60, 60, 0]
-    g.begin_level(6)
+    g.deeds.best = [60, 60, 60, 60, 60, 60, 0]
+    g.begin_level(7)
     g.play.now.phase = .MatchOver
     g.play.now.clock = 5400
     g.end_level()
@@ -922,7 +975,7 @@ test "online campaign uses host skills and keeps guest progress untouched" {
     g.go(.Arenas)
     g.deeds.skills[0][0] = 1
     assert g.set_up(MENU_CAMPAIGN + 1)
-    let host = Deeds { earned: 12, skills: [[0, 1, 0, 0, 0], [1, 0, 0, 0, 1]] }
+    let host = Deeds { earned: 14, skills: [[0, 1, 0, 0, 0, 1], [1, 0, 0, 0, 1, 0]] }
     for chunk in 0..SKILL_CHUNKS {
         let mask = host.skill_packet(chunk)
         let wire = playlet.Input.new()
@@ -975,7 +1028,7 @@ test "solo edits both trees and couch partners can spend only their own points" 
     partner.input.keys.press(playlet.key.K)
     g.press(mut partner)
     assert g.screen == .Skills && g.editor == 1
-    g.line = 5
+    g.line = RESET_LINE
     g.press(mut buy)
     assert g.deeds.points(1) == 2
     g.press(mut partner)

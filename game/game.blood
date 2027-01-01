@@ -637,7 +637,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 action.down = guest == 66
                 action.back = guest == 72
                 action.ok = guest == 68
-                if guest >= 80 && guest <= 86 { g.line = guest.to_u64() - 80; action.ok = true }
+                if guest >= 80 && guest <= 87 { g.line = guest.to_u64() - 80; action.ok = true }
                 g.press_skills(mut stage, action)
                 return
             }
@@ -645,9 +645,9 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
         if n.ok && g.set_up(target) { return }
         if target != 0 {
             let i = target % 8
-            // Two screens have more choices than the eight numbers of a screen. The arenas have some of their own for the
-            // others, and the settings use those of the join screen, which is never open at the same time.
-            let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), _ => 0 }
+            // Three screens have more choices than the eight numbers of a screen. The arenas have some of their own for the
+            // others, and the settings use those of the join screen, which is never open at the same time. The levels use those of the settings.
+            let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), .Levels => menu_id(.Options), _ => 0 }
             if more != 0 && target / 8 == more { i += 8 } else if target / 8 != menu_id(g.screen) { return }
             match g.screen {
                 .Arenas => {
@@ -656,7 +656,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     g.arena = i.to_u8()
                 },
                 .Levels if i <= SKILLS_LINE + 1 => g.line = i,
-                .Skills if i < 7 => g.line = i,
+                .Skills if i < SKILL_LINES => g.line = i,
                 .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
                 .Options if i < g.options() => g.line = i,
@@ -772,7 +772,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                         g.heroes[0] = starter(stage.input) ?? 0u8
                         g.pair = false
                         g.go(.Levels)
-                        g.line = std.num.min(g.deeds.open - 1, 5)
+                        g.line = std.num.min(g.deeds.open - 1, SKILLS_LINE - 1)
                     }
                 }
             }

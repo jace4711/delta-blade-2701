@@ -151,10 +151,14 @@ fn Settings.press(s: Settings, input: playlet.Input, d: u8) -> u8 {
         // Nobody had to give up a key for this one, so it does nothing if the player chose it for something else.
         // 51 is the semicolon.
         let drop: u16 = match d { 0 => playlet.key.H, 1 => 51, _ => 3 }
-        if button(input, d, drop, true) && !std.slice.any(set, { k => k == drop }) { out = out | delta_blade_2701.sim.DROP }
+        if !std.slice.any(set, { k => k == drop }) {
+            if button(input, d, drop, true) { out = out | delta_blade_2701.sim.DROP } else if out == 0 && button(input, d, drop, false) { out = delta_blade_2701.sim.CALL }
+        }
     }
     out
 }
+/// The button that puts the sword down, takes it again, and calls it back.
+fn Settings.drop_key(s: Settings) -> str { match s.hand { 0 => "H", 1 => ";", 2 => s.pad(3), _ => "H / ; / ${s.pad(3)}" } }
 fn slot_bit(k: u64) -> u8 { match k { 0 => delta_blade_2701.sim.LEFT, 1 => delta_blade_2701.sim.RIGHT, 2 => delta_blade_2701.sim.UP, 3 => delta_blade_2701.sim.DOWN, 4 | 5 => delta_blade_2701.sim.JUMP, 6 => delta_blade_2701.sim.ATTACK, _ => delta_blade_2701.sim.THROW } }
 
 /// What is written on a button, for the kind of gamepad that was chosen.

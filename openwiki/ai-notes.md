@@ -31,6 +31,12 @@ Everyone can read this page, so write no secrets or private details. The project
 - 2027-01-01 — Fixing CPU turn jitter in bots/bots.blood.
 - 2026-12-31 — Greying out disabled Player 1 in game/screens.blood.
 - 2026-12-31 — Adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
+- 2027-01-01, Rodman’s AI untying neural weights in bots/ai.blood, Crew.candidates, headless and tools/ahead.mjs.
+- 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
+- 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
+- 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
+- 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.
+- 2026-12-31, Rodman’s AI adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
 
 ## Questions
 

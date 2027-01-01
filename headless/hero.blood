@@ -38,6 +38,39 @@ fn worth(s: delta_blade_2701.sim.State, i: u64) -> i32 {
     v + x + s.quest.next.to_i32() * 700 - (if near < 700 || std.slice.any([2u64, 3, 4, 5, 6, 7], { k => s.robots[k].alive && s.quest.cue[k] >= 0 }) { near * 5 / 4 } else { 0 })
 }
 
+/// What somebody does who knows how to fight a boss: stop its blow, cut, and keep off what it throws. Nothing without a boss.
+fn duel(s: delta_blade_2701.sim.State, i: u64) -> Option<u8> {
+    let h = s.robots[i]
+    let target: u64 = 8
+    let least: i32 = 100000
+    let boss = false
+    for k in 2..8u64 {
+        let f = s.robots[k]
+        if !f.alive || s.quest.cue[k] < 0 { continue }
+        if delta_blade_2701.sim.is_boss(s.quest.kinds[k]) { boss = true }
+        if f.guard > 0 { continue }
+        let by = (f.x - h.x).abs() / delta_blade_2701.sim.UNIT
+        if by < least {
+            least = by
+            target = k
+        }
+    }
+    if !boss || !h.alive { return .None }
+    // A button only counts when it goes down.
+    let hit = if s.tick % 2 == 0 { delta_blade_2701.sim.ATTACK } else { 0 }
+    for w in s.stars {
+        if !w.on || w.owner < 2 { continue }
+        let by = (w.x - h.middle().0) / delta_blade_2701.sim.UNIT
+        if by.abs() > 60 || (by < 0) == (w.vx < 0) { continue }
+        if w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.WAVE_SPEED) { return .Some(delta_blade_2701.sim.JUMP) }
+        return .Some((if by < 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }) | hit)
+    }
+    if target == 8 { return .Some(0) }
+    let to = if s.robots[target].x < h.x { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }
+    if s.quest.cue[target] > 4 && s.quest.stun[target] == 0 { return .Some(0) }
+    .Some(if least < 46 { to | hit } else { to })
+}
+
 /// `clumsy` of 100 decisions are random, like those of somebody who does not see everything in time. Writes how
 /// many ticks it took, deaths, health lost, health found, gates, and the farthest place.
 fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
@@ -54,7 +87,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
     let (plans, ahead) = if level >= 4 { (PLANS, 84u32) } else { (18u64, AHEAD) }
     while s.phase != .MatchOver && s.tick < 28800 {
         for i in 0..2u64 {
-            if since[i] < STEP || !s.robots[i].alive { continue }
+            if since[i] < STEP || !s.robots[i].alive || duel(s, i).is_some() { continue }
             since[i] = 0
             if delta_blade_2701.sim.roll(mut luck, 100) < clumsy || s.tick % 480 >= 380 && s.tick - moved > 300 {
                 chosen[i] = delta_blade_2701.sim.roll(mut luck, plans.to_u32()).to_u64()
@@ -79,6 +112,7 @@ fn hero(level: u8, two: bool, clumsy: u32, seed: u64, mut out: [u8]) -> u64 {
         for i in 0..2u64 {
             press[i] = plan(chosen[i], since[i])
             since[i] += 1
+            if duel(s, i) is .Some(keys) { press[i] = if delta_blade_2701.sim.roll(mut luck, 100) < clumsy { 0 } else { keys } }
             // Strike back at the last moment, when somebody close is about to strike.
             for k in 2..8u64 {
                 let (h, f) = (s.robots[i], s.robots[k])

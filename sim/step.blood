@@ -80,8 +80,14 @@ fn State.new_round(mut s: State) {
 fn State.let_go(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) -> [u8; 8] {
     let all = inputs
     for i in 0..PLAYERS {
-        if inputs[i] & DROP != DROP { continue }
         let r = s.robots[i]
+        if inputs[i] & DROP != DROP {
+            if inputs[i] & 127 == CALL {
+                all[i] = 0
+                s.call(i, mut out)
+            } else { for k in 0..PLAYERS { if s.swords[k].owner == i.to_i32() && s.swords[k].wait == JUST_DOWN { s.swords[k].wait = -1 } } }
+            continue
+        }
         // They still go where they were going.
         all[i] = (inputs[i] & ~DROP) | (r.before & DROP) | DROPPING
         let may = if s.quest.level > 0 { i < HEROES && s.can(DROP_SCROLL) } else { s.drop }
@@ -92,8 +98,8 @@ fn State.let_go(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) -> [u8; 8] {
             if r.armed {
                 if w.mode != .Held || w.owner != i.to_i32() { continue }
                 s.robots[i].armed = false
-                s.swords[k] = Sword { mode: .Loose, owner: i.to_i32(), x, y: y + 4 * UNIT, wait: -1 }
-                break
+                s.swords[k] = Sword { mode: .Loose, owner: i.to_i32(), x: x + (if s.holds(i) > 1 { 6 * r.facing * UNIT } else { 0 }), y: y + 4 * UNIT, wait: JUST_DOWN }
+                continue
             }
             if w.mode != .Stuck && w.mode != .Loose || !r.body().wider(tune.DROP_REACH * UNIT).meets(w.edge()) { continue }
             s.robots[i].armed = true
@@ -101,11 +107,63 @@ fn State.let_go(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) -> [u8; 8] {
             // One that they put down before is like any other now.
             for o in 0..PLAYERS { if s.swords[o].owner == i.to_i32() && s.swords[o].wait < 0 { s.swords[o].wait = 0 } }
             out.push(Event { what: .Pickup, who: i.to_i32(), x: w.x, y: w.y })
-            break
+            if !s.has_room(i) { break }
         }
     }
     all
 }
+
+/// `Sword.wait` of a sword that was put down with a button that is still held, so that this does not call it back at once.
+const JUST_DOWN: i32 = -2
+
+/// Somebody without a sword stands still and calls their own back. It comes straight through everything, and hangs in
+/// the air if they stop. In the campaign a new one comes if theirs is gone.
+fn State.call(mut s: State, i: u64, mut out: Vec<Event>) {
+    let r = s.robots[i]
+    let me = i.to_i32()
+    let quest = s.quest.level > 0
+    if !r.alive || r.armed || !r.grounded || r.act != .Free || r.vx.abs() > speed(tune.CALL_STILL) || s.phase == .Countdown || s.phase == .MatchOver || s.freeze > 0 || (quest && i >= HEROES) { return }
+    let (x, y) = r.middle()
+    let best = PLAYERS
+    let least: i32 = 0
+    for k in 0..PLAYERS {
+        let w = s.swords[k]
+        if w.owner != me { continue }
+        if w.wait == JUST_DOWN || w.mode == .Flying { return }
+        // One that is on its way already comes before all others.
+        let far = if w.mode == .Called { -1 } else { way_to(w, x, y) }
+        if (w.mode == .Called || w.mode == .Stuck || w.mode == .Loose) && (best == PLAYERS || far < least) {
+            best = k
+            least = far
+        }
+    }
+    if best == PLAYERS {
+        if !quest { return }
+        best = s.spare(r.x)
+        s.swords[best] = Sword { mode: .Loose, owner: me, x: x - r.facing * tune.CALL_FROM * UNIT, y: y + tune.CALL_FROM / 2 * UNIT }
+    }
+    let w = s.swords[best]
+    let far = way_to(w, x, y)
+    if far > tune.CALL_FAR {
+        // Nobody sees it that far away, so it begins closer.
+        w.x = x + (w.x - x) / far * tune.CALL_FAR
+        w.y = y + (w.y - y) / far * tune.CALL_FAR
+        far = tune.CALL_FAR
+    }
+    if w.mode != .Called { w = Sword { mode: .Called, owner: me, x: w.x, y: w.y, aim_x: w.aim_x, aim_y: w.aim_y, wait: std.num.min(tune.CALL_LEAST + far / tune.CALL_EACH, tune.CALL_MOST) } }
+    // Whoever ran away from it waits longer.
+    w.wait = std.num.max(w.wait, std.num.min(far / tune.CALL_EACH, tune.CALL_MOST))
+    w.x += (x - w.x) / w.wait
+    w.y += (y - w.y) / w.wait
+    w.wait -= 1
+    s.swords[best] = w
+    if w.wait > 0 { return }
+    s.swords[best] = Sword { mode: .Held, owner: me }
+    s.robots[i].armed = true
+    for k in 0..PLAYERS { if s.swords[k].owner == me && s.swords[k].wait < 0 { s.swords[k].wait = 0 } }
+    out.push(Event { what: .Pickup, who: me, x, y })
+}
+fn way_to(w: Sword, x: i32, y: i32) -> i32 { std.num.max((w.x - x).abs(), (w.y - y).abs()) / UNIT }
 
 fn State.advance(mut s: State, pressed: [u8; 8], mut out: Vec<Event>) {
     let inputs = s.let_go(pressed, mut out)
@@ -488,7 +546,7 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
             s.swords[k] = Sword { mode: .Flying, owner: i.to_i32(), x, y, vx: r.aim_x * v, vy: r.aim_y * v, aim_x: r.aim_x, aim_y: r.aim_y, wait: if s.quest.level > 0 { tune.SWORD_FLIGHT } else { tune.PICKUP_WAIT } }
             break
         }
-        s.robots[i].armed = false
+        s.robots[i].armed = s.holds(i) > 0
         out.push(Event { what: .Throw, who: i.to_i32(), x, y })
     }
     // Three in a row. Each leaves from where the robot is by then, so they are staggered while it falls or jumps.
@@ -510,7 +568,7 @@ fn outside(arena: u8, x: i32, y: i32) -> bool { x < -16 * UNIT || x > (arena_w(a
 
 fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut out: Vec<Event>) {
     match w.mode {
-        .None | .Held => return,
+        .None | .Held | .Called => return,
         .Stuck => {
             if w.ride >= 0 {
                 let m = mover(arena, w.ride.to_u64())
@@ -740,6 +798,10 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             s.robots[v].guard = tune.HURT_GUARD
         }
         s.robots[v].health = if dead[v] { 0 } else { std.num.max(s.robots[v].health - pain[v], 0) }
+        if quest && v >= HEROES && s.fall_apart(v, dead[v]) {
+            out.push(Event { what: .Hit, who: v.to_i32(), other: by[v], x, y })
+            continue
+        }
         if s.robots[v].health > 0 {
             if push[v] != 0 {
                 s.robots[v].vx = push[v] * speed(tune.HIT_PUSH)
@@ -774,7 +836,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
 fn State.pick_up(mut s: State, mut out: Vec<Event>) {
     for k in 0..PLAYERS {
         let w = s.swords[k]
-        if w.mode != .Stuck && !(w.mode == .Loose && w.wait <= 0) { continue }
+        if w.mode != .Stuck && w.mode != .Called && !(w.mode == .Loose && w.wait <= 0) { continue }
         let best: i32 = -1
         let least: i32 = 0
         for i in 0..PLAYERS {
@@ -782,7 +844,9 @@ fn State.pick_up(mut s: State, mut out: Vec<Event>) {
             if s.quest.level > 0 && i >= HEROES || w.wait < 0 && w.owner == i.to_i32() { continue }
             // Whoever put a sword down wants to have free hands.
             if s.quest.level > 0 && std.slice.any(s.swords, { o => o.owner == i.to_i32() && o.wait < 0 }) { continue }
-            if !r.alive || r.armed || !r.body().wider(tune.PICKUP_REACH * UNIT).meets(w.edge()) { continue }
+            // Theirs comes by itself while they call it.
+            if w.mode == .Called && w.owner == i.to_i32() && r.before == 0 && r.vx == 0 { continue }
+            if !r.alive || !s.has_room(i) || !r.body().wider(tune.PICKUP_REACH * UNIT).meets(w.edge()) { continue }
             let far = (r.middle().0 - w.x).abs() + (r.middle().1 - w.y).abs()
             if best < 0 || far < least {
                 best = i.to_i32()

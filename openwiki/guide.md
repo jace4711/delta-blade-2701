@@ -151,21 +151,23 @@ The finished game is the folder `build/web`. It is only files, so any web host c
 
 ## Campaign
 
-Six levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine**, **Sky Castle**, **Ember Forge** and **Iron Colossus**.
-See the [campaign maps](maps/atlas.md#campaign) for every enemy, pickup and checkpoint. Highlight an unlocked level to follow the trail of the stolen valley bell. Each clear screen tells the next part of the story.
+Seven levels that scroll from left to right, with the same moves and rules as the arena: **Sakura Valley**, **Lantern Rooftops**, **Moonlit Shrine**, **Sky Castle**, **Ember Forge**, **Iron Colossus** and **River of Souls**.
+See the [campaign maps](maps/atlas.md#campaign) for every enemy, pickup and checkpoint of the first six levels. Highlight an unlocked level to follow the trail of the stolen valley bell. Each clear screen tells the next part of the story.
 
 Under **Saves**, you can keep copies of your main autosave in 14 manual slots. Loading a copy or starting a new game replaces the main autosave after confirmation.
 
 Finishing a level opens the next one. The browser keeps your best time and fewest deaths.
 
-You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 and 6 begin with every move. The jetpack has half of the usual fuel. Collect blue cells in the air to refill it. They return when all surviving players are grounded. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
+You begin with only your sword. Golden scrolls teach the rest: the dive in level 1, throwing the sword in level 2, shuriken and putting the sword down in level 3, and the jetpack in level 4. Levels 5 to 7 begin with every move. The jetpack has half of the usual fuel. Collect blue cells in the air to refill it. They return when all surviving players are grounded. When you find a scroll, the fight stops and shows the new move and its buttons until you press one.
 **Put the sword down** with H, ; or Y on a gamepad, and press it again next to the sword to take it back. Without the sword, attack throws shuriken.
+
+**Call your sword back.** When you have no sword, stand still and hold the same button. The sword flies back through everything: in 1.5 seconds if it is close, and in 4 seconds from the other side of the picture or farther. If you let go or run, it waits in the air and goes on from there when you call again. In the campaign even a sword that fell into a pit comes back. In arena matches you can call only your own sword, and others can grab it on the way.
 
 **A thrown sword falls** after about three quarters of the picture, and stays where it lands. Guards, Shield monks, Ambushers and Duelists can drop swords. The chance starts at 30% and rises to 60% when an unarmed player has no sword nearby. Crossing either middle checkpoint unarmed replaces your old sword unless you deliberately set it down less than 200 horizontal units away.
 
 ### Campaign enemies and bosses
 
-![The 13 campaign foes, from the red-scarfed Guard to the Iron Shogun](art/campaign/roster.png)
+![Thirteen of the 15 campaign foes, from the red-scarfed Guard to the Iron Shogun](art/campaign/roster.png)
 
 Choose a foe for its concept art, encounters, battle scene, move animations and transparent pose sheet. The health columns count damage points. An ordinary slash deals 3, a shuriken 1, and a thrown sword or plunge up to 6 before bonuses.
 
@@ -184,6 +186,8 @@ Choose a foe for its concept art, encounters, battle scene, move animations and 
 | [Kite archer](art/campaign/kite-archer/README.md) | 2 | 2 | Follow the bow beneath the kite and return the arrow. |
 | [Smith](art/campaign/smith/README.md) | 6 | 6 | Stop the hammer up close. Jump over or cut the ground fire at range. |
 | [Iron Shogun](art/campaign/iron-shogun/README.md) | 54 | 81 | Watch the wheel. Red flames signal the second phase. |
+| Skeleton | 3 | 3 | Falls apart when cut and gets up after about three seconds. Strike the bones, or beat it at once with a thrown sword or a dive. |
+| Dokuro | 60 | 90 | Falls apart at two marks, calls skeletons and comes back behind you. |
 
 **Read the warning.** The light turns white near the end of the windup. Level 1 adds a thin ring. Later levels shorten the base warning and the pause between attacks. From level 2 the Guard, Duelist and Ambusher can cancel a warning. Wait for the swing before committing.
 
@@ -195,9 +199,11 @@ Choose a foe for its concept art, encounters, battle scene, move animations and 
 
 **The final hall.** The Iron Shogun dashes in close and sends ground fire from farther away. Its health bar turns gold during a stagger. At half health or less it stops parrying, leaps at you and adds a second wave and a forward arrow to its slam. Defeat it to clear the remaining foes and enemy projectiles and open the last gate.
 
+**The river.** Dokuro waits at the end of level 7. It dashes in with its sword up close and throws bones from farther away, which you can strike back. Each time it loses a third of its health it falls apart, nothing hurts it for about two seconds, skeletons get up, and it comes back on your other side with its next blow already raised. After that it throws three bones at once. Whoever finishes all seven levels can play as Dokuro.
+
 ### Campaign progress and co-op
 
-**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Press Right on a level, or click its points, to see how to get the rest. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. Each tree gets the full number of points earned in this campaign. If the host earned 12 and spent 2, Player 1 has 10 left and Player 2 still has 12 to spend. Taking points back affects only the selected player.
+**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Press Right on a level, or click its points, to see how to get the rest. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10, and so does a spare sword that you carry on your back: throw one and you still have the other. You can take all points back at any time. Each tree gets the full number of points earned in this campaign. If the host earned 12 and spent 2, Player 1 has 10 left and Player 2 still has 12 to spend. Taking points back affects only the selected player.
 
 **Both trees belong to the campaign save.** Older saves keep Player 1’s skills and give Player 2 all earned points unspent. When playing alone, open **Skills** and press Left or Right, or click the switch above the list, to edit either tree. In local co-op, highlight **Skills** and press your own attack button to open your tree. Use attack to learn and throw to leave.
 
@@ -207,7 +213,7 @@ In **Campaign**, click a Player 2 option or press Left from the level list, then
 
 For **local co-op**, choose **Local Player**. Have your partner press attack on a second gamepad or the other half of the keyboard. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 
-Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
+Co-op has about a quarter more foes, and harder ones, but not faster ones. One of three foes who come for you brings somebody along, sometimes from behind, and a few more hiding places are taken. Most guards and some ambushers are shield monks, lancers or duelists instead. They share the two of you between them, an oni takes six slashes instead of four, the iron shogun 27 instead of 18, and Dokuro 30 instead of 20. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Patrols do not bring anybody along.
 
 For **online co-op**, choose **Invite Online** and share the private link or room code with one friend. On LAN, the host checks **Campaign co-op** in the lobby once two people are present with no bots. When both players lock in their fighters, the host goes straight to their unlocked levels.
 
@@ -219,7 +225,7 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Slot 1 is reserved for a human. Click **Disable** to sit out, then click the card to play again with the same fighter. You can also select the disabled card and press Up or Down. Bots can use slots 2–8.
 
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena. Dokuro is locked until you finish all six campaign levels in this browser. This also counts for bots and online.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena. Dokuro is locked until you finish all seven campaign levels in this browser. This also counts for bots and online.
 Space or Start on the title begins a fight against one bot at once.
 
 On an empty local seat in slots 2–8, press Up once for Ghost, twice for AI or three times for Impossible. The scripted bots use nine signed bytes for slash timing, spacing and defense. They can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.

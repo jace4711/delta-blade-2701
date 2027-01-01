@@ -11,7 +11,7 @@ if (isMainThread) {
   mkdirSync(join(root, "build"), { recursive: true });
   wasm("delta_blade_2701.headless", file);
   const rounds = Number(process.argv[2] ?? 4), jobs = [];
-  for (const level of (process.argv[4] ?? "1,2,3,4,5,6").split(",").map(Number)) for (const two of [0, 1]) for (const clumsy of (process.argv[3] ?? "0,35,60").split(",").map(Number)) for (let seed = 0; seed < rounds; seed++) jobs.push({ level, two, clumsy, seed });
+  for (const level of (process.argv[4] ?? "1,2,3,4,5,6,7").split(",").map(Number)) for (const two of [0, 1]) for (const clumsy of (process.argv[3] ?? "0,35,60").split(",").map(Number)) for (let seed = 0; seed < rounds; seed++) jobs.push({ level, two, clumsy, seed });
   const all = [];
   let next = 0, bad = 0;
   await Promise.all(Array.from({ length: 6 }, () => new Promise((done, fail) => {
@@ -20,7 +20,7 @@ if (isMainThread) {
     worker.on("message", result => { all.push(result); go(); }).on("error", fail);
     go();
   })));
-  for (const level of (process.argv[4] ?? "1,2,3,4,5,6").split(",").map(Number)) for (const two of [0, 1]) for (const clumsy of (process.argv[3] ?? "0,35,60").split(",").map(Number)) {
+  for (const level of (process.argv[4] ?? "1,2,3,4,5,6,7").split(",").map(Number)) for (const two of [0, 1]) for (const clumsy of (process.argv[3] ?? "0,35,60").split(",").map(Number)) {
     const mine = all.filter(r => r.level === level && r.two === two && r.clumsy === clumsy), mean = k => (mine.reduce((s, r) => s + r.n[k], 0) / mine.length);
     const done = mine.filter(r => r.result === 0).length;
     if (clumsy === 0 && done < mine.length) bad++;

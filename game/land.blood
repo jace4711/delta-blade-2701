@@ -254,7 +254,7 @@ fn giant(mut p: Pen, eye: f32, time: f32) {
 
 /// Everything behind the fight. `eye` is where the camera is, and `time` is in ticks.
 fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
-    let (top, low): (u32, u32) = match level { 1 => (0x2c2250, 0xe88aa0), 2 => (0x0a0b24, 0x5a2050), 4 => (0x182048, 0xf0905a), 5 => (0x10070e, 0x521710), 6 => (0x090b1f, 0x1e1a52), _ => (0x050b1e, 0x2a5a82) }
+    let (top, low): (u32, u32) = match level { 1 => (0x2c2250, 0xe88aa0), 2 => (0x0a0b24, 0x5a2050), 4 => (0x182048, 0xf0905a), 5 => (0x10070e, 0x521710), 6 => (0x090b1f, 0x1e1a52), 7 => (0x04100f, 0x1f5a4a), _ => (0x050b1e, 0x2a5a82) }
     p.rect(0.0, 0.0, WIDE, HIGH, top, 1.0)
     p.shape(FADE_UP, 0.0, 0.0, WIDE, HIGH, low, 1.0, 0.0, 0.0)
     match level {
@@ -342,6 +342,7 @@ fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
         }
         5 => forge(mut p, eye, time),
         6 => giant(mut p, eye, time),
+        7 => river_land(mut p, eye, time),
         _ => {
             let sx = 880.0 - eye * 0.015
             p.glow(sx, 240.0, 1100.0, 0x9ad0ff, 0.5)
@@ -371,10 +372,10 @@ fn land(mut p: Pen, level: u8, eye: f32, time: f32) {
 
 /// What is in the air in front of everything: petals, sparks, snow, embers that rise, or dust.
 fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
-    let many: u64 = match level { 1 => 58, 2 => 26, 4 => 34, 5 => 52, 6 => 48, _ => 70 }
+    let many: u64 = match level { 1 => 58, 2 => 26, 4 => 34, 5 => 52, 6 => 48, 7 => 40, _ => 70 }
     for i in 0..many {
         let near = 0.5 + odd(i, 1)
-        let speed = match level { 1 => 0.9f32, 2 => -0.5, 4 => 0.35, 5 => if i % 4 == 0 { 0.5 } else { -1.1 }, 6 => if i % 4 == 0 { 6.5 } else { 0.25 }, _ => 1.3 }
+        let speed = match level { 1 => 0.9f32, 2 => -0.5, 4 => 0.35, 5 => if i % 4 == 0 { 0.5 } else { -1.1 }, 6 => if i % 4 == 0 { 6.5 } else { 0.25 }, 7 => if i % 3 == 0 { 0.7 } else { -0.45 }, _ => 1.3 }
         let fall = ((if level > 4 { wild(i, 2, 7) } else { odd(i, 2) }) * 800.0 + time * speed * (0.6 + near * 0.6)) % 800.0
         let y = (if fall < 0.0 { fall + 800.0 } else { fall }) - 40.0
         let drift = (odd(i, 3) * 1360.0 - time * (0.7 + near * 0.5) + sin(time * 0.02 + i.to_f32()) * 26.0 - eye * near) % 1360.0
@@ -386,6 +387,8 @@ fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
             // Ash comes down between the embers.
             5 => if i % 4 == 0 { p.shape(DIAMOND, x, y, 4.0 + near * 4.0, 3.0 + near * 2.0, 0xa89a98, 0.45, time * 0.02 + i.to_f32(), 0.0) } else { p.spot(DIAMOND, x, y, 3.0 + near * 3.5, if i % 3 == 0 { 0xffd08a } else { 0xff8434 }, (0.9 - y / 1100.0) * (0.6 + sin(time * 0.1 + i.to_f32() * 2.0) * 0.3), 0.0, 0.0) },
             6 => if i % 4 == 0 { p.rect(x, y, 2.0, 10.0 + near * 12.0, 0xffe0a0, 0.55 * (1.0 - y / 760.0).max(0.0)) } else { p.spot(DISK, x, y, 2.0 + near * 2.0, 0xa8c8ff, 0.16 + near * 0.12, 0.0, 0.0) },
+            // Souls go up, and petals of the lilies come down.
+            7 => if i % 3 == 0 { p.shape(DIAMOND, x, y, 9.0 + near * 5.0, 3.0 + near * 2.0, 0xe02a48, 0.7, time * 0.02 + i.to_f32(), 0.0) } else { p.glow(x, y, 14.0 + near * 14.0, 0x8affd0, 0.5) },
             _ => p.spot(DISK, x, y, 2.5 + near * 3.0, 0xffffff, 0.35 + near * 0.3, 0.0, 0.0),
         }
     }
@@ -484,6 +487,7 @@ fn plank(mut p: Pen, level: u8, x: f32, y: f32, w: f32, h: f32, i: u64) {
             p.rect(x + w * 0.3, y + h, w * 0.4, 4.0, 0x4af0dc, 0.9)
             p.rect(x - 2.0, y, w + 4.0, 5.0, 0xe6faff, 1.0)
         }
+        7 => river_plank(mut p, x, y, w, h),
         _ => {
             // Stone under snow.
             p.rect(x, y, w, h, 0x4a5c74, 1.0)
@@ -603,6 +607,7 @@ fn soil(mut p: Pen, level: u8, x: f32, y: f32, w: f32, h: f32, i: u64, time: f32
             p.rect(x - 2.0, y, w + 4.0, 13.0, 0x7484c8, 1.0)
             p.rect(x - 2.0, y, w + 4.0, 5.0, 0xe6faff, 1.0)
         }
+        7 => river_soil(mut p, x, y, w, h, i, time),
         _ => {
             p.rect(x, y, w, h + 40.0, 0x2c3a50, 1.0)
             for r in 0..4u64 {
@@ -640,6 +645,10 @@ fn hide_style(level: u8) -> u8 { if level == 4 { 2 } else { level } }
 /// moves it when somebody is about to come out.
 fn cover(mut p: Pen, level: u8, what: u8, x0: f32, y: f32, k: u64, time: f32, jolt: f32) {
     let x = x0 + jolt
+    if level == 7 {
+        river_cover(mut p, what, x0, y, k, time, jolt)
+        return
+    }
     if level > 4 {
         works(mut p, level == 5, what, x0, y, k, time, jolt)
         return
@@ -839,7 +848,7 @@ fn works(mut p: Pen, hot: bool, what: u8, x0: f32, y: f32, k: u64, time: f32, jo
 /// The hiding places, in front of whoever is in them.
 fn Play.covers(m: Play, mut p: Pen, half: f32, time: f32) {
     let q = m.now.quest
-    if q.level == 5 { lava(mut p, m.now.arena, m.eye_x, half, time) }
+    if q.level == 5 { lava(mut p, m.now.arena, m.eye_x, half, time) } else if q.level == 7 { river_water(mut p, m.now.arena, m.eye_x, half, time) }
     for k in 0..delta_blade_2701.sim.nest_count(m.now.arena) {
         let n = delta_blade_2701.sim.nest(m.now.arena, k)
         let x = n.x.to_f32() * 2.0
@@ -913,9 +922,9 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
     }
     for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
         let (r, o) = (n.robots[i], m.was.robots[i])
-        if !r.here || !r.alive || n.quest.kinds[i] != delta_blade_2701.sim.SHOGUN { continue }
+        if !r.here || !r.alive || !delta_blade_2701.sim.is_boss(n.quest.kinds[i]) || n.heaped(i) { continue }
         let part = (time - n.tick.to_f32()).clamp(0.0, 1.0)
-        aura(mut p, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 48.0, r.facing.to_f32(), m.time, n.furious(i))
+        if n.quest.kinds[i] == delta_blade_2701.sim.DOKURO { souls(mut p, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 48.0, m.time, n.furious(i)) } else { aura(mut p, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 48.0, r.facing.to_f32(), m.time, n.furious(i)) }
     }
     for h in n.quest.hearts {
         if !h.on || (h.left < 120 && h.left % 12 < 5) { continue }
@@ -946,10 +955,10 @@ fn foe_look(kind: u8) -> (u8, u8) {
         delta_blade_2701.sim.MONK => (2, 0), delta_blade_2701.sim.ARCHER => (4, 2), delta_blade_2701.sim.AMBUSHER => (7, 2), delta_blade_2701.sim.THROWER => (3, 2),
         delta_blade_2701.sim.ONI => (5, 0), delta_blade_2701.sim.LANCER => (1, 0), delta_blade_2701.sim.DUELIST => (6, 2),
         delta_blade_2701.sim.TENGU => (7, 0), delta_blade_2701.sim.WISP => (5, 2), delta_blade_2701.sim.KITE => (3, 2),
-        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), _ => (5, 2),
+        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5), _ => (5, 2),
     }
 }
-fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
+fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN | delta_blade_2701.sim.DOKURO => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
 
 /// Where the front hand of a robot is.
 fn Pose.hand(p: Pose) -> (f32, f32) {
@@ -1113,7 +1122,7 @@ fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y0: f32, part: f32) {
     p.rect(gx - size / 2.0, gy - 1.5, size, 3.0, hot, 0.95)
     p.rect(gx - 1.5, gy - size / 2.0, 3.0, size, hot, 0.95)
     if q.level == 1 { p.spot(RING, x, y, 78.0 + left * 90.0, hot, 0.4, 0.0, 0.95) }
-    if kind == delta_blade_2701.sim.SHOGUN { p.spot(RING, x - side * 8.0, y0 - 54.0, 142.0 + left * 150.0, hot, 0.95 - left * 0.45, 0.0, 0.95) }
+    if delta_blade_2701.sim.is_boss(kind) { p.spot(RING, x - side * 8.0, y0 - 54.0, 142.0 + left * 150.0, hot, 0.95 - left * 0.45, 0.0, 0.95) }
 }
 
 /// Somebody who hides. A little of them always sticks out from behind what `covers` draws: a blade, the edge of a hat, or
@@ -1152,7 +1161,7 @@ fn Play.lurk(m: Play, mut p: Pen, i: u64, x0: f32, y0: f32, time: f32) {
     if shaking {
         for n in 0..5u64 {
             let fall = (time * 2.0 + n.to_f32() * 23.0) % 60.0
-            p.shape(DIAMOND, x - 34.0 + n.to_f32() * 17.0, y0 - 6.0 + fall * 0.6, 8.0, 5.0, match q.level { 1 => 0xffb4d0, 2 => 0xd8a878, 5 => 0xffa85a, 6 => 0x7af0e0, _ => 0xf0f8ff }, 1.0 - fall / 60.0, fall * 0.1, 0.0)
+            p.shape(DIAMOND, x - 34.0 + n.to_f32() * 17.0, y0 - 6.0 + fall * 0.6, 8.0, 5.0, match q.level { 1 => 0xffb4d0, 2 => 0xd8a878, 5 => 0xffa85a, 6 => 0x7af0e0, 7 => 0xf0304a, _ => 0xf0f8ff }, 1.0 - fall / 60.0, fall * 0.1, 0.0)
         }
     }
 }

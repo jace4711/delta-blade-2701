@@ -452,7 +452,7 @@ test("LAN host sets CPU seats and difficulty for both clients", { timeout: 5000 
   const module = await WebAssembly.compile(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
   const expected = match(module, seed, [0, 1], [0, 1], 3, false, 4);
   blue.send(JSON.stringify([1, (1 << 16) | 4096]));
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     const [masks, goal, , state] = await blue.read();
     assert.equal(state, expected(masks, goal));
     assert.equal((await orange.read())[3], state);
@@ -497,9 +497,9 @@ test("only a finished campaign gives Dokuro in the lobby", () => {
     assert.equal(seat.pick, pick);
   }
   const rest = ",0".repeat(18);
-  assert.equal(finished("v2,6,60,60,60,60,60,60" + rest), true);
-  assert.equal(finished("v2,6,60,60,60,60,60,0" + rest), false);
-  assert.equal(finished("6,1,1,1,1,1,1" + rest), true);
+  assert.equal(finished("v4,7,60,60,60,60,60,60,60" + rest), true);
+  assert.equal(finished("v4,7,60,60,60,60,60,60,0" + rest), false);
+  assert.equal(finished("v2,6,60,60,60,60,60,60" + rest), false);
   for (const saved of [null, "", "6" + ",0".repeat(24), "4,90,120,130,140,0,1,2,3"]) assert.equal(finished(saved), false);
 });
 
@@ -534,7 +534,7 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
     const step = match(module, 1, [0, 1], [40, 41]);
     assert.equal(step([open, 0], 3), "levels,0,1");
     // Ten points and no upgrades. Input repeats must not advance the handshake twice.
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const chunk = ((32 + i) << 16) | (i ? 0 : 10 << 8);
       assert.equal(step([chunk, 0], 3), "levels,0,1");
       assert.equal(step([chunk, 0], 3), "levels,0,1");
@@ -542,9 +542,9 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
     assert.equal(step([start, 64], 3), "skills,1,0,10");
     assert.equal(step([start, 0], 3), "skills,1,0,10");
     assert.equal(step([0, 68], 3), "skills,1,0,0");
-    assert.equal(step([0, 72], 3), "levels,6,1");
+    assert.equal(step([0, 72], 3), "levels,7,1");
     assert.equal(step([start, 0], 3), "skills,0,0,10");
-    assert.equal(step([8192, 0], 3), "levels,6,1");
+    assert.equal(step([8192, 0], 3), "levels,7,1");
     assert.equal(step([(25 << 16) | start, 0], 3), "levels,1,1");
     assert.match(step([(24 << 16) | start, 0], 3), /^\d+,/);
     return step;

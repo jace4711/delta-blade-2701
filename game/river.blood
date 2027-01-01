@@ -1,0 +1,249 @@
+/// The look of the last level: a river in the land of the dead, with paper lanterns on it and red lilies on its banks. And
+/// the look of those who live there, who are made of bones.
+namespace delta_blade_2701.game
+
+const BONE: u32 = 0xe9e2c9
+const BONE_DARK: u32 = 0x8f8a78
+const SOUL: u32 = 0x6affb8
+
+/// A skull from the front. The eyes glow.
+fn skull(mut p: Pen, x: f32, y: f32, size: f32, color: u32, hole: u32, eyes: u32, shine: f32, jaw: f32) {
+    p.rect(x - size * 0.27, y + size * (0.34 + jaw), size * 0.54, size * 0.2, color, 1.0)
+    for k in 0..4u64 { p.rect(x - size * 0.21 + k.to_f32() * size * 0.13, y + size * (0.33 + jaw), size * 0.03, size * 0.12, hole, 1.0) }
+    p.spot(DISK, x, y, size, color, 1.0, 0.0, 0.0)
+    p.rect(x - size * 0.3, y + size * 0.2, size * 0.6, size * 0.25, color, 1.0)
+    for k in 0..4u64 { p.rect(x - size * 0.21 + k.to_f32() * size * 0.13, y + size * 0.34, size * 0.03, size * 0.11, hole, 1.0) }
+    for side in [-1.0f32, 1.0] {
+        p.spot(DISK, x + side * size * 0.21, y + size * 0.06, size * 0.29, hole, 1.0, 0.0, 0.0)
+        p.glow(x + side * size * 0.21, y + size * 0.06, size * 0.5, eyes, shine)
+        p.spot(DISK, x + side * size * 0.21, y + size * 0.06, size * 0.08, eyes, shine, 0.0, 0.0)
+    }
+    p.shape(TRIANGLE, x - size * 0.06, y + size * 0.18, size * 0.12, size * 0.13, hole, 1.0, 0.0, 0.0)
+}
+
+/// A lantern of paper that floats, with its light on the water.
+fn float_light(mut p: Pen, x: f32, y: f32, size: f32, a: f32) {
+    p.glow(x, y, size * 5.0, 0xffb05a, 0.45 * a)
+    p.rect(x - size * 0.5, y - size, size, size, 0xffd08a, a)
+    p.rect(x - size * 0.5, y - size * 0.62, size, 1.5, 0xa85a30, a)
+    p.rect(x - size * 0.7, y, size * 1.4, size * 0.22, 0x3a2420, a)
+    p.rect(x - size * 0.4, y + size * 0.5, size * 0.8, size * 0.9, 0xffb05a, 0.22 * a)
+}
+
+fn lily(mut p: Pen, x: f32, ground: f32, tall: f32, sway: f32, dark: bool) {
+    let c: u32 = if dark { 0x8a1830 } else { 0xf0304a }
+    let top = ground - tall
+    p.bar(x, ground + 2.0, x + sway, top, 3.0, 0x1f5a44, 1.0)
+    for k in 0..5u64 {
+        let turn = -2.9 + k.to_f32() * 0.66
+        p.bar(x + sway, top, x + sway + cos(turn) * 11.0, top + sin(turn) * 11.0 - 2.0, 3.0, c, 1.0)
+    }
+    p.bar(x + sway, top, x + sway - 13.0, top + 5.0, 2.0, c, 0.9)
+    p.bar(x + sway, top, x + sway + 13.0, top + 5.0, 2.0, c, 0.9)
+}
+
+fn river_land(mut p: Pen, eye: f32, time: f32) {
+    let sx = 420.0 - eye * 0.012
+    p.glow(sx, 170.0, 900.0, 0x5affc0, 0.35)
+    p.spot(DISK, sx, 170.0, 210.0, 0xc8ffe4, 0.9, 0.0, 0.0)
+    p.spot(DISK, sx + 46.0, 150.0, 190.0, 0x0a2622, 0.95, 0.0, 0.0)
+    for i in 0..7u64 {
+        let x = row(i, 7, 310.0, eye, 0.05)
+        p.shape(TRIANGLE, x - 210.0, 300.0 + odd(i, 1) * 120.0, 420.0, 480.0, 0x0c2a28, 1.0, 0.0, 0.0)
+    }
+    // Somebody far too large lies behind the hills and watches.
+    let gx = row(0, 1, 2600.0, eye, 0.09) + 900.0
+    for k in 0..6u64 {
+        let rx = gx - 330.0 - k.to_f32() * 74.0
+        let high = 220.0 - k.to_f32() * 20.0
+        p.bar(rx, 660.0, rx + 16.0, 600.0 - high, 20.0, 0x1b4a42, 1.0)
+        p.bar(rx + 16.0, 600.0 - high, rx + 74.0, 560.0 - high, 18.0, 0x1b4a42, 1.0)
+    }
+    skull(mut p, gx, 430.0 + sin(time * 0.008) * 5.0, 330.0, 0x235a50, 0x081a1a, 0x8affd0, 0.55 + sin(time * 0.02) * 0.3, 0.05 + sin(time * 0.008) * 0.02)
+    for k in 0..4u64 { p.bar(gx + 190.0 + k.to_f32() * 34.0, 660.0, gx + 176.0 + k.to_f32() * 40.0, 560.0 - (k % 3).to_f32() * 12.0, 20.0, 0x1b4a42, 1.0) }
+    p.shape(FADE_UP, 0.0, 420.0, WIDE, 300.0, 0x2f8a6c, 0.5, 0.0, 0.0)
+    // The river, far away, with the lights of everybody who is remembered.
+    p.rect(0.0, 600.0, WIDE, 120.0, 0x0b2a2c, 1.0)
+    for k in 0..18u64 { p.rect((odd(k, 4) * 1400.0 + time * (0.2 + odd(k, 5) * 0.3) - eye * 0.14) % 1400.0 - 60.0, 612.0 + odd(k, 6) * 100.0, 60.0 + odd(k, 7) * 80.0, 2.0, 0x4ab89a, 0.4) }
+    for i in 0..13u64 { float_light(mut p, row(i, 13, 120.0, eye, 0.15 + odd(i, 3) * 0.08), 628.0 + odd(i, 2) * 60.0 + sin(time * 0.03 + i.to_f32()) * 3.0, 9.0 + odd(i, 2) * 9.0, 0.9) }
+    for i in 0..5u64 { torii(mut p, row(i, 5, 390.0, eye, 0.24), 716.0, 250.0 + odd(i, 3) * 70.0, 0x6a1c30, 0x200c18, 1.0) }
+    // Dead trees.
+    for i in 0..7u64 {
+        let x = row(i, 7, 250.0, eye, 0.36) + odd(i, 2) * 60.0
+        let lean = (odd(i, 5) - 0.5) * 80.0
+        p.bar(x, 730.0, x + lean, 380.0, 22.0, 0x0a1e1e, 1.0)
+        p.bar(x + lean, 385.0, x + lean * 1.8, 210.0, 13.0, 0x0a1e1e, 1.0)
+        for k in 0..3u64 {
+            let (side, up) = (if k % 2 == 0 { 1.0f32 } else { -1.0 }, 480.0 - k.to_f32() * 80.0)
+            p.bar(x + lean * 0.8, up, x + lean * 0.8 + side * 90.0, up - 84.0, 9.0, 0x0a1e1e, 1.0)
+            p.bar(x + lean * 0.8 + side * 56.0, up - 52.0, x + lean * 0.8 + side * 66.0, up - 124.0, 5.0, 0x0a1e1e, 1.0)
+        }
+    }
+}
+
+/// The water between the banks, in front of whoever falls into it. Hands reach out of it.
+fn river_water(mut p: Pen, arena: u8, eye: f32, half: f32, time: f32) {
+    for i in 1..delta_blade_2701.sim.solid_count(arena) {
+        let (a, b) = (delta_blade_2701.sim.solid(arena, i - 1), delta_blade_2701.sim.solid(arena, i))
+        // The ground is first in the list, from left to right.
+        if b.h <= 13 { break }
+        let (x, w) = ((a.x + a.w).to_f32() * 2.0, (b.x - a.x - a.w).to_f32() * 2.0)
+        if x > eye + half || x + w < eye - half { continue }
+        for k in 0..(w / 120.0).to_u64() {
+            let bx = x + 60.0 + k.to_f32() * 120.0
+            let up = 26.0 + sin(time * 0.02 + k.to_f32() * 2.0) * 14.0
+            p.bar(bx, 700.0, bx + 4.0, 688.0 - up, 7.0, BONE_DARK, 0.9)
+            for f in 0..3u64 { p.bar(bx + 4.0, 690.0 - up, bx - 6.0 + f.to_f32() * 10.0, 676.0 - up, 3.0, BONE_DARK, 0.9) }
+        }
+        p.glow(x + w / 2.0, 690.0, w * 0.6 + 160.0, 0x3affb0, 0.35)
+        p.rect(x, 684.0, w, 80.0, 0x0d4440, 0.94)
+        let step = w / ((w / 30.0).floor() + 1.0)
+        for k in 0..(w / step + 0.5).to_u64() { p.rect(x + k.to_f32() * step, 679.0 + sin(time * 0.03 + k.to_f32() * 0.7) * 3.0, step + 0.5, 7.0, 0x74f0c4, 0.9) }
+        for k in 0..(w / 190.0).to_u64() { float_light(mut p, x + 20.0 + (k.to_f32() * 190.0 + time * 0.25) % (w - 40.0), 682.0 + sin(time * 0.03 + k.to_f32()) * 3.0, 15.0, 1.0) }
+    }
+}
+
+/// Planks of an old boat, held by bones.
+fn river_plank(mut p: Pen, x: f32, y: f32, w: f32, h: f32) {
+    p.rect(x, y, w, h, 0x3c4a46, 1.0)
+    for k in 1..(w / 36.0).to_u64() { p.rect(x + k.to_f32() * 36.0, y + 5.0, 2.0, h - 5.0, 0x1a2826, 1.0) }
+    for side in [10.0f32, w - 10.0] {
+        p.bar(x + side, y + h, x + side, y + h + 20.0, 6.0, BONE_DARK, 1.0)
+        p.spot(DISK, x + side, y + h + 21.0, 10.0, BONE_DARK, 1.0, 0.0, 0.0)
+    }
+    p.rect(x - 3.0, y, w + 6.0, 5.0, 0xd8ffe8, 1.0)
+}
+
+fn river_soil(mut p: Pen, x: f32, y: f32, w: f32, h: f32, i: u64, time: f32) {
+    p.rect(x, y, w, h + 40.0, 0x1d3a3a, 1.0)
+    // Bones and skulls stick in the earth.
+    for k in 0..(w / 74.0).to_u64() {
+        let (bx, by) = (x + 34.0 + k.to_f32() * 74.0 + odd(k + i, 2) * 20.0, y + 36.0 + odd(k * 3 + i, 4) * 40.0)
+        if odd(k + i, 6) < 0.34 { skull(mut p, bx, by, 24.0, 0x6f7d70, 0x12282a, SOUL, 0.25, 0.0) } else {
+            let turn = odd(k + i, 8) * 3.0
+            p.bar(bx, by, bx + cos(turn) * 26.0, by + sin(turn) * 12.0, 6.0, 0x4d6660, 1.0)
+            for e in [0.0f32, 1.0] { p.spot(DISK, bx + cos(turn) * 26.0 * e, by + sin(turn) * 12.0 * e, 10.0, 0x4d6660, 1.0, 0.0, 0.0) }
+        }
+    }
+    p.shape(FADE_UP, x, y + 20.0, w, h + 20.0, 0x051210, 0.92, 0.0, 0.0)
+    p.rect(x - 2.0, y, w + 4.0, 12.0, 0x3f7f68, 1.0)
+    p.rect(x - 2.0, y, w + 4.0, 5.0, 0xc4ffdf, 1.0)
+    // Lilies along the edge, too low for anybody to hide in them.
+    for k in 0..(w / 44.0).to_u64() { if odd(k * 5 + i, 3) < 0.55 { lily(mut p, x + 20.0 + k.to_f32() * 44.0, y + 1.0, 13.0 + odd(k, 5) * 7.0, sin(time * 0.03 + k.to_f32()) * 2.0, true) } }
+}
+
+/// The hiding places of this level, like `cover` has them for the others.
+fn river_cover(mut p: Pen, what: u8, x0: f32, y: f32, k: u64, time: f32, jolt: f32) {
+    let x = x0 + jolt
+    match what {
+        delta_blade_2701.sim.THICKET => {
+            // Red lilies as high as a fighter.
+            for n in 0..5u64 { p.spot(DISK, x - 42.0 + n.to_f32() * 21.0, y - 12.0 - wild(k, n, 2) * 6.0, 38.0, 0x123a34, 1.0, 0.0, 0.0) }
+            for n in 0..11u64 { lily(mut p, x - 50.0 + n.to_f32() * 10.0, y, 32.0 + wild(k, n, 3) * 20.0, sin(time * 0.03 + n.to_f32()) * 3.0 + (wild(k, n, 4) - 0.5) * 8.0, n % 3 == 1) }
+        }
+        delta_blade_2701.sim.HEAP => {
+            for n in 0..7u64 {
+                let part = (n.to_f32() - 3.0) / 3.5
+                p.spot(DISK, x + part * 50.0, y - 2.0, 32.0 * (1.0 - part * part * 0.55), 0x5a6458, 1.0, 0.0, 0.0)
+            }
+            for n in 0..8u64 {
+                let (bx, by, turn) = (x - 44.0 + wild(k, n, 2) * 80.0, y - 3.0 - wild(k, n, 3) * 12.0, wild(k, n, 4) - 0.5)
+                p.bar(bx, by, bx + cos(turn) * 24.0, by + sin(turn) * 16.0, 5.0, if n % 2 == 0 { 0xb8b49c } else { BONE_DARK }, 1.0)
+            }
+            skull(mut p, x - 24.0 + wild(k, 9, 2) * 48.0, y - 13.0, 20.0, 0xb8b49c, 0x1a2826, SOUL, 0.0, 0.0)
+        }
+        delta_blade_2701.sim.POST => {
+            // A grave stone with a rope around it.
+            p.rect(x - 29.0, y - 12.0, 58.0, 12.0, 0x34504e, 1.0)
+            p.rect(x - 21.0, y - 104.0, 42.0, 94.0, 0x466460, 1.0)
+            p.spot(DISK, x, y - 104.0, 42.0, 0x466460, 1.0, 0.0, 0.0)
+            p.rect(x - 17.0, y - 100.0, 4.0, 84.0, 0x6a8c84, 1.0)
+            for n in 0..3u64 { p.rect(x - 6.0 + (n % 2).to_f32() * 3.0, y - 92.0 + n.to_f32() * 14.0, 12.0, 4.0, 0x1c3232, 1.0) }
+            p.rect(x - 24.0, y - 48.0, 48.0, 7.0, 0xd8c890, 1.0)
+            for n in 0..3u64 { p.shape(DIAMOND, x - 20.0 + n.to_f32() * 15.0, y - 42.0 + sin(time * 0.04 + n.to_f32()) * 1.5, 9.0, 17.0, 0xfff4dc, 1.0, 0.0, 0.0) }
+        }
+        delta_blade_2701.sim.CANOPY => {
+            // A dead branch with charms of paper.
+            let up = y - 26.0
+            let side: f32 = if k % 2 == 0 { 1.0 } else { -1.0 }
+            p.bar(x0 + side * 120.0, -20.0, x + side * 8.0, up - 6.0, 15.0, 0x0f2a28, 1.0)
+            p.bar(x0 + side * 60.0, up * 0.5, x - side * 50.0, up - 26.0, 9.0, 0x0f2a28, 1.0)
+            p.bar(x - 54.0, up - 22.0, x + 54.0, up - 30.0, 8.0, 0x0f2a28, 1.0)
+            for n in 0..7u64 { p.rect(x - 52.0 + n.to_f32() * 15.0, up - 30.0, 13.0, 50.0 + wild(k, n, 2) * 14.0 + sin(time * 0.03 + n.to_f32()) * 3.0, if n % 2 == 0 { 0xcfd8c0 } else { 0x9fb0a0 }, 1.0) }
+            for n in 0..7u64 { p.rect(x - 48.0 + n.to_f32() * 15.0, up - 12.0, 5.0, 18.0, 0xa02438, 0.9) }
+        }
+        _ => {
+            for n in 0..22u64 {
+                let bx = x - 52.0 + n.to_f32() * 5.0
+                let tall = 34.0 + wild(k, n, 2) * 24.0
+                p.bar(bx, y + 3.0, bx + sin(time * 0.03 + bx * 0.05) * 5.0 + (wild(k, n, 3) - 0.5) * 14.0, y - tall, 5.0, if n % 3 == 0 { 0x8ad8b0 } else { 0x1f6650 }, 1.0)
+            }
+        }
+    }
+}
+
+/// Somebody who fell apart. The bones shake before they get up, and `left` is how much of the time is left, from 1 to 0.
+fn heap(mut p: Pen, x: f32, feet: f32, size: f32, left: f32, time: f32, sword: bool) {
+    let shake = if left < 0.35 { sin(time * 1.9) * 3.0 * (1.0 - left / 0.35) } else { 0.0 }
+    let rise = if left < 0.2 { (0.2 - left) * 60.0 } else { 0.0 }
+    p.glow(x, feet - 10.0 * size, 110.0 * size, SOUL, 0.35 + (1.0 - left) * 0.5)
+    for n in 0..9u64 {
+        let turn = wild(n, 3, 2) * 1.4 - 0.7
+        let (bx, by) = (x + (-32.0 + n.to_f32() * 7.0) * size + shake, feet - (4.0 + wild(n, 5, 1) * 11.0) * size - rise * wild(n, 2, 2))
+        p.bar(bx, by, bx + cos(turn) * 19.0 * size, by + sin(turn) * 12.0 * size, 5.0 * size, if n % 2 == 0 { BONE } else { BONE_DARK }, 1.0)
+    }
+    if sword { p.bar(x - 26.0 * size, feet - 3.0, x + 30.0 * size, feet - 8.0, 4.0, 0xd8e4f0, 1.0) }
+    skull(mut p, x + 4.0 * size + shake, feet - 17.0 * size - rise, 23.0 * size, BONE, 0x1a1420, SOUL, 0.5 + (1.0 - left) * 0.5, 0.0)
+}
+
+/// What surrounds Dokuro: lost souls that circle behind it, and green fire once it is angry.
+fn souls(mut p: Pen, x: f32, feet: f32, time: f32, angry: bool) {
+    let c: u32 = if angry { 0xff4a6a } else { SOUL }
+    p.glow(x, feet - 60.0, 290.0 + sin(time * 3.0) * 20.0, c, if angry { 0.7 } else { 0.45 })
+    p.spot(RING, x, feet - 74.0, 130.0, c, 0.5, 0.0, 0.94)
+    for k in 0..6u64 {
+        let turn = time * (if angry { 1.8 } else { 0.8 }) + k.to_f32() * std.f32.PI / 3.0
+        let (sx, sy) = (x + cos(turn) * 74.0, feet - 74.0 + sin(turn) * 58.0)
+        for t in 1..4u64 { p.spot(DISK, x + cos(turn - t.to_f32() * 0.16) * 74.0, feet - 74.0 + sin(turn - t.to_f32() * 0.16) * 58.0, 13.0 - t.to_f32() * 3.0, c, 0.5 - t.to_f32() * 0.12, 0.0, 0.0) }
+        skull(mut p, sx, sy, 16.0, if angry { 0xffd0d8 } else { 0xe4fff2 }, 0x10201c, c, 0.4, 0.0)
+    }
+}
+
+/// A bone that flies and turns.
+fn thrown_bone(mut p: Pen, x: f32, y: f32, time: f32, way: f32, back: bool) {
+    let turn = time * 0.5 * way
+    let (c, s) = (cos(turn) * 15.0, sin(turn) * 15.0)
+    p.glow(x, y, 90.0, if back { 0x7de8ff } else { SOUL }, 0.9)
+    p.bar(x - c, y - s, x + c, y + s, 7.0, 0xfffbe8, 1.0)
+    for e in [-1.0f32, 1.0] { for n in [-1.0f32, 1.0] { p.spot(DISK, x + c * e - s * n * 0.28, y + s * e + c * n * 0.28, 9.0, 0xfffbe8, 1.0, 0.0, 0.0) } }
+}
+
+/// A sword that is called flies to whoever calls it: light between the two, and rings around both.
+fn Play.calls(m: Play, mut p: Pen, part: f32) {
+    let n = m.now
+    for k in 0..delta_blade_2701.sim.PLAYERS {
+        let (w, o) = (n.swords[k], m.was.swords[k])
+        if w.mode != .Called || w.owner < 0 { continue }
+        let i = w.owner.to_u64()
+        let r = n.robots[i]
+        if !r.alive || r.armed { continue }
+        let (x, y) = (between(o.x, w.x, part), between(o.y, w.y, part))
+        let (hx, hy) = (r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0)
+        let c = look_color(m.looks[i])
+        let moves = o.mode == .Called && o.wait != w.wait
+        p.spot(RING, x, y, 66.0 + sin(m.time * 9.0) * 6.0, c, if moves { 0.9 } else { 0.4 }, 0.0, 0.88)
+        if !moves { continue }
+        p.glow(x, y, 190.0, c, 0.8)
+        for d in 0..14u64 {
+            let t = (d.to_f32() / 14.0 + m.time * 0.9) % 1.0
+            let wave = sin(t * 9.0 + m.time * 8.0) * 12.0 * (1.0 - t)
+            p.spot(DISK, x + (hx - x) * t, y + (hy - y) * t + wave, 5.0, if d % 2 == 0 { c } else { 0xffffff }, 0.25 + t * 0.5, 0.0, 0.0)
+        }
+        // An open hand, and how long it still takes.
+        p.glow(hx, hy, 150.0, c, 0.6)
+        p.spot(RING, hx, hy, 74.0 + (m.time * 60.0) % 40.0, c, 0.7 - ((m.time * 60.0) % 40.0) / 60.0, 0.0, 0.9)
+        let whole = delta_blade_2701.sim.tune.CALL_MOST.to_f32()
+        p.rect(hx - 32.0, hy - 62.0, 64.0, 8.0, 0x05060c, 0.9)
+        p.rect(hx - 30.0, hy - 60.0, 60.0 * (1.0 - (w.wait.to_f32() / whole)).clamp(0.0, 1.0), 4.0, c, 1.0)
+    }
+}

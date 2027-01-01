@@ -40,7 +40,7 @@ The violet scarf belongs to a sword fighter that can wait above a path or spring
 | --- | --- | --- | --- |
 | 1–6 | 6 | 6 | Sakura Valley |
 
-The Ambusher comes from randomized hiding places across all six levels. It can also replace a Guard in the first two levels or join one in co-op.
+The Ambusher comes from randomized hiding places across all seven levels. It can also replace a Guard in the first two levels or join one in co-op.
 
 ## Battle
 

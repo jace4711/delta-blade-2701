@@ -105,11 +105,11 @@ export function lobbyMessage(peers, lineup, id) {
 export const fighters = ["Oni", "Kitsune", "Kage", "Shogun", "Raijin", "Dokuro"];
 export const pickCount = fighters.length * 8;
 
-// Whether a saved campaign has a time for all six levels, like Deeds.done in game/quest.blood. That gives the last fighter.
+// Whether a saved campaign has a time for all seven levels, like Deeds.done in game/quest.blood. That gives the last fighter.
 export function finished(saved) {
   const parts = (saved ?? "").split(",");
-  const times = /^v[23]$/.test(parts[0]) ? parts.slice(2, 8) : parts.length === 25 ? parts.slice(1, 7) : [];
-  return times.length === 6 && times.every(time => Number(time) > 0);
+  const times = parts[0] === "v4" ? parts.slice(2, 9) : []; // Older saves only knew six levels.
+  return times.length === 7 && times.every(time => Number(time) > 0);
 }
 
 export function validName(name) {

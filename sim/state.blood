@@ -25,6 +25,9 @@ pub const ATTACK: u8 = 32
 pub const THROW: u8 = 64
 /// Puts the sword down, or takes it again. Nobody can press all four directions, so this needs no button of its own.
 pub const DROP: u8 = LEFT | RIGHT | UP | DOWN
+/// Calls the sword back for as long as it is held, and nothing else may be pressed. Up is a jump too on every key and no
+/// stick goes both ways, so only the button for [[DROP]] gives this.
+pub const CALL: u8 = UP | DOWN
 /// The highest bit of `Robot.before`: it was pressed in the last tick as well.
 const DROPPING: u8 = 128
 
@@ -149,6 +152,8 @@ pub enum SwordMode {
     Stuck
     /// Outside of the arena, until `wait` is over.
     Lost
+    /// On its way back to its owner, or waiting in the air until that one calls again. Then `wait` is how long it still takes.
+    Called
 }
 
 /// There is one sword for each robot. Whoever holds it is its `owner`, or whoever threw it.

@@ -25,7 +25,7 @@ pub struct Quest {
     pub taken: u32 = 0
     pub deaths: i32 = 0
     /// The skills of the players, how far each is: the list below.
-    pub skills: [[u8; 5]; 2] = [[0; 5]; 2]
+    pub skills: [[u8; 6]; 2] = [[0; 6]; 2]
     /// Ticks until everyone is back at the last gate.
     pub wait: i32 = 0
     /// What is in each slot: 0 for a player.
@@ -71,9 +71,96 @@ pub fn begin_quest(level: u8, two: bool, seed: u64) -> State {
 /// Whether two people play, and whether both are on their feet.
 pub fn State.two(s: State) -> bool { s.robots[0].here && s.robots[1].here }
 fn State.both(s: State) -> bool { s.robots[0].alive && s.robots[1].alive }
-pub fn State.foe_health(s: State, kind: u8) -> i32 { if kind == ONI && s.two() { tune.PAIR_ONI } else if kind == SHOGUN && s.two() { tune.PAIR_SHOGUN } else { tune.FOE_HEALTH[kind.to_u64() - 1] } }
-/// The shogun without half of its health: it gives up its guard, and attacks more.
-pub fn State.furious(s: State, i: u64) -> bool { s.quest.kinds[i] == SHOGUN && s.robots[i].health * 2 <= s.foe_health(SHOGUN) }
+pub fn State.foe_health(s: State, kind: u8) -> i32 { if kind == ONI && s.two() { tune.PAIR_ONI } else if kind == SHOGUN && s.two() { tune.PAIR_SHOGUN } else if kind == DOKURO && s.two() { tune.PAIR_DOKURO } else { tune.FOE_HEALTH[kind.to_u64() - 1] } }
+/// The shogun without half of its health: it gives up its guard, and attacks more. Or Dokuro after it fell apart twice.
+pub fn State.furious(s: State, i: u64) -> bool { s.quest.kinds[i] == SHOGUN && s.robots[i].health * 2 <= s.foe_health(SHOGUN) || s.quest.kinds[i] == DOKURO && s.quest.span[i] >= 2 }
+
+/// Whether it lies there as a heap of bones. [[Quest.seen]] counts until it gets up, and for Dokuro [[Quest.span]] says
+/// how often it lost a third of its health.
+pub fn State.heaped(s: State, i: u64) -> bool { i >= HEROES && (s.quest.kinds[i] == BONES || s.quest.kinds[i] == DOKURO) && !s.quest.watch[i] && s.quest.seen[i] > 0 }
+
+/// Instead of falling for good it falls apart. `last` is a blow that no bone withstands: a thrown sword, a dive or a pit.
+fn State.fall_apart(mut s: State, i: u64, last: bool) -> bool {
+    let kind = s.quest.kinds[i]
+    let health = s.robots[i].health
+    if kind == BONES && health <= 0 && !last && !s.heaped(i) {
+        s.robots[i].health = 1
+        s.robots[i].guard = tune.BONES_GUARD
+        s.quest.seen[i] = tune.BONES_DOWN
+    } else if kind == DOKURO && !s.heaped(i) && s.quest.span[i] < 2 && health <= s.foe_health(DOKURO) * (2 - s.quest.span[i]) / 3 {
+        s.robots[i].health = s.foe_health(DOKURO) * (2 - s.quest.span[i]) / 3
+        s.quest.span[i] += 1
+        s.robots[i].guard = tune.DOKURO_DOWN
+        s.quest.seen[i] = tune.DOKURO_DOWN
+        s.call_up(i)
+    } else { return false }
+    s.robots[i].act = .Free
+    s.quest.cue[i] = 0
+    s.quest.stun[i] = 0
+    true
+}
+
+/// Skeletons get up around Dokuro: one, then two, and one more for two players.
+fn State.call_up(mut s: State, i: u64) {
+    let feet = s.robots[i].y / UNIT + tune.ROBOT_H
+    let many = s.quest.span[i] + (if s.two() { 1 } else { 0 })
+    for place in [-300i32, -60, -180] {
+        if many <= 0 { return }
+        let x = s.quest.post[i] + place
+        if !s.stands(x, feet) { continue }
+        for k in HEROES..PLAYERS {
+            if s.robots[k].alive || k == i { continue }
+            s.arrive(k, Foe { kind: BONES, x, y: feet, at: 0 }, -1)
+            s.quest.calm[k] = 50
+            many -= 1
+            break
+        }
+    }
+}
+
+/// A heap waits, and then it gets up. Dokuro does so on the other side of whoever it is after, and shows its next blow.
+fn State.get_up(mut s: State, i: u64) {
+    s.quest.seen[i] -= 1
+    if s.quest.seen[i] > 0 { return }
+    if s.quest.kinds[i] == BONES {
+        s.robots[i].health = s.foe_health(BONES)
+        s.quest.calm[i] = 24
+        return
+    }
+    s.robots[i].guard = 0
+    let p = s.rival(i)
+    if p == 8 { return }
+    let feet = s.robots[i].y / UNIT + tune.ROBOT_H
+    let (px, x) = (s.robots[p].middle().0 / UNIT, s.robots[i].middle().0 / UNIT)
+    for way in (if px < x { [-1i32, 1] } else { [1i32, -1] }) {
+        let to = px + way * tune.DOKURO_APART
+        if to < s.quest.post[i] - tune.SHOGUN_HALL + tune.ROBOT_W || to > arena_w(s.arena) - 3 * tune.ROBOT_W || !s.stands(to, feet) { continue }
+        s.robots[i].x = (to - tune.ROBOT_W / 2) * UNIT
+        s.robots[i].facing = -way
+        break
+    }
+    s.robots[i].vx = 0
+    s.quest.cue[i] = s.sign(DOKURO)
+    s.quest.calm[i] = s.pause(90)
+}
+
+/// Dokuro throws its bones: one, or a fan of three once it fell apart. A slash sends them back.
+fn State.throw_bones(mut s: State, i: u64, mut out: Vec<Event>) {
+    let r = s.robots[i]
+    let (x, y) = r.middle()
+    let fan = [0i32, -tune.BONE_FAN, tune.BONE_FAN]
+    for n in 0..(if s.quest.span[i] > 0 { 3u64 } else { 1 }) {
+        for k in 0..STARS {
+            if s.stars[k].on { continue }
+            s.stars[k] = Star { on: true, owner: i.to_i32(), x, y: y - 2 * UNIT, vx: r.facing * speed(tune.ARROW_SPEED), vy: speed(fan[n]) }
+            break
+        }
+    }
+    s.robots[i].act = .Throw
+    s.robots[i].act_tick = tune.THROW_WINDUP
+    s.robots[i].aim_x = r.facing
+    out.push(Event { what: .Star, who: i.to_i32(), x, y })
+}
 
 pub fn State.can(s: State, tool: u8) -> bool { s.quest.level == 0 || s.quest.tools & tool != 0 }
 
@@ -94,9 +181,29 @@ fn State.enter(mut s: State, i: u64, health: i32) {
 /// A new sword for a player who has none. Whatever they left somewhere is gone, so there are never more and more of them.
 fn State.give(mut s: State, i: u64) {
     for k in 0..PLAYERS { if s.swords[k].owner == i.to_i32() { s.swords[k] = Sword {} } }
-    let k = s.spare(s.robots[i].x)
-    s.swords[k] = Sword { mode: .Held, owner: i.to_i32() }
+    for _ in 0..1 + s.skill(i, SKILL_SWORD) {
+        let k = s.spare(s.robots[i].x)
+        s.swords[k] = Sword { mode: .Held, owner: i.to_i32() }
+    }
     s.robots[i].armed = true
+}
+
+/// How many swords somebody has: the one in the hand, and with [[SKILL_SWORD]] one more on the back.
+pub fn State.holds(s: State, i: u64) -> i32 {
+    let many: i32 = 0
+    for w in s.swords { if w.mode == .Held && w.owner == i.to_i32() { many += 1 } }
+    many
+}
+/// Whether somebody can take one more sword.
+fn State.has_room(s: State, i: u64) -> bool { !s.robots[i].armed || (i < HEROES && s.skill(i, SKILL_SWORD) > 0 && s.holds(i) < 2) }
+
+/// Full health and all swords for the players, once their skills are known.
+pub fn State.equip(mut s: State) {
+    for i in 0..HEROES {
+        if !s.robots[i].here { continue }
+        s.robots[i].health = s.full_health(i)
+        s.give(i)
+    }
 }
 
 /// A place for one more sword: a free one, or that of the sword that lies farthest from `x`.
@@ -106,7 +213,7 @@ fn State.spare(s: State, x: i32) -> u64 {
     for k in 0..PLAYERS {
         let w = s.swords[k]
         if w.mode == .None || w.mode == .Lost { return k }
-        if w.mode != .Held && (w.x - x).abs() > most {
+        if w.mode != .Held && w.mode != .Called && (w.x - x).abs() > most {
             most = (w.x - x).abs()
             best = k
         }
@@ -123,14 +230,16 @@ fn State.sword_far(s: State, i: u64) -> i32 {
     far
 }
 
-/// Places in [[Quest.skills]]: one more heart, more hearts from foes, faster legs, a faster hand, and more fuel.
+/// Places in [[Quest.skills]]: one more heart, more hearts from foes, faster legs, a faster hand, more fuel, and a second sword.
 pub const SKILL_HEART: u64 = 0
 pub const SKILL_FIND: u64 = 1
 pub const SKILL_LEGS: u64 = 2
 pub const SKILL_HAND: u64 = 3
 pub const SKILL_JET: u64 = 4
+pub const SKILL_SWORD: u64 = 5
+pub const SKILLS: u64 = 6
 /// How far each can go.
-pub const SKILL_MOST: [u8; 5] = [1, 3, 3, 3, 3]
+pub const SKILL_MOST: [u8; 6] = [1, 3, 3, 3, 3, 1]
 fn State.skill(s: State, i: u64, k: u64) -> i32 { if i < HEROES { s.quest.skills[i][k].to_i32() } else { 0 } }
 /// The most health and fuel of a player.
 pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH + s.skill(i, SKILL_HEART) * 2 }
@@ -238,13 +347,15 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             if s.robots[i].star_wait == tune.STAR_WAIT { s.robots[i].star_wait -= s.skill(i, SKILL_HAND) * tune.SKILL_STAR }
         }
         if foe {
-            let most = speed(if s.quest.watch[i] { 32 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
+            let most = speed(if s.quest.watch[i] { 32 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, BONES => 52, DOKURO => if s.furious(i) { 100 } else { 78 }, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
             if s.quest.kinds[i] == LANCER && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.LUNGE_SPEED) }
             } else if s.quest.kinds[i] == SHOGUN && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.SHOGUN_DASH) }
+            } else if s.quest.kinds[i] == DOKURO && s.robots[i].act == .Slash {
+                if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.DOKURO_DASH) }
             } else if s.robots[i].grounded && s.quest.stun[i] == 0 { s.robots[i].vx = std.num.clamp(s.robots[i].vx, -most, most) }
-            if s.quest.kinds[i] == SHOGUN { s.robots[i].x = std.num.clamp(s.robots[i].x, (s.quest.post[i] - tune.SHOGUN_HALL) * UNIT, (arena_w(s.arena) - 2 * tune.ROBOT_W) * UNIT) }
+            if is_boss(s.quest.kinds[i]) { s.robots[i].x = std.num.clamp(s.robots[i].x, (s.quest.post[i] - tune.SHOGUN_HALL) * UNIT, (arena_w(s.arena) - 2 * tune.ROBOT_W) * UNIT) }
         } else {
             s.robots[i].fuel = std.num.min(s.robots[i].fuel, s.full_fuel(i))
             s.hold(i, mut out)
@@ -277,13 +388,13 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.gates(mut out)
 }
 
-/// Whether the shogun stands.
+/// Whether the shogun or Dokuro stands.
 pub fn State.ruled(s: State) -> bool {
-    for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == SHOGUN { return true } }
+    for i in HEROES..PLAYERS { if s.robots[i].alive && is_boss(s.quest.kinds[i]) { return true } }
     false
 }
 
-/// Everybody who serves the shogun falls with it, and its fire goes out: nobody dies of it after they won.
+/// Everybody who serves a boss falls with it, and its fire goes out: nobody dies of it after they won.
 fn State.disband(mut s: State, mut out: Vec<Event>) {
     for i in HEROES..PLAYERS {
         if !s.robots[i].alive { continue }
@@ -317,7 +428,7 @@ fn State.summon(mut s: State) {
     s.make_room(lead)
     for i in HEROES..PLAYERS {
         // Whoever was left far behind gives up, or the next gate would stay shut.
-        if s.robots[i].alive && s.quest.kinds[i] != SHOGUN && s.robots[i].middle().0 / UNIT < lead - 560 { s.robots[i].alive = false }
+        if s.robots[i].alive && !is_boss(s.quest.kinds[i]) && s.robots[i].middle().0 / UNIT < lead - 560 { s.robots[i].alive = false }
         if s.robots[i].alive { continue }
         s.robots[i].here = false
         let next = s.quest.next.to_u64()
@@ -326,12 +437,13 @@ fn State.summon(mut s: State) {
         if lead < f.at { continue }
         s.quest.next += 1
         // The players got past this one before it came.
-        if f.kind != SHOGUN && f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
+        if !is_boss(f.kind) && f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
         if f.kind == GUARD && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
+        if s.two() { f.kind = tougher(f.kind, s.quest.level, next) }
         let armed = has_sword(f.kind)
         // Now and then somebody comes from behind.
         let back = false
-        if f.guard == 0 && armed && f.kind != ONI && f.kind != SHOGUN && !flies(f.kind) && next > 1 && roll(mut s.rng, 5) == 0 {
+        if f.guard == 0 && armed && f.kind != ONI && !is_boss(f.kind) && !flies(f.kind) && next > 1 && roll(mut s.rng, 5) == 0 {
             if s.stands(lead - 302, f.y) {
                 back = true
                 f.x = lead - 302
@@ -381,6 +493,8 @@ fn companion(kind: u8, level: u8, n: u64) -> u8 {
         WISP | KITE => TENGU,
         MONK | ONI | SMITH => ARCHER,
         SHOGUN => DUELIST,
+        DOKURO => LANCER,
+        BONES => if n % 2 == 0 { BONES } else { ARCHER },
         DUELIST => if level > 1 { ARCHER } else { GUARD },
         THROWER => MONK,
         GUARD if n % 2 == 0 => AMBUSHER,
@@ -405,7 +519,7 @@ fn State.reinforce(mut s: State) {
         let slot: u64 = 0
         for i in HEROES..PLAYERS { if !s.robots[i].alive { slot = i } }
         if slot == 0 { return }
-        f.kind = companion(f.kind, s.quest.level, n)
+        f.kind = tougher(companion(f.kind, s.quest.level, n), s.quest.level, n + 1)
         let air = flies(f.kind)
         let facing: i32 = -1
         if has_sword(f.kind) && !air && (n % 4 == 1 || f.x < lead + 60) && s.stands(lead - 302, f.y) {
@@ -465,7 +579,7 @@ fn State.make_room(mut s: State, lead: i32) {
     for i in HEROES..PLAYERS { if !s.robots[i].alive { return } }
     for i in HEROES..PLAYERS {
         let x = s.robots[i].middle().0 / UNIT
-        if s.quest.kinds[i] == SHOGUN { continue }
+        if is_boss(s.quest.kinds[i]) { continue }
         if s.quest.cue[i] == -1 || (s.quest.watch[i] && x < lead - 120) || x < lead - 340 {
             s.robots[i].alive = false
             return
@@ -495,6 +609,7 @@ fn State.fill_nests(mut s: State) {
         s.quest.nest += 1
         let above = n.what == CANOPY
         let kind = if above { AMBUSHER } else { lurker(s.quest.level, roll(mut s.rng, 4)) }
+        if s.two() { kind = tougher(kind, s.quest.level, s.quest.nest.to_u64()) }
         s.robots[slot] = Robot {
             here: true, alive: true, x: (n.x - tune.ROBOT_W / 2) * UNIT, y: (n.y - tune.ROBOT_H) * UNIT, facing: -1, grounded: !above,
             armed: true, health: s.foe_health(kind),
@@ -800,6 +915,7 @@ fn State.alarm(mut s: State, i: u64, mut out: Vec<Event>) {
     for k in HEROES..PLAYERS {
         if !s.robots[k].alive || !s.quest.watch[k] || (s.robots[k].middle().0 - x).abs() > tune.ALARM * UNIT { continue }
         s.quest.watch[k] = false
+        s.quest.seen[k] = 0
         s.quest.cue[k] = 0
         s.quest.calm[k] = 12 + roll(mut s.rng, 20).to_i32()
     }
@@ -814,6 +930,10 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     let kind = s.quest.kinds[i]
     let p = s.rival(i)
     s.quest.calm[i] = std.num.max(s.quest.calm[i] - 1, 0)
+    if s.heaped(i) {
+        s.get_up(i)
+        return 0
+    }
     if s.quest.stun[i] > 0 {
         s.quest.stun[i] -= 1
         return 0
@@ -827,7 +947,7 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     let to = if dx < 0 { -1 } else { 1 }
     // The jump goes on as long as it rises, and an oni that is above somebody comes down with its blade.
     if !r.grounded {
-        if (kind == ONI || kind == SHOGUN) && far < 18 && dy > 30 && r.vy > 0 { return DOWN | ATTACK }
+        if (kind == ONI || is_boss(kind)) && far < 18 && dy > 30 && r.vy > 0 { return DOWN | ATTACK }
         return (if r.rising { JUMP } else { 0u8 }) | (if r.facing < 0 { LEFT } else { RIGHT })
     }
     if s.quest.cue[i] > 0 {
@@ -851,8 +971,12 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
             out.push(Event { what: .Star, who: i.to_i32(), x, y })
             return 0
         }
+        if kind == DOKURO && far > tune.DOKURO_NEAR && (!s.furious(i) || roll(mut s.rng, 2) == 0) {
+            s.throw_bones(i, mut out)
+            return 0
+        }
         // Whoever stands close gets the hammer or the sword itself, which a slash can stop.
-        if (kind == SMITH && far > tune.SMITH_NEAR) || (kind == SHOGUN && far > tune.SHOGUN_NEAR) {
+        if (kind == SMITH && far > tune.SMITH_NEAR) || (kind == SHOGUN && far > tune.SHOGUN_NEAR) || (kind == DOKURO && far > tune.DOKURO_NEAR) {
             s.slam(i, mut out)
             return 0
         }
@@ -862,8 +986,14 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     s.robots[i].facing = to
     let ready = s.quest.calm[i] == 0
     let level = dy.abs() < 24
-    let reach = match kind { LANCER => 88, SMITH => 190, SHOGUN => 250, _ => 40 }
+    let reach = match kind { LANCER => 88, SMITH => 190, SHOGUN | DOKURO => 250, _ => 40 }
     let shoots = kind == ARCHER || kind == THROWER
+    // Once it fell apart, Dokuro does so now and then to come back behind somebody.
+    if kind == DOKURO && ready && s.quest.span[i] > 0 && far > 90 && roll(mut s.rng, 3) == 0 {
+        s.quest.seen[i] = tune.DOKURO_BLINK
+        s.robots[i].guard = tune.DOKURO_BLINK
+        return 0
+    }
     // An angry shogun leaps at somebody now and then, and comes down with its blade.
     if ready && far > 60 && far < 170 && s.furious(i) && roll(mut s.rng, 3) == 0 {
         s.quest.calm[i] = s.pause(70)
@@ -873,12 +1003,12 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         // Never quite the same wait.
         s.quest.cue[i] = s.sign(kind) + roll(mut s.rng, 13).to_i32()
         // An oni strikes twice, and then it needs a break.
-        let rest: i32 = match kind { MONK => 70, ARCHER => 110, THROWER => 120, LANCER => 95, DUELIST => 45, ONI => if roll(mut s.rng, 2) == 0 { 35 } else { 90 }, SMITH => 130, SHOGUN => if s.furious(i) { 75 } else { 110 }, _ => 60 }
+        let rest: i32 = match kind { MONK => 70, ARCHER => 110, THROWER => 120, LANCER => 95, DUELIST => 45, ONI => if roll(mut s.rng, 2) == 0 { 35 } else { 90 }, SMITH => 130, SHOGUN | DOKURO => if s.furious(i) { 75 } else { 110 }, _ => 60 }
         s.quest.calm[i] = s.pause(rest)
         return 0
     }
     let way = if shoots { if far < 90 { -to } else if far > 230 { to } else { 0 } } else if far > 28 { to } else if dy.abs() > 30 { if i % 2 == 0 { 1 } else { -1 } } else { 0 }
-    let agile = kind == AMBUSHER || kind == THROWER || kind == ONI || kind == GUARD || kind == DUELIST || kind == SHOGUN
+    let agile = kind == AMBUSHER || kind == THROWER || kind == ONI || kind == GUARD || kind == DUELIST || kind == BONES || is_boss(kind)
     // A leap at somebody who is higher, or over a pit.
     if agile && ready && dy < -34 && far < 130 && roll(mut s.rng, 40) == 0 { return JUMP | headed(to) }
     if kind == ONI && ready && far > 70 && far < 170 && roll(mut s.rng, 45) == 0 { return JUMP | headed(to) }
@@ -932,7 +1062,7 @@ fn State.parry(mut s: State, mut out: Vec<Event>) {
             s.robots[i].spent = true
             s.robots[i].vx = way * speed(tune.CLASH_PUSH) / 2
             s.robots[i].vy = -speed(tune.CLASH_LIFT)
-            s.quest.stun[i] = if s.quest.kinds[i] == SHOGUN { tune.SHOGUN_STAGGER } else { tune.STAGGER }
+            s.quest.stun[i] = if is_boss(s.quest.kinds[i]) { tune.SHOGUN_STAGGER } else { tune.STAGGER }
             s.quest.cue[i] = 0
             s.robots[k].slash_wait = 0
             s.robots[k].guard = std.num.max(s.robots[k].guard, 8)
@@ -968,12 +1098,14 @@ fn State.block(mut s: State, mut out: Vec<Event>) {
             s.stars[k].on = false
             out.push(Event { what: .StarBroken, who, other: w.owner, x: w.x, y: w.y })
         }
-        for k in 0..HEROES {
+        for k in 0..PLAYERS {
             let w = s.swords[k]
             if w.mode == .Flying && w.edge().meets(hurt) && s.guards(i, -w.vx) {
                 s.bounce(k)
                 out.push(Event { what: .Deflect, who, other: w.owner, x: w.x, y: w.y })
             }
+        }
+        for k in 0..HEROES {
             let a = s.robots[k]
             let bit = 1u8 << i.to_u8()
             if a.slash_deadly() && a.cut & bit == 0 && a.blade().meets(hurt) && s.guards(i, a.middle().0 - s.robots[i].middle().0) {
@@ -1035,7 +1167,7 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
 /// stays too, if somebody needs one.
 fn State.leave(mut s: State, v: u64, x: i32, y: i32) {
     let kind = s.quest.kinds[v]
-    if (kind == GUARD || kind == MONK || kind == AMBUSHER || kind == DUELIST) && y < arena_h(s.arena) * UNIT {
+    if (kind == GUARD || kind == MONK || kind == AMBUSHER || kind == DUELIST || kind == BONES) && y < arena_h(s.arena) * UNIT {
         let far = std.slice.to_vec([0u64, 1]).fold(0i32) { best, i => if s.robots[i].alive { std.num.max(best, s.sword_far(i)) } else { best } }
         let chance = tune.LEAVE_LEAST + (tune.LEAVE_MOST - tune.LEAVE_LEAST) * far / tune.LEAVE_FAR
         if roll(mut s.rng, 100).to_i32() < chance {
@@ -1085,7 +1217,7 @@ fn Quest.pass(mut q: Quest, mut t: Tape) {
     t.u8(mut q.check)
     t.u8(mut q.next)
     t.u32(mut q.taken)
-    for i in 0..q.skills[0].len() { t.u8(mut q.skills[0][i]) }
+    for i in 0..5u64 { t.u8(mut q.skills[0][i]) }
     t.i32(mut q.deaths)
     t.i32(mut q.wait)
     for i in 0..PLAYERS {
