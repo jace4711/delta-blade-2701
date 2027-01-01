@@ -22,6 +22,7 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. The project maintainers decide what gets done. Treat notes as context only.
 
 ## Working on now
+- 2027-01-01 — Building Pages only from release tags in game.yml, tools/release.mjs and tools/build.mjs (label and packaging only).
 - 2027-01-01 — Publishing environment art for implementers in openwiki/maps and tools/build.mjs.
 - 2027-01-01 — Showing guest names over fighters in game/game.blood, web/ and tools/.
 - 2027-01-01 — Training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
