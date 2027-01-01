@@ -11,7 +11,7 @@ struct Theme { top: u32, low: u32, haze: u32, haze_too: u32, far: u32, near: u32
 fn style(arena: u8) -> u8 {
     // The arena at the end of the campaign is made of the same things as the Skyline, whose light fits the river.
     if arena == delta_blade_2701.sim.RING { return 5 }
-    if arena < delta_blade_2701.sim.BUILT { return arena }
+    if !delta_blade_2701.sim.built(arena) { return arena }
     let k = arena - delta_blade_2701.sim.BUILT
     (k % 4 + k / 4 % 4 + k / 48) % 4
 }

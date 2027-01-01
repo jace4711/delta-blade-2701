@@ -793,7 +793,8 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 // ---- Arenas ----
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
-    for a in 0..BUILT_END {
+    for n in 0..256i32 {
+        let a = n.to_u8()
         if !is_arena(a) { continue }
         for i in 0..PLAYERS {
             let p = spawn(a, i)
@@ -817,10 +818,13 @@ test "arenas are fair: nobody begins in reach of another, or in danger, or in th
 
 test "every portal is open, and something solid is on the way from one end to the other" {
     let (many, deadly) = (0i32, 0i32)
-    for a in 0..BUILT_END {
+    for n in 0..256i32 {
+        let a = n.to_u8()
         if !is_arena(a) { continue }
-        if a >= BUILT && portal_count(a) > 0 { many += 1 }
-        if a >= BUILT && portal_count(a) == 0 && a % 4 != 0 { deadly += 1 }
+        // An arena never has the number of a campaign level.
+        assert !is_level(a)
+        if built(a) && portal_count(a) > 0 { many += 1 }
+        if built(a) && portal_count(a) == 0 && a % 4 != 0 { deadly += 1 }
         for i in 0..portal_count(a) {
             let p = portal(a, i)
             // A weapon is the smallest thing that goes through, so nothing finds a gap if it does not.
@@ -1029,7 +1033,7 @@ test "a match can go to another arena of the chosen size every round" {
             s.freeze = 0
             s = step(s, [0; 8]).state
             assert s.phase == .Countdown && s.living() == 2
-            assert if rotate == 0 { s.arena == was } else { s.arena != was && is_arena(s.arena) && (rotate == 3 || small(s.arena) == (rotate != 2)) && (rotate == 4) == (s.arena >= BUILT) }
+            assert if rotate == 0 { s.arena == was } else { s.arena != was && is_arena(s.arena) && (rotate == 3 || small(s.arena) == (rotate != 2)) && (rotate == 4) == built(s.arena) }
         }
     }
 }

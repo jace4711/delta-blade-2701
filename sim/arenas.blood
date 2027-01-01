@@ -25,14 +25,15 @@ pub struct Portal { pub below: bool, pub from: i32, pub to: i32 }
 pub const ARENAS: u8 = 7
 /// The two arenas with portals have numbers that were still free, so that no other number had to change.
 pub const GATEWAY: u8 = 7
-pub const RIFT: u8 = 15
+pub const RIFT: u8 = 255
 /// The first arenas are small.
 pub const SMALL_ARENAS: u8 = 4
 /// From this number on the arenas are put together from parts, and small as well. See the end of the file.
 pub const BUILT: u8 = 16
 pub const BUILT_END: u8 = 255
-pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id == GATEWAY || id >= BUILT }
-pub fn is_arena(id: u8) -> bool { id < ARENAS || id == GATEWAY || id == RIFT || (id >= BUILT && id < BUILT_END) }
+pub fn built(id: u8) -> bool { id >= BUILT && id < BUILT_END }
+pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id == GATEWAY || built(id) }
+pub fn is_arena(id: u8) -> bool { id < ARENAS || id == GATEWAY || id == RIFT || built(id) }
 pub fn arena_w(id: u8) -> i32 { if is_level(id) { level_w(id) } else if small(id) { 640 } else { 864 } }
 pub fn arena_h(id: u8) -> i32 { if is_level(id) { level_h(id) } else if small(id) { 360 } else { 486 } }
 /// How many arenas a match with a new one every round chooses from, and which these are: 1 for the small ones, 2 for
@@ -49,7 +50,7 @@ pub fn choice(rotate: u8, i: u8) -> u8 {
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
 pub fn spawns(id: u8, robots: i32) -> u64 { if small(id) && robots <= 4 { 4 } else { 8 } }
 /// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
-pub fn roomy(id: u8, robots: i32) -> bool { is_arena(id) && id < BUILT && (robots <= 4 || !small(id)) }
+pub fn roomy(id: u8, robots: i32) -> bool { is_arena(id) && !built(id) && (robots <= 4 || !small(id)) }
 
 // ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
 
@@ -231,7 +232,7 @@ const GATEWAY_PORTALS: [Portal; 3] = [Portal { below: true, from: 150, to: 230 }
 const GATEWAY_SPAWNS: [Spawn; 8] = [Spawn { x: 60, y: 316, facing: 1 }, Spawn { x: 580, y: 316, facing: -1 }, Spawn { x: 50, y: 184, facing: 1 }, Spawn { x: 590, y: 184, facing: -1 }, Spawn { x: 190, y: 250, facing: 1 }, Spawn { x: 450, y: 250, facing: -1 }, Spawn { x: 275, y: 184, facing: 1 }, Spawn { x: 365, y: 184, facing: -1 }]
 const GATEWAY_SAFE: [(i32, i32); 3] = [(190, 250), (450, 250), (320, 316)]
 
-// ---- 15: Rift. Big, with three pits that lead back to the top, and two portals in each wall. ---------
+// ---- 255: Rift. Big, with three pits that lead back to the top, and two portals in each wall. ---------
 
 const RIFT_SOLID: [Rect; 23] = [
     Rect { x: -24, y: 442, w: 204, h: 44 },
@@ -265,11 +266,11 @@ const RIFT_SAFE: [(i32, i32); 3] = [(432, 300), (225, 372), (639, 372)]
 // ---- Which list belongs to which arena ------------------------------------------------------------
 
 pub fn arena_name(id: u8) -> str {
-    if id >= BUILT { return "GENERATED" }
+    if built(id) { return "GENERATED" }
     match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", 6 => "CORE", GATEWAY => "GATEWAY", _ => "RIFT" }
 }
 pub fn arena_hint(id: u8) -> str {
-    if id >= BUILT { return "Put together from parts" }
+    if built(id) { return "Put together from parts" }
     match id {
         0 => "Solid ground, fair, simple", 1 => "Mind the gaps", 2 => "Platforms never stand still", 3 => "Leave the beam when it glows"
         4 => "Many floors, no pits", 5 => "Lifts, trams and long falls", 6 => "Five beams, one by one"
@@ -279,40 +280,40 @@ pub fn arena_hint(id: u8) -> str {
 
 pub fn solid_count(id: u8) -> u64 {
     if is_level(id) { return level_solids(id) }
-    if id >= BUILT { return built_count(id - BUILT) }
+    if built(id) { return built_count(id - BUILT) }
     match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), 6 => CORE.len(), GATEWAY => GATEWAY_SOLID.len(), _ => RIFT_SOLID.len() }
 }
 pub fn solid(id: u8, i: u64) -> Rect {
     if is_level(id) { return level_solid(id, i) }
-    if id >= BUILT { return built_solid(id - BUILT, i) }
+    if built(id) { return built_solid(id - BUILT, i) }
     match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], 6 => CORE[i], GATEWAY => GATEWAY_SOLID[i], _ => RIFT_SOLID[i] }
 }
 pub fn mover_count(id: u8) -> u64 {
     if is_level(id) { return level_movers(id) }
-    if id >= BUILT { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
+    if built(id) { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
     match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 }
 }
 pub fn mover(id: u8, i: u64) -> Mover {
     if is_level(id) { return level_mover(id, i) }
-    if id >= BUILT { return BUILT_MOVER }
+    if built(id) { return BUILT_MOVER }
     if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] }
 }
 pub fn hazard_count(id: u8) -> u64 {
     if is_level(id) { return level_hazards(id) }
-    if id >= BUILT { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
+    if built(id) { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
     match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
 }
 pub fn hazard(id: u8, i: u64) -> Hazard {
     if is_level(id) { return level_hazard(id, i) }
-    if id >= BUILT { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
+    if built(id) { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
     if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
 }
 pub fn spawn(id: u8, i: u64) -> Spawn {
-    if id >= BUILT { return built_spawn(id - BUILT, i) }
+    if built(id) { return built_spawn(id - BUILT, i) }
     match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], 6 => CORE_SPAWNS[i], GATEWAY => GATEWAY_SPAWNS[i], _ => RIFT_SPAWNS[i] }
 }
 pub fn portal_count(id: u8) -> u64 {
-    if id >= BUILT { return match gates(id - BUILT) { .None => 0, .Sides => 1, .Below => FLOOR_PARTS[((id - BUILT) % 4).to_u64()] - 1 } }
+    if built(id) { return match gates(id - BUILT) { .None => 0, .Sides => 1, .Below => FLOOR_PARTS[((id - BUILT) % 4).to_u64()] - 1 } }
     match id { GATEWAY => GATEWAY_PORTALS.len(), RIFT => RIFT_PORTALS.len(), _ => 0 }
 }
 pub fn portal(id: u8, i: u64) -> Portal {
@@ -328,7 +329,7 @@ pub fn portal(id: u8, i: u64) -> Portal {
 pub const SAFE_SPOTS: u64 = 3
 pub fn safe_spot(id: u8, i: u64) -> (i32, i32) {
     if is_level(id) { return gate(id, i) }
-    if id >= BUILT {
+    if built(id) {
         let at = built_spawn(id - BUILT, i + 2)
         return (at.x, at.y)
     }

@@ -19,7 +19,7 @@ function call(op, seed, bytes) {
 
 const ARENAS = ["Foundry", "Skybridge", "Clockwork", "Reactor", "Depot", "Skyline", "Core", "Gateway", "Rift", "Portals below", "Portals in the walls"];
 // Their numbers in sim/arenas.blood. The last two are put together from parts.
-const IDS = [0, 1, 2, 3, 4, 5, 6, 7, 15, 33, 16];
+const IDS = [0, 1, 2, 3, 4, 5, 6, 7, 255, 33, 16];
 const LEVELS = ["easy", "medium", "hard", "expert", "impossible"];
 const WRONG = { 1: "never ended", 2: "a robot was in a wall", 3: "a robot was outside", 4: "a sword went missing", 5: "nothing happened for five minutes", 6: "a robot was stuck for half a minute" };
 let bad = 0;

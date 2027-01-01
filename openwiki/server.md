@@ -88,7 +88,7 @@ begin(setup: Setup) -> State
 step(state: State, inputs: [u8; 8]) -> Stepped { state, events }
 ```
 
-- `Setup` is `arena` (0 to 6, 7 for Gateway, 15 for Rift, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch), `drop` (players can put the sword down), `recall` (they can call it back) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
+- `Setup` is `arena` (0 to 6, 7 for Gateway, 255 for Rift, or 16 to 254 for small ones that are put together from parts), `rotate` (0, or 1 to 4 for a new small, big, listed or put together arena every round), `here` (which of the eight slots have a player), `goal` (points to win: one for each kill, and the match also needs a won round), `second` (team membership mask), `respawn` (deathmatch), `drop` (players can put the sword down), `recall` (they can call it back) and `seed` (an unsigned 64-bit integer, the same seed gives the same luck).
 - `step` does not change the state it gets, and makes one tick. There are 60 ticks in a second. The rules never wait; whoever calls them keeps the time.
 - `events` say what happened in this tick (`Slash`, `Deflect`, `Death` and so on, with who and where). They are for sound and pictures only, and nothing in the rules reads them. The list is `What` in [sim/state.blood](../sim/state.blood).
 - When `state.phase` is `MatchOver`, `state.winner` is the slot that won.
