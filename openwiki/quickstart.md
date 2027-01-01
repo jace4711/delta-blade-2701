@@ -47,10 +47,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
+generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:20:15.189Z
+    at: 2027-01-01T00:21:56.530Z
 ---
 
 
@@ -68,7 +68,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 ## Campaign
 
 Choose **Campaign** in the title menu, then a level. See the [levels, foes and controls](guide.md#campaign).
-For online co-op, host a private game with one friend and no bots. Lock in both fighters, then have the host choose **Campaign Co-op** on the arena screen.
+For online co-op, host a private game with one friend and no bots. Lock in both fighters, then have the host choose **Campaign Co-op** on the arena screen. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
 Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 
 ## Play online

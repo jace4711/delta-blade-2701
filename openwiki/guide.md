@@ -79,10 +79,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:20:15.189Z" }
+generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:20:15.189Z
+    at: 2027-01-01T00:21:56.530Z
 ---
 
 # Delta Blade 2701
@@ -173,7 +173,9 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 **Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
 
-**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Press Right on a level, or click its points, to see how to get the rest. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. Both players share these skills in local co-op.
+**Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Press Right on a level, or click its points, to see how to get the rest. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. Each tree gets the full number of points earned in this campaign. If the host earned 12 and spent 2, Player 1 has 10 left and Player 2 still has 12 to spend. Taking points back affects only the selected player.
+
+**Both trees belong to the campaign save.** Older saves keep Player 1’s skills and give Player 2 all earned points unspent. When playing alone, open **Skills** and press Left or Right, or click the switch above the list, to edit either tree. In local co-op, highlight **Skills** and press your own attack button to open your tree. Use attack to learn and throw to leave.
 
 You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
@@ -181,7 +183,7 @@ For **local co-op**, press attack on a second gamepad or the other half of the k
 
 Co-op has more foes, not faster ones. Two of three foes who come for you bring somebody along, sometimes from behind, and more hiding places are taken. They share the two of you between them, an oni takes six slashes instead of four, and the iron shogun 27 instead of 18. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Guards stay as they are.
 
-For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C** or **R3**, then picks one of their unlocked levels. Both heroes start with base skills. Each browser saves its own points, records and unlocks. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
+For **online co-op**, host a private or LAN game with one friend and no bots. Both players lock in their fighters. On **Choose an Arena**, the host clicks **Campaign Co-op** or presses **C** or **R3**, then picks one of their unlocked levels. The host saves progress and both skill trees. The guest’s personal campaign stays untouched. Between levels the host can select **Skills** for Player 1. The guest can press Enter or gamepad A, or click **Skills**, for Player 2. Only one player edits at a time. Close the menu before starting a level. Confirmed purchases stay in the host’s autosave if the guest leaves. Either player can dismiss a scroll with an action button. If a player leaves, the other returns to arena selection.
 
 ## Play
 

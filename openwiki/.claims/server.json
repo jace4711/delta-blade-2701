@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:bf712c0a32fd911739fd40aba9d8d0ea82b2002c45f5aa62b2da37e8924952e8",
+  "pageVersion": "sha256:2e2fd2c6d5831081f53ad3ab5c3e6a8411308a72b50434bb19e53326180d892a",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -8,7 +8,7 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
+          "version": "repo-file-v1:sha256:6be3697d4afad3330facf9b30e6928e585a3916ab003d3e27140ae2a8b0b687e"
         },
         {
           "resource": "repo://web/lan.js",
@@ -44,11 +44,11 @@
       "evidence": [
         {
           "resource": "repo://sim/bytes.blood",
-          "version": "repo-file-v1:sha256:aed1a4745cbb3ed6d2f9a992c98b34f0ceeb3510dee2e71f22d61395c9bef403"
+          "version": "repo-file-v1:sha256:f8e440c66e0b3e6694c6f2e6b881de1a450c15eb45f9a83949ee050c40faaf11"
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:aef78d83d7e472409e3f05faa38813e784729dae1df14768cb8af5c7628f6bf4"
+          "version": "repo-file-v1:sha256:f4f9db09d276f1dcf6183e65ec2c6d885c4b2b4890c580c9676d30cced06c913"
         }
       ]
     },
@@ -57,8 +57,8 @@
       "statement": "Loading checks lengths, versions and indices. The state checksum is 64-bit FNV-1a.",
       "evidence": [
         {
-          "resource": "repo://sim/bytes.blood#L166-L186",
-          "version": "repo-lines-v1:sha256:25eab18257afc39793b5f284c03151272c86906f8147180500bd7ddabdb833b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBiMzE3MTc5MmYyOGUwYTBhZTYxYjJlOTQ0ZTYzMWYzNjQwYTM4YTM2MWM1YTYxNzg3MzhhMjZlODE5ZDQ1ZWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZWFlMTFjZmMyNjhjZmU3YzZkZWFkN2Y0OGNjZDgyZGJhNTUwNjNmNzRmNGQzZjJjZjI1ZWU5ZWZhODY1MWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViYzVjN2EzZDYwOTQyYTE1YjkyODBiMzIwY2M0MzM4NzRkMmRkNzk4MDE0OTNmYTM5ZDMxNTUxYThjOGFiZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+          "resource": "repo://sim/bytes.blood#L168-L194",
+          "version": "repo-lines-v1:sha256:0266752d2ed18ac8259885959b0170ec1814adc5ec1a1ca99db7bc0a6c28195c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzOWY1NTQ2M2NiMjk0MzI5MDcyNjdhYjYwYWQ0MzdiZWI3OWIyYmM2ZGEzZjI0NjdlOTg2MGJmNmI5ZDQ4ZGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2YTBkYjY0YzU3ZTkwYzUyODExYzg3OTdkYjgwMDZjMTllNDQ0YjljZjEyMGMyMDg2ZjQ1NzIxNTg5NWNlZTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
@@ -68,11 +68,11 @@
       "evidence": [
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:b213770e66f4beb664f3b44b67eab0de0e8eb382ad5b1b0435147c287b920711"
+          "version": "repo-file-v1:sha256:39df36b4f315236f41c0c66d479e62453cb05087e238872569c22d467f710495"
         },
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:fea5dc3f5bb5948e261a37641419011869d521fb5297a89c41f4e5e990feda1e"
+          "version": "repo-file-v1:sha256:6be3697d4afad3330facf9b30e6928e585a3916ab003d3e27140ae2a8b0b687e"
         }
       ]
     },
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
+          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
         },
         {
           "resource": "repo://web/peer.js",
@@ -184,7 +184,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
+          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
         }
       ]
     },
@@ -258,7 +258,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
+          "version": "repo-file-v1:sha256:ac2d9489c4beef6fec0b20b36f1a2c6aa761eec6c0f3649d5f3c8a77f20f5596"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -345,10 +345,38 @@
           "version": "repo-lines-v1:sha256:4915fe34f89b9d68430ce95370a05d2db957bf186db91a37e039cd06499639fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYzQwZmRkYTg2MjhhNTU0YTZlYzI1NDVhZGMyZTg2NWFjYWEzNTBkZGFhMzVlYWNjZDRmMTY5MGNjMmEzMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWRlMTE2YWExOTRlZDE0Y2ZhNzE4OGEwYmYyMGE4ZWU5YjA2OGM0ZmZjOWQ1M2M5MGVhZjU1ZTI5NTM5MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNGFhYTljZGIwOGRiZDU4Y2ZkY2I3MWNjOGNhYzczNWFmMTdiYzg1OTE4M2E0NWQ2N2ZlMDg0M2Y1YjRhYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MDUwOTU1ZGU4MTdhNmViMzU3MGRkZWI4MjVlY2UyN2Q0YjdiZGE2MzlkM2FhZjg0NzVkNzUyMzcxZTNkZjkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_dd96a8f7c7c94ac8be5ee904f13052f2",
+      "statement": "Extended state version 12 adds five Player 2 ranks and version 11 loads with shared ranks.",
+      "evidence": [
+        {
+          "resource": "repo://sim/bytes.blood#L151-L176",
+          "version": "repo-lines-v1:sha256:e52542c2b39e0b2aa3209399b775cdbae187c301992fb5d173b07548cd85555b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU1NDY4MzQwZjYzMzQ3YzY2NTBjNjZiYzUxMzM0OGVhMWI5MzA3MDg2NTg5YmZlMWYzZTQ0MTU3OTYyNDNhOWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEwZTcxY2FlNDRjZjJkMzdlMWIyNTg0NDA2YTdhMGQxYzNiYjQ5ZTAxODYxNjlkZjdkMWU5OGRmMmNlYjg3MzYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxMjljZmM3YzZmZGI4MGU3OGZiODhiN2NhNmE1NjVkN2I3Y2U0ZDI4MzI0NWZlYzdhZjUwYzE1YTc0NGZiODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5YzYyODNkOTNhYTJhNWJlZTNlOWEzYmEzMDM2NTlmMGNjZTM0MDQ0NWFmOTE5MGMwZmM3MTIxYzdmOGEzYjMifQ"
+        },
+        {
+          "resource": "repo://sim/bytes.blood#L7-L10",
+          "version": "repo-lines-v1:sha256:c7baefdff63b546980bc7f3d92d022f2387fdbea8dcd000d4369b56cb075e8fb:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDdjNDg4ZTQyNTMyZmVjOTk4Y2NiMGYyN2QxNTIwYzE2OGUwNmIwYzE0ZGUwMGZhOTVmOWFmNWQzZGU0MGUyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOGFjNzRjYWE1YmRjNzIzNTc0MGU4NzQ0NzU5ODhjYjg1MGNlZjQxNTJjNTU1ZjdkMGU2MWE5M2RmMWExZGJiMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjgxZTUzMzUyYzE3ZDA2MDk5MTZiNTVjZTQ2MDRlOGVjNmU2MjE3NmE2MzBhYWRlMzVhYWE5ZDlkMmIyMDJiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTQ5Y2JiNWViZmVkY2IzY2MxN2YwNjIyZGQxMWNhYzc0MDM1N2M0YmE2Y2FlODQwZWNkMDJhM2M5ZGVmMWM5MSJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_063a5c1599934dbf84ad684640ab3fc1",
+      "statement": "Six ordered menu inputs carry 16 budget bits and ten two-bit ranks. Host starts are blocked during guest skill editing.",
+      "evidence": [
+        {
+          "resource": "repo://game/game.blood#L617-L644",
+          "version": "repo-lines-v1:sha256:918fe46642d6cb3b600b387a265430ce6f1a98393c6fe784d6af04db7ed3f80d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5Y2FjZmJhZDllMjMxN2NhMWE0NmY1YWU1MWY4ZWJiODlkZWM2ZTU0MmNlMGMzODI0NTQwYzU5ZDQyZTBiNmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3YTdhNWU2NzNjM2ZiZmNjYWUxMGUwNjU0ZWEyYjZiNzg3NTAyNDJkMTE3M2NhMTk1YThhMGQ5NGM3NWI0YTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MzAzMDYwMWY4YjA2ZTNiODEzZmU3YzI0ZDQ2OTdmMjgzMzU2NWQzNzdlYmFhYmQ4MjA5ODhiOGI0YTM2YzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdiZGI4MGU0MDk4ZmZiY2I1NzExM2Q1NWU2NWVjMWFiZWYxOTkxYWZiZDc5ZDlmMGUwMTdiZDliZjNkYzdiOTgifQ"
+        },
+        {
+          "resource": "repo://game/rollback.blood#L321-L348",
+          "version": "repo-lines-v1:sha256:09541c4c44c4c507f016f83acf0dc4c70fb49820a4da992873c8de37951140f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNlODUzYTA1Njc5NTNiZjQxNzc0ODE3NDM4MGI5M2VkY2RlZTgwYTg2ZTQxZjBiMzQ0MWYxZWFmMTQzYjFjZWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE4ZmMyODk3OTZmOTFmNmE0NDc2OGQwYTZjZjgwMDcwODViY2U2YzJhY2NkMzM0OGIzMzhkYTA2NDhmZDdjN2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:20:15.189Z"
+    "at": "2027-01-01T00:21:56.530Z"
   }
 }

@@ -35,10 +35,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2026-12-31T23:51:02.473Z" }
+generated: { by: "codex", at: "2027-01-01T00:21:56.530Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:20:15.189Z
+    at: 2027-01-01T00:21:56.530Z
 ---
 # The rules on a server, or on every player's computer
 
@@ -65,6 +65,8 @@ During a match, the new host keeps their seat. In Quick Play, the former host re
 The [LAN server](../tools/lan.mjs) requires a matching HTTP Origin and limits incoming WebSocket messages to 64 bytes. LAN traffic remains unencrypted. Use a trusted network.
 
 Both hosts limit each remote player to 15 lobby actions per second with a burst of 30, and 180 match messages per second with a burst of 600. Direct hosts allow up to 12 pending connections. These limits help with bursts of traffic inside the game. They cannot protect a home internet connection from a network flood.
+
+In online campaign co-op, the host sends the earned point budget and both skill trees before level selection. The budget uses 16 bits and the ten ranks use two bits each. The 36 bits travel in six confirmed inputs with menu targets 32 through 37. The receiver only accepts the next expected target. While Player 2 edits skills, the guest controls the menu and host inputs cannot start a level.
 
 Direct guests check their own input against each host confirmation. They combine newly acknowledged samples with bitwise OR. With no new samples, only the low seven bits stay held. A mismatched mask or an acknowledgement that goes backwards or beyond the submitted samples ends the session. The host still controls timing and which inputs other players see.
 
@@ -106,7 +108,7 @@ gamepads and bots all give this byte. Empty slots give 0.
 ## The state format
 
 `state.to_bytes()` gives the whole match in 2610 bytes (a little more in the campaign or with the sword drop), and `from_bytes(bytes)` gives it back, or fails with
-`BadBytes` if they are damaged or from another version. It checks lengths, versions and the numbers used as places in lists,
+`BadBytes` if they are damaged or from an unsupported version. It checks lengths, versions and the numbers used as places in lists,
 but not whether a match makes sense, so a server should never accept a state from a player.
 `state.checksum()` is a 64-bit number (FNV-1a over those bytes) to find out whether two computers still agree.
 
@@ -115,7 +117,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version of the format, now 7, or 11 with the campaign or the sword drop: then their fields follow at the end |
+| 1 | Version 7 for standard arenas or 12 for campaign and sword-drop states. Version 12 appends five Player 2 ranks to the version 11 layout. The reader also accepts version 11 and copies its shared ranks to both heroes. |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
 | 8 × 37 | The swords |
