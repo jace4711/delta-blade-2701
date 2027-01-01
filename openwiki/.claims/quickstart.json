@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:3847f9ece9d2b240d77bcd46b7ca520ea77dca72edf65aceee7f83c8c4903f1b",
+  "pageVersion": "sha256:c65ce93a4ac400fac879cac3b083ff6e9f23986a366fc60833656316ac809d4e",
   "claims": [
     {
       "id": "claim_c8ba95fdd6654038b91c98828075a3ef",
@@ -73,7 +73,7 @@
           "version": "repo-lines-v1:sha256:8292e58a59b602b0b1d70c4b1fa474e53add55789fdf9e8abc59c41fd79d3dac:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDIyYzViMTU5MDk3ODY0MmMxN2MzNDQyYTFkMDNkMWM4OGMyOGQyYTFhNDMyNDE1NGMwZjhhYWI4MDljOWY4NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjhjNmViNzc5NmMzNzVhZGMzM2Q1ZTAwMjVmNzIxY2EyMjRmMGI1NWZiMjE0YmU2ODg2ODJkOTkyNGVkZDFiMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTdhZDc5ZjRjZTA1ZjYxOTdlOTliOTQ4MGVhZTYyMWVhODgwZmVkNjZmMzI0MTIwMTcwMDZhOTczMGQ5M2MxMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTYyNDg0MmMxMmY0MzFjZTQ2NTQ4Nzg5YWI1MGQ5NzczNTJiNTU2ZWJmNTQ3OTQ2MzI1NzEzMmI0OTQwNzUzYSJ9"
         },
         {
-          "resource": "repo://game/game.blood#L806-L823",
+          "resource": "repo://game/game.blood#L835-L852",
           "version": "repo-lines-v1:sha256:095579652c43dd30b81f113de59f13d4356ec24596d369962fefd2eaebab2433:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZjU4NmU4NzIyYWU4YzM5OTA0YjUwYmQ3ZmI1YmVjNTI2ZjBiYmE2N2NiOTgwM2Y2ZTgxNzNmYmQ3MzcxYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYWVhMjZkODZmMDIyYWVlN2NjZDNmZjcxODhlYjQ3OWJiMzdmZGI3YWEyYjc0NjNjNDgyNWI3ZjhkZWVhNTUifQ"
         },
         {
@@ -88,7 +88,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         },
         {
           "resource": "repo://web/lan.js",
@@ -120,7 +120,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:c6e33bb619376226e74cf7432d2ac3269da4d599b2129dcb8039e3b2e7e309eb"
+          "version": "repo-file-v1:sha256:c61ca518a437e0d19687b1622b4be24a895fa5c9dbcd3d3468b9c41562754315"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -138,7 +138,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:00f8302d1e3049ea3a81d243bb4ee98e191ca1a1048ca4c222b5a60aabed04aa"
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         },
         {
           "resource": "repo://game/rollback.blood",
@@ -146,7 +146,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:c6e33bb619376226e74cf7432d2ac3269da4d599b2129dcb8039e3b2e7e309eb"
+          "version": "repo-file-v1:sha256:c61ca518a437e0d19687b1622b4be24a895fa5c9dbcd3d3468b9c41562754315"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -163,7 +163,7 @@
           "version": "repo-lines-v1:sha256:e4c65325ceab270699e432c84fa85b7d611b6e9ac2816e4f2054dcae9306424e:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjc0MTk3YmJkODc2NDg4NjIzNTRmOThjNDdkMjAxNmZmMjJiYzE0NDU0MTQ5OTUzMzJmZjNmNjhhMzY2ZTMyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYmE1ZmI3YTc2MzUxNTRmNzVlZWVlMmI1YzYwZTVjZDg5ZjhiY2NjODIzZmJkZjBjZGQ0YTI5MWI4ODA0NWJiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWVkYWI3ZjkzNjgyMTg1MmQyMjA2NjNmMTU3MDEyMmNiOGI0NDcxMjg5MzY5ZjY5YjcwNjI0NWIxNDg5MzIzMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTJhZGJmNWFiMzIxM2I1OWZhMjM5MjE0Mjk2MjA2NTNjYzI5NzA4OTZhOGY2ZGUxZGFhOWU5Yzk5OGQ3YjEwYSJ9"
         },
         {
-          "resource": "repo://game/game.blood#L1459-L1478",
+          "resource": "repo://game/game.blood#L1487-L1506",
           "version": "repo-lines-v1:sha256:a652bd2cdc7230a41f1b23a4d2bcff115b5cbb12aeb7a3ca57ff3b362ae0ded6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5YmI2ZGVlZmIyZWQ2ZWQ2ZjM0NTdhNzcyOWRkMzliNGZmMDAxODU4M2E2ZjdlOGE0OTA2MjhhY2FlOWQ1N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3MDQ5NmM2MmJkNzMyMTViOTNkZWQ5MjZiMjlhZWZjM2JjYTM1ZTU4ZTkzOGZkY2QwNjEwOGNjNGUyMjY3MTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkMGI2NmZlNmU3NWJiYzUyYzM3MGNhMjZmMjJjNTJlMDBkYjc2Njk1MWFkNjU3YTQxNWVhOWI5YWQ0MGFjYzgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkZTBiNWQyMDZkNTU2MjhlNWZmYzNkNzc0OTExODU5NjM3MzFhOWQyNTNkOGYyMzRjMzA1NjdkZmZkYTZiOTkifQ"
         }
       ]
@@ -255,12 +255,8 @@
       "statement": "Arena host migration leaves the old host idle in Quick Play and activates a CPU in private rooms. Campaign co-op ends on departure.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L1308-L1340",
-          "version": "repo-lines-v1:sha256:1436ea546d1bbf5e616a6b094005765cf28438b453206ce6610c58812ca236c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ZDAwOWI2ZTc3NjA1YzZmN2E5NjViMGMxOTlkYjgzNTlhOTI2ZmY5ZTRjMjEyZDdhNzU3ZWJjZDljMjM5OTUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxN2VkNjFmOTk1ZTc5M2ZlZWM1YTAzODhmOTg2ZDAyMDRkMGRjNzU1ZTljYWIwYmMwNWMwMjBhNTZjZDM3MjEifQ"
-        },
-        {
-          "resource": "repo://game/game.blood#L559-L581",
-          "version": "repo-lines-v1:sha256:2584d250e6104dac69acff8f937587ac19ab3f11f01cb26014db3356ee63c49e:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2ZjQ1N2E0M2U1OTBmYzdhYjc5NmIyMGQwYWIwNTJlZDUxMWZiOWMxNWQ5NWQxZWJiMGMxNTViYTM2Nzg4Y2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE5Y2FjZmJhZDllMjMxN2NhMWE0NmY1YWU1MWY4ZWJiODlkZWM2ZTU0MmNlMGMzODI0NTQwYzU5ZDQyZTBiNmEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlYTdhMWYwMWJjYTU0OTY5ZWYxNzJkYWMyODUwOTg0MWZlZWMxY2NlM2RjYmY1MTIyNTJhMWFmMjZkZDdhZmYifQ"
+          "resource": "repo://game/game.blood",
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         }
       ]
     },
@@ -315,18 +311,18 @@
       "statement": "A two-human private room can enter campaign co-op from the arena screen.",
       "evidence": [
         {
-          "resource": "repo://game/quest.blood#L134-L149",
-          "version": "repo-lines-v1:sha256:b0d1ddc8c302fe5066bc2399d5fb4084045ca4043d240bee0e78b4614018518b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OWVjOTQxZGI5ZWFjMjRkYjQ0ZWU5YWVkNTlkMGI5ZTI3YzU2NTI0NWRmZWMxZTJiYzhmM2QyMTdmM2JjYTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NmI3OTEzN2Q5YjUwMGZjM2YyZWQ5M2U1YTc1M2RlMzI4N2NlMTBmMmU5YTQyOTUyMGNmNTlkY2M3OWE0Y2QiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJjMDU1OGMxYzJlMDQ4OTZhMjQzOGFiYjc2YmI5MjQzYjc0NTVjN2JlMDRhZWEwMGE4M2ZjOGEyYjg5NTk0MzgifQ"
+          "resource": "repo://game/quest.blood",
+          "version": "repo-file-v1:sha256:15b20dec6f404cf34d110e5b1ff631a2a6912d49d5e029682f88a4d39522d76f"
         },
         {
-          "resource": "repo://game/screens.blood#L445-L454",
-          "version": "repo-lines-v1:sha256:fbce6a72618dec3f0c4006945fbfbf38fc7be422299ffd443f13495cd49708f9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVmNDM4Y2I3MTlhODVhN2Y2ZGFlNzFjNzE1MWI0YWUzMGU1MmQ2YmIwZGRjYWEyYzIyOTg4ZTJhNTU0ZTNkNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlOTE5ZDA2NDcxNjc5NDFkZjQ3NjkyOGYyOTQ5OGZlMDBkNjEzYjNmZTBjY2ZmNjI5Y2M4NjgzYWQ2ZDU2YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIzZTg5MmNjNmI1NmNhNTA1ZWQ5MmZmY2JjZmYwZjIxOWFjNDI4MGE2NTVjZjE5MTU5ZWUyMjdhNjFiMzljMjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyMWQ5MWU5MDc3YmFmMGZlODhiYzZjYmQ0NjY4MDNmZWRmZjk3NjgzMDU4YjAwNTBjOGVlZGQ2YzdkMmE0OTIifQ"
+          "resource": "repo://game/screens.blood",
+          "version": "repo-file-v1:sha256:c61ca518a437e0d19687b1622b4be24a895fa5c9dbcd3d3468b9c41562754315"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:00:16.609Z"
+    "at": "2027-01-01T00:03:54.136Z"
   }
 }

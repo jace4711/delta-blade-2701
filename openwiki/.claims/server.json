@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ba1f93694c96c3428ff543eacf51a3fa6ce2975bea6132f895a44e7027b41fb5",
+  "pageVersion": "sha256:a53a8e749ebbc8c99f22242c8e3143754f37a6f2fc5f148000cb0fc1f9ea1df7",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -48,7 +48,7 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:dfeabc3c84f9236e71171c67ceea9fb14e051794f574d862f466167338a71e75"
+          "version": "repo-file-v1:sha256:aef78d83d7e472409e3f05faa38813e784729dae1df14768cb8af5c7628f6bf4"
         }
       ]
     },
@@ -170,7 +170,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ec2b456af3002c861e5c36ac96cb550fea6fd4e89478bd9b6c164bf846463cba"
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         },
         {
           "resource": "repo://web/peer.js",
@@ -184,7 +184,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ec2b456af3002c861e5c36ac96cb550fea6fd4e89478bd9b6c164bf846463cba"
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         }
       ]
     },
@@ -258,7 +258,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:ec2b456af3002c861e5c36ac96cb550fea6fd4e89478bd9b6c164bf846463cba"
+          "version": "repo-file-v1:sha256:2f2c58708b29d5d0521ac3224152c564cb95ba046354d50d9005cc30f5be0ece"
         },
         {
           "resource": "repo://tools/lan.mjs",
@@ -349,6 +349,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2026-12-31T23:59:48.653Z"
+    "at": "2027-01-01T00:03:54.136Z"
   }
 }
