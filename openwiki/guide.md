@@ -89,10 +89,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
+generated: { by: "codex", at: "2027-01-01T00:37:11.498Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:28:39.775Z
+    at: 2027-01-01T00:37:11.498Z
 ---
 
 # Delta Blade 2701
@@ -395,7 +395,7 @@ All seven fighters use the same [controls](#play) and timing in versus. A heavie
 
 ## Art references
 
-Each fighter has a concept, color selection, pose sheet and animated moves. The five newer studies also show a staged duel against Ronin.
+Each fighter guide shows the concept, all eight colors, a staged duel, a transparent pose sheet and 16 animated moves and reactions. Ronin and Oni also include their original artwork and motion studies.
 
 | Fighter | What to look for |
 | --- | --- |
