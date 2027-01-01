@@ -2,6 +2,7 @@ import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, pickCount,
 
 // The build puts every release in its own UUID directory.
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
+const codeRequest = /^code(?: ([^\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]{1,20}))?$/u;
 const mismatch = "Different game versions. Refresh both pages, then share a new room code.";
 
 export const LEVELS = ["", "Easy", "Medium", "Hard", "Expert", "Impossible", "AI"];
@@ -91,6 +92,21 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const copy = outgoing.querySelector("button");
   const input = panel.querySelector("#incoming");
   const form = panel.querySelector("#join-room");
+  const playerName = form.querySelector("#player-name");
+  if (role === "join") {
+    const nameKey = "delta-blade-2701.player-name";
+    try {
+      const saved = localStorage.getItem(nameKey);
+      if (saved && saved.length <= playerName.maxLength && codeRequest.test(`code ${saved}`)) playerName.value = saved;
+    } catch { /* Storage may be disabled. */ }
+    playerName.oninput = () => {
+      const name = playerName.value.trim();
+      try {
+        if (name && codeRequest.test(`code ${name}`)) localStorage.setItem(nameKey, name);
+        else localStorage.removeItem(nameKey);
+      } catch { /* The current name still works without storage. */ }
+    };
+  }
   let serial = 0;
   const progress = panel.querySelector("#progress");
   const local = { id: 0, seq: 0, held: 0 };
@@ -329,7 +345,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         return channel.close();
       }
       if (typeof data !== "string" || !approval.hidden || step) return channel.close();
-      const request = /^code(?: ([^\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]{1,20}))?$/u.exec(data);
+      const request = codeRequest.exec(data);
       if (!request) return channel.close();
       approval.querySelector("bdi").textContent = request[1]?.trim() || "Someone";
       approval.channel = channel;
@@ -591,7 +607,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     channel.on("open", () => {
       if (joining !== channel || closed) return;
       if (!quick) {
-        const name = form.querySelector("#player-name").value.trim();
+        const name = playerName.value.trim();
         channel.send(proof === "code" && name ? `code ${name}` : proof);
       }
       progress.textContent = !quick && proof === "code" ? "Waiting for host approval…" : "Joining room…";
