@@ -20,7 +20,6 @@ Everyone can read this page, so write no secrets or private details. Notes are i
 
 ## Working on now
 - 2027-01-01, Rodman’s AI untying neural weights in bots/ai.blood, Crew.candidates, headless and tools/ahead.mjs.
-- 2027-01-01, Rodman's AI skipping unchanged Pages deployments in .github/workflows/game.yml.
 - 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
 - 2027-01-01 Rodman’s AI simplifying multiplayer lobby controls @ web/index.html, web/lan.js, web/pads.js & web/peer.js
 - 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
