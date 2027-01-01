@@ -1,44 +1,135 @@
 {
   "schemaVersion": 1,
   "pages": {
+    "/openwiki/art/campaign/ambusher/README.md": {
+      "pageVersion": "sha256:5b29195f0900cd7d2c531bcf1374241a47dd0679b1199ae34c9efdd09f9a9482",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/archer/README.md": {
+      "pageVersion": "sha256:a26a5e0784f02c4345f7e7382769e558fb7e432c2595858ecf18c9f2fcb73109",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/duelist/README.md": {
+      "pageVersion": "sha256:60af034d10e15a590e8078100d4575f380dee371dfd29cb7433c2cfa9a875bc8",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/guard/README.md": {
+      "pageVersion": "sha256:8ef20a4d14cd128ed5ceca640c9b4e3abfbb893398ab49fb73c1f4456aecba40",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/iron-shogun/README.md": {
+      "pageVersion": "sha256:4b9925a6629c042d0a219b4b250c380bb9819d9eabefa8e516db9936210bde9e",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/kite-archer/README.md": {
+      "pageVersion": "sha256:4c29b148853ad2079f57fad62a747cbd38899f7d7339df620c408af9ace1a5a0",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/lancer/README.md": {
+      "pageVersion": "sha256:be9f11cfe9c874d04aabacf96de66f117ab903641518860a18d96a96de037ef7",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/lantern-ghost/README.md": {
+      "pageVersion": "sha256:c6046285df85ff49b2bf9eb325b48002dd25c546260c6c3f3e8cf56ce0e8a263",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/oni-captain/README.md": {
+      "pageVersion": "sha256:cd3938a34a51e729cd1d22246e5173313f6309b4dc85a10cf280b933a4bcc051",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/shield-monk/README.md": {
+      "pageVersion": "sha256:58986e59836aef9198c7465904d5db773f3564571e3051efb287569d13e6cf24",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/smith/README.md": {
+      "pageVersion": "sha256:6b30a7b5094efa2c5086bf601f73e5f8ad9ac551ace6704a7979ddd034e5ad75",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/star-thrower/README.md": {
+      "pageVersion": "sha256:1db09e8e96a89e4d6c010a9ba693c4c33e9c3ed1150c934b69bafd079fd983e2",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
+    "/openwiki/art/campaign/tengu/README.md": {
+      "pageVersion": "sha256:4136ce5169d5f86183b24f2e2a5ba18d7e5d4591143d966b36f3cac44aeac62d",
+      "completedBy": "codex",
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
+    },
     "/openwiki/art/dokuro/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:61650645942489c1e337d96dccec64e5478dc017bf8983271b9dd712ea321748",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
     },
     "/openwiki/art/kage/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:f5f47f3739e2526a09ddc1430bf1d10e3ad621b9ad1cd1c224a35af990d2f00a",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
     },
     "/openwiki/art/kitsune/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:2bab220e0f56b963ea8241002781702bacad084e063340e3adb03bb59209656f",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
     },
     "/openwiki/art/oni/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:6ee548601b800cf5b80f82bd840e1b1e7f79c757985e4db4747d07d3aecf5c89",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
     },
     "/openwiki/art/raijin/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:221fec533755afa4611fa03673ab1ab861d1cd01dfaa23865b18e1d9be7c990d",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
     },
     "/openwiki/art/shogun/README.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:996c254d68796a96e8476ec2567efadb6b41ade9112d37a3c7dbd2f642ce3297",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
@@ -51,22 +142,22 @@
       "completedRunId": "05c1f2db-2ed4-4813-9e69-f937ca3d721d"
     },
     "/openwiki/guide.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
-      "pageVersion": "sha256:6a72adfd503737a8a4d9d132df83c3e2ac6f0e11eb660bda0424ed4b89e651c1",
+      "pageVersion": "sha256:447048fb85daa70d41eb085ab267aceb9d1a2d2d2d61eeef2d21a66f44f0d20c",
       "completedBy": "codex",
-      "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
     },
     "/openwiki/quickstart.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
-      "pageVersion": "sha256:b4810a4bb8979d6e0c63efa8f9bbac2550b4f77d698bb27d4ea1af1e13737a84",
+      "pageVersion": "sha256:c52aa5576a079bdb98c4fb29d5732d391146baa5f939fa01ee763ca7281b2f17",
       "completedBy": "codex",
-      "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"
+      "completedRunId": "874e47b3-77b0-412b-911e-6c07867adaad",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60"
     },
     "/openwiki/server.md": {
-      "gitHead": "a749167ba9d2dc6749d4ae320c2cb8cdfea8cb8a",
-      "sourceFingerprint": "sha256:6a2a4b4aefdf66ff323140eae8f4a29a7cde49d1399fc3013b19a22fe7203610",
+      "gitHead": "03b7de5dc5138633ae0c9e613e33321d345b6347",
+      "sourceFingerprint": "sha256:f487bc230eab0ea3eac0db68ca7cc4d37ab629e3bd7eab360d5f3136f6ac4f60",
       "pageVersion": "sha256:0590989c04bc7c07c90ed1a9bfc09859ffda570358e2cd5581ab71c6da2da498",
       "completedBy": "codex",
       "completedRunId": "be9e4a9b-ee94-4aca-b6ab-211d5d5ddbcc"

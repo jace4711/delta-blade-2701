@@ -47,10 +47,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+generated: { by: "codex", at: "2027-01-01T00:49:53.197Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:46:24.988Z
+    at: 2027-01-01T00:49:53.197Z
 ---
 
 
@@ -67,7 +67,7 @@ In local menus, hover to highlight an item and left-click to select it. Click **
 
 ## Campaign
 
-Choose **Campaign** in the title menu, then a level. See the [levels, foes and controls](guide.md#campaign).
+Choose **Campaign** in the title menu, then a level. See the [levels and controls](guide.md#campaign) and [campaign enemies and bosses](guide.md#campaign-enemies-and-bosses).
 In **Campaign**, choose **Local Player** and have your partner press attack on a second gamepad or the other half of the keyboard. For online co-op, choose **Invite Online** and share the private link or room code. Once both players lock in, the host chooses a level. Both players get the full point budget earned on the host’s save. The guest can press Enter or gamepad A between levels to spend Player 2’s points. The host saves both trees.
 Run `node tools/quest.mjs` to let the computer play them all, for example after changing a level.
 

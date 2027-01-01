@@ -1,5 +1,6 @@
 # Directories
 
+- [campaign](campaign/)
 - [dokuro](dokuro/)
 - [kage](kage/)
 - [kitsune](kitsune/)

@@ -23,6 +23,8 @@ sources:
     resource: repo://game/awards.blood
   - id: openwiki-source-1f3f1df9f804f8256a1fea73
     resource: repo://game/game.blood
+  - id: openwiki-source-c9f6ced0fe511f469050c05f
+    resource: repo://game/land.blood
   - id: openwiki-source-0025c26293a652a03c445a94
     resource: repo://game/pen.blood
   - id: openwiki-source-920c0a7b9e5d47dbed9cb170
@@ -47,6 +49,10 @@ sources:
     resource: repo://package.json
   - id: openwiki-source-87cd461bb819b2daf28bb2be
     resource: repo://sim/arenas.blood
+  - id: openwiki-source-2a927ab423cdaa0ffd6f1fbb
+    resource: repo://sim/levels.blood
+  - id: openwiki-source-da147929d89b65e96b326eaf
+    resource: repo://sim/quest.blood
   - id: openwiki-source-13987881d311d7955917c862
     resource: repo://sim/rules_tests.blood
   - id: openwiki-source-850538979786c24090fa7bbc
@@ -87,10 +93,10 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+generated: { by: "codex", at: "2027-01-01T00:49:53.197Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:46:24.988Z
+    at: 2027-01-01T00:49:53.197Z
 ---
 
 # Last Strike
@@ -155,31 +161,39 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 **A thrown sword falls** after about three quarters of the picture, and stays where it lands. Beaten foes with a sword leave it for you in 30 of 100 cases while yours is in your hand, and up to 60 the farther away yours is. If you get to a checkpoint without a sword, you get a new one and your old one is gone.
 
-**Strike just before a foe's blow lands to stop it.** It leans back and light runs along its weapon before every blow; level 1 also shows a thin ring. The wait is never quite the same, and from level 2 on some foes only pretend. A foe whose blow was stopped stands open for a moment, and every cut counts twice. An arrow that you strike flies back.
+### Campaign enemies and bosses
 
-**Foes hide** in thickets, heaps, behind trees and chimneys, and above you. A little always sticks out, if you look closely: a blade, a hat, a foot or eyes. Which places are taken changes with every try. Some come out when you are near, others once you are past, and their first blow comes sooner than usual. Strike a hiding place first, and whoever is in it falls.
+![The 13 campaign foes, from the red-scarfed Guard to the Iron Shogun](art/campaign/roster.png)
 
-**Guards** carry a lantern in the middle of every level. They have not seen you yet. Hold down in tall grass or in a thicket to hide. One blow beats a guard that has not noticed you. If one sees you, it calls the others. You can also sneak past.
+Choose a foe for its concept art, encounters, battle scene, move animations and transparent pose sheet. The health columns count damage points. An ordinary slash deals 3, a shuriken 1, and a thrown sword or plunge up to 6 before bonuses.
 
-| Foe | What it does |
-|-----|--------------|
-| Guard | One slash beats it |
-| Shield monk | Stops slashes from the front until its own blow is stopped |
-| Archer | Shoots arrows |
-| Ambusher | Takes two slashes, but only one thrown sword or dive. Hides, often above you. Its hiding place shakes just before it comes |
-| Star thrower | Throws shuriken |
-| Oni captain | Takes four slashes and hits hard |
-| Lancer | Lunges from far away |
-| Duelist | Parries slashes until its own blow is stopped |
-| Tengu | Flies above you and swoops down. A slash in time stops it |
-| Lantern ghost | Floats above you and drops fire |
-| Kite archer | Shoots from the air |
-| Smith | Beats the ground, and fire runs along it until it meets a wall or a pit. Jump over the fire or cut it. Takes two slashes, but only one thrown sword or dive |
-| Iron shogun | Waits at the end of level 6. Parries slashes until its own blow is stopped |
+| Foe | Solo | Co-op | What to watch for |
+| --- | ---: | ---: | --- |
+| [Guard](art/campaign/guard/README.md) | 3 | 3 | Cut once. From level 2 the red-scarfed swordsman can feint. |
+| [Shield monk](art/campaign/shield-monk/README.md) | 3 | 3 | Get behind the shield or stop the swing, then cut. |
+| [Archer](art/campaign/archer/README.md) | 1 | 1 | Slash the horizontal arrow back at the bow. |
+| [Ambusher](art/campaign/ambusher/README.md) | 6 | 6 | Check shaking cover overhead and behind you. |
+| [Star thrower](art/campaign/star-thrower/README.md) | 2 | 2 | Stay low until all three stars pass. |
+| [Oni captain](art/campaign/oni-captain/README.md) | 12 | 18 | Stop the club and watch for a leap into a plunge. |
+| [Lancer](art/campaign/lancer/README.md) | 6 | 6 | The spear levels out as the fighter rushes forward. |
+| [Duelist](art/campaign/duelist/README.md) | 6 | 6 | Block the counter and cut again for double damage. |
+| [Tengu](art/campaign/tengu/README.md) | 3 | 3 | Change direction after takeoff or slash into the swoop. |
+| [Lantern ghost](art/campaign/lantern-ghost/README.md) | 2 | 2 | Move out from under the eye when the paper brightens. |
+| [Kite archer](art/campaign/kite-archer/README.md) | 2 | 2 | Follow the bow beneath the kite and return the arrow. |
+| [Smith](art/campaign/smith/README.md) | 6 | 6 | Stop the hammer up close. Jump over or cut the ground fire at range. |
+| [Iron Shogun](art/campaign/iron-shogun/README.md) | 54 | 81 | Watch the wheel. Red flames signal the second phase. |
 
-**The iron shogun** has a health bar along the lower edge. From afar it sends fire along the ground, and up close it dashes at you with its sword. Stop that sword, and it stands open for a moment. At half of its health it stops parrying, but its fire runs both ways, with an arrow above it that you can strike back, and it leaps at you. When it falls, everybody who serves it falls too, and the last gate opens.
+**Read the warning.** The light turns white near the end of the windup. Level 1 adds a thin ring. Later levels shorten the base warning and the pause between attacks. From level 2 the Guard, Duelist and Ambusher can cancel a warning. Wait for the swing before committing.
 
-**Each level is harder than the one before:** foes give a shorter sign before they strike, and wait less between two blows.
+**Block and counter.** Face an incoming blow and press Attack just before it lands. The block stops the blow. Press Attack again while the gold diamonds circle the enemy to deal double damage. A follow-up slash deals 3 × 2 = 6. The opening lasts 50 ÷ 60 ≈ 0.83 seconds for most foes and 38 ÷ 60 ≈ 0.63 seconds for the Iron Shogun. A slash returns an arrow but breaks a shuriken.
+
+**Check cover.** Look for eyes, a foot or a blade in a thicket, heap, tree or chimney. Occupied hiding places change between attempts. Some enemies wait until you pass. Cut an occupied spot before the foe emerges to defeat it in one hit.
+
+**Watch the lantern.** A lantern marks a patrol role that several foes can fill. Crouch in tall grass or a thicket and slip past, or land one hit before the patrol notices you. A spotted player can draw nearby patrols into the fight.
+
+**The final hall.** The Iron Shogun dashes in close and sends ground fire from farther away. Its health bar turns gold during a stagger. At half health or less it stops parrying, leaps at you and adds a second wave and a forward arrow to its slam. Defeat it to clear the remaining foes and enemy projectiles and open the last gate.
+
+### Campaign progress and co-op
 
 **Skill points** come after every level: 2 for finishing it, 2 more the first time and 1 more without a death. A level gives 10 points at most, and the campaign screen shows how many of them you have. Press Right on a level, or click its points, to see how to get the rest. Spend them under SKILLS on the campaign screen: hearts from foes come more often, faster legs, a faster hand and a bigger jetpack tank, three small steps each for 2, 3 and 4 points. One extra heart costs 10. You can take all points back at any time. Each tree gets the full number of points earned in this campaign. If the host earned 12 and spent 2, Player 1 has 10 left and Player 2 still has 12 to spend. Taking points back affects only the selected player.
 
