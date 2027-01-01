@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:0403adcbbc33c83b5dcd33019d386c0a4e0c4eb1a087b7263732da5e22049a6c",
+  "pageVersion": "sha256:2214af6f16ca6cee6fbef35164fc7476a989fc86a5f7ab378099f47b8004e9a8",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://sim/tuning.blood",
-          "version": "repo-file-v1:sha256:b68aa31424aa7994804e79a75887c14aa4d053ebe78f588600bb198495bc72fd"
+          "version": "repo-file-v1:sha256:f62556c3de1575948e106d2019d5b6b2b02eb9457c31439a49b86ca59cec2531"
         },
         {
           "resource": "repo://web/main.js",
@@ -74,7 +74,7 @@
         },
         {
           "resource": "repo://web/match.js#L104-L134",
-          "version": "repo-lines-v1:sha256:75de2838c4a048c69eac267d52f3cd5c6929674ceb2486320be1eb0120cc70b1:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTBiMmJkOWI5NmU5ODgyYmUzMmI1MDE5ZDcxOTNkMWExNzI5NTM1MGVmOGM2ZGVmNGRhOWFhYzNlZTU3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmRkYzI1ZmZlNWU3Yjc2YTMwYjQ2MTExZjFhMWNhY2NjZTg2MjdiYzY5MjQyYzNhMzYyYjM0NTk1NTEzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzBiNmMzZjA4NzMxMTY4ZmQ2OGQ4ZTBkOGQ1NTk4YWM1NDBmNmNhY2UwZTk4OTFmODhjM2E0NjY2ZDY0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGQxMzk5Mjg4YmY2ODVhZTgzOWJkNzhmYjhhNGMyYWVmZWRiM2U5MmVjMjRkNDQ1MjE3MGUyODFjODg1OWUifQ"
+          "version": "repo-lines-v1:sha256:564b85e121a1c413893c74e176fd6f05decdd34270c8f279e8a266f650cd7b82:eyJzZWxlY3RlZExpbmVDb3VudCI6MzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTBiMmJkOWI5NmU5ODgyYmUzMmI1MDE5ZDcxOTNkMWExNzI5NTM1MGVmOGM2ZGVmNGRhOWFhYzNlZTU3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4NmRkYzI1ZmZlNWU3Yjc2YTMwYjQ2MTExZjFhMWNhY2NjZTg2MjdiYzY5MjQyYzNhMzYyYjM0NTk1NTEzMzUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzBiNmMzZjA4NzMxMTY4ZmQ2OGQ4ZTBkOGQ1NTk4YWM1NDBmNmNhY2UwZTk4OTFmODhjM2E0NjY2ZDY0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGQxMzk5Mjg4YmY2ODVhZTgzOWJkNzhmYjhhNGMyYWVmZWRiM2U5MmVjMjRkNDQ1MjE3MGUyODFjODg1OWUifQ"
         }
       ]
     },
@@ -84,7 +84,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://web/lan.js",
@@ -102,15 +102,15 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:83603320b4076edb4668dfdefd4c6da03a2e680e08b5845b82bdbc95d3f52054"
+          "version": "repo-file-v1:sha256:5f0a0558ee954213fe0be649ee6de78fcda350ae4b13e6c6c7fd26233084f612"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
+          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
         },
         {
           "resource": "repo://game/settings.blood",
-          "version": "repo-file-v1:sha256:c6b58377a242812b8b31880ad7d30a33e4d34cca7836e91aa62186b1d713ed71"
+          "version": "repo-file-v1:sha256:489cb83c64f15fbe6086c40fb15be44152e65cad3ebf4b12da386a081d36ecfe"
         },
         {
           "resource": "repo://web/lan.js",
@@ -148,7 +148,7 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:83603320b4076edb4668dfdefd4c6da03a2e680e08b5845b82bdbc95d3f52054"
+          "version": "repo-file-v1:sha256:5f0a0558ee954213fe0be649ee6de78fcda350ae4b13e6c6c7fd26233084f612"
         },
         {
           "resource": "repo://web/lan.js",
@@ -156,7 +156,7 @@
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:74af1c8ce773abcfb8ab05083fc2c7d21ac9b661463c8d6fbbf1abc8aea2c64d"
+          "version": "repo-file-v1:sha256:4484519eb9b9e0404ee3227fda48a14aa11fbbfe2bc46f2d91783f2b61426c72"
         }
       ]
     },
@@ -170,15 +170,15 @@
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:35238fd0b19dee929b28458545857bf10116a6112c4253dccec94c3d7585c920"
+          "version": "repo-file-v1:sha256:87f7d2ea25e215d4e0ee5cfa43d7ea2eeca7fc16d6f68ad646eaa4c36f21b7cd"
         },
         {
           "resource": "repo://sim/state.blood",
-          "version": "repo-file-v1:sha256:4f1a44e33cdd443e1b7fcb116e6373444015dcf06cd9a9c350bda06d39a64d7b"
+          "version": "repo-file-v1:sha256:5b3196787436560c19fcda6d5bbe86d72bc88bb005e4f52f5442e4d797bf34eb"
         },
         {
           "resource": "repo://sim/step.blood",
-          "version": "repo-file-v1:sha256:a73dc420a6f3be5dab41129b261d7ab0eaeac0eb990224b34373f382d09a6d58"
+          "version": "repo-file-v1:sha256:d6af03df2ffa37002e8b228415ba95b6e1d5140aa32bd71cd62d31701adaebf6"
         }
       ]
     },
@@ -188,15 +188,15 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
+          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
         },
         {
           "resource": "repo://game/settings.blood",
-          "version": "repo-file-v1:sha256:c6b58377a242812b8b31880ad7d30a33e4d34cca7836e91aa62186b1d713ed71"
+          "version": "repo-file-v1:sha256:489cb83c64f15fbe6086c40fb15be44152e65cad3ebf4b12da386a081d36ecfe"
         },
         {
           "resource": "repo://web/lan.js",
@@ -232,7 +232,7 @@
       "evidence": [
         {
           "resource": "repo://game/rollback.blood",
-          "version": "repo-file-v1:sha256:83603320b4076edb4668dfdefd4c6da03a2e680e08b5845b82bdbc95d3f52054"
+          "version": "repo-file-v1:sha256:5f0a0558ee954213fe0be649ee6de78fcda350ae4b13e6c6c7fd26233084f612"
         },
         {
           "resource": "repo://web/lan.js",
@@ -256,7 +256,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://game/pen.blood",
@@ -264,7 +264,7 @@
         },
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:8ff4bef2145e9d4394642462fc953f48eaed911c41bf70682bf236b601e26670"
+          "version": "repo-file-v1:sha256:332fba356c5315c8048504f3b456057214cd2ecb1683d053d505430c252de0a7"
         }
       ]
     },
@@ -274,7 +274,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://tools/build.mjs",
@@ -310,7 +310,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://web/peer.js",
@@ -324,7 +324,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         }
       ]
     },
@@ -352,11 +352,11 @@
       "evidence": [
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:064a1c40c09176d026af5956d3ff9c96aa49a5c356d48dbd6ab84f13a4991319"
+          "version": "repo-file-v1:sha256:cf6f6c8eac26a03f4abc22da4148171e2d734668c6481d1b8fe18d16d64aaac1"
         },
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         }
       ]
     },
@@ -398,15 +398,15 @@
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:2205fb959f204874a733924372bcb6f78f5b1c27bbae4563467aa19eb2b72413"
+          "version": "repo-file-v1:sha256:3e62385706274759f668f19f27fcc6c2f7afafc8c4aadc288da3258332dac84c"
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:064a1c40c09176d026af5956d3ff9c96aa49a5c356d48dbd6ab84f13a4991319"
+          "version": "repo-file-v1:sha256:cf6f6c8eac26a03f4abc22da4148171e2d734668c6481d1b8fe18d16d64aaac1"
         },
         {
           "resource": "repo://game/play.blood",
-          "version": "repo-file-v1:sha256:8ff4bef2145e9d4394642462fc953f48eaed911c41bf70682bf236b601e26670"
+          "version": "repo-file-v1:sha256:332fba356c5315c8048504f3b456057214cd2ecb1683d053d505430c252de0a7"
         }
       ]
     },
@@ -420,7 +420,7 @@
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:064a1c40c09176d026af5956d3ff9c96aa49a5c356d48dbd6ab84f13a4991319"
+          "version": "repo-file-v1:sha256:cf6f6c8eac26a03f4abc22da4148171e2d734668c6481d1b8fe18d16d64aaac1"
         }
       ]
     },
@@ -470,11 +470,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://game/quest.blood",
-          "version": "repo-file-v1:sha256:0c3c8941ea3286fc567d2462b233fe5df21568814dc5a0c37afdd04f3d9c5dba"
+          "version": "repo-file-v1:sha256:c92823b16f2043c1ae6672c9c7a77157ae6d9a1925e87d362689dad2a0481ac4"
         }
       ]
     },
@@ -484,7 +484,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:a7d3edeb351ae4c50e1ba66e861a9e0e10cfb5b299e60eaf3811ecc5dc9d1924"
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
           "resource": "repo://game/rating.blood",
@@ -497,16 +497,8 @@
       "statement": "Unlocked chapter selections and completion banners tell the story of the stolen valley bell.",
       "evidence": [
         {
-          "resource": "repo://game/quest.blood#L373-L389",
-          "version": "repo-lines-v1:sha256:b0627f1db9787b56af2ce72767a9c9ad616af950e2d5f39e3d1b0c9ca0e82a30:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjllODQ3YjI1MDU3ZDJkMGU0ODAyYzliNDlhMjc1MDIwZTEyNDM4OWM2ZDA2YjFlYzZiZGVkZDM5OTk1YjIzNzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5NDE2ZTA5Zjc4YmEzMTZjMDMyNTY4MjEzYjg1NWVlNzU2ZTQxNTY1ZDkxOGYwOTUxOWM4MWZkNjIwZjQwNjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMyNzIwNzU3NTJiZjc3ODNhOWQwOGFjY2YwMWE4MTE1ZjhkZGRjMzY5NGZlYWZmZTU1NjI2YjhmNDFkNmYwMmQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0NzY4YTg2MzRlMWZhZTE1ZmYzNTBhMGJhMDIwZjg3YjczMmE0MDQ5YmM4OTI0MDcyNTI0M2JlMzNmMWIzNDkifQ"
-        },
-        {
-          "resource": "repo://game/quest.blood#L458-L460",
-          "version": "repo-lines-v1:sha256:fdf5e29d2a5c390ec9178c63d0b5615f38bf546dd83f82909700d6c42ab49f04:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMmRhZTFmNzQ4ZWFhY2EyOTA3NDVlZmFiZDM4MzQyOTdmMDMxMjExN2JkYjM5MmFkZGFlMzg4NjlmYjUyMzZmZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDg5M2Y0MGUzNzgxZWI4OTZjODJkMDQ2YTA4MDY3YTExZTM1Y2RmMmYxZGZhZjI2ZmVhOTBiOGRiNjY3NjQxMyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTg2YzU2OTAyZTY0YmVhMzhkNThkNjM3MDlkY2QwNmFmM2JhNWNkZTIxODg1YzkxMzZlM2E4MDdmNGQ1NTFhYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc0Yzk4MWM2YTE1ZTJhZjYwOTVjMDA1N2JiMWY4YzAxOGU0ZjgxZDA5YTY3MzgzYmRhZTQzZTkyY2NiYzI1NSJ9"
-        },
-        {
-          "resource": "repo://game/quest.blood#L647-L653",
-          "version": "repo-lines-v1:sha256:8af488a1f4ee3873cca9e880f1ffc213ee09329c23e7d402a9d6c669e9a9819a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDNlZTdkYjEyYzJiM2ZiZjM5ZGNiOTc3NDM3ZWU4ZGRhMGJlYzNlMmRkY2VkMzBhNmQ1YzUyMmQxMmY3MTdkOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWI1YzgyNjMyZmM4MmQ0YjJjMzQwZjQyNTU4YmEzZGZhMzFjNzY1NWRmNmZjYzE2OGI0ZmRjZTU3ZmFjNjA0MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDlmMDVlMGEyMTI5MTVjNDU2Zjc0MWMyY2JkNjE0NDJjOTRjNjVhYjEwOTFiNGVmYmU5ZGYyZGVhMmQ0YmM2YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzEzMjg2YzhiZDkxMWRhMzdkOWQ1ZTljMTU1NGQwMzZkYjc2NDA1NWI1Y2U3YTQwOGRhMGNlMGE1Y2Q2NzJlNiJ9"
+          "resource": "repo://game/quest.blood",
+          "version": "repo-file-v1:sha256:c92823b16f2043c1ae6672c9c7a77157ae6d9a1925e87d362689dad2a0481ac4"
         }
       ]
     },
@@ -548,11 +540,11 @@
       "evidence": [
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:35238fd0b19dee929b28458545857bf10116a6112c4253dccec94c3d7585c920"
+          "version": "repo-file-v1:sha256:87f7d2ea25e215d4e0ee5cfa43d7ea2eeca7fc16d6f68ad646eaa4c36f21b7cd"
         },
         {
           "resource": "repo://sim/step.blood",
-          "version": "repo-file-v1:sha256:a73dc420a6f3be5dab41129b261d7ab0eaeac0eb990224b34373f382d09a6d58"
+          "version": "repo-file-v1:sha256:d6af03df2ffa37002e8b228415ba95b6e1d5140aa32bd71cd62d31701adaebf6"
         }
       ]
     },
@@ -562,11 +554,11 @@
       "evidence": [
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:61af27ea8b8ef8d21e7ec7b3658e8ed1bbffd0af8718125d741b7ef72d15e96d"
+          "version": "repo-file-v1:sha256:f3ad88e047954e8f04e940d6f3ad2831fa82badd8258c7fd73635d628ef23ee1"
         },
         {
           "resource": "repo://tools/lan.test.mjs",
-          "version": "repo-file-v1:sha256:6b983876aefce1fe0dafe651732668c63c729c394dd0c6d1df2eb6b8ab914057"
+          "version": "repo-file-v1:sha256:17a5c5e1594f566b071d63884e12a1e8e8fd64d92f7d33f846f486e4930b8938"
         },
         {
           "resource": "repo://web/main.js",
@@ -605,16 +597,8 @@
       "statement": "Both players independently spend the same campaign total. Older saves start Player 2 unspent, and solo play lets the host switch trees.",
       "evidence": [
         {
-          "resource": "repo://game/quest.blood#L241-L276",
-          "version": "repo-lines-v1:sha256:41131e2034afec05e520a1e714c2609ffa6e5cf7b9a61b91631a932ba8380ede:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYzI0N2UzZTEzODlkN2VmZWRmNmNmN2E4MjVjMjU5MmJlYTNmMTkwNWMwNWJkYjkzYjQyODk0NGE5MWYzZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMDE3YWE4MmM0ZTFhNTM5OWRkYzgyNjllNzFmMDM3ZWEwMDQxNWU5MzhjM2I1ODA0NTljM2UwODJiNTMxMDgifQ"
-        },
-        {
-          "resource": "repo://game/quest.blood#L23-L58",
-          "version": "repo-lines-v1:sha256:cd75e957ca10684cad8016143961b826f743854c8fe3b83a6da4c8e68f1438fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyM2NiNTU2YjRmZDcwMGE0YjdmNzM0NjMxY2FhNWVjMzllZjczMzJhYzZjZTc5MTEyNTI2NjNiNzIyYWM0NGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNiYTMyZjhmMWE5MmNkMjQzZGRjMDcyNTQ5ODU4NzNmZjU4NTY1MTIzMWU4MjAxYTAyN2YzZWQ3MGZkOGNlMmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQwZWYxOTkzNWZjNjJkODEwZDA0MGNjMWVmYmE4ZGExODRmNDhkZTYwZWExMjMxMzEzYzRkOTRjZWNlMDg2NGIifQ"
-        },
-        {
-          "resource": "repo://game/quest.blood#L60-L103",
-          "version": "repo-lines-v1:sha256:e1e2c6a5cc8a2f0c41e1564a1a7f8bcd9fcf69285b7a12f83431d996f072d863:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIwYmMzM2Q1NDgwYjU4MGE0NzZlMTJhNTk1MzllNmM2OWEwYTI0OGEzZTdmMTJkNzVjZTZmNjg2ODJmMTIwMmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YjQwOWMxYTE2YWY3ZDU0NWQzMzdmYzJkMmQ3ZmFmZThlZWY0MWIzMzIwNWVlNTVkOGVlODY5NGI4ZjY5ODUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk2Zjk5N2Y1NDg5NTQ1NDE0MjA3MzY4MzBiY2I1NDM3NzQzMGVhOTkwMWQ1NTIxOTZhNjRlMWE3ZjEyMjVkMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmMDRjOWM4YWIwMDYxOThiOTY1YTIxNTlmMGQ3MzRkMDE0NmM4NmU0MWVlODlhNWQ1MmVhZDI5YmFhY2Q2MzMifQ"
+          "resource": "repo://game/quest.blood",
+          "version": "repo-file-v1:sha256:c92823b16f2043c1ae6672c9c7a77157ae6d9a1925e87d362689dad2a0481ac4"
         }
       ]
     },
@@ -623,38 +607,34 @@
       "statement": "Each player controls their own skill menu in co-op, blocking mission starts until it closes.",
       "evidence": [
         {
-          "resource": "repo://game/game.blood#L620-L645",
-          "version": "repo-lines-v1:sha256:0f7782f2dd29c52da4223e74a50437968d28d8a37af78b6362c9a84bb48ee564:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQwMGU1NTk2ZDc3Yjg4MGRhNzI3NmE5YTEzZTY2NDU0OTc3M2U0ZWM3YzI0M2Y2YjcxYzZjODE2YWYwNzBjZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjliM2JlYmUxYTI3YTM0OTVhODg5MjNmMWFhMWIxYTNhZWIwYTViYjQ2NDIzMDBhYTVkMWVlODFjZTdlMGUxYjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVjMmYwMzJjNTg3NDQ0ZTM5YTJiYzRlMzExYjA1N2U3MWM3NTk5NjYxODhmMTk4MzgzM2M3MGJjOTM1NmYwOWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRlOTVhZmFhZDMyZGIwOTk4NTNmZGI5YTk2ZGYyZTYzN2I4ZWExZjU1YTFlMjhhMDlmNGYxNWRkNWMxZDBkZDQifQ"
+          "resource": "repo://game/game.blood",
+          "version": "repo-file-v1:sha256:56bd6423aa2b94143456df182395671d19426cff71b4ab9a3a8a482064de0821"
         },
         {
-          "resource": "repo://game/quest.blood#L196-L213",
-          "version": "repo-lines-v1:sha256:8b61907b5b18fff887f62f07ff0c2578ca4386599da1c4c552eec90423ab66e7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyNmMwNjQzZDY0NTA3Yzc5MGQ1MmYyMDlmMDJlYmNiMmQ1NDEwMGU5NjYzYzhhZjE3NDMwODgzNzE1M2RjYWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZmMGNiZGZhYzEwOWI1OTVmOTAyNmJhYWRlNmZlYzcxOTFmYjY2Y2ZlNmYxNTYxYTBjMzNiNTc4ZjFhYzA4ZjYifQ"
+          "resource": "repo://game/quest.blood",
+          "version": "repo-file-v1:sha256:c92823b16f2043c1ae6672c9c7a77157ae6d9a1925e87d362689dad2a0481ac4"
         },
         {
-          "resource": "repo://game/quest.blood#L241-L276",
-          "version": "repo-lines-v1:sha256:41131e2034afec05e520a1e714c2609ffa6e5cf7b9a61b91631a932ba8380ede:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiYzI0N2UzZTEzODlkN2VmZWRmNmNmN2E4MjVjMjU5MmJlYTNmMTkwNWMwNWJkYjkzYjQyODk0NGE5MWYzZTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAyMDE3YWE4MmM0ZTFhNTM5OWRkYzgyNjllNzFmMDM3ZWEwMDQxNWU5MzhjM2I1ODA0NTljM2UwODJiNTMxMDgifQ"
-        },
-        {
-          "resource": "repo://game/rollback.blood#L66-L89",
-          "version": "repo-lines-v1:sha256:68983a945f4b3d0e153805f0bbcbcef266e42cd01374a7bc66d236b314b4d291:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ZTAxMjllM2ZhOTE4MTUxN2ExYjc4ZTU4ODgxNTI1MjgzNzVlZWM2NzRhZjE0MzQwY2QyYzVmY2U2ZjYyNGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM2MTRmNzg1NGVhZjc1MDIwZTY0NmU4ZWZjNTNlYWYxZjkyMWViOTI2MTg1MjM1MzEzMWYzZTkxNjE5Yjk5NjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYmViYjNmNGMwYWZlOTliNGYwZDk2Njc4OTgwM2M1Njk1MzhkYjAxMGE1MDUxMDFkNzE4NzBiNTk1NDQyY2YifQ"
+          "resource": "repo://game/rollback.blood",
+          "version": "repo-file-v1:sha256:5f0a0558ee954213fe0be649ee6de78fcda350ae4b13e6c6c7fd26233084f612"
         }
       ]
     },
     {
       "id": "claim_80a1c172e6474fcc85bae2e423c5f6ba",
-      "statement": "AI has 32,768 independently trainable neurons with 38 weights each (1,245,184 bytes per crew), four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs mutates one weight per neuron in five candidates against Impossible, writes the winner to build/weights.blood and checks 140 first-to-five matches. tools/ai-bench.mjs times eight AI fighters.",
+      "statement": "AI has 32,768 independently trainable neurons with 38 weights each (1,245,184 bytes per crew), four ticks of delay and a 36-tick horizon. Seven or eight living AI fighters replan every four ticks instead of three. tools/ahead.mjs mutates one weight per neuron in five candidates against Impossible, writes the winner to build/weights.blood and requires 134 wins out of 140 first-to-five matches to exceed 95%. In close duels AI forecasts eight inputs from delayed observations. tools/ai-bench.mjs times eight AI fighters.",
       "evidence": [
         {
           "resource": "repo://bots/ahead.blood",
-          "version": "repo-file-v1:sha256:179a845713dc50c44278d5110528638404ea7bc7302fae5b7c0381a38cb468ab"
+          "version": "repo-file-v1:sha256:06e7b2bd379f333efc776cabc41ec9e5f48d95115392b3924b66ea9bcdda9698"
         },
         {
           "resource": "repo://bots/ai.blood",
-          "version": "repo-file-v1:sha256:2205fb959f204874a733924372bcb6f78f5b1c27bbae4563467aa19eb2b72413"
+          "version": "repo-file-v1:sha256:3e62385706274759f668f19f27fcc6c2f7afafc8c4aadc288da3258332dac84c"
         },
         {
           "resource": "repo://bots/bots.blood",
-          "version": "repo-file-v1:sha256:064a1c40c09176d026af5956d3ff9c96aa49a5c356d48dbd6ab84f13a4991319"
+          "version": "repo-file-v1:sha256:cf6f6c8eac26a03f4abc22da4148171e2d734668c6481d1b8fe18d16d64aaac1"
         },
         {
           "resource": "repo://bots/weights.blood",
@@ -666,7 +646,7 @@
         },
         {
           "resource": "repo://tools/ahead.mjs",
-          "version": "repo-file-v1:sha256:734eced3c6f665b3895594d89b35b3b5387495da1c37ff7e7895179f8bb6ae36"
+          "version": "repo-file-v1:sha256:90b44821498f023367c5130497b4fd88021b12c16e22a130855af1589b6dde6e"
         },
         {
           "resource": "repo://tools/ai-bench.mjs",
@@ -683,11 +663,11 @@
           "version": "repo-lines-v1:sha256:c7bf73b49250dd0882f43b3a1996b205322a0a477185557b85a27427f886bc13:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkN2M5NDZlZmNlNGMxYzM4MDNkZjU1ODUwN2ZlNGUyYjY0NjdjZGZjNmJlYjlhYmJmNWJkMWZiYzA3MTgzMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZGFlOGZjZmRiYTg0MTU1MWY5MDE5ODJlOGRkN2IzNzA1NTdjOTkxZjlmMGU1OWQ3ZjgwY2VjYzAwN2ZlODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3NWM2Yjc5NzI5YjNkMTZiZTcwOTM4OWQzYThhZGEwMTIwNDVjZDFjODA2NGQzODQzN2UxYTM0MjY0ZjMxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmQxYWVhNzE3MDZiZmM1NGMwZjYxMDA0NTE1ZWE0ZjMxZjQ5ZDcxNDcxMGI5MWNlOTNkOTQ5YTNlMDc1YjQifQ"
         },
         {
-          "resource": "repo://game/play.blood#L436-L441",
+          "resource": "repo://game/play.blood#L444-L449",
           "version": "repo-lines-v1:sha256:73de4df98bf603d54cde9ff26c2e6ff9cb961c7deb20d2d3929f833bbf9515bc:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRmYjY5N2M1YWZhNDI1OTIyNzlhNTFmMWM2Yjc5ZWNmMzczMTVkZGRhNTM0M2Y0NGM1MWZlNTQyNDljMjNjNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjM4MWU0ZTMwN2EzMTMzYmU0NjQ5MTdmMDcwMmFhM2ZjNjRkZGIyNmQ4YzJlYTFlM2EyOTI0NjY4YzY3ZTc4NiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGI5OGI5ODdmYjg2ZTZjMTY4ZDgxMDFkMDU4ODNhYWFmMGE0ZTI5YzliYWRkNWM2MjY1MTE2NTlmYTg2OGEyYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjc3YzIzYzM4MTEzYjMzZWQzYmZjNDVmMDRmMzI4ODFiYmRlZGM1NzM1ZGU1NDkxYzU1YWRjZmVhZTAxNTZjNyJ9"
         },
         {
-          "resource": "repo://sim/step.blood#L340-L375",
+          "resource": "repo://sim/step.blood#L398-L433",
           "version": "repo-lines-v1:sha256:6fcdbabaccd8c0bb5c9f5e730926a9e61f696175ffd7b754685afd48cdca4460:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc1MzQ4NGU5ZjdiNzIwMTQwNzlmNDEzNWYxNjkwNTY0NjIzMTBhZmMwMTVhMTc1ZTc2NDJlOWVkYTYwODU2OWUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJlNDBhOWFhNzUyNjEzOWZlYmViYWY4YzZiMWZiZDRiZmQ3YjJhOGE0NDlkOTc0YjA0NTZiMjRiMDBjYTZjYjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNmMDVlM2ZhYjJhYWMzZGNlMDQ3YjhjZTI4MGNmMWYwM2U4YmE0MzdjNmI2MWQ0MjUyY2JkNzgzMjIyMzYyMDEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2YzIwZDJiY2E2OTBkODhmNjY2OGQ2NDY4ZDI0MDQxMzJiNzZiNTJjMDIyNmY1NGE2MTA2ZmEyYzk2MTRkODIifQ"
         }
       ]
@@ -697,15 +677,15 @@
       "statement": "A slash takes 19 ticks with 6 damaging ticks, a 9-tick deflection window and a 29-tick cooldown. Clash recoil lasts 14 ticks.",
       "evidence": [
         {
-          "resource": "repo://sim/state.blood#L131-L136",
+          "resource": "repo://sim/state.blood#L134-L139",
           "version": "repo-lines-v1:sha256:2827aaea3f4a8b26bad12d22d6be85fffaf2d320d3142cf8e1b854890a6ae21f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgxYmM3YmMzZjZlNDRiNjM3MDYyYjNiNDk4ZmU4NWFhZDU5YmRlMjIyMTg2OWZmZjcxMTM4NTdkNGU5MjcxNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDBiMmUyMjYyNjg0OTZlZjlmOTE3NjQ3NTBlM2M4MDZkYjcwM2Q2NTUzMzNlMDQxYTE0ZWJlNGE0Y2UzZWNiOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzU5NzkwOWMyYTkzOGVmZWRjNTFmZjdjODlhNDI2NGQwYzA5NWZhNDRiYWRjMzIyZGZiYWJkNTY3OGVkMmFhNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMDUxZDIxMWQyZjYyYzE0MDUxOTFhNWE3N2ZhNjI0OWY0YmQxNzczMDQ3ZmFhMDQ4NTFmMmM0NjVkMmY0MjljMCJ9"
         },
         {
-          "resource": "repo://sim/step.blood#L329-L336",
+          "resource": "repo://sim/step.blood#L387-L394",
           "version": "repo-lines-v1:sha256:0c2f56a70f99d98895810f9504d2574f669d03fd6ae5c8d52a1efef06180937d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2U1YmQ1Njc4N2IzNjFhNDRiMzZiZTY1OTI0YTRjYjk1ZTYzMjM3ZWU1YTAzM2UyZDRhOGY1ZWEyM2NjMjE2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZDU2NzliZDZmNTg0ZjE2MGY5YTNlOGQxYTUwNDU4OWE2OWJkZTIyNzEyODNmMmNlOTVkMWI5ODE5NDczMDRkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2YwNWUzZmFiMmFhYzNkY2UwNDdiOGNlMjgwY2YxZjAzZThiYTQzN2M2YjYxZDQyNTJjYmQ3ODMyMjIzNjIwMSJ9"
         },
         {
-          "resource": "repo://sim/step.blood#L364-L368",
+          "resource": "repo://sim/step.blood#L422-L426",
           "version": "repo-lines-v1:sha256:755178963367ea25b05a520669043385e5e9dd34db03884619db12ea51e93da8:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGQ0ZmQ5OGZkOGI4OGMzMjk1MDJmMTRjYzgzNWY1NGM1MDZkOGVlMzRhZTcyNmM4NDBjMjQ2ZWNjZDFhYzlmMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNTUyMmM0MmNkMTljNmQwM2Q4MDhjNDUyNzIwNTUyODI1YjdlYTFjNWI0OTFiMjE4NTExY2FjNzQxNWNmOWQ5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTVhNGI1ZjdiZDg4NjExOWY1ZDZjODBjMmQ4ZjA0MTBjYTgyYzUyYTY1MTQ0Nzk0NDkzYmFkNDgxZGJmNGFmZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDhiMDkwMzE3ZmY2ZDZiODk4MDhkNDllZmMzMzFkNmEyZWE2MWVhMzFiMTk0MTBkNjZhNGE3M2I5ZTA1YzFhZSJ9"
         },
         {
@@ -719,12 +699,12 @@
       "statement": "Sword throws release on tick 4 with 9 recovery ticks. Unarmed volleys fire on ticks 3, 7 and 11 and have a 48-tick cooldown.",
       "evidence": [
         {
-          "resource": "repo://sim/step.blood#L353-L357",
+          "resource": "repo://sim/step.blood#L411-L415",
           "version": "repo-lines-v1:sha256:c2c646b38b48ec75b31c82bddc9365241f18e59adda632c629aca1c0206c31f3:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzllMjc3NzVjOTk3MTEzNTVkMDgwMTE4MmVhZDNhZTc1MmM0MjgxMDk2YmRiNTZkNWEwNjJjMTg5ZTNmMTkzMiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTlmMzU1OTVkNzNlYjg4ZjQ0NWFjYTMxZGNhZjMxZjkyMDY1YjFhMWE3OThmMjA5ZDNlMWI0YTg1NGZiNzk4OSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGVjODc0Y2RmYzk5NzBiYTA1Njk5Njg3MjM5ODE0N2Y5ZDk3M2NkNTA4MjU4MWJlMTAyZmU1OTUxMjVjYjEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjc1Y2I3YTQ5N2M4YTA2ODA3NWRlOTYwNzhiYTEzMDI4M2Q4M2FlZTdiMGZjNTk4MDNmYTcwMGM3YjlkMmE5MyJ9"
         },
         {
-          "resource": "repo://sim/step.blood#L479-L503",
-          "version": "repo-lines-v1:sha256:3f6898dd7cf8c0e825ce6a7a6e304c4b26df86e7d157241a0ba9f58fbbf8d0e6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NTI2MWUzNDhiNDQ4MThkYTllMjA2NWQ5OWE2MTYwYzRhYjQ1ZjJmNTg3NWFjZTNjYzgyMmY2NWNiOTMzNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNDhiYmNhNjg4ZWE4NTAxNTViMjhhNTI5NjBjZTdlOGZhMGY3Y2NiMTY5OTgwZGMzZTU1NWU5ZTQwYzQ4ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDVkNDU2NzljZDgzNDYzMjMyYTFjMzRkMTNmNTY3NGViOGY3NzU1ZjVhMjVkZmFhODYxYzQwNTE0YmMxYmYifQ"
+          "resource": "repo://sim/step.blood#L537-L561",
+          "version": "repo-lines-v1:sha256:0fa57442264922127b8dfd669193e08c7369620ef13a1ed3b5016d3394e99f7f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2NTI2MWUzNDhiNDQ4MThkYTllMjA2NWQ5OWE2MTYwYzRhYjQ1ZjJmNTg3NWFjZTNjYzgyMmY2NWNiOTMzNWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQwNDhiYmNhNjg4ZWE4NTAxNTViMjhhNTI5NjBjZTdlOGZhMGY3Y2NiMTY5OTgwZGMzZTU1NWU5ZTQwYzQ4ZjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmNDVkNDU2NzljZDgzNDYzMjMyYTFjMzRkMTNmNTY3NGViOGY3NzU1ZjVhMjVkZmFhODYxYzQwNTE0YmMxYmYifQ"
         },
         {
           "resource": "repo://sim/tuning.blood#L77-L78",
@@ -741,7 +721,7 @@
       "statement": "Plunges have 5 ticks of windup and 9 or 24 ticks of landing recovery on a hit or miss, at 60 ticks per second.",
       "evidence": [
         {
-          "resource": "repo://sim/step.blood#L331-L334",
+          "resource": "repo://sim/step.blood#L389-L392",
           "version": "repo-lines-v1:sha256:03311a010f1dc7d85c09a6cb09d132b62cf686a9d9bb9ad33030d959b4126319:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ1MjFkOTM1MzdhOGQ5NTM5ZjYwMGM3ZGE4NmQ3ZjA1OGUwYmY3ZTc1OGNlMDA4NGQxNDI5MWJjYWE4YTQ0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjU1NGI3YTM3YWJjODg3MDkyZjlmNjY0MDgwOWNkMmUzYTJlOTg5ODJlYTc3ZDhkZDUwMDJkODc4NjkzNWZjOCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVmYzU5NTFhNWZkNmYyYmQ0NDA2YTE5MjFmNzhlMDRlMGIyNjg0ZDU4MTBhOGQ3NjM3YzM5MTQ1NGRkMzFjMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDJhMWZkMWFhNzA0ZDM2NjZkZTNhNTAxMDNmMzMxYmJjOGNhMGU0MmM1NjY1MDc4YWExMGZiZjlhMGZiNzg4NyJ9"
         },
         {
@@ -759,7 +739,7 @@
       "statement": "The Campaign Player 2 panel supports a local partner or a private online invitation. LAN hosts can select Campaign co-op with two humans and no bots.",
       "evidence": [
         {
-          "resource": "repo://game/quest.blood#L151-L176",
+          "resource": "repo://game/quest.blood#L156-L181",
           "version": "repo-lines-v1:sha256:73bfb21c617be132e416a62c83533759c56e826b47945bd87909e35ba2a9f5c9:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExYTJhMTA4ZTUxZGQ5MDJmM2Q1ZjhlZGJmMTgxNGZlNWE5MGMyNGIxYWFkOTllZTM2NWQxYTQ5MzI3NmVjNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2OGQ1NDY1NDhlMTZhYTViNzkzMmRjNmQxZTkxYTQ3OWQxYzRlMmZjZjYyMTJjM2FmZWY4M2Y0YTdmZjhlMTAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzZDdiZDY4MDNlMDQyY2ZhNGI5ZTZmMzg2MThlNGZlNTc3YTNjMjJlYTE1MDU0Mjg2MmExMjhlNDViZjExY2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEwZGY0MDA2YTcwYTU4NzM4NTI0NzM0OWNlY2MwMmJiNGU2NzY5OTRkZGJkNWY0MGIxZWM1ZDQ5OTg1YjhlZTEifQ"
         },
         {
@@ -796,23 +776,19 @@
     },
     {
       "id": "claim_c8d3020054344d85a1052e2e2fe28ab1",
-      "statement": "The campaign roster has 13 enemy types. Only the Oni captain and Iron Shogun increase their health in co-op.",
+      "statement": "The campaign has 15 enemy types. The Oni captain, Iron Shogun and Dokuro have more health in co-op.",
       "evidence": [
         {
-          "resource": "repo://sim/levels.blood#L9-L29",
-          "version": "repo-lines-v1:sha256:3a6c775391badeadbea8fd83ce283af9a55a83c9c8ec651550a873bdaaa299ed:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc2YmZjOWIwYzgyZjc3NjYxZDRkODhmMTY4ZDFiODkxZjAyMTVmMDUwOWZjZjM2YjY3NDM3Y2RhMjFkNjhkMDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3NjdkNTA3YmY3ZjBjMTY0NWJkYmJmNjA5NjJkODk1NTM3YzA4YzA5NGJjYzY2MGMwYWVjNzE4NzE1NjE5NjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzMjkwNjEzMDM3NjYyZDM2MjI2YmUyYmY2ZGQ0M2Q1YjMwNzdkNTgxYzQ0ZmQ0NDJhMTRmNzMyY2MyNzQzMGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU3NTQ0NTZhMDdjNDEyMDY0NjZiNjZlYzU3ZDRjNTdjZmRmOGNhODMxZjQ5MjkzZGRlYjhlOTM0NDM4MzU5MjMifQ"
+          "resource": "repo://sim/levels.blood",
+          "version": "repo-file-v1:sha256:a924201d7d9929ee0cd9cd87076436934f166155baf0730cead55e71b2b15c85"
         },
         {
-          "resource": "repo://sim/quest.blood#L72-L76",
-          "version": "repo-lines-v1:sha256:449fe70f0727ac514f81a8adb161ba499522ec021434b7aab56d129ed424466c:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzUxYTMwNWE1OGE5OWZhZjAwNmI0ODBmZmFlYjI0MjkzMjcxNzM3ZGRiYTRjNWNiMDI2YTBjYmQ5OTY4YWI0NiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlMzY1NDgzNzEwOWU1MjNmMGJkZjg4NjljNDcyZjFkZTBhMGNmMDA1YjAyNzMyMDk4OWJjNGE5NzI2MmE0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGZmOTQ0NGE2MjliMWE3MmU4ZGM2Njg5OTE0YjUyNGFmMjc2NjIyNDg4Y2JlOTI4NzU3OWMzMTYxZDAxZDBhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIzMmM0ODhlNjQ1YzQ2OThjYzlkODRjYjAyYTFlZDY3ZWNjNzQzOGZmZGE3YzU3YTc3YmQ2ZWVhYzFmNWY3YiJ9"
+          "resource": "repo://sim/quest.blood",
+          "version": "repo-file-v1:sha256:ac7d58f036f0be0a5b8e0330ea36d54839f1db9dee9c78d80dcfa883d4c14bec"
         },
         {
-          "resource": "repo://sim/tuning.blood#L125-L127",
-          "version": "repo-lines-v1:sha256:f53d9613a8a0e73db56d245fc85f4e77fbc8e8aacad201c336a8e0ee1f6ece16:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYmRkOGY4YjQwZjg1M2U0MjQ0MGEzN2M1NjM5NzMxYjI5ZjgyMWMyOGVmZWY1ZTgxM2JlMWM1YWYwMDYwYzM1OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTFlMTMwOWQwMmNkYjQ4MThiMGFlMDZkM2Q2OGVkZDhjNjZiYzlmYzg1MjkwNjM4YmYyNjY2YjczZDc5ZTZjNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmVlYzQ2YmUyYWY2YzU3NTc5MDNlN2ExNTJlMGExNjRkY2E1ZjAzNmQ4YmE0N2Y1ZDkxMjZjODNkZmE1NWQ4MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGZjNmU0MTRkMGVjZWQwOGExZTBkNzcwNjcyYWEzYWQwZDczYWNhZTJiZDhkNDc2NjExZGZmNTkxYTdjMTczMiJ9"
-        },
-        {
-          "resource": "repo://sim/tuning.blood#L193-L194",
-          "version": "repo-lines-v1:sha256:a9325d11ccbacfa933a2911d7a8bdfcf659d3620ad0785f7c134c35e7d63c56d:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMWQ5ZDU1Yzg4YWU2NDJkNDY3MGFiMmM0YTA5YzBmOTRlMWFiZWI3MGE2OWZjZmQ2NWE5ZDIxMDkzNzA1OTdkOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDljYTM0YTVmOGU1YmUyNWRhMTI3YTg0N2U1N2VkY2Q5NjMzNTk1MGJiMjE5ZTI0YWE4NTE1MDY1ODU4YTdiYyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDllZDdhZDk1MTlhMTU3NjdhNzZlZDBhYWJmNmU4MDEyMDRmZmJiNjY0MWIxYWNmNGViNjNhODcwZDA2NGU4ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWYzODE4ZWNmNDliOWZlNmU3NmVlYzM2NjVjZmJlY2ZkMGE4ZWM4MTVmZWU1NDVlNzQ5ZjUzZjZhNGZmNmViNCJ9"
+          "resource": "repo://sim/tuning.blood",
+          "version": "repo-file-v1:sha256:f62556c3de1575948e106d2019d5b6b2b02eb9457c31439a49b86ca59cec2531"
         }
       ]
     },
@@ -821,11 +797,11 @@
       "statement": "A parried attack opens a foe for double damage for 50 ticks, or 38 for the Iron Shogun.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L918-L940",
-          "version": "repo-lines-v1:sha256:803a9ed02a0d1418b2794340c5f7d7230e8496fc7a8ccd82a88dea3ab600368f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ODZlZTc4NmI4ODMzZjFlMzJiN2U5MTEyMzhlZmY0MTM3M2E4MzcxZjBlYjZjNWYzOTdiNDkxMTkzYjA2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjJmM2VjYWRjNzU5MTgzYTFhZjljOGQ1NDkxN2Q4NzNkOWUzNmNhZTE1N2VjYzE1NGIwYWU0NzAyNjZmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MWZmMjU0ODdjZTcxMDA1ZTk5MmJhZmYxYzY0Mjg1OWE3M2M5OWU4ZjQyYTlhNjAzNmRlM2UxZmEwMWZjODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NjYyMmQ2Yjg2OTlmY2MzYzZlOGE1OGJmYWNiOTEyYTUxNjNhZTVhZDRhMmU4MmQwNzQwN2ZiMTk2ZmFiZDUifQ"
+          "resource": "repo://sim/quest.blood#L1048-L1070",
+          "version": "repo-lines-v1:sha256:59f8321078cba7c183573647925d3b40a0c94734479c77fbcd3f090be86cd1fa:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQ0ODZlZTc4NmI4ODMzZjFlMzJiN2U5MTEyMzhlZmY0MTM3M2E4MzcxZjBlYjZjNWYzOTdiNDkxMTkzYjA2ZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNkNjJmM2VjYWRjNzU5MTgzYTFhZjljOGQ1NDkxN2Q4NzNkOWUzNmNhZTE1N2VjYzE1NGIwYWU0NzAyNjZmZjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE0MWZmMjU0ODdjZTcxMDA1ZTk5MmJhZmYxYzY0Mjg1OWE3M2M5OWU4ZjQyYTlhNjAzNmRlM2UxZmEwMWZjODEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk0NjYyMmQ2Yjg2OTlmY2MzYzZlOGE1OGJmYWNiOTEyYTUxNjNhZTVhZDRhMmU4MmQwNzQwN2ZiMTk2ZmFiZDUifQ"
         },
         {
-          "resource": "repo://sim/step.blood#L733-L741",
+          "resource": "repo://sim/step.blood#L791-L799",
           "version": "repo-lines-v1:sha256:4b8e94608dcfcd3055790d63ae43b265cbc8fd50af507e20e65a9e5a4990107b:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWUxYTRhOTk5NzA5ZTAzYTM1Zjg2OGIxMGNjOTYzMWRiZWM2ZTFkNzg4ODI4ZjQ0MDliNWI0M2RkZDQ5MzQzMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTZiMDQ0OTE0Njk3MjJlODM2M2E5NGU0MDQ0NTM4ZTAxM2EyYTIxN2UzNmIxZTU2OGJhNjBhY2I3YjRjOGYyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNWRlNTAwZGMzZmQ3Y2FhYTc2NDk1NmVmNDUyZTIzMTQ3MzAyYjE2ZjVkMThiN2QwOGU4MmQwMmFiNWQyNDc5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2FjNWQ1OTVhZDliMTBjZWZkM2JkNDM2ZTczNTg5NWE2YzlmYWFkN2EyNTMwYmFlY2ZhNzhkNzFlZGFjN2NhMyJ9"
         },
         {
@@ -843,11 +819,11 @@
       "statement": "Guard, Ambusher and Duelist can feint from level 2 onward. The white warning comes near the end of the cue.",
       "evidence": [
         {
-          "resource": "repo://game/land.blood#L1092-L1116",
-          "version": "repo-lines-v1:sha256:537292fb36e61601b02148b2c3c90736cecf6266e9197567f959ca6c307855c1:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZjkwZjE1M2JjZjYxNzZiMmYyZTI0OTJlMjJiZDU1YzE2YTAxMDM2M2RiODc0MDYxNWEwMmRiZDg4ZmJhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0YmY4ZDFkODI4ZGU2YzgzMWZhMTU5ZTY2MDY4M2Y3NzY4Mjk2ODc0YmYwNzA2NWI4MTIxMTVhNGZiM2Q2OGEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlODE5NTAzMDI4YTI4YzlkOGQ5YTdhZjk3NGJiYmQwMzdlNTdmYzIyMDc2OTE3MjcwNWE4ZWMxOTA3ODI0YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NWQyNjQ1N2IzOTMwNjcwNWM3OGRmMmY5NTBmNzAyNmY2NGI0MmU3NTA1NWM5MjgyNWFmMzVhZjFkOGRiMzEifQ"
+          "resource": "repo://game/land.blood#L1101-L1125",
+          "version": "repo-lines-v1:sha256:3a0291f2a9fe4eb6e9f0aaff64918970cc1518b4a9ea9d27f3f2f2a7a3d7a3f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdiZjkwZjE1M2JjZjYxNzZiMmYyZTI0OTJlMjJiZDU1YzE2YTAxMDM2M2RiODc0MDYxNWEwMmRiZDg4ZmJhYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzMTU4NWI2MjkxZjJjYTY0NWM5MzdkMWE3NmNhNzBjNzgxNjE4MjQ4NzQzZWRmODRjZWJkOGRhZWFlZGY3YzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlODE5NTAzMDI4YTI4YzlkOGQ5YTdhZjk3NGJiYmQwMzdlNTdmYzIyMDc2OTE3MjcwNWE4ZWMxOTA3ODI0YjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE3NWQyNjQ1N2IzOTMwNjcwNWM3OGRmMmY5NTBmNzAyNmY2NGI0MmU3NTA1NWM5MjgyNWFmMzVhZjFkOGRiMzEifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L832-L841",
+          "resource": "repo://sim/quest.blood#L952-L961",
           "version": "repo-lines-v1:sha256:6b44c1314972908157e62a8cab93d40b97ad0a94ada84648dffc7d77eb5667b4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzN2QyNDJlNmNmZjQ2YTVhNWI0NDI3Zjg1MzlkMmM4NDE0OGMyNjg2ZDhjMjZmZDY4ZGJjYmE1YTUwNDY4ZTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzM2MwYzRiYzgyMmFkNjdmMDNmMTE1YjFjNjAwZWEyMmQ5MGM1MTI3MjZjOWM2Zjk1YWM2MjcwNWJmMDU5YTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwZWY5YjY5MzUzMDhiYjRmMjI3ZGViMDY2ZThjYzY0ZDg3ZDRiYTc1ZDUzZjJjMjYwZGY4MjZiOGE2OTBjZDYifQ"
         }
       ]
@@ -857,19 +833,19 @@
       "statement": "A lantern patrol can be avoided or defeated in a single hit before it notices the player.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L183-L194",
+          "resource": "repo://sim/quest.blood#L292-L303",
           "version": "repo-lines-v1:sha256:0f86f37166b4d92b7b745572e7a0d1e923b312f4bb631f45d334d7531997bbb2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4OTQ4Mzc0MmJjNTIwMDRjY2Q1ZTlmMjJkNTk2MDFmMjAxZWEzNDdhN2ViZDU2YjZhMDQyMjIxNWU5MTQ5M2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI4ZWM0N2RlY2ZmOGUzZGI0NDJmOWIxMDM0YjkxODBhNGUzNGZhZjg2MzQwNTIxN2VmYzU1M2Y2MTAwNjliMTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMwZjk2MGM1ZGQ3YzRmM2Y4MGU4YWE0ZDRjNDRkNmEzYTI3OTczOTc1M2ZlNmUyYjkyYmYwZGQ4NzM1NmEzMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVjYWI2Y2JlMjZjNGI3NTk3ZTE0MWU2MTBmMTliYjdjOGIxMDEyZjAxMzVlODQxZGZjMTM5M2Y5MmI0MDlkNDIifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L769-L806",
-          "version": "repo-lines-v1:sha256:ce3b9a0938b7ba75fa49325e0e635a138469f4224fc42185ec491fa7fcb50cde:eyJzZWxlY3RlZExpbmVDb3VudCI6MzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYTFlNzcxZjU5MWIxNjU4MjRjNWUyYmFmMWRjZTg1MThhZTIwMWQ2YTAwMGJjMDFkYmUzN2VjMzFmMWI1ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZjhkYWQ0YThjYTM3OTEyMzAwOGE0OTdlYTEyNTdjZTI5MzcwMDIyZDYyZjU2MWVjY2ZjMjA4MTFjMDViMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MmM0YWY1MzhjYjIwMTc1NDBjNGVmZTk4ODIwMjc2NWNjNDAxNGZiZjIzOWVjMjcwMTMxZmVhN2MwY2I2MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDZiYjkyMWIzYjA5N2Y4NjIyOWQ5YzEyNjQ0YjYxZjI0ODVhMjk2ZmM1MWM0YWFjMzIxMmIwNjNmZTZhMGIifQ"
+          "resource": "repo://sim/quest.blood#L884-L922",
+          "version": "repo-lines-v1:sha256:011a8161e09cc08ff267b657643b8d4aefcf23754ec788ca69c48da9ddf6514c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZjYTFlNzcxZjU5MWIxNjU4MjRjNWUyYmFmMWRjZTg1MThhZTIwMWQ2YTAwMGJjMDFkYmUzN2VjMzFmMWI1ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlZjhkYWQ0YThjYTM3OTEyMzAwOGE0OTdlYTEyNTdjZTI5MzcwMDIyZDYyZjU2MWVjY2ZjMjA4MTFjMDViMTkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU4MmM0YWY1MzhjYjIwMTc1NDBjNGVmZTk4ODIwMjc2NWNjNDAxNGZiZjIzOWVjMjcwMTMxZmVhN2MwY2I2MzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZhNDZiYjkyMWIzYjA5N2Y4NjIyOWQ5YzEyNjQ0YjYxZjI0ODVhMjk2ZmM1MWM0YWFjMzIxMmIwNjNmZTZhMGIifQ"
         },
         {
-          "resource": "repo://sim/rules_tests.blood#L1515-L1547",
+          "resource": "repo://sim/rules_tests.blood#L1625-L1657",
           "version": "repo-lines-v1:sha256:1dde1eeec17cea094397f827ec3b9eb4bd2557d21f0b062ab017568f6bd9405c:eyJzZWxlY3RlZExpbmVDb3VudCI6MzMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZDMyY2Q1MjBhZTdhYWYyYTJiMGI2YmU4YTUxOWRkMzRkMWIwMGM3MGM1Y2Y3NWM0ZWUwYTY1NDc2NjVmZTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlOWZiMTU1ZWI1NDIzZDA1M2E0YmZiY2YzNTVhZWRiZGY5ODNhNDhiMzUyYzZmYjI3NTY4N2U4NDdlYjNlODQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjRlNDVhNmY2NDVlNDQ5ZmY3ODQzNzM1ZTM0YjE2ZDgzODJhODUzYTM1Yjk3MzFlZjhjODBkYjgxMWE1MDE0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI2Mzc3OWViMDI0ZmY3OTM3YjcyMjBjYzQwOGM1MzIxMmQzMzRhMDE2NDc3YTFiMTdhZmNhNmM1OTY2MjFjYjEifQ"
         },
         {
-          "resource": "repo://sim/step.blood#L730-L737",
+          "resource": "repo://sim/step.blood#L788-L795",
           "version": "repo-lines-v1:sha256:1e7ec3775c84642b57953820f7a4ab07923f3dce69e1205479e20de8f3557830:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjI5OTkwZWMwMzYwZGE0Mzg5NDViMTgxNzNhMjQ3MTc2OGVmM2Y1ZDZjZWZlNzc2MmMxOTVlNTVhY2QzZTYwZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTA1MDU3NGI5YzY1NGYzNDIwMWVkYzAwNjU3ODdmNWQxODQ1NDZlMjVlYTY5OTVhMDNhNGJhMWM2NDZmYzY3MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOGE0ZjZjYjRjNGM1YzY1YjY4ZTE2YzUwMzMyYjIxNjA5NjZlM2E0MGMzYzFhMjdhMDQyMDZlZmEzNTZiZWE5MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGY0OWIwNjcxNWE3MzY1M2JlMzc4YzU3OTA2ZjllZDdlNGU3NjRiOWYyYjVkMTc1NTE3ZjhhYjU3NDE0YzdjMSJ9"
         }
       ]
@@ -879,19 +855,19 @@
       "statement": "At half health or less the Iron Shogun stops guarding and its slam adds a backward wave and forward arrow. Its defeat clears its followers and enemy projectiles.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L287-L297",
+          "resource": "repo://sim/quest.blood#L398-L408",
           "version": "repo-lines-v1:sha256:81b9f5d944823617fd58ca925e19d5f7f6dabc135354cd96e5953d8a0dcf39ab:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUwZGQxY2EzZDU4NzhhMmQ2ZDMzZDdkODRjMmVkYTk2ZjAxNDhmNmVhNDQ4ZmMwM2U1N2UwODliZDkwY2Q0ZjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU3ODEzOGNmYmJjNWVlYTIyMzU4MTU0YTRhN2FlYTUzZDM0NjZjZGZjODhlY2Q2MTA0YWFlNzQwMmNkMDAxYmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMGJjY2M0MDE4NWIyNTNhNTU2MmE2NDUxZTk4ZTI1OWViMGNmYzllM2VmMGUxYzFiNTdjNjQ3Nzk1OTI4ZGMifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L74-L76",
-          "version": "repo-lines-v1:sha256:4f652aa116485367a673e59cd91422009c600381eef5dbc704a74b975fb63240:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzgwODA2MjhkOGUwOGE1MzE1ZTYyNjdkOWRjYzQxZWY0NGYxMjFmMDExMDA5YjRmZGM2NjE3YjQ4OTZmNTdkZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMWRlMzY1NDgzNzEwOWU1MjNmMGJkZjg4NjljNDcyZjFkZTBhMGNmMDA1YjAyNzMyMDk4OWJjNGE5NzI2MmE0YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDYzNjVlNmQxZmI2MmE3OWY3ZGQwOTNmYzY2ZTRkNjE2MWQ2N2E1NDc1NjAwZDY3MmMwOTJlNmI1MjQ3ZTk0YyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmIzMmM0ODhlNjQ1YzQ2OThjYzlkODRjYjAyYTFlZDY3ZWNjNzQzOGZmZGE3YzU3YTc3YmQ2ZWVhYzFmNWY3YiJ9"
+          "resource": "repo://sim/quest.blood#L74-L163",
+          "version": "repo-lines-v1:sha256:3089cd71953b518ac7b9575f5c3a3a51fc17df54ba72aead22436e6f68f5a84b:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NDIxMjM0ZWMyMjk0YjIzZTBiNWZkZmQzZTFhNzQzMzEzMzM1NDViOTlkYjk3NTY1MWI5MzEyOTRiMzYwOWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2MzY1ZTZkMWZiNjJhNzlmN2RkMDkzZmM2NmU0ZDYxNjFkNjdhNTQ3NTYwMGQ2NzJjMDkyZTZiNTI0N2U5NGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJiMzJjNDg4ZTY0NWM0Njk4Y2M5ZDg0Y2IwMmExZWQ2N2VjYzc0MzhmZmRhN2M1N2E3N2JkNmVlYWMxZjVmN2IifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L897-L915",
+          "resource": "repo://sim/quest.blood#L1027-L1045",
           "version": "repo-lines-v1:sha256:683dddddf663c5d2789bfcabe9c0b925d610076f15caaee4fbfca3692c4d25e3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgzNTNlYTE2MGJhNTRlODBkYzU5ZWY0MWU1OTg2YzgzYTI0YjYyNjQ3MzBjYzY1NGFlYTQ1ZWU0NTY0YTJkNzEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2NTlkODc3ZmQyNTM5ZWE2ZmQ0NWQyNDg3YjU0NDFkMjljNGY2OWUyN2NjOWMwN2Y5ZThhODk4MGJjOTBhMDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRlY2FiYTI1NzdhM2EyODgyMDNiNjI0Y2YxMThlNGI4YWQ1OGQzZWIzZmNjNDYxODFiOGQ1NTllOTVhZDBmOTMifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L954-L958",
+          "resource": "repo://sim/quest.blood#L1084-L1088",
           "version": "repo-lines-v1:sha256:bc2ae2c1e5ef1a2aa675af8629fcf6bd38a8aaf6e9b7a2deb056fedd4b802d52:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOWJmNTM0MjljYzM5ZjBmODhkN2FkYTgyODJjMzI3NmU0NmFiMTVhOWVmY2Y1YjA1OTYwYjcyNDA2YmY1MTBjMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWM2MGJiYTZlNzk1NTUzOWIzZWRhOTQ2Njc0MDM1MjM5NjIzOTZhZjI2YzM0YTc5OGFkZDE4MmM3NWExYmQ5MiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYjQyOTQ5MzU4YmRiNTE4NTdhOGJhZjAwMDUwMmJiYTI4MmUyNmRjNDQwNGI0ZjZjM2MwYTZiNjg2YmU5MzdhNyJ9"
         },
         {
@@ -941,7 +917,7 @@
       "statement": "Campaign fuel is collected airborne and reappears once all living players are grounded.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L998-L1014",
+          "resource": "repo://sim/quest.blood#L1130-L1146",
           "version": "repo-lines-v1:sha256:554b1dd0174bfca6fb4389eb3bb7dcd703c022d7e7508f937a37acbbaf18f612:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJkNTY5ZDEwMjYxMTBiNjQwZWQ1MWU4YTZhNzBmNTkyYjY2MWYyZWJiOGE1MTI4YzdlOTAwNWM4OTZkMjFlY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjliZTBjMTY2NjM1MWIyMGUxZThmNTQ0NzZkMjdiOWMxMWM3ODQ4ODJhZmIwYzBiNWVjN2Q2ODY3YjY0OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg4ZDAzMDBjMGEwYzI0ZGE5ZmQzMzdkYTgzMWY0ODQ0OThhMTk3OTBmYWI0N2EyM2RjODdkZjQ3YTMzMmEyODUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5Zjc5ZTIzZjkwNzZlNGU5NThiMGQ3MTEyNWJiMWVjNjVkMmVmZjdmZTFjMTY0ODgxMzRiNzhkZTdhMGMxZGMifQ"
         }
       ]
@@ -951,11 +927,11 @@
       "statement": "Eligible foe sword drops range from 30% to 60%, depending on the distance to an available sword.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L1036-L1045",
-          "version": "repo-lines-v1:sha256:b7499a1bce2c29711947dec824297d02c3c2a29a064c91cc7b5373766dbc85d9:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MGQzYzMxNzIxMGVkZTQ0YWI1ZDY5ZmIyZTAyMmZlZWYwNzEyM2FhZWVkZTJmZWNlNjBkZmMwOGViNWU5ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwODJkZTMwOTdiYzZmMzA3MGNlZWRjOGMwMjgxOWVkNTI5NjMwYjQ2NzVhYzA0MTRjZTllNjMxNjkyMTgwNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNmM1OGFmYjM0MjM2Yzg3MDU2NjE0OTkxODg2NTQ4NDBjY2IzMzFlNzM5MGNmZDNjOTgwNmZjNGYzY2Q0Y2YifQ"
+          "resource": "repo://sim/quest.blood#L1168-L1177",
+          "version": "repo-lines-v1:sha256:a4abf258e3f9dafd701df1184b2bd251764f1dd6f1004a1df6e29dabc60eade7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU3MGQzYzMxNzIxMGVkZTQ0YWI1ZDY5ZmIyZTAyMmZlZWYwNzEyM2FhZWVkZTJmZWNlNjBkZmMwOGViNWU5ODEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OTNmNDBlMzc4MWViODk2YzgyZDA0NmEwODA2N2ExMWUzNWNkZjJmMWRmYWYyNmZlYTkwYjhkYjY2NzY0MTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUwODJkZTMwOTdiYzZmMzA3MGNlZWRjOGMwMjgxOWVkNTI5NjMwYjQ2NzVhYzA0MTRjZTllNjMxNjkyMTgwNjkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmNmM1OGFmYjM0MjM2Yzg3MDU2NjE0OTkxODg2NTQ4NDBjY2IzMzFlNzM5MGNmZDNjOTgwNmZjNGYzY2Q0Y2YifQ"
         },
         {
-          "resource": "repo://sim/quest.blood#L118-L124",
+          "resource": "repo://sim/quest.blood#L225-L231",
           "version": "repo-lines-v1:sha256:394f3100a2548ee101d6a45eacf4827b97950a7abeff11797026460cf21cc33a:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTI1NjA1NDdhOGIyM2Q0NzkzNWI0YWZhZjVlZmM5OWYyMTVjYzI3Njg4ZmRiZjY1MzZmNTQxZjUwOWU3NmQ3OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMmI5NjRiYjRiMjFjMDY0NzU2MDM1YWEwYjhlM2M1YjZlMzZjNGI1NzViNTQzOTY3MmQ2OTUwOWIwNTYxZDFmNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGQxYjJkZmE4MzM4MDkzNTllMzg4MzEzYmU1MmY0NDVjM2ZiMDA4NzIwMzVmNjk3OWM3ZDFlMmFiZGY4MzRmZiJ9"
         },
         {
@@ -969,7 +945,7 @@
       "statement": "Crossing an intermediate gate unarmed replaces the old sword unless the deliberately dropped sword is within 200 horizontal units.",
       "evidence": [
         {
-          "resource": "repo://sim/quest.blood#L523-L536",
+          "resource": "repo://sim/quest.blood#L638-L651",
           "version": "repo-lines-v1:sha256:e11bcf9e8e22d94cfbbff826e02d99bf886628fc9e432eee975f14e1179d58c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQxZjBmMGQ4YjlhMGFmZmQ2MGQ0NjI1NjBhOWM4OGI4MjQ2NTVlNTJkMjViMmYzZGE3ZDM5ODA2YWU5YzZiODUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJmOGIyYTAyMGQ5OTY3MTJhNDA5MDRiMDM3MTk1ODkxNWE1NTk5NzEyMjRiYzk0M2MwMzdkNTMzYzI4YWU4M2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiMWU3ZTdjYWZjYzYxODAwMWE0ZTZjN2RlMGU5ZTBhZjgwMGMxNzQ1NzJlYzAxNGU4NjZhMmUxMTY2OGVjOWQifQ"
         }
       ]
@@ -987,6 +963,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T01:36:07.124Z"
+    "at": "2027-01-01T01:49:08.366Z"
   }
 }
