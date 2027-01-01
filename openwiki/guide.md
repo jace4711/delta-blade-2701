@@ -274,7 +274,7 @@ Press **F2** during a match to toggle hitboxes on your screen. Yellow outlines s
 
 Press **F3** during a local match to make all bots stand still. They then follow the right-hand keyboard controls together: arrow keys to move and jump, K to attack and L to throw. Press F3 again to let them fight. It does nothing online.
 
-- **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**. The yellow bar shows your fuel. Release jump to refuel, even in midair.
+- **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**. The yellow bar shows your fuel. It fills up in 0.6 seconds on the ground. In the air it only comes back slowly while you let go of jump, so nobody can fly forever.
 - **Attack** slashes, up to about twice a second. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left. Whoever is hit and still stands is white for a moment. In the campaign, a soft red light at the edges of the picture means that a player is on the last heart.
 - **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.

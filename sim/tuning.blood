@@ -36,8 +36,10 @@ pub const EARLY_JUMP: i32 = 6
 // ---- Jetpack ----
 /// 2.3 seconds of thrust.
 pub const JET_TICKS: i32 = 138
-/// 0.6 seconds without using the jetpack fill it up again.
+/// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
+/// In the air, this many ticks without thrust give back one tick of it: too little to stay up for good.
+pub const JET_AIR_REST: i32 = 9
 pub const JET_GAIN: i32 = 950
 pub const JET_SPEED: i32 = 135
 

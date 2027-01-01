@@ -413,15 +413,16 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if r.vy >= 0 || !held(input, JUMP) { r.rising = false }
 
     let using_jet = free && !r.grounded && !r.rising && held(input, JUMP)
-    if !using_jet { r.fuel = std.num.min(r.fuel + tune.JET_TICKS, FUEL_FULL) }
+    if !using_jet { r.fuel = std.num.min(r.fuel + (if r.grounded { tune.JET_TICKS } else { tune.JET_REFILL_TICKS / tune.JET_AIR_REST }), FUEL_FULL) }
     if plunging {
         r.vy = if r.act_tick < tune.PLUNGE_WINDUP { 0 } else { speed(tune.PLUNGE_SPEED) }
     } else {
-        let thrust = using_jet && r.fuel > 0
+        // A tick of thrust has to be paid in full: otherwise tapping would be almost free with an empty tank.
+        let thrust = using_jet && r.fuel >= tune.JET_REFILL_TICKS
         if thrust {
             if !r.jet { out.push(Event { what: .JetOn, who, x: mx, y: my }) }
-            r.fuel = std.num.max(r.fuel - tune.JET_REFILL_TICKS, 0)
-            if r.fuel == 0 { out.push(Event { what: .JetEmpty, who, x: mx, y: my }) }
+            r.fuel -= tune.JET_REFILL_TICKS
+            if r.fuel < tune.JET_REFILL_TICKS { out.push(Event { what: .JetEmpty, who, x: mx, y: my }) }
             // It catches a fall faster than it climbs.
             r.vy = toward(r.vy, -speed(tune.JET_SPEED), gain(tune.JET_GAIN) * (if r.vy > 0 { 2 } else { 1 }))
         } else {

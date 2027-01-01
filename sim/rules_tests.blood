@@ -141,9 +141,9 @@ test "the jetpack lifts and refuels without thrust in the air and on the ground"
     let _ = play(mut s, first(JUMP), 2)
     assert !s.robots[0].jet && s.robots[0].fuel == 0
     let _ = play(mut s, NOTHING, 1)
-    assert !s.robots[0].grounded && s.robots[0].fuel == tune.JET_TICKS
-    let _ = play(mut s, first(JUMP), 1)
-    assert s.robots[0].jet && s.robots[0].fuel == tune.JET_TICKS - tune.JET_REFILL_TICKS
+    assert !s.robots[0].grounded && s.robots[0].fuel == tune.JET_REFILL_TICKS / tune.JET_AIR_REST
+    while !s.robots[0].grounded { let _ = play(mut s, NOTHING, 1) }
+    assert s.robots[0].fuel < FUEL_FULL / 5
     let _ = play(mut s, NOTHING, tune.JET_REFILL_TICKS)
     assert s.robots[0].fuel == FUEL_FULL
 
@@ -153,6 +153,21 @@ test "the jetpack lifts and refuels without thrust in the air and on the ground"
     assert ground.robots[0].fuel == FUEL_FULL - tune.JET_TICKS
     let _ = play(mut ground, NOTHING, 1)
     assert ground.robots[0].fuel == FUEL_FULL
+}
+
+test "nobody stays in the air for good, however they use the jetpack" {
+    // Short bursts with pauses, and a burst whenever the robot begins to fall.
+    for (burn, rest) in [(0i32, 0i32), (1, 1), (1, 3), (4, 4), (4, 12), (12, 24)] {
+        let s = fight(2)
+        let _ = play(mut s, first(JUMP), 24)
+        let ticks: i32 = 0
+        while !s.robots[0].grounded && ticks < 1200 {
+            let on = if burn == 0 { s.robots[0].vy > 0 } else { ticks % (burn + rest) < burn }
+            let _ = play(mut s, if on { first(JUMP) } else { NOTHING }, 1)
+            ticks += 1
+        }
+        assert ticks < 720
+    }
 }
 
 // ---- Slash ----
