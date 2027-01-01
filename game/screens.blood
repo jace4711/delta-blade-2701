@@ -25,7 +25,8 @@ fn Game.draw(mut g: Game) {
         .Arenas => g.draw_arenas(),
         .Fight => if g.play.replay.on { g.play.replay_words(mut g.pen) } else {
             if g.quest > 0 { g.play.quest_words(mut g.pen, g.settings) } else {
-                g.play.score(mut g.pen)
+                let tags = NameTags {}
+                g.play.score(mut g.pen, mut tags)
                 g.play.words(mut g.pen)
             }
         }

@@ -64,7 +64,14 @@
     position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
     width: calc(1280 * var(--unit)); height: calc(720 * var(--unit)); pointer-events: none;
   }
-  #fighter-names bdi {
+  #fighter-names .score {
+    position: absolute; left: calc(var(--x) * var(--unit)); top: calc(var(--y) * var(--unit));
+    box-sizing: border-box; width: calc(var(--width) * var(--unit)); padding-right: .25em;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left;
+    background: #07080f; color: #fff; font: 700 calc(15 * var(--unit))/1.6 system-ui, sans-serif;
+  }
+  #fighter-names .score.out { color: #ffffff66; }
+  #fighter-names .fighter {
     position: absolute; left: 0; top: max(4%, calc(var(--y) * var(--unit)));
     transform: translate(clamp(0px, calc(var(--x) * var(--unit) - 50%), calc(1280 * var(--unit) - 100%)), -100%);
     box-sizing: border-box; max-width: 16%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;

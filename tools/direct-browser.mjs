@@ -404,10 +404,12 @@ test("direct guests join by six-digit code with approval and receive confirmed f
     await wait(page, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 60');
     assert.equal(await page.run('document.querySelector("#lobby").open'), false);
   }
-  const tag = 'document.querySelector("#fighter-names bdi:not([hidden])")';
+  const tag = 'document.querySelector("#fighter-names .fighter:not([hidden])")';
+  const score = 'document.querySelector("#fighter-names .score:not([hidden])")';
   for (const page of [host, guest]) {
     await wait(page, tag + '?.textContent === "Sky"');
-    assert.equal(await page.run('document.querySelectorAll("#fighter-names bdi").length'), 1);
+    assert.equal(await page.run(score + "?.textContent"), "Sky");
+    assert.equal(await page.run('document.querySelectorAll("#fighter-names .fighter").length'), 1);
   }
   await host.shot("build/match-name.png");
   const start = await guest.run(tag + ".getBoundingClientRect().x");
@@ -417,6 +419,7 @@ test("direct guests join by six-digit code with approval and receive confirmed f
   await guest.key(direction, false);
   await guest.run('dispatchEvent(new Event("pagehide"))');
   await wait(host, "!" + tag);
+  assert.ok(await host.run("!" + score));
   await wait(host, 'Number(document.querySelector("canvas").netState?.split(",")[0]) >= 240');
   assert.equal(await host.run('document.querySelector("#lobby").open'), false);
 });

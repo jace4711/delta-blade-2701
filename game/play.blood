@@ -544,8 +544,19 @@ fn Play.match_sign(m: Play, mut p: Pen, x: f32, y: f32) {
     p.text("MATCH POINT", x - wide("MATCH POINT", 1.0) / 2.0, y, 1.0, 0x07080f, 1.0)
 }
 
+@derive(std.Json)
+struct NameTags {
+    fighters: Vec<Option<Vec<i32>>> = []
+    scores: Vec<Option<ScoreName>> = []
+    dx: i32 = 0
+    dy: i32 = 0
+}
+
+@derive(std.Json, Copy)
+struct ScoreName { x: i32, width: i32, alive: bool }
+
 /// Who has how many points, along the upper edge. Gold means that only a won round is missing.
-fn Play.score(m: Play, mut p: Pen) {
+fn Play.score(m: Play, mut p: Pen, mut tags: NameTags) {
     let many = std.slice.to_vec(m.now.robots).count({ r => r.here }).to_f32()
     let slim = many > 5.0
     let step = if slim { 156.0 } else { 224.0 }
@@ -559,10 +570,15 @@ fn Play.score(m: Play, mut p: Pen) {
         p.rect(x + 4.0, 5.0, w, 28.0, 0x07080f, 0.92)
         p.rect(x + 4.0, 31.0, w, 3.0, if m.now.second != 0 { team_color(m.now.second, i) } else { color }, a)
         p.badge(m.looks[i], x + 20.0, 18.0, 15.0, a)
-        p.text(m.name(i), x + 34.0, 11.0, 1.0, 0xffffff, a)
+        let name_x = x + 34.0
+        let points_x = x + w - 42.0
+        if !tags.scores.is_empty() && !m.bots[i] {
+            tags.scores[i] = .Some(ScoreName { x: name_x.to_i32(), width: (points_x - name_x).to_i32(), alive: r.alive })
+        }
+        p.text(m.name(i), name_x, 11.0, 1.0, 0xffffff, a)
         let full = !m.now.respawn && m.now.score(i.to_i32()) >= m.now.target()
         let points = if m.now.second != 0 { "${r.kills}" } else { "${m.now.score(i.to_i32())}/${m.now.target()}" }
-        p.text(points, x + w - 42.0, 11.0, 1.0, if full { 0xffe27a } else { color }, a)
+        p.text(points, points_x, 11.0, 1.0, if full { 0xffe27a } else { color }, a)
         if m.now.second == 0 && m.match_point(i) { m.match_sign(mut p, x + 4.0 + w / 2.0, 36.0) }
         x += step
     }

@@ -57,14 +57,19 @@ export function connect(token, canvas, word, game, direct) {
   const tags = document.querySelector("#fighter-names");
   canvas.fighterTags = data => {
     if (!tags.childElementCount) return;
-    const positions = JSON.parse(data);
+    const { fighters, scores, dx, dy } = JSON.parse(data);
     for (const tag of tags.children) {
       const seat = tag.dataset.seat;
-      const point = positions[seat];
+      const score = tag.classList.contains("score");
+      const point = score ? scores[seat] : fighters[seat];
       tag.hidden = !point || lastMasks?.[seat] === null;
       if (tag.hidden) continue;
-      tag.style.setProperty("--x", point[0]);
-      tag.style.setProperty("--y", point[1]);
+      tag.style.setProperty("--x", score ? point.x + dx : point[0]);
+      tag.style.setProperty("--y", score ? 6 + dy : point[1]);
+      if (score) {
+        tag.style.setProperty("--width", point.width);
+        tag.classList.toggle("out", !point.alive);
+      }
     }
   };
   const share = document.querySelector("#share-name");
@@ -233,7 +238,10 @@ export function connect(token, canvas, word, game, direct) {
         tag.dataset.seat = i;
         tag.textContent = name;
         tag.hidden = true;
-        tags.append(tag);
+        const score = tag.cloneNode(true);
+        tag.className = "fighter";
+        score.className = "score";
+        tags.append(tag, score);
       }
       const role = i === id ? "You" : "Connected";
       const fighter = fighters[pick >> 3];

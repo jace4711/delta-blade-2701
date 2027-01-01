@@ -1351,7 +1351,7 @@ impl playlet.App for Game {
         if !app.settings.shake { shake = 0.0 }
         let dx = sin(app.time * 91.0) * shake
         let dy = cos(app.time * 77.0) * shake * 0.7
-        let tags: Vec<Option<Vec<i32>>> = []
+        let tags = NameTags { dx: dx.to_i32(), dy: dy.to_i32() }
         app.pen.open(mut stage, 0x0a0e1c)
         if app.online() && app.screen == .Fight && !app.play.replay.on {
             let confirmed = app.play.now
@@ -1361,7 +1361,7 @@ impl playlet.App for Game {
             app.play.draw(mut app.pen, app.settings, true)
             // Use the drawn prediction before restoring the authoritative positions.
             if app.play.card == 0 && (app.play.now.phase == .Fight || app.play.now.phase == .Countdown) {
-                tags = Vec.filled(delta_blade_2701.sim.PLAYERS, .None)
+                tags.fighters = Vec.filled(delta_blade_2701.sim.PLAYERS, .None)
                 let zoom = app.play.zoom.max(0.1)
                 for i in 1..delta_blade_2701.sim.PLAYERS {
                     let r = app.play.now.robots[i]
@@ -1370,12 +1370,14 @@ impl playlet.App for Game {
                     let head = r.y.to_f32() / 128.0 - 48.0 * (LARGE - 1.0)
                     let left = (x - app.play.eye_x) * zoom + WIDE / 2.0 + dx
                     let top = (head - 7.0 - app.play.eye_y) * zoom + HIGH / 2.0 + dy - (if app.play.now.phase == .Countdown { 42.0 } else { 28.0 })
-                    tags[i] = .Some([left.to_i32(), top.to_i32()])
+                    tags.fighters[i] = .Some([left.to_i32(), top.to_i32()])
                 }
             }
             app.play.now = confirmed
             if app.quest > 0 { app.play.quest_words(mut app.pen, app.settings) } else {
-                app.play.score(mut app.pen)
+                tags.scores = Vec.filled(delta_blade_2701.sim.PLAYERS, .None)
+                app.play.score(mut app.pen, mut tags)
+                tags.scores[app.host] = .None
                 app.play.words(mut app.pen)
             }
         } else { app.draw() }
