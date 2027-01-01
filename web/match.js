@@ -118,10 +118,11 @@ export function validName(name) {
 
 // "fighter" leaves out the last one, and "any-fighter" is for whoever finished the campaign.
 export function lobbyPick(peers, seat, command, started) {
-  const name = typeof command === "string" && /^name (.{1,20})$/.exec(command)?.[1];
-  if (name) {
-    if (!validName(name)) return false;
-    if (!started && seat.id && !seat.name) seat.name = name.trim();
+  // "n " leaves room for 20 three-byte characters in a 64-byte LAN packet.
+  const name = typeof command === "string" && /^(?:n|name) (.{1,20})$/.exec(command)?.[1];
+  if (command === "n" || name) {
+    if (name && !validName(name)) return false;
+    if (!started && seat.id) seat.name = name ? name.trim() : "";
     return true;
   }
   if (!["fighter", "any-fighter", "previous", "next", "lock"].includes(command)) return false;

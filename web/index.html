@@ -44,7 +44,9 @@
     & #mode:not([hidden]) + #notice { margin-left: auto; }
     & summary { display: block; padding: .35em .7em; cursor: pointer; border: 2px solid #405078; list-style: none; }
     & summary::-webkit-details-marker { display: none; }
-    & details .row { position: absolute; right: 0; top: 100%; z-index: 1; margin: 0; padding: .5em; background: #0b0d16; flex-direction: column; }
+    &:has(details[open] #share-name:not([hidden])) { height: 100%; }
+    & #share-name:not([hidden]) { display: flex; gap: .5em; }
+    & details .row { max-width: 100%; box-sizing: border-box; position: absolute; right: 0; top: 100%; z-index: 1; margin: 0; padding: .5em; background: #0b0d16; flex-direction: column; }
     & #picks { border-block: 2px solid #405078; margin: .65em 0; padding: .7em 0; font-weight: bold; }
     & #picks [value=fighter] { padding: 0; border: 0; background: transparent; text-transform: none; letter-spacing: normal; }
     & kbd, & #picks span button { display: inline-grid; place-items: center; font: inherit; width: 2.3em; min-height: 2.3em; padding: 0; border: 2px solid #405078; box-sizing: border-box; }

@@ -98,6 +98,13 @@ test("guest names follow seats and disappear on promotion to host", { timeout: 5
   for (const peer of [blue, orange]) assert.equal((await peer.read()).names, undefined);
   orange.send("name Alex");
   for (const peer of [blue, orange]) assert.deepEqual((await peer.read()).names, ["", "Alex"]);
+  orange.send("name Kai");
+  for (const peer of [blue, orange]) assert.deepEqual((await peer.read()).names, ["", "Kai"]);
+  orange.send("n");
+  for (const peer of [blue, orange]) assert.equal((await peer.read()).names, undefined);
+  const full = "雪".repeat(20);
+  orange.send("n " + full);
+  for (const peer of [blue, orange]) assert.deepEqual((await peer.read()).names, ["", full]);
   blue.close();
   await orange.read(); // Host invites
   assert.equal((await orange.read()).names, undefined);

@@ -39,7 +39,7 @@ function randomId() {
   return bytes.toHex?.() ?? Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("");
 }
 
-export function directRoom(role, inviteCode, enableCopy, showInvites) {
+export function directRoom(role, inviteCode, enableCopy, showInvites, saveName) {
   const [roomCode, secret] = inviteCode?.split("-") ?? [];
   const approval = document.querySelector("#approval");
   const allowConnection = budget(12, 24);
@@ -91,7 +91,6 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
   const copy = outgoing.querySelector("button");
   const input = panel.querySelector("#incoming");
   const form = panel.querySelector("#join-room");
-  const playerName = form.querySelector("#player-name");
   let serial = 0;
   const progress = panel.querySelector("#progress");
   const local = { id: 0, seq: 0, held: 0 };
@@ -585,6 +584,8 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
 
   function join(id, proof = "code") {
     if (joining || !peer.open) return;
+    const name = !quick && proof === "code" ? saveName() : "";
+    if (name === undefined) return;
     form.hidden = true;
     progress.textContent = "Connecting…";
     const metadata = resume ? { version, generation: resume.generation, pick: resume.pick } : version;
@@ -596,10 +597,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     }, 30000);
     channel.on("open", () => {
       if (joining !== channel || closed) return;
-      if (!quick) {
-        const name = playerName.value.trim();
-        channel.send(proof === "code" && name ? `code ${name}` : proof);
-      }
+      if (!quick) channel.send(name ? `code ${name}` : proof);
       progress.textContent = !quick && proof === "code" ? "Waiting for host approval…" : "Joining room…";
     });
     channel.on("data", data => {
@@ -612,6 +610,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
       }
       if (!local.channel) {
         clearTimeout(timeout);
+        if (resume) {
+          const shared = rosterInfo.names?.[rosterInfo.players.indexOf(rosterInfo.id)];
+          if (shared) channel.send("n " + shared);
+        }
         resume = undefined;
         local.channel = channel;
         document.querySelector("#notice").focus();

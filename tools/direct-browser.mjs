@@ -114,6 +114,10 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   await wait(first, grid + '.includes("You, Kitsune")');
   const second = await player("quick");
   await wait(second, grid + '.includes("P3 Green: You")');
+  for (const page of [first, second]) {
+    await page.run('document.querySelector("#player-name").value = "Rain"; document.querySelector("#share-name").requestSubmit()');
+  }
+  await wait(host, 'document.querySelectorAll("#guest-names bdi").length === 2');
   const lock = 'document.querySelector("[value=lock]").click()';
   async function arenaAndBack(owner, ...others) {
     const pages = [owner, ...others];
@@ -130,6 +134,7 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   await wait(first, grid + '.includes("Connected") && !' + grid + '.startsWith("P1 Blue")');
   const [owner, guest] = await first.run(grid + '.includes("You (Host)")') ? [first, second] : [second, first];
   await wait(owner, '!!document.querySelector("#kicks button")');
+  await wait(owner, 'document.querySelector("#guest-names bdi")?.textContent === "Rain"');
   await wait(guest, grid + '.includes("Connected (Host)") && !' + grid + '.startsWith("P1 Blue")');
   assert.ok(await first.run(grid + '.includes("Orange: You") && ' + grid + '.includes("Kitsune")'));
   assert.ok(await second.run(grid + '.includes("Green: You") && ' + grid + '.includes("Oni")'));
@@ -258,6 +263,11 @@ test("a direct invite link joins without typing a code", async t => {
     await wait(page, 'document.querySelector("#guest-names bdi")?.textContent === "<Kai>"');
     assert.ok(await page.run('document.querySelector("#players").textContent.includes("<Kai>")'));
   }
+  await guest.run('document.querySelector("#lobby summary").click()');
+  await wait(guest, 'document.querySelector("#share-name button").getClientRects().length');
+  await guest.run('document.querySelector("#player-name").value = ""; document.querySelector("#share-name button").click()');
+  for (const page of [host, guest]) await wait(page, '!document.querySelector("#guest-names bdi, #fighter-names bdi")');
+  assert.equal(await guest.run('localStorage.getItem("delta-blade-2701.player-name")'), null);
 });
 
 test("direct rooms reject a different build before seating the guest", async t => {
@@ -361,8 +371,7 @@ test("direct host departure keeps both guests playing through a second handoff",
 });
 
 test("direct guests join by six-digit code with approval and receive confirmed frames on a static site", async t => {
-  const { host, code, player, wait, guest: firstGuest } = await lobby(t);
-  let guest = firstGuest;
+  const { host, code, wait, guest } = await lobby(t);
   await host.run('document.querySelector("#room-code").select()');
   await press(host, "KeyW");
   await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Kitsune")');
@@ -371,20 +380,28 @@ test("direct guests join by six-digit code with approval and receive confirmed f
   const submit = 'document.querySelector("#join-room").requestSubmit()';
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);
-  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await guest.run(`document.querySelector("#player-name").value = "Alex"; document.querySelector("#incoming").value = "${code}"; ${submit}`);
   await approve(host, wait);
   const kick = 'document.querySelector("#kicks button")';
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
   assert.equal(await guest.run(kick), null);
   assert.equal(await host.run(kick + ".textContent"), "Kick P2");
+  await guest.run('document.querySelector("#lobby summary").click()');
+  await wait(guest, 'document.querySelector("#share-name button").getClientRects().length');
+  assert.ok(await guest.run('document.querySelector("#lobby .back").getBoundingClientRect().bottom <= document.querySelector("#lobby").getBoundingClientRect().bottom'));
+  await guest.shot("build/edit-name.png");
+  await guest.run('document.querySelector("#player-name").value = "  Sky  "; document.querySelector("#share-name").requestSubmit()');
+  for (const page of [host, guest]) await wait(page, 'document.querySelector("#guest-names bdi")?.textContent === "Sky"');
   await host.shot("build/direct.png");
   await host.run(kick + ".click()");
   await wait(guest, 'document.querySelector("#lobby.offline")?.open');
   await wait(host, '!document.querySelector("#kicks button")');
-  guest = await player("join");
+  await guest.run('document.querySelector("#rejoin").click()');
   await wait(guest, '!document.querySelector("#join-room").hidden');
-  await guest.run(`document.querySelector("#player-name").value = "Sky"; document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  assert.equal(await guest.run('document.querySelector("#player-name").value'), "Sky");
+  await guest.run(`document.querySelector("#incoming").value = "${code}"; ${submit}`);
+  await wait(host, 'document.querySelector("#approval bdi").textContent === "Sky"');
   await approve(host, wait);
   await wait(host, '!!document.querySelector("#kicks button")');
   await wait(guest, '!document.querySelector("#picks").hidden');
@@ -470,7 +487,7 @@ test("guests with the same name can join separate seats", async t => {
   for (const page of [host, guest, other]) {
     await wait(page, 'document.querySelectorAll("#guest-names bdi").length === 2');
     assert.deepEqual(await page.run('Array.from(document.querySelectorAll("#guest-names bdi"), e => e.textContent)'), ["Alex", "Alex"]);
-    assert.ok(await page.run('document.querySelector("#share-name").hidden'));
+    assert.equal(await page.run('document.querySelector("#share-name").hidden'), page === host);
   }
   await guest.shot("build/guest-names.png");
   await host.shot("build/lobby-names.png");

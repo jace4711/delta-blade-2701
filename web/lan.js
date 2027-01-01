@@ -74,25 +74,42 @@ export function connect(token, canvas, word, game, direct) {
   };
   const share = document.querySelector("#share-name");
   const playerName = document.querySelector("#player-name");
+  const nameKey = "delta-blade-2701.player-name";
+  function saveName() {
+    const name = playerName.value.trim();
+    if (name && !validName(name)) return;
+    playerName.defaultValue = name;
+    try {
+      if (name) localStorage.setItem(nameKey, name);
+      else localStorage.removeItem(nameKey);
+    } catch { /* The current name still works without storage. */ }
+    return name;
+  }
   if (direct !== "host" && direct !== "campaign") {
-    const nameKey = "delta-blade-2701.player-name";
     try {
       const saved = localStorage.getItem(nameKey);
-      if (validName(saved)) playerName.value = saved;
+      if (validName(saved)) playerName.defaultValue = saved;
     } catch { /* Storage may be disabled. */ }
     playerName.oninput = () => {
       const name = playerName.value.trim();
       playerName.setCustomValidity(name && !validName(name) ? "Remove control characters from your name." : "");
-      try {
-        if (validName(name)) localStorage.setItem(nameKey, name);
-        else localStorage.removeItem(nameKey);
-      } catch { /* The current name still works without storage. */ }
+      if (playerName.form !== share) saveName();
     };
   }
   share.onsubmit = event => {
     event.preventDefault();
-    const name = playerName.value.trim();
-    if (!host && validName(name)) choose("name " + name);
+    if (host) return;
+    const name = saveName();
+    if (name === undefined) return;
+    choose(name ? "n " + name : "n");
+    options.open = false;
+    options.querySelector("summary").focus();
+  };
+  options.ontoggle = () => {
+    if (!options.open && playerName.form === share) {
+      share.reset();
+      playerName.setCustomValidity("");
+    }
   };
   const grid = document.querySelector("#players");
   const names = ["Blue", "Orange", "Green", "Pink", "Yellow", "Red", "White", "Violet"];
@@ -217,10 +234,10 @@ export function connect(token, canvas, word, game, direct) {
     const roster = new Map(players.map((player, index) => [player, index]));
     labels.replaceChildren();
     tags.replaceChildren();
-    share.hidden = host || !!message.names?.[roster.get(id)];
-    if (!share.hidden && playerName.form !== share) {
-      playerName.required = true;
-      share.prepend(playerName);
+    share.hidden = host;
+    if (!host) {
+      if (playerName.form !== share) share.prepend(playerName);
+      share.querySelector("button").textContent = message.names?.[roster.get(id)] ? "Save name" : "Share name";
     }
     const descriptions = (campaign ? names.slice(0, 2) : names).map((_, i) => {
       const index = roster.get(i);
@@ -231,12 +248,11 @@ export function connect(token, canvas, word, game, direct) {
       if (name) {
         const label = document.createElement("bdi");
         label.textContent = name;
+        const tag = label.cloneNode(true);
         label.classList.toggle("mine", i === id);
         position(label, i);
         labels.append(label);
-        const tag = document.createElement("bdi");
         tag.dataset.seat = i;
-        tag.textContent = name;
         tag.hidden = true;
         const score = tag.cloneNode(true);
         tag.className = "fighter";
@@ -338,7 +354,7 @@ export function connect(token, canvas, word, game, direct) {
     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     return new WebSocket(url);
   }
-  const socket = direct ? directRoom(direct, token, enableCopy, showInvites) : openSocket();
+  const socket = direct ? directRoom(direct, token, enableCopy, showInvites, saveName) : openSocket();
   if (direct === "quick") socket.migrate = () => {
     if (running || !players || host) return;
     const snapshot = { generation, pick: picks[players.indexOf(id)], first: successor === id };
