@@ -57,8 +57,12 @@ cpSync(join(peerjs, "dist", "peerjs.min.js"), join(assets, "peerjs.min.js"));
 const safe = title().replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
 const template = readFileSync(join(root, "web", "index.html"), "utf8");
 // Ignore Git stamps and keep the UUID shape recognized by already-open tabs.
-const files = readdirSync(assets).sort().map(name => [name, hash("sha256", readFileSync(join(assets, name)))]);
-const digest = hash("sha256", JSON.stringify([template, safe, wasmHash, files]));
+// Publish the reference gallery separately so opening the game never loads its frames.
+const art = join(out, "art");
+cpSync(join(root, "openwiki", "maps", "art"), art, { recursive: true });
+cpSync(join(root, "openwiki", "maps", "atlas.html"), join(art, "atlas.html"));
+const fingerprint = dir => readdirSync(dir).sort().map(name => [name, hash("sha256", readFileSync(join(dir, name)))]);
+const digest = hash("sha256", JSON.stringify([template, safe, wasmHash, fingerprint(assets), fingerprint(art)]));
 const version = digest.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 
 const commit = git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown";

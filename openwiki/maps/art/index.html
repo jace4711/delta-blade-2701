@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Strike · Environment art</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#0a0e18;color:#edf1fc;font:16px/1.55 system-ui}body{max-width:1320px;margin:auto;padding:clamp(16px,4vw,54px)}a{color:#8ee5df;text-underline-offset:4px}a:hover{color:white}h1,h2{font-size:clamp(32px,5vw,68px);line-height:1.05;letter-spacing:-.045em;margin:.25em 0}h2{font-size:clamp(28px,3vw,46px)}h3{margin:24px 0 8px}small{letter-spacing:.15em;color:#ffb589;font-weight:700}p{max-width:79ch;color:#c6cfe4}nav,.row{display:flex;flex-wrap:wrap;gap:10px 18px}section{border-top:1px solid #394154;margin-top:42px;padding-top:24px}figure{margin:0}img{display:block;width:100%;height:auto;border-radius:5px}figcaption,code{font:14px/1.6 monospace;color:#ced8ed}figcaption{padding-top:6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}i{display:inline-block;width:20px;height:20px;border:1px solid #ffffff45;vertical-align:middle;margin-right:6px;border-radius:4px}summary{cursor:pointer;font-weight:bold;margin:16px 0}summary:hover{color:#8ee5df}header{margin-bottom:26px}section>a:first-child{float:right}figure a:focus-visible{display:block;outline:3px solid #fff}
+</style></head><body id="top">
+<header><small>LAST STRIKE &nbsp; / &nbsp; ART DEPARTMENT</small><h1>Environment art</h1>
+<p>Open a frame at full resolution. Compare the bare backdrop with the same camera at battle scale. Campaign enemies are staged at authored positions to show contrast and layering. The live encounter director controls when they appear.</p>
+<h3>Campaign</h3><nav><a href="#sakura-valley">Sakura Valley</a><a href="#lantern-rooftops">Lantern Rooftops</a><a href="#moonlit-shrine">Moonlit Shrine</a><a href="#sky-castle">Sky Castle</a><a href="#ember-forge">Ember Forge</a><a href="#iron-colossus">Iron Colossus</a></nav>
+<h3>Multiplayer</h3><nav><a href="#foundry">Foundry</a><a href="#skybridge">Skybridge</a><a href="#clockwork">Clockwork</a><a href="#reactor">Reactor</a><a href="#depot">Depot</a><a href="#skyline">Skyline</a><a href="#core">Core</a><a href="#generated">Generated maps</a></nav>
+<p><a href="atlas.html">Interactive maps and timing</a> · <a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/play.blood#L267-L394">Draw order</a> · <a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/pen.blood#L1-L10">Camera</a></p>
+<p>One world unit spans two drawing points before zoom. These 1,280 × 720 frames fit the full height. Camera x is in world units. Divide ticks by 60 for seconds. Keep world collisions in the simulation. Draw the background first, then terrain and mechanisms, fighters, cover and foreground particles.</p></header>
+<section id="sakura-valley"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 3400 × 360</small><h2>Sakura Valley</h2><p>Let the gear sun drift more slowly than the mountain. Break the pink tree line with dark trunks. Keep petals in front and the grass lip clear of the blossom shapes.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/sakura-valley.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#2c2250"></i>#2c2250</code><code><i style="background:#e88aa0"></i>#e88aa0</code><code><i style="background:#ff6a5a"></i>#ff6a5a</code><code><i style="background:#ffe0ec"></i>#ffe0ec</code></p>
+<div class="grid pair"><figure><a href="sakura-valley-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-battle-scale.webp" alt="Sakura Valley · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="sakura-valley-backdrop.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-backdrop.webp" alt="Sakura Valley · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="sakura-valley-route-2.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-route-2.webp" alt="Sakura Valley · Route 2 · x 872 · tick 0"></a><figcaption>Route 2 · x 872 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-route-3.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-route-3.webp" alt="Sakura Valley · Route 3 · x 1424 · tick 0"></a><figcaption>Route 3 · x 1424 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-route-4.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-route-4.webp" alt="Sakura Valley · Route 4 · x 1976 · tick 0"></a><figcaption>Route 4 · x 1976 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-route-5.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-route-5.webp" alt="Sakura Valley · Route 5 · x 2528 · tick 0"></a><figcaption>Route 5 · x 2528 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-route-6.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-route-6.webp" alt="Sakura Valley · Route 6 · x 3080 · tick 0"></a><figcaption>Route 6 · x 3080 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="sakura-valley-c1-before.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-c1-before.webp" alt="Sakura Valley · C1 before · x 1170 · tick 0"></a><figcaption>C1 before · x 1170 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-c1-lit.webp" alt="Sakura Valley · C1 lit · x 1170 · tick 0"></a><figcaption>C1 lit · x 1170 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="sakura-valley-c2-before.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-c2-before.webp" alt="Sakura Valley · C2 before · x 2130 · tick 0"></a><figcaption>C2 before · x 2130 · tick 0</figcaption></figure>
+<figure><a href="sakura-valley-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="sakura-valley-c2-lit.webp" alt="Sakura Valley · C2 lit · x 2130 · tick 0"></a><figcaption>C2 lit · x 2130 · tick 0</figcaption></figure>
+</div>
+</section>
+<section id="lantern-rooftops"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 3800 × 360</small><h2>Lantern Rooftops</h2><p>Hang strings of lanterns in front of the distant signs. Separate glowing orange sparks from the solid yellow scroll and keep roof ridges continuous at landing height.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/lantern-rooftops.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#0a0b24"></i>#0a0b24</code><code><i style="background:#5a2050"></i>#5a2050</code><code><i style="background:#ffa040"></i>#ffa040</code><code><i style="background:#ff5a48"></i>#ff5a48</code></p>
+<div class="grid pair"><figure><a href="lantern-rooftops-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-battle-scale.webp" alt="Lantern Rooftops · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="lantern-rooftops-backdrop.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-backdrop.webp" alt="Lantern Rooftops · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="lantern-rooftops-route-2.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-route-2.webp" alt="Lantern Rooftops · Route 2 · x 952 · tick 0"></a><figcaption>Route 2 · x 952 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-route-3.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-route-3.webp" alt="Lantern Rooftops · Route 3 · x 1584 · tick 0"></a><figcaption>Route 3 · x 1584 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-route-4.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-route-4.webp" alt="Lantern Rooftops · Route 4 · x 2216 · tick 0"></a><figcaption>Route 4 · x 2216 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-route-5.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-route-5.webp" alt="Lantern Rooftops · Route 5 · x 2848 · tick 0"></a><figcaption>Route 5 · x 2848 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-route-6.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-route-6.webp" alt="Lantern Rooftops · Route 6 · x 3480 · tick 0"></a><figcaption>Route 6 · x 3480 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="lantern-rooftops-c1-before.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-c1-before.webp" alt="Lantern Rooftops · C1 before · x 1590 · tick 0"></a><figcaption>C1 before · x 1590 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-c1-lit.webp" alt="Lantern Rooftops · C1 lit · x 1590 · tick 0"></a><figcaption>C1 lit · x 1590 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="lantern-rooftops-c2-before.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-c2-before.webp" alt="Lantern Rooftops · C2 before · x 2960 · tick 0"></a><figcaption>C2 before · x 2960 · tick 0</figcaption></figure>
+<figure><a href="lantern-rooftops-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="lantern-rooftops-c2-lit.webp" alt="Lantern Rooftops · C2 lit · x 2960 · tick 0"></a><figcaption>C2 lit · x 2960 · tick 0</figcaption></figure>
+</div>
+</section>
+<section id="moonlit-shrine"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 4200 × 360</small><h2>Moonlit Shrine</h2><p>Layer bamboo and torii silhouettes behind the snow. Keep white flakes smaller than the bright tips of the ferry so motion still reads in the gap.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/moonlit-shrine.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#050b1e"></i>#050b1e</code><code><i style="background:#2a5a82"></i>#2a5a82</code><code><i style="background:#ffffff"></i>#ffffff</code></p>
+<div class="grid pair"><figure><a href="moonlit-shrine-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-battle-scale.webp" alt="Moonlit Shrine · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="moonlit-shrine-backdrop.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-backdrop.webp" alt="Moonlit Shrine · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="moonlit-shrine-route-2.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-2.webp" alt="Moonlit Shrine · Route 2 · x 913 · tick 0"></a><figcaption>Route 2 · x 913 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-route-3.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-3.webp" alt="Moonlit Shrine · Route 3 · x 1507 · tick 0"></a><figcaption>Route 3 · x 1507 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-route-4.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-4.webp" alt="Moonlit Shrine · Route 4 · x 2100 · tick 0"></a><figcaption>Route 4 · x 2100 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-route-5.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-5.webp" alt="Moonlit Shrine · Route 5 · x 2693 · tick 0"></a><figcaption>Route 5 · x 2693 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-route-6.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-6.webp" alt="Moonlit Shrine · Route 6 · x 3287 · tick 0"></a><figcaption>Route 6 · x 3287 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-route-7.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-route-7.webp" alt="Moonlit Shrine · Route 7 · x 3880 · tick 0"></a><figcaption>Route 7 · x 3880 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="moonlit-shrine-c1-before.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-c1-before.webp" alt="Moonlit Shrine · C1 before · x 1375 · tick 0"></a><figcaption>C1 before · x 1375 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-c1-lit.webp" alt="Moonlit Shrine · C1 lit · x 1375 · tick 0"></a><figcaption>C1 lit · x 1375 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="moonlit-shrine-c2-before.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-c2-before.webp" alt="Moonlit Shrine · C2 before · x 2830 · tick 0"></a><figcaption>C2 before · x 2830 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-c2-lit.webp" alt="Moonlit Shrine · C2 lit · x 2830 · tick 0"></a><figcaption>C2 lit · x 2830 · tick 0</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="moonlit-shrine-m1-start.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-m1-start.webp" alt="Moonlit Shrine · M1 Start · x 1565 · tick 0"></a><figcaption>M1 Start · x 1565 · tick 0</figcaption></figure>
+<figure><a href="moonlit-shrine-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-m1-travel.webp" alt="Moonlit Shrine · M1 Travel · x 1565 · tick 60"></a><figcaption>M1 Travel · x 1565 · tick 60</figcaption></figure>
+<figure><a href="moonlit-shrine-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="moonlit-shrine-m1-stop.webp" alt="Moonlit Shrine · M1 Stop · x 1565 · tick 120"></a><figcaption>M1 Stop · x 1565 · tick 120</figcaption></figure>
+</div>
+</section>
+<section id="sky-castle"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 4200 × 600</small><h2>Sky Castle</h2><p>Push castle islands and airships into the sunset. Use horizontal wind streaks across the sky. Keep fuel cells blue and sharply outlined where they overlap warning columns.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/sky-castle.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#182048"></i>#182048</code><code><i style="background:#f0905a"></i>#f0905a</code><code><i style="background:#fff0d8"></i>#fff0d8</code></p>
+<div class="grid pair"><figure><a href="sky-castle-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-battle-scale.webp" alt="Sky Castle · Battle scale · x 533 · tick 0"></a><figcaption>Battle scale · x 533 · tick 0</figcaption></figure><figure><a href="sky-castle-backdrop.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-backdrop.webp" alt="Sky Castle · Backdrop · x 533 · tick 0"></a><figcaption>Backdrop · x 533 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="sky-castle-route-2.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-route-2.webp" alt="Sky Castle · Route 2 · x 1578 · tick 0"></a><figcaption>Route 2 · x 1578 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-route-3.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-route-3.webp" alt="Sky Castle · Route 3 · x 2622 · tick 0"></a><figcaption>Route 3 · x 2622 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-route-4.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-route-4.webp" alt="Sky Castle · Route 4 · x 3667 · tick 0"></a><figcaption>Route 4 · x 3667 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="sky-castle-c1-before.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-c1-before.webp" alt="Sky Castle · C1 before · x 1120 · tick 0"></a><figcaption>C1 before · x 1120 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-c1-lit.webp" alt="Sky Castle · C1 lit · x 1120 · tick 0"></a><figcaption>C1 lit · x 1120 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="sky-castle-c2-before.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-c2-before.webp" alt="Sky Castle · C2 before · x 2450 · tick 0"></a><figcaption>C2 before · x 2450 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-c2-lit.webp" alt="Sky Castle · C2 lit · x 2450 · tick 0"></a><figcaption>C2 lit · x 2450 · tick 0</figcaption></figure>
+</div>
+<h3>Hazard H1</h3><div class="grid">
+<figure><a href="sky-castle-h1-quiet.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h1-quiet.webp" alt="Sky Castle · H1 Quiet · x 1679 · tick 145"></a><figcaption>H1 Quiet · x 1679 · tick 145</figcaption></figure>
+<figure><a href="sky-castle-h1-warning.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h1-warning.webp" alt="Sky Castle · H1 Warning · x 1679 · tick 25"></a><figcaption>H1 Warning · x 1679 · tick 25</figcaption></figure>
+<figure><a href="sky-castle-h1-active.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h1-active.webp" alt="Sky Castle · H1 Active · x 1679 · tick 70"></a><figcaption>H1 Active · x 1679 · tick 70</figcaption></figure>
+</div>
+<h3>Hazard H2</h3><div class="grid">
+<figure><a href="sky-castle-h2-quiet.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h2-quiet.webp" alt="Sky Castle · H2 Quiet · x 2615 · tick 190"></a><figcaption>H2 Quiet · x 2615 · tick 190</figcaption></figure>
+<figure><a href="sky-castle-h2-warning.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h2-warning.webp" alt="Sky Castle · H2 Warning · x 2615 · tick 65"></a><figcaption>H2 Warning · x 2615 · tick 65</figcaption></figure>
+<figure><a href="sky-castle-h2-active.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h2-active.webp" alt="Sky Castle · H2 Active · x 2615 · tick 110"></a><figcaption>H2 Active · x 2615 · tick 110</figcaption></figure>
+</div>
+<h3>Hazard H3</h3><div class="grid">
+<figure><a href="sky-castle-h3-quiet.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h3-quiet.webp" alt="Sky Castle · H3 Quiet · x 3369 · tick 240"></a><figcaption>H3 Quiet · x 3369 · tick 240</figcaption></figure>
+<figure><a href="sky-castle-h3-warning.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h3-warning.webp" alt="Sky Castle · H3 Warning · x 3369 · tick 115"></a><figcaption>H3 Warning · x 3369 · tick 115</figcaption></figure>
+<figure><a href="sky-castle-h3-active.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-h3-active.webp" alt="Sky Castle · H3 Active · x 3369 · tick 160"></a><figcaption>H3 Active · x 3369 · tick 160</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="sky-castle-m1-start.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m1-start.webp" alt="Sky Castle · M1 Start · x 2215 · tick 0"></a><figcaption>M1 Start · x 2215 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m1-travel.webp" alt="Sky Castle · M1 Travel · x 2215 · tick 65"></a><figcaption>M1 Travel · x 2215 · tick 65</figcaption></figure>
+<figure><a href="sky-castle-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m1-stop.webp" alt="Sky Castle · M1 Stop · x 2215 · tick 130"></a><figcaption>M1 Stop · x 2215 · tick 130</figcaption></figure>
+</div>
+<h3>Platform M2</h3><div class="grid">
+<figure><a href="sky-castle-m2-start.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m2-start.webp" alt="Sky Castle · M2 Start · x 3125 · tick 0"></a><figcaption>M2 Start · x 3125 · tick 0</figcaption></figure>
+<figure><a href="sky-castle-m2-travel.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m2-travel.webp" alt="Sky Castle · M2 Travel · x 3125 · tick 60"></a><figcaption>M2 Travel · x 3125 · tick 60</figcaption></figure>
+<figure><a href="sky-castle-m2-stop.webp"><img loading="lazy" width="1280" height="720" src="sky-castle-m2-stop.webp" alt="Sky Castle · M2 Stop · x 3125 · tick 120"></a><figcaption>M2 Stop · x 3125 · tick 120</figcaption></figure>
+</div>
+</section>
+<section id="ember-forge"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 4200 × 360</small><h2>Ember Forge</h2><p>Keep the volcano and chains dark. Contrast the low steady lava line with the short warning flames and the full-height jet. Draw the lip of the molten pool in front of a falling fighter.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/ember-forge.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#10070e"></i>#10070e</code><code><i style="background:#521710"></i>#521710</code><code><i style="background:#ffd08a"></i>#ffd08a</code><code><i style="background:#ff8434"></i>#ff8434</code></p>
+<div class="grid pair"><figure><a href="ember-forge-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-battle-scale.webp" alt="Ember Forge · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="ember-forge-backdrop.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-backdrop.webp" alt="Ember Forge · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="ember-forge-route-2.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-2.webp" alt="Ember Forge · Route 2 · x 913 · tick 0"></a><figcaption>Route 2 · x 913 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-route-3.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-3.webp" alt="Ember Forge · Route 3 · x 1507 · tick 0"></a><figcaption>Route 3 · x 1507 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-route-4.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-4.webp" alt="Ember Forge · Route 4 · x 2100 · tick 0"></a><figcaption>Route 4 · x 2100 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-route-5.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-5.webp" alt="Ember Forge · Route 5 · x 2693 · tick 0"></a><figcaption>Route 5 · x 2693 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-route-6.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-6.webp" alt="Ember Forge · Route 6 · x 3287 · tick 0"></a><figcaption>Route 6 · x 3287 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-route-7.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-route-7.webp" alt="Ember Forge · Route 7 · x 3880 · tick 0"></a><figcaption>Route 7 · x 3880 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="ember-forge-c1-before.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-c1-before.webp" alt="Ember Forge · C1 before · x 1240 · tick 0"></a><figcaption>C1 before · x 1240 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-c1-lit.webp" alt="Ember Forge · C1 lit · x 1240 · tick 0"></a><figcaption>C1 lit · x 1240 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="ember-forge-c2-before.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-c2-before.webp" alt="Ember Forge · C2 before · x 2760 · tick 0"></a><figcaption>C2 before · x 2760 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-c2-lit.webp" alt="Ember Forge · C2 lit · x 2760 · tick 0"></a><figcaption>C2 lit · x 2760 · tick 0</figcaption></figure>
+</div>
+<h3>Hazard H1</h3><div class="grid">
+<figure><a href="ember-forge-h1-quiet.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h1-quiet.webp" alt="Ember Forge · H1 Quiet · x 1433 · tick 175"></a><figcaption>H1 Quiet · x 1433 · tick 175</figcaption></figure>
+<figure><a href="ember-forge-h1-warning.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h1-warning.webp" alt="Ember Forge · H1 Warning · x 1433 · tick 30"></a><figcaption>H1 Warning · x 1433 · tick 30</figcaption></figure>
+<figure><a href="ember-forge-h1-active.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h1-active.webp" alt="Ember Forge · H1 Active · x 1433 · tick 80"></a><figcaption>H1 Active · x 1433 · tick 80</figcaption></figure>
+</div>
+<h3>Hazard H2</h3><div class="grid">
+<figure><a href="ember-forge-h2-quiet.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h2-quiet.webp" alt="Ember Forge · H2 Quiet · x 2961 · tick 235"></a><figcaption>H2 Quiet · x 2961 · tick 235</figcaption></figure>
+<figure><a href="ember-forge-h2-warning.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h2-warning.webp" alt="Ember Forge · H2 Warning · x 2961 · tick 90"></a><figcaption>H2 Warning · x 2961 · tick 90</figcaption></figure>
+<figure><a href="ember-forge-h2-active.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h2-active.webp" alt="Ember Forge · H2 Active · x 2961 · tick 140"></a><figcaption>H2 Active · x 2961 · tick 140</figcaption></figure>
+</div>
+<h3>Hazard H3</h3><div class="grid">
+<figure><a href="ember-forge-h3-quiet.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h3-quiet.webp" alt="Ember Forge · H3 Quiet · x 3695 · tick 215"></a><figcaption>H3 Quiet · x 3695 · tick 215</figcaption></figure>
+<figure><a href="ember-forge-h3-warning.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h3-warning.webp" alt="Ember Forge · H3 Warning · x 3695 · tick 60"></a><figcaption>H3 Warning · x 3695 · tick 60</figcaption></figure>
+<figure><a href="ember-forge-h3-active.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-h3-active.webp" alt="Ember Forge · H3 Active · x 3695 · tick 110"></a><figcaption>H3 Active · x 3695 · tick 110</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="ember-forge-m1-start.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-m1-start.webp" alt="Ember Forge · M1 Start · x 1005 · tick 0"></a><figcaption>M1 Start · x 1005 · tick 0</figcaption></figure>
+<figure><a href="ember-forge-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-m1-travel.webp" alt="Ember Forge · M1 Travel · x 1005 · tick 60"></a><figcaption>M1 Travel · x 1005 · tick 60</figcaption></figure>
+<figure><a href="ember-forge-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="ember-forge-m1-stop.webp" alt="Ember Forge · M1 Stop · x 1005 · tick 120"></a><figcaption>M1 Stop · x 1005 · tick 120</figcaption></figure>
+</div>
+</section>
+<section id="iron-colossus"><a href="#top">Index ↑</a><small>CAMPAIGN &nbsp; / &nbsp; 4200 × 600</small><h2>Iron Colossus</h2><p>Bring the mechanical heart closer along the route. Keep cables behind the fighters and reserve the bright cyan highlights for footing and fuel. Compare the final chamber with the opening lift.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/campaign/iron-colossus.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/land.blood#L256-L405">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#090b1f"></i>#090b1f</code><code><i style="background:#1e1a52"></i>#1e1a52</code><code><i style="background:#ffe0a0"></i>#ffe0a0</code><code><i style="background:#a8c8ff"></i>#a8c8ff</code></p>
+<div class="grid pair"><figure><a href="iron-colossus-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-battle-scale.webp" alt="Iron Colossus · Battle scale · x 533 · tick 0"></a><figcaption>Battle scale · x 533 · tick 0</figcaption></figure><figure><a href="iron-colossus-backdrop.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-backdrop.webp" alt="Iron Colossus · Backdrop · x 533 · tick 0"></a><figcaption>Backdrop · x 533 · tick 0</figcaption></figure></div>
+<h3>Route from the opening view to the exit</h3><div class="grid">
+<figure><a href="iron-colossus-route-2.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-route-2.webp" alt="Iron Colossus · Route 2 · x 1578 · tick 0"></a><figcaption>Route 2 · x 1578 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-route-3.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-route-3.webp" alt="Iron Colossus · Route 3 · x 2622 · tick 0"></a><figcaption>Route 3 · x 2622 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-route-4.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-route-4.webp" alt="Iron Colossus · Route 4 · x 3667 · tick 0"></a><figcaption>Route 4 · x 3667 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 1</h3><div class="grid pair">
+<figure><a href="iron-colossus-c1-before.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-c1-before.webp" alt="Iron Colossus · C1 before · x 1590 · tick 0"></a><figcaption>C1 before · x 1590 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-c1-lit.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-c1-lit.webp" alt="Iron Colossus · C1 lit · x 1590 · tick 0"></a><figcaption>C1 lit · x 1590 · tick 0</figcaption></figure>
+</div>
+<h3>Checkpoint 2</h3><div class="grid pair">
+<figure><a href="iron-colossus-c2-before.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-c2-before.webp" alt="Iron Colossus · C2 before · x 3010 · tick 0"></a><figcaption>C2 before · x 3010 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-c2-lit.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-c2-lit.webp" alt="Iron Colossus · C2 lit · x 3010 · tick 0"></a><figcaption>C2 lit · x 3010 · tick 0</figcaption></figure>
+</div>
+<h3>Hazard H1</h3><div class="grid">
+<figure><a href="iron-colossus-h1-quiet.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h1-quiet.webp" alt="Iron Colossus · H1 Quiet · x 1493 · tick 175"></a><figcaption>H1 Quiet · x 1493 · tick 175</figcaption></figure>
+<figure><a href="iron-colossus-h1-warning.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h1-warning.webp" alt="Iron Colossus · H1 Warning · x 1493 · tick 30"></a><figcaption>H1 Warning · x 1493 · tick 30</figcaption></figure>
+<figure><a href="iron-colossus-h1-active.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h1-active.webp" alt="Iron Colossus · H1 Active · x 1493 · tick 80"></a><figcaption>H1 Active · x 1493 · tick 80</figcaption></figure>
+</div>
+<h3>Hazard H2</h3><div class="grid">
+<figure><a href="iron-colossus-h2-quiet.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h2-quiet.webp" alt="Iron Colossus · H2 Quiet · x 3519 · tick 205"></a><figcaption>H2 Quiet · x 3519 · tick 205</figcaption></figure>
+<figure><a href="iron-colossus-h2-warning.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h2-warning.webp" alt="Iron Colossus · H2 Warning · x 3519 · tick 70"></a><figcaption>H2 Warning · x 3519 · tick 70</figcaption></figure>
+<figure><a href="iron-colossus-h2-active.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-h2-active.webp" alt="Iron Colossus · H2 Active · x 3519 · tick 120"></a><figcaption>H2 Active · x 3519 · tick 120</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="iron-colossus-m1-start.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m1-start.webp" alt="Iron Colossus · M1 Start · x 1075 · tick 0"></a><figcaption>M1 Start · x 1075 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m1-travel.webp" alt="Iron Colossus · M1 Travel · x 1075 · tick 60"></a><figcaption>M1 Travel · x 1075 · tick 60</figcaption></figure>
+<figure><a href="iron-colossus-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m1-stop.webp" alt="Iron Colossus · M1 Stop · x 1075 · tick 120"></a><figcaption>M1 Stop · x 1075 · tick 120</figcaption></figure>
+</div>
+<h3>Platform M2</h3><div class="grid">
+<figure><a href="iron-colossus-m2-start.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m2-start.webp" alt="Iron Colossus · M2 Start · x 3285 · tick 0"></a><figcaption>M2 Start · x 3285 · tick 0</figcaption></figure>
+<figure><a href="iron-colossus-m2-travel.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m2-travel.webp" alt="Iron Colossus · M2 Travel · x 3285 · tick 60"></a><figcaption>M2 Travel · x 3285 · tick 60</figcaption></figure>
+<figure><a href="iron-colossus-m2-stop.webp"><img loading="lazy" width="1280" height="720" src="iron-colossus-m2-stop.webp" alt="Iron Colossus · M2 Stop · x 3285 · tick 120"></a><figcaption>M2 Stop · x 3285 · tick 120</figcaption></figure>
+</div>
+</section>
+<section id="foundry"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 640 × 360</small><h2>Foundry</h2><p>Let warm furnace panes show through the gaps between the hanging machines. Keep the pale contact strip on top of each platform brighter than the window bars.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/foundry.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#0b0a1c"></i>#0b0a1c</code><code><i style="background:#5c1230"></i>#5c1230</code><code><i style="background:#ff2a5a"></i>#ff2a5a</code><code><i style="background:#ff7a2a"></i>#ff7a2a</code><code><i style="background:#ffa15a"></i>#ffa15a</code></p>
+<div class="grid pair"><figure><a href="foundry-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="foundry-battle-scale.webp" alt="Foundry · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="foundry-backdrop.webp"><img loading="lazy" width="1280" height="720" src="foundry-backdrop.webp" alt="Foundry · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="foundry-terrain.webp"><img loading="lazy" width="1280" height="720" src="foundry-terrain.webp" alt="Foundry · Terrain · x 320 · tick 0"></a><figcaption>Terrain · x 320 · tick 0</figcaption></figure>
+</div>
+</section>
+<section id="skybridge"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 640 × 360</small><h2>Skybridge</h2><p>Offset the moon from the center shelf. Use blue window lights and narrow rain streaks behind the two bridges so the holes in the floor stay legible.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/skybridge.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#070d20"></i>#070d20</code><code><i style="background:#1c3f6e"></i>#1c3f6e</code><code><i style="background:#2a8aff"></i>#2a8aff</code><code><i style="background:#8a5aff"></i>#8a5aff</code><code><i style="background:#9fdcff"></i>#9fdcff</code></p>
+<div class="grid pair"><figure><a href="skybridge-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="skybridge-battle-scale.webp" alt="Skybridge · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="skybridge-backdrop.webp"><img loading="lazy" width="1280" height="720" src="skybridge-backdrop.webp" alt="Skybridge · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="skybridge-terrain.webp"><img loading="lazy" width="1280" height="720" src="skybridge-terrain.webp" alt="Skybridge · Terrain · x 320 · tick 0"></a><figcaption>Terrain · x 320 · tick 0</figcaption></figure>
+</div>
+</section>
+<section id="clockwork"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 640 × 360</small><h2>Clockwork</h2><p>Spin neighboring gears in opposite directions. Keep their teeth dim behind the bright shuttle edges. Compare the lift heights in the two travel sequences.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/clockwork.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#0c1016"></i>#0c1016</code><code><i style="background:#5a4414"></i>#5a4414</code><code><i style="background:#ffa92a"></i>#ffa92a</code><code><i style="background:#4ad09a"></i>#4ad09a</code><code><i style="background:#ffd873"></i>#ffd873</code></p>
+<div class="grid pair"><figure><a href="clockwork-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="clockwork-battle-scale.webp" alt="Clockwork · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="clockwork-backdrop.webp"><img loading="lazy" width="1280" height="720" src="clockwork-backdrop.webp" alt="Clockwork · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="clockwork-terrain.webp"><img loading="lazy" width="1280" height="720" src="clockwork-terrain.webp" alt="Clockwork · Terrain · x 320 · tick 0"></a><figcaption>Terrain · x 320 · tick 0</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="clockwork-m1-start.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m1-start.webp" alt="Clockwork · M1 Start · x 320 · tick 0"></a><figcaption>M1 Start · x 320 · tick 0</figcaption></figure>
+<figure><a href="clockwork-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m1-travel.webp" alt="Clockwork · M1 Travel · x 320 · tick 75"></a><figcaption>M1 Travel · x 320 · tick 75</figcaption></figure>
+<figure><a href="clockwork-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m1-stop.webp" alt="Clockwork · M1 Stop · x 320 · tick 150"></a><figcaption>M1 Stop · x 320 · tick 150</figcaption></figure>
+</div>
+<h3>Platform M2</h3><div class="grid">
+<figure><a href="clockwork-m2-start.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m2-start.webp" alt="Clockwork · M2 Start · x 320 · tick 0"></a><figcaption>M2 Start · x 320 · tick 0</figcaption></figure>
+<figure><a href="clockwork-m2-travel.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m2-travel.webp" alt="Clockwork · M2 Travel · x 320 · tick 65"></a><figcaption>M2 Travel · x 320 · tick 65</figcaption></figure>
+<figure><a href="clockwork-m2-stop.webp"><img loading="lazy" width="1280" height="720" src="clockwork-m2-stop.webp" alt="Clockwork · M2 Stop · x 320 · tick 130"></a><figcaption>M2 Stop · x 320 · tick 130</figcaption></figure>
+</div>
+</section>
+<section id="reactor"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 640 × 360</small><h2>Reactor</h2><p>Center the concentric rings behind the upper shelf. Reserve the sharp white vertical core for an active beam. The side emitters share one clock.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/reactor.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#0a081c"></i>#0a081c</code><code><i style="background:#3a1560"></i>#3a1560</code><code><i style="background:#a03aff"></i>#a03aff</code><code><i style="background:#2affd0"></i>#2affd0</code><code><i style="background:#7dffe0"></i>#7dffe0</code></p>
+<div class="grid pair"><figure><a href="reactor-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="reactor-battle-scale.webp" alt="Reactor · Battle scale · x 320 · tick 0"></a><figcaption>Battle scale · x 320 · tick 0</figcaption></figure><figure><a href="reactor-backdrop.webp"><img loading="lazy" width="1280" height="720" src="reactor-backdrop.webp" alt="Reactor · Backdrop · x 320 · tick 0"></a><figcaption>Backdrop · x 320 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="reactor-terrain.webp"><img loading="lazy" width="1280" height="720" src="reactor-terrain.webp" alt="Reactor · Terrain · x 320 · tick 0"></a><figcaption>Terrain · x 320 · tick 0</figcaption></figure>
+</div>
+<h3>Hazard H1</h3><div class="grid">
+<figure><a href="reactor-h1-quiet.webp"><img loading="lazy" width="1280" height="720" src="reactor-h1-quiet.webp" alt="Reactor · H1 Quiet · x 320 · tick 390"></a><figcaption>H1 Quiet · x 320 · tick 390</figcaption></figure>
+<figure><a href="reactor-h1-warning.webp"><img loading="lazy" width="1280" height="720" src="reactor-h1-warning.webp" alt="Reactor · H1 Warning · x 320 · tick 165"></a><figcaption>H1 Warning · x 320 · tick 165</figcaption></figure>
+<figure><a href="reactor-h1-active.webp"><img loading="lazy" width="1280" height="720" src="reactor-h1-active.webp" alt="Reactor · H1 Active · x 320 · tick 240"></a><figcaption>H1 Active · x 320 · tick 240</figcaption></figure>
+</div>
+<h3>Hazard H3</h3><div class="grid">
+<figure><a href="reactor-h3-quiet.webp"><img loading="lazy" width="1280" height="720" src="reactor-h3-quiet.webp" alt="Reactor · H3 Quiet · x 320 · tick 585"></a><figcaption>H3 Quiet · x 320 · tick 585</figcaption></figure>
+<figure><a href="reactor-h3-warning.webp"><img loading="lazy" width="1280" height="720" src="reactor-h3-warning.webp" alt="Reactor · H3 Warning · x 320 · tick 360"></a><figcaption>H3 Warning · x 320 · tick 360</figcaption></figure>
+<figure><a href="reactor-h3-active.webp"><img loading="lazy" width="1280" height="720" src="reactor-h3-active.webp" alt="Reactor · H3 Active · x 320 · tick 435"></a><figcaption>H3 Active · x 320 · tick 435</figcaption></figure>
+</div>
+</section>
+<section id="depot"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 864 × 486</small><h2>Depot</h2><p>Repeat the Foundry window framing across the wider hall. Use pink edge lights to separate stacked shelves from the silhouettes of the machinery.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/depot.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#0a0b1a"></i>#0a0b1a</code><code><i style="background:#6a1a3c"></i>#6a1a3c</code><code><i style="background:#ff3a7a"></i>#ff3a7a</code><code><i style="background:#3a7aff"></i>#3a7aff</code><code><i style="background:#ff9ab8"></i>#ff9ab8</code></p>
+<div class="grid pair"><figure><a href="depot-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="depot-battle-scale.webp" alt="Depot · Battle scale · x 432 · tick 0"></a><figcaption>Battle scale · x 432 · tick 0</figcaption></figure><figure><a href="depot-backdrop.webp"><img loading="lazy" width="1280" height="720" src="depot-backdrop.webp" alt="Depot · Backdrop · x 432 · tick 0"></a><figcaption>Backdrop · x 432 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="depot-terrain.webp"><img loading="lazy" width="1280" height="720" src="depot-terrain.webp" alt="Depot · Terrain · x 432 · tick 0"></a><figcaption>Terrain · x 432 · tick 0</figcaption></figure>
+</div>
+</section>
+<section id="skyline"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 864 × 486</small><h2>Skyline</h2><p>Keep the teal skyline behind the trams. Check the lift and horizontal carriage silhouettes at their endpoints against the moonlit towers.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/skyline.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#06101a"></i>#06101a</code><code><i style="background:#0f5560"></i>#0f5560</code><code><i style="background:#2ae0d0"></i>#2ae0d0</code><code><i style="background:#ff4a9a"></i>#ff4a9a</code><code><i style="background:#9ffff0"></i>#9ffff0</code></p>
+<div class="grid pair"><figure><a href="skyline-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="skyline-battle-scale.webp" alt="Skyline · Battle scale · x 432 · tick 0"></a><figcaption>Battle scale · x 432 · tick 0</figcaption></figure><figure><a href="skyline-backdrop.webp"><img loading="lazy" width="1280" height="720" src="skyline-backdrop.webp" alt="Skyline · Backdrop · x 432 · tick 0"></a><figcaption>Backdrop · x 432 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="skyline-terrain.webp"><img loading="lazy" width="1280" height="720" src="skyline-terrain.webp" alt="Skyline · Terrain · x 432 · tick 0"></a><figcaption>Terrain · x 432 · tick 0</figcaption></figure>
+</div>
+<h3>Platform M1</h3><div class="grid">
+<figure><a href="skyline-m1-start.webp"><img loading="lazy" width="1280" height="720" src="skyline-m1-start.webp" alt="Skyline · M1 Start · x 432 · tick 0"></a><figcaption>M1 Start · x 432 · tick 0</figcaption></figure>
+<figure><a href="skyline-m1-travel.webp"><img loading="lazy" width="1280" height="720" src="skyline-m1-travel.webp" alt="Skyline · M1 Travel · x 432 · tick 65"></a><figcaption>M1 Travel · x 432 · tick 65</figcaption></figure>
+<figure><a href="skyline-m1-stop.webp"><img loading="lazy" width="1280" height="720" src="skyline-m1-stop.webp" alt="Skyline · M1 Stop · x 432 · tick 130"></a><figcaption>M1 Stop · x 432 · tick 130</figcaption></figure>
+</div>
+<h3>Platform M3</h3><div class="grid">
+<figure><a href="skyline-m3-start.webp"><img loading="lazy" width="1280" height="720" src="skyline-m3-start.webp" alt="Skyline · M3 Start · x 432 · tick 0"></a><figcaption>M3 Start · x 432 · tick 0</figcaption></figure>
+<figure><a href="skyline-m3-travel.webp"><img loading="lazy" width="1280" height="720" src="skyline-m3-travel.webp" alt="Skyline · M3 Travel · x 432 · tick 75"></a><figcaption>M3 Travel · x 432 · tick 75</figcaption></figure>
+<figure><a href="skyline-m3-stop.webp"><img loading="lazy" width="1280" height="720" src="skyline-m3-stop.webp" alt="Skyline · M3 Stop · x 432 · tick 150"></a><figcaption>M3 Stop · x 432 · tick 150</figcaption></figure>
+</div>
+</section>
+<section id="core"><a href="#top">Index ↑</a><small>ARENAS &nbsp; / &nbsp; 864 × 486</small><h2>Core</h2><p>Frame the reactor rings with warm haze. Keep the outer, central and inner beam pairs visually distinct as they fire in sequence.</p>
+<nav><a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/core.md">Map and placement</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L161">Scenery</a><a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L193-L274">Motion and hazards</a></nav>
+<p class="row"><code><i style="background:#100818"></i>#100818</code><code><i style="background:#6a1420"></i>#6a1420</code><code><i style="background:#ff3a2a"></i>#ff3a2a</code><code><i style="background:#b03aff"></i>#b03aff</code><code><i style="background:#ffb48a"></i>#ffb48a</code></p>
+<div class="grid pair"><figure><a href="core-battle-scale.webp"><img loading="lazy" width="1280" height="720" src="core-battle-scale.webp" alt="Core · Battle scale · x 432 · tick 0"></a><figcaption>Battle scale · x 432 · tick 0</figcaption></figure><figure><a href="core-backdrop.webp"><img loading="lazy" width="1280" height="720" src="core-backdrop.webp" alt="Core · Backdrop · x 432 · tick 0"></a><figcaption>Backdrop · x 432 · tick 0</figcaption></figure></div>
+<h3>Empty stage</h3><div class="grid">
+<figure><a href="core-terrain.webp"><img loading="lazy" width="1280" height="720" src="core-terrain.webp" alt="Core · Terrain · x 432 · tick 0"></a><figcaption>Terrain · x 432 · tick 0</figcaption></figure>
+</div>
+<h3>Hazard H1</h3><div class="grid">
+<figure><a href="core-h1-quiet.webp"><img loading="lazy" width="1280" height="720" src="core-h1-quiet.webp" alt="Core · H1 Quiet · x 432 · tick 465"></a><figcaption>H1 Quiet · x 432 · tick 465</figcaption></figure>
+<figure><a href="core-h1-warning.webp"><img loading="lazy" width="1280" height="720" src="core-h1-warning.webp" alt="Core · H1 Warning · x 432 · tick 195"></a><figcaption>H1 Warning · x 432 · tick 195</figcaption></figure>
+<figure><a href="core-h1-active.webp"><img loading="lazy" width="1280" height="720" src="core-h1-active.webp" alt="Core · H1 Active · x 432 · tick 270"></a><figcaption>H1 Active · x 432 · tick 270</figcaption></figure>
+</div>
+<h3>Hazard H3</h3><div class="grid">
+<figure><a href="core-h3-quiet.webp"><img loading="lazy" width="1280" height="720" src="core-h3-quiet.webp" alt="Core · H3 Quiet · x 432 · tick 625"></a><figcaption>H3 Quiet · x 432 · tick 625</figcaption></figure>
+<figure><a href="core-h3-warning.webp"><img loading="lazy" width="1280" height="720" src="core-h3-warning.webp" alt="Core · H3 Warning · x 432 · tick 355"></a><figcaption>H3 Warning · x 432 · tick 355</figcaption></figure>
+<figure><a href="core-h3-active.webp"><img loading="lazy" width="1280" height="720" src="core-h3-active.webp" alt="Core · H3 Active · x 432 · tick 430"></a><figcaption>H3 Active · x 432 · tick 430</figcaption></figure>
+</div>
+<h3>Hazard H4</h3><div class="grid">
+<figure><a href="core-h4-quiet.webp"><img loading="lazy" width="1280" height="720" src="core-h4-quiet.webp" alt="Core · H4 Quiet · x 432 · tick 785"></a><figcaption>H4 Quiet · x 432 · tick 785</figcaption></figure>
+<figure><a href="core-h4-warning.webp"><img loading="lazy" width="1280" height="720" src="core-h4-warning.webp" alt="Core · H4 Warning · x 432 · tick 515"></a><figcaption>H4 Warning · x 432 · tick 515</figcaption></figure>
+<figure><a href="core-h4-active.webp"><img loading="lazy" width="1280" height="720" src="core-h4-active.webp" alt="Core · H4 Active · x 432 · tick 590"></a><figcaption>H4 Active · x 432 · tick 590</figcaption></figure>
+</div>
+</section>
+<section id="generated"><a href="#top">Index ↑</a><small>MULTIPLAYER</small><h2>Generated maps</h2>
+<p>All layouts at tick 0. Each caption identifies the reused art direction. Match the pale platform tops and the mechanism mounts to the <a href="https://github.com/jace4711/delta-blade-2701/blob/main/openwiki/maps/arenas/generated-arenas.md">layout diagrams</a>. The <a href="https://github.com/jace4711/delta-blade-2701/blob/main/game/scenery.blood#L10-L30">style selector</a> chooses the palette independently of the middle tier.</p>
+<details><summary>Crown · 16–63</summary><div class="grid">
+<figure><a href="generated-16-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-16-layout.webp" alt="Generated 16 · #16 · Foundry"></a><figcaption>#16 · Foundry</figcaption></figure>
+<figure><a href="generated-17-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-17-layout.webp" alt="Generated 17 · #17 · Skybridge"></a><figcaption>#17 · Skybridge</figcaption></figure>
+<figure><a href="generated-18-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-18-layout.webp" alt="Generated 18 · #18 · Clockwork"></a><figcaption>#18 · Clockwork</figcaption></figure>
+<figure><a href="generated-19-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-19-layout.webp" alt="Generated 19 · #19 · Reactor"></a><figcaption>#19 · Reactor</figcaption></figure>
+<figure><a href="generated-20-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-20-layout.webp" alt="Generated 20 · #20 · Skybridge"></a><figcaption>#20 · Skybridge</figcaption></figure>
+<figure><a href="generated-21-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-21-layout.webp" alt="Generated 21 · #21 · Clockwork"></a><figcaption>#21 · Clockwork</figcaption></figure>
+<figure><a href="generated-22-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-22-layout.webp" alt="Generated 22 · #22 · Reactor"></a><figcaption>#22 · Reactor</figcaption></figure>
+<figure><a href="generated-23-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-23-layout.webp" alt="Generated 23 · #23 · Foundry"></a><figcaption>#23 · Foundry</figcaption></figure>
+<figure><a href="generated-24-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-24-layout.webp" alt="Generated 24 · #24 · Clockwork"></a><figcaption>#24 · Clockwork</figcaption></figure>
+<figure><a href="generated-25-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-25-layout.webp" alt="Generated 25 · #25 · Reactor"></a><figcaption>#25 · Reactor</figcaption></figure>
+<figure><a href="generated-26-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-26-layout.webp" alt="Generated 26 · #26 · Foundry"></a><figcaption>#26 · Foundry</figcaption></figure>
+<figure><a href="generated-27-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-27-layout.webp" alt="Generated 27 · #27 · Skybridge"></a><figcaption>#27 · Skybridge</figcaption></figure>
+<figure><a href="generated-28-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-28-layout.webp" alt="Generated 28 · #28 · Reactor"></a><figcaption>#28 · Reactor</figcaption></figure>
+<figure><a href="generated-29-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-29-layout.webp" alt="Generated 29 · #29 · Foundry"></a><figcaption>#29 · Foundry</figcaption></figure>
+<figure><a href="generated-30-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-30-layout.webp" alt="Generated 30 · #30 · Skybridge"></a><figcaption>#30 · Skybridge</figcaption></figure>
+<figure><a href="generated-31-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-31-layout.webp" alt="Generated 31 · #31 · Clockwork"></a><figcaption>#31 · Clockwork</figcaption></figure>
+<figure><a href="generated-32-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-32-layout.webp" alt="Generated 32 · #32 · Foundry"></a><figcaption>#32 · Foundry</figcaption></figure>
+<figure><a href="generated-33-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-33-layout.webp" alt="Generated 33 · #33 · Skybridge"></a><figcaption>#33 · Skybridge</figcaption></figure>
+<figure><a href="generated-34-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-34-layout.webp" alt="Generated 34 · #34 · Clockwork"></a><figcaption>#34 · Clockwork</figcaption></figure>
+<figure><a href="generated-35-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-35-layout.webp" alt="Generated 35 · #35 · Reactor"></a><figcaption>#35 · Reactor</figcaption></figure>
+<figure><a href="generated-36-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-36-layout.webp" alt="Generated 36 · #36 · Skybridge"></a><figcaption>#36 · Skybridge</figcaption></figure>
+<figure><a href="generated-37-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-37-layout.webp" alt="Generated 37 · #37 · Clockwork"></a><figcaption>#37 · Clockwork</figcaption></figure>
+<figure><a href="generated-38-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-38-layout.webp" alt="Generated 38 · #38 · Reactor"></a><figcaption>#38 · Reactor</figcaption></figure>
+<figure><a href="generated-39-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-39-layout.webp" alt="Generated 39 · #39 · Foundry"></a><figcaption>#39 · Foundry</figcaption></figure>
+<figure><a href="generated-40-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-40-layout.webp" alt="Generated 40 · #40 · Clockwork"></a><figcaption>#40 · Clockwork</figcaption></figure>
+<figure><a href="generated-41-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-41-layout.webp" alt="Generated 41 · #41 · Reactor"></a><figcaption>#41 · Reactor</figcaption></figure>
+<figure><a href="generated-42-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-42-layout.webp" alt="Generated 42 · #42 · Foundry"></a><figcaption>#42 · Foundry</figcaption></figure>
+<figure><a href="generated-43-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-43-layout.webp" alt="Generated 43 · #43 · Skybridge"></a><figcaption>#43 · Skybridge</figcaption></figure>
+<figure><a href="generated-44-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-44-layout.webp" alt="Generated 44 · #44 · Reactor"></a><figcaption>#44 · Reactor</figcaption></figure>
+<figure><a href="generated-45-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-45-layout.webp" alt="Generated 45 · #45 · Foundry"></a><figcaption>#45 · Foundry</figcaption></figure>
+<figure><a href="generated-46-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-46-layout.webp" alt="Generated 46 · #46 · Skybridge"></a><figcaption>#46 · Skybridge</figcaption></figure>
+<figure><a href="generated-47-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-47-layout.webp" alt="Generated 47 · #47 · Clockwork"></a><figcaption>#47 · Clockwork</figcaption></figure>
+<figure><a href="generated-48-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-48-layout.webp" alt="Generated 48 · #48 · Foundry"></a><figcaption>#48 · Foundry</figcaption></figure>
+<figure><a href="generated-49-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-49-layout.webp" alt="Generated 49 · #49 · Skybridge"></a><figcaption>#49 · Skybridge</figcaption></figure>
+<figure><a href="generated-50-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-50-layout.webp" alt="Generated 50 · #50 · Clockwork"></a><figcaption>#50 · Clockwork</figcaption></figure>
+<figure><a href="generated-51-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-51-layout.webp" alt="Generated 51 · #51 · Reactor"></a><figcaption>#51 · Reactor</figcaption></figure>
+<figure><a href="generated-52-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-52-layout.webp" alt="Generated 52 · #52 · Skybridge"></a><figcaption>#52 · Skybridge</figcaption></figure>
+<figure><a href="generated-53-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-53-layout.webp" alt="Generated 53 · #53 · Clockwork"></a><figcaption>#53 · Clockwork</figcaption></figure>
+<figure><a href="generated-54-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-54-layout.webp" alt="Generated 54 · #54 · Reactor"></a><figcaption>#54 · Reactor</figcaption></figure>
+<figure><a href="generated-55-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-55-layout.webp" alt="Generated 55 · #55 · Foundry"></a><figcaption>#55 · Foundry</figcaption></figure>
+<figure><a href="generated-56-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-56-layout.webp" alt="Generated 56 · #56 · Clockwork"></a><figcaption>#56 · Clockwork</figcaption></figure>
+<figure><a href="generated-57-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-57-layout.webp" alt="Generated 57 · #57 · Reactor"></a><figcaption>#57 · Reactor</figcaption></figure>
+<figure><a href="generated-58-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-58-layout.webp" alt="Generated 58 · #58 · Foundry"></a><figcaption>#58 · Foundry</figcaption></figure>
+<figure><a href="generated-59-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-59-layout.webp" alt="Generated 59 · #59 · Skybridge"></a><figcaption>#59 · Skybridge</figcaption></figure>
+<figure><a href="generated-60-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-60-layout.webp" alt="Generated 60 · #60 · Reactor"></a><figcaption>#60 · Reactor</figcaption></figure>
+<figure><a href="generated-61-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-61-layout.webp" alt="Generated 61 · #61 · Foundry"></a><figcaption>#61 · Foundry</figcaption></figure>
+<figure><a href="generated-62-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-62-layout.webp" alt="Generated 62 · #62 · Skybridge"></a><figcaption>#62 · Skybridge</figcaption></figure>
+<figure><a href="generated-63-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-63-layout.webp" alt="Generated 63 · #63 · Clockwork"></a><figcaption>#63 · Clockwork</figcaption></figure>
+</div></details>
+<details><summary>Tram · 64–111</summary><div class="grid">
+<figure><a href="generated-64-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-64-layout.webp" alt="Generated 64 · #64 · Skybridge"></a><figcaption>#64 · Skybridge</figcaption></figure>
+<figure><a href="generated-65-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-65-layout.webp" alt="Generated 65 · #65 · Clockwork"></a><figcaption>#65 · Clockwork</figcaption></figure>
+<figure><a href="generated-66-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-66-layout.webp" alt="Generated 66 · #66 · Reactor"></a><figcaption>#66 · Reactor</figcaption></figure>
+<figure><a href="generated-67-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-67-layout.webp" alt="Generated 67 · #67 · Foundry"></a><figcaption>#67 · Foundry</figcaption></figure>
+<figure><a href="generated-68-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-68-layout.webp" alt="Generated 68 · #68 · Clockwork"></a><figcaption>#68 · Clockwork</figcaption></figure>
+<figure><a href="generated-69-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-69-layout.webp" alt="Generated 69 · #69 · Reactor"></a><figcaption>#69 · Reactor</figcaption></figure>
+<figure><a href="generated-70-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-70-layout.webp" alt="Generated 70 · #70 · Foundry"></a><figcaption>#70 · Foundry</figcaption></figure>
+<figure><a href="generated-71-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-71-layout.webp" alt="Generated 71 · #71 · Skybridge"></a><figcaption>#71 · Skybridge</figcaption></figure>
+<figure><a href="generated-72-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-72-layout.webp" alt="Generated 72 · #72 · Reactor"></a><figcaption>#72 · Reactor</figcaption></figure>
+<figure><a href="generated-73-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-73-layout.webp" alt="Generated 73 · #73 · Foundry"></a><figcaption>#73 · Foundry</figcaption></figure>
+<figure><a href="generated-74-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-74-layout.webp" alt="Generated 74 · #74 · Skybridge"></a><figcaption>#74 · Skybridge</figcaption></figure>
+<figure><a href="generated-75-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-75-layout.webp" alt="Generated 75 · #75 · Clockwork"></a><figcaption>#75 · Clockwork</figcaption></figure>
+<figure><a href="generated-76-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-76-layout.webp" alt="Generated 76 · #76 · Foundry"></a><figcaption>#76 · Foundry</figcaption></figure>
+<figure><a href="generated-77-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-77-layout.webp" alt="Generated 77 · #77 · Skybridge"></a><figcaption>#77 · Skybridge</figcaption></figure>
+<figure><a href="generated-78-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-78-layout.webp" alt="Generated 78 · #78 · Clockwork"></a><figcaption>#78 · Clockwork</figcaption></figure>
+<figure><a href="generated-79-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-79-layout.webp" alt="Generated 79 · #79 · Reactor"></a><figcaption>#79 · Reactor</figcaption></figure>
+<figure><a href="generated-80-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-80-layout.webp" alt="Generated 80 · #80 · Skybridge"></a><figcaption>#80 · Skybridge</figcaption></figure>
+<figure><a href="generated-81-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-81-layout.webp" alt="Generated 81 · #81 · Clockwork"></a><figcaption>#81 · Clockwork</figcaption></figure>
+<figure><a href="generated-82-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-82-layout.webp" alt="Generated 82 · #82 · Reactor"></a><figcaption>#82 · Reactor</figcaption></figure>
+<figure><a href="generated-83-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-83-layout.webp" alt="Generated 83 · #83 · Foundry"></a><figcaption>#83 · Foundry</figcaption></figure>
+<figure><a href="generated-84-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-84-layout.webp" alt="Generated 84 · #84 · Clockwork"></a><figcaption>#84 · Clockwork</figcaption></figure>
+<figure><a href="generated-85-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-85-layout.webp" alt="Generated 85 · #85 · Reactor"></a><figcaption>#85 · Reactor</figcaption></figure>
+<figure><a href="generated-86-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-86-layout.webp" alt="Generated 86 · #86 · Foundry"></a><figcaption>#86 · Foundry</figcaption></figure>
+<figure><a href="generated-87-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-87-layout.webp" alt="Generated 87 · #87 · Skybridge"></a><figcaption>#87 · Skybridge</figcaption></figure>
+<figure><a href="generated-88-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-88-layout.webp" alt="Generated 88 · #88 · Reactor"></a><figcaption>#88 · Reactor</figcaption></figure>
+<figure><a href="generated-89-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-89-layout.webp" alt="Generated 89 · #89 · Foundry"></a><figcaption>#89 · Foundry</figcaption></figure>
+<figure><a href="generated-90-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-90-layout.webp" alt="Generated 90 · #90 · Skybridge"></a><figcaption>#90 · Skybridge</figcaption></figure>
+<figure><a href="generated-91-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-91-layout.webp" alt="Generated 91 · #91 · Clockwork"></a><figcaption>#91 · Clockwork</figcaption></figure>
+<figure><a href="generated-92-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-92-layout.webp" alt="Generated 92 · #92 · Foundry"></a><figcaption>#92 · Foundry</figcaption></figure>
+<figure><a href="generated-93-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-93-layout.webp" alt="Generated 93 · #93 · Skybridge"></a><figcaption>#93 · Skybridge</figcaption></figure>
+<figure><a href="generated-94-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-94-layout.webp" alt="Generated 94 · #94 · Clockwork"></a><figcaption>#94 · Clockwork</figcaption></figure>
+<figure><a href="generated-95-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-95-layout.webp" alt="Generated 95 · #95 · Reactor"></a><figcaption>#95 · Reactor</figcaption></figure>
+<figure><a href="generated-96-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-96-layout.webp" alt="Generated 96 · #96 · Skybridge"></a><figcaption>#96 · Skybridge</figcaption></figure>
+<figure><a href="generated-97-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-97-layout.webp" alt="Generated 97 · #97 · Clockwork"></a><figcaption>#97 · Clockwork</figcaption></figure>
+<figure><a href="generated-98-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-98-layout.webp" alt="Generated 98 · #98 · Reactor"></a><figcaption>#98 · Reactor</figcaption></figure>
+<figure><a href="generated-99-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-99-layout.webp" alt="Generated 99 · #99 · Foundry"></a><figcaption>#99 · Foundry</figcaption></figure>
+<figure><a href="generated-100-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-100-layout.webp" alt="Generated 100 · #100 · Clockwork"></a><figcaption>#100 · Clockwork</figcaption></figure>
+<figure><a href="generated-101-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-101-layout.webp" alt="Generated 101 · #101 · Reactor"></a><figcaption>#101 · Reactor</figcaption></figure>
+<figure><a href="generated-102-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-102-layout.webp" alt="Generated 102 · #102 · Foundry"></a><figcaption>#102 · Foundry</figcaption></figure>
+<figure><a href="generated-103-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-103-layout.webp" alt="Generated 103 · #103 · Skybridge"></a><figcaption>#103 · Skybridge</figcaption></figure>
+<figure><a href="generated-104-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-104-layout.webp" alt="Generated 104 · #104 · Reactor"></a><figcaption>#104 · Reactor</figcaption></figure>
+<figure><a href="generated-105-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-105-layout.webp" alt="Generated 105 · #105 · Foundry"></a><figcaption>#105 · Foundry</figcaption></figure>
+<figure><a href="generated-106-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-106-layout.webp" alt="Generated 106 · #106 · Skybridge"></a><figcaption>#106 · Skybridge</figcaption></figure>
+<figure><a href="generated-107-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-107-layout.webp" alt="Generated 107 · #107 · Clockwork"></a><figcaption>#107 · Clockwork</figcaption></figure>
+<figure><a href="generated-108-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-108-layout.webp" alt="Generated 108 · #108 · Foundry"></a><figcaption>#108 · Foundry</figcaption></figure>
+<figure><a href="generated-109-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-109-layout.webp" alt="Generated 109 · #109 · Skybridge"></a><figcaption>#109 · Skybridge</figcaption></figure>
+<figure><a href="generated-110-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-110-layout.webp" alt="Generated 110 · #110 · Clockwork"></a><figcaption>#110 · Clockwork</figcaption></figure>
+<figure><a href="generated-111-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-111-layout.webp" alt="Generated 111 · #111 · Reactor"></a><figcaption>#111 · Reactor</figcaption></figure>
+</div></details>
+<details><summary>Single beam · 112–159</summary><div class="grid">
+<figure><a href="generated-112-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-112-layout.webp" alt="Generated 112 · #112 · Clockwork"></a><figcaption>#112 · Clockwork</figcaption></figure>
+<figure><a href="generated-113-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-113-layout.webp" alt="Generated 113 · #113 · Reactor"></a><figcaption>#113 · Reactor</figcaption></figure>
+<figure><a href="generated-114-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-114-layout.webp" alt="Generated 114 · #114 · Foundry"></a><figcaption>#114 · Foundry</figcaption></figure>
+<figure><a href="generated-115-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-115-layout.webp" alt="Generated 115 · #115 · Skybridge"></a><figcaption>#115 · Skybridge</figcaption></figure>
+<figure><a href="generated-116-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-116-layout.webp" alt="Generated 116 · #116 · Reactor"></a><figcaption>#116 · Reactor</figcaption></figure>
+<figure><a href="generated-117-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-117-layout.webp" alt="Generated 117 · #117 · Foundry"></a><figcaption>#117 · Foundry</figcaption></figure>
+<figure><a href="generated-118-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-118-layout.webp" alt="Generated 118 · #118 · Skybridge"></a><figcaption>#118 · Skybridge</figcaption></figure>
+<figure><a href="generated-119-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-119-layout.webp" alt="Generated 119 · #119 · Clockwork"></a><figcaption>#119 · Clockwork</figcaption></figure>
+<figure><a href="generated-120-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-120-layout.webp" alt="Generated 120 · #120 · Foundry"></a><figcaption>#120 · Foundry</figcaption></figure>
+<figure><a href="generated-121-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-121-layout.webp" alt="Generated 121 · #121 · Skybridge"></a><figcaption>#121 · Skybridge</figcaption></figure>
+<figure><a href="generated-122-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-122-layout.webp" alt="Generated 122 · #122 · Clockwork"></a><figcaption>#122 · Clockwork</figcaption></figure>
+<figure><a href="generated-123-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-123-layout.webp" alt="Generated 123 · #123 · Reactor"></a><figcaption>#123 · Reactor</figcaption></figure>
+<figure><a href="generated-124-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-124-layout.webp" alt="Generated 124 · #124 · Skybridge"></a><figcaption>#124 · Skybridge</figcaption></figure>
+<figure><a href="generated-125-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-125-layout.webp" alt="Generated 125 · #125 · Clockwork"></a><figcaption>#125 · Clockwork</figcaption></figure>
+<figure><a href="generated-126-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-126-layout.webp" alt="Generated 126 · #126 · Reactor"></a><figcaption>#126 · Reactor</figcaption></figure>
+<figure><a href="generated-127-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-127-layout.webp" alt="Generated 127 · #127 · Foundry"></a><figcaption>#127 · Foundry</figcaption></figure>
+<figure><a href="generated-128-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-128-layout.webp" alt="Generated 128 · #128 · Clockwork"></a><figcaption>#128 · Clockwork</figcaption></figure>
+<figure><a href="generated-129-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-129-layout.webp" alt="Generated 129 · #129 · Reactor"></a><figcaption>#129 · Reactor</figcaption></figure>
+<figure><a href="generated-130-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-130-layout.webp" alt="Generated 130 · #130 · Foundry"></a><figcaption>#130 · Foundry</figcaption></figure>
+<figure><a href="generated-131-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-131-layout.webp" alt="Generated 131 · #131 · Skybridge"></a><figcaption>#131 · Skybridge</figcaption></figure>
+<figure><a href="generated-132-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-132-layout.webp" alt="Generated 132 · #132 · Reactor"></a><figcaption>#132 · Reactor</figcaption></figure>
+<figure><a href="generated-133-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-133-layout.webp" alt="Generated 133 · #133 · Foundry"></a><figcaption>#133 · Foundry</figcaption></figure>
+<figure><a href="generated-134-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-134-layout.webp" alt="Generated 134 · #134 · Skybridge"></a><figcaption>#134 · Skybridge</figcaption></figure>
+<figure><a href="generated-135-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-135-layout.webp" alt="Generated 135 · #135 · Clockwork"></a><figcaption>#135 · Clockwork</figcaption></figure>
+<figure><a href="generated-136-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-136-layout.webp" alt="Generated 136 · #136 · Foundry"></a><figcaption>#136 · Foundry</figcaption></figure>
+<figure><a href="generated-137-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-137-layout.webp" alt="Generated 137 · #137 · Skybridge"></a><figcaption>#137 · Skybridge</figcaption></figure>
+<figure><a href="generated-138-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-138-layout.webp" alt="Generated 138 · #138 · Clockwork"></a><figcaption>#138 · Clockwork</figcaption></figure>
+<figure><a href="generated-139-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-139-layout.webp" alt="Generated 139 · #139 · Reactor"></a><figcaption>#139 · Reactor</figcaption></figure>
+<figure><a href="generated-140-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-140-layout.webp" alt="Generated 140 · #140 · Skybridge"></a><figcaption>#140 · Skybridge</figcaption></figure>
+<figure><a href="generated-141-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-141-layout.webp" alt="Generated 141 · #141 · Clockwork"></a><figcaption>#141 · Clockwork</figcaption></figure>
+<figure><a href="generated-142-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-142-layout.webp" alt="Generated 142 · #142 · Reactor"></a><figcaption>#142 · Reactor</figcaption></figure>
+<figure><a href="generated-143-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-143-layout.webp" alt="Generated 143 · #143 · Foundry"></a><figcaption>#143 · Foundry</figcaption></figure>
+<figure><a href="generated-144-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-144-layout.webp" alt="Generated 144 · #144 · Clockwork"></a><figcaption>#144 · Clockwork</figcaption></figure>
+<figure><a href="generated-145-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-145-layout.webp" alt="Generated 145 · #145 · Reactor"></a><figcaption>#145 · Reactor</figcaption></figure>
+<figure><a href="generated-146-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-146-layout.webp" alt="Generated 146 · #146 · Foundry"></a><figcaption>#146 · Foundry</figcaption></figure>
+<figure><a href="generated-147-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-147-layout.webp" alt="Generated 147 · #147 · Skybridge"></a><figcaption>#147 · Skybridge</figcaption></figure>
+<figure><a href="generated-148-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-148-layout.webp" alt="Generated 148 · #148 · Reactor"></a><figcaption>#148 · Reactor</figcaption></figure>
+<figure><a href="generated-149-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-149-layout.webp" alt="Generated 149 · #149 · Foundry"></a><figcaption>#149 · Foundry</figcaption></figure>
+<figure><a href="generated-150-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-150-layout.webp" alt="Generated 150 · #150 · Skybridge"></a><figcaption>#150 · Skybridge</figcaption></figure>
+<figure><a href="generated-151-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-151-layout.webp" alt="Generated 151 · #151 · Clockwork"></a><figcaption>#151 · Clockwork</figcaption></figure>
+<figure><a href="generated-152-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-152-layout.webp" alt="Generated 152 · #152 · Foundry"></a><figcaption>#152 · Foundry</figcaption></figure>
+<figure><a href="generated-153-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-153-layout.webp" alt="Generated 153 · #153 · Skybridge"></a><figcaption>#153 · Skybridge</figcaption></figure>
+<figure><a href="generated-154-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-154-layout.webp" alt="Generated 154 · #154 · Clockwork"></a><figcaption>#154 · Clockwork</figcaption></figure>
+<figure><a href="generated-155-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-155-layout.webp" alt="Generated 155 · #155 · Reactor"></a><figcaption>#155 · Reactor</figcaption></figure>
+<figure><a href="generated-156-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-156-layout.webp" alt="Generated 156 · #156 · Skybridge"></a><figcaption>#156 · Skybridge</figcaption></figure>
+<figure><a href="generated-157-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-157-layout.webp" alt="Generated 157 · #157 · Clockwork"></a><figcaption>#157 · Clockwork</figcaption></figure>
+<figure><a href="generated-158-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-158-layout.webp" alt="Generated 158 · #158 · Reactor"></a><figcaption>#158 · Reactor</figcaption></figure>
+<figure><a href="generated-159-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-159-layout.webp" alt="Generated 159 · #159 · Foundry"></a><figcaption>#159 · Foundry</figcaption></figure>
+</div></details>
+<details><summary>Twin beams · 160–207</summary><div class="grid">
+<figure><a href="generated-160-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-160-layout.webp" alt="Generated 160 · #160 · Reactor"></a><figcaption>#160 · Reactor</figcaption></figure>
+<figure><a href="generated-161-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-161-layout.webp" alt="Generated 161 · #161 · Foundry"></a><figcaption>#161 · Foundry</figcaption></figure>
+<figure><a href="generated-162-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-162-layout.webp" alt="Generated 162 · #162 · Skybridge"></a><figcaption>#162 · Skybridge</figcaption></figure>
+<figure><a href="generated-163-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-163-layout.webp" alt="Generated 163 · #163 · Clockwork"></a><figcaption>#163 · Clockwork</figcaption></figure>
+<figure><a href="generated-164-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-164-layout.webp" alt="Generated 164 · #164 · Foundry"></a><figcaption>#164 · Foundry</figcaption></figure>
+<figure><a href="generated-165-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-165-layout.webp" alt="Generated 165 · #165 · Skybridge"></a><figcaption>#165 · Skybridge</figcaption></figure>
+<figure><a href="generated-166-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-166-layout.webp" alt="Generated 166 · #166 · Clockwork"></a><figcaption>#166 · Clockwork</figcaption></figure>
+<figure><a href="generated-167-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-167-layout.webp" alt="Generated 167 · #167 · Reactor"></a><figcaption>#167 · Reactor</figcaption></figure>
+<figure><a href="generated-168-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-168-layout.webp" alt="Generated 168 · #168 · Skybridge"></a><figcaption>#168 · Skybridge</figcaption></figure>
+<figure><a href="generated-169-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-169-layout.webp" alt="Generated 169 · #169 · Clockwork"></a><figcaption>#169 · Clockwork</figcaption></figure>
+<figure><a href="generated-170-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-170-layout.webp" alt="Generated 170 · #170 · Reactor"></a><figcaption>#170 · Reactor</figcaption></figure>
+<figure><a href="generated-171-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-171-layout.webp" alt="Generated 171 · #171 · Foundry"></a><figcaption>#171 · Foundry</figcaption></figure>
+<figure><a href="generated-172-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-172-layout.webp" alt="Generated 172 · #172 · Clockwork"></a><figcaption>#172 · Clockwork</figcaption></figure>
+<figure><a href="generated-173-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-173-layout.webp" alt="Generated 173 · #173 · Reactor"></a><figcaption>#173 · Reactor</figcaption></figure>
+<figure><a href="generated-174-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-174-layout.webp" alt="Generated 174 · #174 · Foundry"></a><figcaption>#174 · Foundry</figcaption></figure>
+<figure><a href="generated-175-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-175-layout.webp" alt="Generated 175 · #175 · Skybridge"></a><figcaption>#175 · Skybridge</figcaption></figure>
+<figure><a href="generated-176-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-176-layout.webp" alt="Generated 176 · #176 · Reactor"></a><figcaption>#176 · Reactor</figcaption></figure>
+<figure><a href="generated-177-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-177-layout.webp" alt="Generated 177 · #177 · Foundry"></a><figcaption>#177 · Foundry</figcaption></figure>
+<figure><a href="generated-178-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-178-layout.webp" alt="Generated 178 · #178 · Skybridge"></a><figcaption>#178 · Skybridge</figcaption></figure>
+<figure><a href="generated-179-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-179-layout.webp" alt="Generated 179 · #179 · Clockwork"></a><figcaption>#179 · Clockwork</figcaption></figure>
+<figure><a href="generated-180-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-180-layout.webp" alt="Generated 180 · #180 · Foundry"></a><figcaption>#180 · Foundry</figcaption></figure>
+<figure><a href="generated-181-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-181-layout.webp" alt="Generated 181 · #181 · Skybridge"></a><figcaption>#181 · Skybridge</figcaption></figure>
+<figure><a href="generated-182-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-182-layout.webp" alt="Generated 182 · #182 · Clockwork"></a><figcaption>#182 · Clockwork</figcaption></figure>
+<figure><a href="generated-183-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-183-layout.webp" alt="Generated 183 · #183 · Reactor"></a><figcaption>#183 · Reactor</figcaption></figure>
+<figure><a href="generated-184-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-184-layout.webp" alt="Generated 184 · #184 · Skybridge"></a><figcaption>#184 · Skybridge</figcaption></figure>
+<figure><a href="generated-185-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-185-layout.webp" alt="Generated 185 · #185 · Clockwork"></a><figcaption>#185 · Clockwork</figcaption></figure>
+<figure><a href="generated-186-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-186-layout.webp" alt="Generated 186 · #186 · Reactor"></a><figcaption>#186 · Reactor</figcaption></figure>
+<figure><a href="generated-187-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-187-layout.webp" alt="Generated 187 · #187 · Foundry"></a><figcaption>#187 · Foundry</figcaption></figure>
+<figure><a href="generated-188-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-188-layout.webp" alt="Generated 188 · #188 · Clockwork"></a><figcaption>#188 · Clockwork</figcaption></figure>
+<figure><a href="generated-189-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-189-layout.webp" alt="Generated 189 · #189 · Reactor"></a><figcaption>#189 · Reactor</figcaption></figure>
+<figure><a href="generated-190-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-190-layout.webp" alt="Generated 190 · #190 · Foundry"></a><figcaption>#190 · Foundry</figcaption></figure>
+<figure><a href="generated-191-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-191-layout.webp" alt="Generated 191 · #191 · Skybridge"></a><figcaption>#191 · Skybridge</figcaption></figure>
+<figure><a href="generated-192-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-192-layout.webp" alt="Generated 192 · #192 · Reactor"></a><figcaption>#192 · Reactor</figcaption></figure>
+<figure><a href="generated-193-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-193-layout.webp" alt="Generated 193 · #193 · Foundry"></a><figcaption>#193 · Foundry</figcaption></figure>
+<figure><a href="generated-194-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-194-layout.webp" alt="Generated 194 · #194 · Skybridge"></a><figcaption>#194 · Skybridge</figcaption></figure>
+<figure><a href="generated-195-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-195-layout.webp" alt="Generated 195 · #195 · Clockwork"></a><figcaption>#195 · Clockwork</figcaption></figure>
+<figure><a href="generated-196-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-196-layout.webp" alt="Generated 196 · #196 · Foundry"></a><figcaption>#196 · Foundry</figcaption></figure>
+<figure><a href="generated-197-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-197-layout.webp" alt="Generated 197 · #197 · Skybridge"></a><figcaption>#197 · Skybridge</figcaption></figure>
+<figure><a href="generated-198-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-198-layout.webp" alt="Generated 198 · #198 · Clockwork"></a><figcaption>#198 · Clockwork</figcaption></figure>
+<figure><a href="generated-199-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-199-layout.webp" alt="Generated 199 · #199 · Reactor"></a><figcaption>#199 · Reactor</figcaption></figure>
+<figure><a href="generated-200-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-200-layout.webp" alt="Generated 200 · #200 · Skybridge"></a><figcaption>#200 · Skybridge</figcaption></figure>
+<figure><a href="generated-201-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-201-layout.webp" alt="Generated 201 · #201 · Clockwork"></a><figcaption>#201 · Clockwork</figcaption></figure>
+<figure><a href="generated-202-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-202-layout.webp" alt="Generated 202 · #202 · Reactor"></a><figcaption>#202 · Reactor</figcaption></figure>
+<figure><a href="generated-203-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-203-layout.webp" alt="Generated 203 · #203 · Foundry"></a><figcaption>#203 · Foundry</figcaption></figure>
+<figure><a href="generated-204-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-204-layout.webp" alt="Generated 204 · #204 · Clockwork"></a><figcaption>#204 · Clockwork</figcaption></figure>
+<figure><a href="generated-205-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-205-layout.webp" alt="Generated 205 · #205 · Reactor"></a><figcaption>#205 · Reactor</figcaption></figure>
+<figure><a href="generated-206-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-206-layout.webp" alt="Generated 206 · #206 · Foundry"></a><figcaption>#206 · Foundry</figcaption></figure>
+<figure><a href="generated-207-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-207-layout.webp" alt="Generated 207 · #207 · Skybridge"></a><figcaption>#207 · Skybridge</figcaption></figure>
+</div></details>
+<details><summary>High pair · 208–254</summary><div class="grid">
+<figure><a href="generated-208-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-208-layout.webp" alt="Generated 208 · #208 · Foundry"></a><figcaption>#208 · Foundry</figcaption></figure>
+<figure><a href="generated-209-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-209-layout.webp" alt="Generated 209 · #209 · Skybridge"></a><figcaption>#209 · Skybridge</figcaption></figure>
+<figure><a href="generated-210-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-210-layout.webp" alt="Generated 210 · #210 · Clockwork"></a><figcaption>#210 · Clockwork</figcaption></figure>
+<figure><a href="generated-211-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-211-layout.webp" alt="Generated 211 · #211 · Reactor"></a><figcaption>#211 · Reactor</figcaption></figure>
+<figure><a href="generated-212-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-212-layout.webp" alt="Generated 212 · #212 · Skybridge"></a><figcaption>#212 · Skybridge</figcaption></figure>
+<figure><a href="generated-213-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-213-layout.webp" alt="Generated 213 · #213 · Clockwork"></a><figcaption>#213 · Clockwork</figcaption></figure>
+<figure><a href="generated-214-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-214-layout.webp" alt="Generated 214 · #214 · Reactor"></a><figcaption>#214 · Reactor</figcaption></figure>
+<figure><a href="generated-215-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-215-layout.webp" alt="Generated 215 · #215 · Foundry"></a><figcaption>#215 · Foundry</figcaption></figure>
+<figure><a href="generated-216-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-216-layout.webp" alt="Generated 216 · #216 · Clockwork"></a><figcaption>#216 · Clockwork</figcaption></figure>
+<figure><a href="generated-217-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-217-layout.webp" alt="Generated 217 · #217 · Reactor"></a><figcaption>#217 · Reactor</figcaption></figure>
+<figure><a href="generated-218-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-218-layout.webp" alt="Generated 218 · #218 · Foundry"></a><figcaption>#218 · Foundry</figcaption></figure>
+<figure><a href="generated-219-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-219-layout.webp" alt="Generated 219 · #219 · Skybridge"></a><figcaption>#219 · Skybridge</figcaption></figure>
+<figure><a href="generated-220-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-220-layout.webp" alt="Generated 220 · #220 · Reactor"></a><figcaption>#220 · Reactor</figcaption></figure>
+<figure><a href="generated-221-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-221-layout.webp" alt="Generated 221 · #221 · Foundry"></a><figcaption>#221 · Foundry</figcaption></figure>
+<figure><a href="generated-222-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-222-layout.webp" alt="Generated 222 · #222 · Skybridge"></a><figcaption>#222 · Skybridge</figcaption></figure>
+<figure><a href="generated-223-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-223-layout.webp" alt="Generated 223 · #223 · Clockwork"></a><figcaption>#223 · Clockwork</figcaption></figure>
+<figure><a href="generated-224-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-224-layout.webp" alt="Generated 224 · #224 · Foundry"></a><figcaption>#224 · Foundry</figcaption></figure>
+<figure><a href="generated-225-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-225-layout.webp" alt="Generated 225 · #225 · Skybridge"></a><figcaption>#225 · Skybridge</figcaption></figure>
+<figure><a href="generated-226-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-226-layout.webp" alt="Generated 226 · #226 · Clockwork"></a><figcaption>#226 · Clockwork</figcaption></figure>
+<figure><a href="generated-227-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-227-layout.webp" alt="Generated 227 · #227 · Reactor"></a><figcaption>#227 · Reactor</figcaption></figure>
+<figure><a href="generated-228-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-228-layout.webp" alt="Generated 228 · #228 · Skybridge"></a><figcaption>#228 · Skybridge</figcaption></figure>
+<figure><a href="generated-229-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-229-layout.webp" alt="Generated 229 · #229 · Clockwork"></a><figcaption>#229 · Clockwork</figcaption></figure>
+<figure><a href="generated-230-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-230-layout.webp" alt="Generated 230 · #230 · Reactor"></a><figcaption>#230 · Reactor</figcaption></figure>
+<figure><a href="generated-231-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-231-layout.webp" alt="Generated 231 · #231 · Foundry"></a><figcaption>#231 · Foundry</figcaption></figure>
+<figure><a href="generated-232-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-232-layout.webp" alt="Generated 232 · #232 · Clockwork"></a><figcaption>#232 · Clockwork</figcaption></figure>
+<figure><a href="generated-233-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-233-layout.webp" alt="Generated 233 · #233 · Reactor"></a><figcaption>#233 · Reactor</figcaption></figure>
+<figure><a href="generated-234-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-234-layout.webp" alt="Generated 234 · #234 · Foundry"></a><figcaption>#234 · Foundry</figcaption></figure>
+<figure><a href="generated-235-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-235-layout.webp" alt="Generated 235 · #235 · Skybridge"></a><figcaption>#235 · Skybridge</figcaption></figure>
+<figure><a href="generated-236-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-236-layout.webp" alt="Generated 236 · #236 · Reactor"></a><figcaption>#236 · Reactor</figcaption></figure>
+<figure><a href="generated-237-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-237-layout.webp" alt="Generated 237 · #237 · Foundry"></a><figcaption>#237 · Foundry</figcaption></figure>
+<figure><a href="generated-238-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-238-layout.webp" alt="Generated 238 · #238 · Skybridge"></a><figcaption>#238 · Skybridge</figcaption></figure>
+<figure><a href="generated-239-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-239-layout.webp" alt="Generated 239 · #239 · Clockwork"></a><figcaption>#239 · Clockwork</figcaption></figure>
+<figure><a href="generated-240-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-240-layout.webp" alt="Generated 240 · #240 · Foundry"></a><figcaption>#240 · Foundry</figcaption></figure>
+<figure><a href="generated-241-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-241-layout.webp" alt="Generated 241 · #241 · Skybridge"></a><figcaption>#241 · Skybridge</figcaption></figure>
+<figure><a href="generated-242-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-242-layout.webp" alt="Generated 242 · #242 · Clockwork"></a><figcaption>#242 · Clockwork</figcaption></figure>
+<figure><a href="generated-243-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-243-layout.webp" alt="Generated 243 · #243 · Reactor"></a><figcaption>#243 · Reactor</figcaption></figure>
+<figure><a href="generated-244-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-244-layout.webp" alt="Generated 244 · #244 · Skybridge"></a><figcaption>#244 · Skybridge</figcaption></figure>
+<figure><a href="generated-245-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-245-layout.webp" alt="Generated 245 · #245 · Clockwork"></a><figcaption>#245 · Clockwork</figcaption></figure>
+<figure><a href="generated-246-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-246-layout.webp" alt="Generated 246 · #246 · Reactor"></a><figcaption>#246 · Reactor</figcaption></figure>
+<figure><a href="generated-247-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-247-layout.webp" alt="Generated 247 · #247 · Foundry"></a><figcaption>#247 · Foundry</figcaption></figure>
+<figure><a href="generated-248-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-248-layout.webp" alt="Generated 248 · #248 · Clockwork"></a><figcaption>#248 · Clockwork</figcaption></figure>
+<figure><a href="generated-249-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-249-layout.webp" alt="Generated 249 · #249 · Reactor"></a><figcaption>#249 · Reactor</figcaption></figure>
+<figure><a href="generated-250-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-250-layout.webp" alt="Generated 250 · #250 · Foundry"></a><figcaption>#250 · Foundry</figcaption></figure>
+<figure><a href="generated-251-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-251-layout.webp" alt="Generated 251 · #251 · Skybridge"></a><figcaption>#251 · Skybridge</figcaption></figure>
+<figure><a href="generated-252-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-252-layout.webp" alt="Generated 252 · #252 · Reactor"></a><figcaption>#252 · Reactor</figcaption></figure>
+<figure><a href="generated-253-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-253-layout.webp" alt="Generated 253 · #253 · Foundry"></a><figcaption>#253 · Foundry</figcaption></figure>
+<figure><a href="generated-254-layout.webp"><img loading="lazy" width="1280" height="720" src="generated-254-layout.webp" alt="Generated 254 · #254 · Skybridge"></a><figcaption>#254 · Skybridge</figcaption></figure>
+</div></details>
+</section></body></html>
