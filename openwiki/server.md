@@ -68,7 +68,7 @@ The [LAN server](../tools/lan.mjs) requires a matching HTTP Origin and limits in
 
 Both hosts limit each remote player to 15 lobby actions per second with a burst of 30, and 180 match messages per second with a burst of 600. Direct hosts allow up to 12 pending connections. These limits help with bursts of traffic inside the game. They cannot protect a home internet connection from a network flood.
 
-In online campaign co-op, the host sends the earned point budget and both skill trees before level selection. The budget uses 16 bits the ten ranks use two bits each, and the two spare swords one bit each. The 38 bits travel in seven confirmed inputs with menu targets 32 through 38. The receiver only accepts the next expected target. While Player 2 edits skills, the guest controls the menu and host inputs cannot start a level.
+In online campaign co-op, the host sends the earned point budget and both skill trees before level selection. The budget uses 16 bits, the ten ranks use two bits each, the two spare swords one bit each, and the two sword magnets two bits each. The 42 bits travel in seven confirmed inputs with menu targets 32 through 38. The receiver only accepts the next expected target. While Player 2 edits skills, the guest controls the menu and host inputs cannot start a level.
 
 Direct guests check their own input against each host confirmation. They combine newly acknowledged samples with bitwise OR. With no new samples, only the low seven bits stay held. A mismatched mask or an acknowledgement that goes backwards or beyond the submitted samples ends the session. The host still controls timing and which inputs other players see.
 
@@ -119,7 +119,7 @@ in 1/256 of a unit, speeds in 1/256 of a unit per tick, and a small arena is 640
 
 | Bytes | What |
 |-------|------|
-| 1 | Version 7 for standard arenas or 13 for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players. The reader also accepts version 12, and version 11, whose shared ranks go to both heroes. |
+| 1 | Version 7 for standard arenas or 14 for campaign and sword-drop states. Version 12 appended five Player 2 ranks to the version 11 layout, and version 13 appends the spare sword of both players, and version 14 their sword magnet. The reader also accepts versions 13 and 12, and version 11, whose shared ranks go to both heroes. |
 | 41 | `tick` u32, `phase` u8, `left`, `clock`, `freeze`, `round`, `winner`, `goal` i32, `arena` u8, `rotate` u8, `second` u8, `respawn` yes/no, `rng` u64 |
 | 8 × 95 | The robots |
 | 8 × 37 | The swords |

@@ -362,7 +362,7 @@ test "only the campaign lobby opens online campaign after lock in" {
     assert g.sample(stage) >> 20 == 0
 }
 
-// Send the budget (16 bits), ten ranks (2 bits each) and two spare swords (1 bit each) through seven confirmed menu inputs.
+// Send the budget (16 bits), ten ranks (2 bits each), two spare swords (1 bit each) and two magnets (2 bits each) through seven confirmed menu inputs.
 // Each target identifies its chunk so repeats during network delay are harmless.
 const SKILL_CHUNKS: u64 = 7
 const SKILL_TARGET: u64 = 32
@@ -372,6 +372,7 @@ fn Deeds.skill_packet(d: Deeds, chunk: u64) -> u64 {
     for p in 0..2u64 {
         for k in 0..5u64 { bits |= d.skills[p][k].to_u64() << (16 + 10 * p + 2 * k) }
         bits |= d.skills[p][delta_blade_2701.sim.SKILL_SWORD].to_u64() << (36 + p)
+        bits |= d.skills[p][delta_blade_2701.sim.SKILL_MAGNET].to_u64() << (38 + 2 * p)
     }
     ((SKILL_TARGET + chunk) << 20) | (((bits >> (6 * chunk)) & 63) << 8)
 }
@@ -388,7 +389,8 @@ fn Game.receive_skills(mut g: Game, input: playlet.Input, target: u64) {
             d.skills[p][k] = std.num.min(rank, delta_blade_2701.sim.SKILL_MOST[k])
         }
         d.skills[p][delta_blade_2701.sim.SKILL_SWORD] = ((g.skill_bits >> (36 + p)) & 1).to_u8()
-        if d.points(p) < 0 { d.skills[p] = [0; 6] }
+        d.skills[p][delta_blade_2701.sim.SKILL_MAGNET] = ((g.skill_bits >> (38 + 2 * p)) & 3).to_u8()
+        if d.points(p) < 0 { d.skills[p] = [0; 7] }
     }
     g.remote_deeds = d
 }

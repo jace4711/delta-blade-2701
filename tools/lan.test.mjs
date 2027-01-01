@@ -46,6 +46,8 @@ test("JSON saves round-trip only game records and reject damaged imports before 
     "campaign-done": "3,90,120,130,1,2,5",
     "campaign-slot-14": campaign,
     "campaign-slot-2": campaign.replace("v2", "v3") + ",0,0,1,0,0",
+    "campaign-slot-3": ["v4", 7, 70001, ...Array(13).fill(0), 40, ...Array(19).fill(1)].join(","),
+    "campaign-slot-4": ["v4", 7, 70001, ...Array(13).fill(0), 40, ...Array(19).fill(1), 3, 0].join(","),
   };
   for (const [key, value] of Object.entries(saves)) data.set(prefix + key, value);
   data.set(prefix + "page", "temporary");

@@ -161,6 +161,8 @@ pub const SKILL_FUEL: i32 = 8
 pub const SKILL_SLASH: i32 = 9
 pub const SKILL_STAR: i32 = 3
 pub const SKILL_HEARTS: i32 = 4
+/// And how much sooner a sword that was called is back, in percent of the time.
+pub const SKILL_CALL: i32 = 17
 /// How fast a tengu comes down, and the fire of a lantern ghost.
 pub const SWOOP_SPEED: i32 = 270
 pub const FIRE_SPEED: i32 = 150

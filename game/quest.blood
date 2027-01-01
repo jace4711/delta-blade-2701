@@ -10,11 +10,11 @@ const SKILLS_LINE: u64 = 7
 const SAVES_LINE: u64 = 8
 const LEAVE_LINE: u64 = 9
 /// The lines of the skills: one for each, then taking all points back, and the way back.
-const SKILL_LINES: u64 = 8
-const RESET_LINE: u64 = 6
-const SKILL_LAYOUT: Rows = Rows { top: 152.0, step: 61.0, height: 56.0 }
+const SKILL_LINES: u64 = 9
+const RESET_LINE: u64 = 7
+const SKILL_LAYOUT: Rows = Rows { top: 152.0, step: 54.0, height: 50.0 }
 /// What the next step of each skill costs.
-const SKILL_COST: [[i32; 3]; 6] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4], [10, 0, 0]]
+const SKILL_COST: [[i32; 3]; 7] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4], [10, 0, 0], [2, 3, 4]]
 
 /// How far somebody got, and how well.
 @derive(Copy)
@@ -26,7 +26,7 @@ struct Deeds {
     falls: [i32; 7] = [0; 7]
     /// All skill points that were ever earned, and what was learned with them.
     earned: i32 = 0
-    skills: [[u8; 6]; 2] = [[0; 6]; 2]
+    skills: [[u8; 7]; 2] = [[0; 7]; 2]
     /// How many of the points came from each level.
     got: [i32; 7] = [0; 7]
 }
@@ -65,17 +65,19 @@ fn Deeds.to_text(d: Deeds) -> str {
     for t in d.best { out.push("$t") }
     for n in d.falls { out.push("$n") }
     out.push("${d.earned}")
-    for n in d.skills[0] { out.push("$n") }
+    for n in d.skills[0][0..6] { out.push("$n") }
     for n in d.got { out.push("$n") }
-    for n in d.skills[1] { out.push("$n") }
+    for n in d.skills[1][0..6] { out.push("$n") }
+    // The seventh skill came later, so it stands at the end for both.
+    for tree in d.skills { out.push("${tree[6]}") }
     std.text.join(out, ",")
 }
 /// Reads them back, also from the time when there were three, four or six levels.
 fn Deeds.from_text(text: str) -> Deeds {
     // Since version 2 times are in ticks. Version 3 had the skills of player 2 at the end if there were any. Version 4 has
-    // seven levels and six skills, and always both players.
+    // seven levels and six skills, and always both players. Newer ones have the seventh skill of both at the end.
     let parts = text.split(",")
-    let now = parts.len() == 36 && parts[0] == "v4"
+    let now = (parts.len() == 36 || parts.len() == 38) && parts[0] == "v4"
     let second = now || (parts.len() == 31 && parts[0] == "v3")
     let exact = second || (parts.len() == 26 && parts[0] == "v2")
     let n: Vec<i32> = []
@@ -87,7 +89,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         n.push(value)
     }
     // Times and deaths come first. Then, in saves that are not as old, the points and skills, and what each level gave.
-    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, 35 if now => 7, _ => 0 }
+    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, 35 | 37 if now => 7, _ => 0 }
     let skills: u64 = if now { 6 } else { 5 }
     if many == 0 { return Deeds {} }
     let d = Deeds { open: std.num.clamp(n[0], 1, delta_blade_2701.sim.LEVELS.to_i32()).to_u64() }
@@ -103,7 +105,8 @@ fn Deeds.from_text(text: str) -> Deeds {
         for player in 0..(if second { 2u64 } else { 1u64 }) {
             let offset = if player == 0 { at + 1 } else { at + 1 + skills + many }
             for k in 0..skills { d.skills[player][k] = std.num.min(n[offset + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
-            if d.points(player) < 0 { d.skills[player] = [0; 6] }
+            if n.len() == 37 { d.skills[player][6] = std.num.min(n[35 + player], delta_blade_2701.sim.SKILL_MOST[6].to_i32()).to_u8() }
+            if d.points(player) < 0 { d.skills[player] = [0; 7] }
         }
     } else {
         // Whoever finished levels before there were points gets them now.
@@ -322,7 +325,7 @@ fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, keys_in: Nav) {
     } else if n.ok {
         let d = if g.online() { g.remote_deeds } else { g.deeds }
         let ok = true
-        if g.line == RESET_LINE { d.skills[g.editor] = [0; 6] } else { ok = d.learn(g.editor, g.line) }
+        if g.line == RESET_LINE { d.skills[g.editor] = [0; 7] } else { ok = d.learn(g.editor, g.line) }
         g.say(if ok { OK_SOUND } else { NO_SOUND })
         g.note = if ok { "" } else if d.cost(g.editor, g.line) == 0 { "THIS SKILL IS COMPLETE" } else { "NOT ENOUGH SKILL POINTS. FINISH A LEVEL FOR MORE" }
         if !ok { return }
@@ -355,17 +358,18 @@ fn Game.draw_skills(mut g: Game) {
             2 => ("SWIFT LEGS", "RUN 3% FASTER")
             3 => ("SWIFT HAND", "SLASH UP TO TWICE AS FAST, AND THROW SHURIKEN SOONER")
             4 => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
-            _ => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
+            5 => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
+            _ => ("SWORD MAGNET", "A SWORD YOU CALL COMES BACK UP TO TWICE AS FAST")
         }
-        g.pen.bold(name, 324.0, y + 5.0, 2.0, INK, 1.0)
-        g.pen.text(what, 324.0, y + 36.0, 1.0, GOLD, 1.0)
+        g.pen.bold(name, 324.0, y + 2.0, 2.0, INK, 1.0)
+        g.pen.text(what, 324.0, y + 32.0, 1.0, GOLD, 1.0)
         for n in 0..delta_blade_2701.sim.SKILL_MOST[k].to_u64() {
             let x = 780.0 + n.to_f32() * 26.0
-            g.pen.rect(x, y + 17.0, 20.0, 20.0, 0x05060c, 1.0)
-            g.pen.rect(x + 3.0, y + 20.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
+            g.pen.rect(x, y + 15.0, 20.0, 20.0, 0x05060c, 1.0)
+            g.pen.rect(x + 3.0, y + 18.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
         }
         let cost = d.cost(g.editor, k)
-        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 15.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
+        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 13.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
     }
     for k in RESET_LINE..SKILL_LINES {
         let y = SKILL_LAYOUT.at(k)
@@ -921,7 +925,7 @@ test "deeds come back as they were saved, and only finished levels open the next
 test "saves from the time of four levels keep everything, and whoever finished the fourth can play the fifth" {
     let old = Deeds.from_text("4,90,120,130,140,0,1,2,3,16,1,0,0,0,0,5,4,4,3")
     assert old.open == 5 && old.best == [5400, 7200, 7800, 8400, 0, 0, 0] && old.falls == [0, 1, 2, 3, 0, 0, 0]
-    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0, 0]
+    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0, 0]
     // From before there were points.
     let older = Deeds.from_text("4,90,120,130,140,0,1,2,3")
     assert older.open == 5 && older.earned == 16 && older.got == [4, 4, 4, 4, 0, 0, 0]
@@ -937,13 +941,18 @@ test "saves from the time of four levels keep everything, and whoever finished t
 test "saves from the time of six levels open the seventh, and keep the skills of both players" {
     let one = Deeds.from_text("v2,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5")
     assert one.open == 7 && !one.done() && one.best == [61, 62, 63, 64, 65, 66, 0] && one.falls == [0, 1, 2, 3, 4, 70000, 0]
-    assert one.earned == 40 && one.skills == [[1, 2, 0, 0, 1, 0], [0; 6]] && one.got == [5, 6, 7, 8, 9, 5, 0]
+    assert one.earned == 40 && one.skills == [[1, 2, 0, 0, 1, 0, 0], [0; 7]] && one.got == [5, 6, 7, 8, 9, 5, 0]
     let two = Deeds.from_text("v3,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5,0,3,0,1,0")
-    assert two.skills == [[1, 2, 0, 0, 1, 0], [0, 3, 0, 1, 0, 0]] && two.got == one.got
+    assert two.skills == [[1, 2, 0, 0, 1, 0, 0], [0, 3, 0, 1, 0, 0, 0]] && two.got == one.got
     // The second sword costs ten, and both players can have it.
     assert two.learn(0, 5) && two.learn(1, 5) && !two.learn(1, 5)
     let back = Deeds.from_text(two.to_text())
     assert back.skills == two.skills && back.best == two.best && back.falls == two.falls && back.got == two.got && back.earned == 40
+    // Saves from before the magnet lack its two numbers at the end.
+    let text = two.to_text()
+    let parts = text.split(",")
+    assert parts.len() == 38 && Deeds.from_text(std.text.join(std.slice.to_vec(parts[0..36]), ",")).skills == two.skills
+    assert two.learn(1, 6) && Deeds.from_text(two.to_text()).skills == two.skills && Deeds.from_text(two.to_text()).skills[1][6] == 1
 }
 
 test "keys and mouse reach the seven levels, the skills and the way back" {
@@ -1035,7 +1044,7 @@ test "online campaign uses host skills and keeps guest progress untouched" {
     g.go(.Arenas)
     g.deeds.skills[0][0] = 1
     assert g.set_up(MENU_CAMPAIGN + 1)
-    let host = Deeds { earned: 14, skills: [[0, 1, 0, 0, 0, 1], [1, 0, 0, 0, 1, 0]] }
+    let host = Deeds { earned: 14, skills: [[0, 1, 0, 0, 0, 1, 0], [1, 0, 0, 0, 1, 0, 1]] }
     for chunk in 0..SKILL_CHUNKS {
         let mask = host.skill_packet(chunk)
         let wire = playlet.Input.new()

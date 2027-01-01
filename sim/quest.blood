@@ -25,7 +25,7 @@ pub struct Quest {
     pub taken: u32 = 0
     pub deaths: i32 = 0
     /// The skills of the players, how far each is: the list below.
-    pub skills: [[u8; 6]; 2] = [[0; 6]; 2]
+    pub skills: [[u8; 7]; 2] = [[0; 7]; 2]
     /// Ticks until everyone is back at the last gate.
     pub wait: i32 = 0
     /// What is in each slot: 0 for a player.
@@ -230,16 +230,18 @@ fn State.sword_far(s: State, i: u64) -> i32 {
     far
 }
 
-/// Places in [[Quest.skills]]: one more heart, more hearts from foes, faster legs, a faster hand, more fuel, and a second sword.
+/// Places in [[Quest.skills]]: one more heart, more hearts from foes, faster legs, a faster hand, more fuel, a second sword, and
+/// swords that come back sooner.
 pub const SKILL_HEART: u64 = 0
 pub const SKILL_FIND: u64 = 1
 pub const SKILL_LEGS: u64 = 2
 pub const SKILL_HAND: u64 = 3
 pub const SKILL_JET: u64 = 4
 pub const SKILL_SWORD: u64 = 5
-pub const SKILLS: u64 = 6
+pub const SKILL_MAGNET: u64 = 6
+pub const SKILLS: u64 = 7
 /// How far each can go.
-pub const SKILL_MOST: [u8; 6] = [1, 3, 3, 3, 3, 1]
+pub const SKILL_MOST: [u8; 7] = [1, 3, 3, 3, 3, 1, 3]
 fn State.skill(s: State, i: u64, k: u64) -> i32 { if i < HEROES { s.quest.skills[i][k].to_i32() } else { 0 } }
 /// The most health and fuel of a player.
 pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH + s.skill(i, SKILL_HEART) * 2 }

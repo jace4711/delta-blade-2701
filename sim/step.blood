@@ -151,9 +151,10 @@ fn State.call(mut s: State, i: u64, mut out: Vec<Event>) {
         w.y = y + (w.y - y) / far * tune.CALL_FAR
         far = tune.CALL_FAR
     }
-    if w.mode != .Called { w = Sword { mode: .Called, owner: me, x: w.x, y: w.y, aim_x: w.aim_x, aim_y: w.aim_y, wait: std.num.min(tune.CALL_LEAST + far / tune.CALL_EACH, tune.CALL_MOST) } }
+    let part = 100 - s.skill(i, SKILL_MAGNET) * tune.SKILL_CALL
+    if w.mode != .Called { w = Sword { mode: .Called, owner: me, x: w.x, y: w.y, aim_x: w.aim_x, aim_y: w.aim_y, wait: std.num.min(tune.CALL_LEAST + far / tune.CALL_EACH, tune.CALL_MOST) * part / 100 } }
     // Whoever ran away from it waits longer.
-    w.wait = std.num.max(w.wait, std.num.min(far / tune.CALL_EACH, tune.CALL_MOST))
+    w.wait = std.num.max(w.wait, std.num.min(far / tune.CALL_EACH, tune.CALL_MOST) * part / 100)
     w.x += (x - w.x) / w.wait
     w.y += (y - w.y) / w.wait
     w.wait -= 1
