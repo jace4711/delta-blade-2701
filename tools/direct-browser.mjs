@@ -415,18 +415,37 @@ test("external Quick Play links wait for consent and cancel without signaling", 
   assert.equal(await page.run("typeof window.Peer"), "undefined");
 });
 
+test("guests with the same name can join separate seats", async t => {
+  const { host, guest, player, code, wait } = await lobby(t);
+  for (const page of [guest, await player("join")]) {
+    await wait(page, '!document.querySelector("#join-room").hidden');
+    await page.run(`document.querySelector("#player-name").value = "Alex";
+      document.querySelector("#incoming").value = "${code}";
+      document.querySelector("#join-room").requestSubmit()`);
+    await wait(host, '!document.querySelector("#approval").hidden');
+    assert.equal(await host.run('document.querySelector("#approval [role=status]").textContent'), "Alex wants to join");
+    await approve(host, wait);
+    await wait(page, '!document.querySelector("#picks").hidden');
+  }
+  await wait(host, 'document.querySelectorAll("#kicks button").length === 2');
+});
+
 test("declining a code and closing a private room revoke pending access", async t => {
   const { host, guest, code, wait } = await lobby(t);
   const submit = `document.querySelector("#incoming").value = "${code}";
     document.querySelector("#join-room").requestSubmit()`;
   const invite = 'document.querySelector("#invite input").value';
   const first = await host.run(invite);
-  await guest.run(submit);
+  await guest.run('document.querySelector("#player-name").value = "  PlayerA  ";' + submit);
   await wait(host, '!document.querySelector("#approval").hidden');
+  const request = 'document.querySelector("#approval [role=status]").textContent';
+  assert.equal(await host.run(request), "PlayerA wants to join");
+  await host.shot("build/named-request.png");
   await host.run('document.querySelector("#approval [value=deny]").click()');
   await wait(guest, '!document.querySelector("#join-room").hidden');
-  await guest.run(submit);
+  await guest.run('document.querySelector("#player-name").value = "   ";' + submit);
   await wait(host, '!document.querySelector("#approval").hidden');
+  assert.equal(await host.run(request), "Someone wants to join");
   await host.run('document.querySelector("#access").click()');
   await wait(guest, '!document.querySelector("#join-room").hidden');
   assert.ok(await host.run('document.querySelector("#invite").hidden && !document.querySelector("#kicks button")'));

@@ -79,6 +79,7 @@
     & :is(#notice, #progress) { contain: inline-size; overflow-wrap: anywhere; }
     & .back { font-size: .9em; flex: 1; }
   }
+  #approval span { overflow-wrap: anywhere; }
   #join-room.row { margin-block: .75em; }
   #join-room input { flex-basis: auto; width: 19ch; }
   #room-code { color: #ffe27a; font-weight: bold; letter-spacing: .2em; }
@@ -168,6 +169,7 @@
   <p role="status"></p>
   <div class="row">
     <button id="skill-code">Skill code</button>
+    <button id="reset-skill">Reset skill</button>
     <button class="back">Back</button>
   </div>
 </dialog>
@@ -223,7 +225,7 @@
       <button type="button" data-by="1">+ Bot</button>
     </div>
     <div class="row" hidden id="approval">
-      <span role="status">Someone entered the code. Expecting a friend?</span>
+      <span role="status"><bdi>Someone</bdi> wants to join</span>
       <button type="button" value="accept">Admit</button>
       <button type="button" value="deny">Decline</button>
     </div>
@@ -234,6 +236,8 @@
       </div>
     </div>
     <form id="join-room" class="row" hidden>
+      <input id="player-name" aria-label="Player name (optional)" placeholder="Name (optional)"
+        maxlength="20" autocomplete="off" spellcheck="false">
       <input id="incoming" aria-label="Six-digit room code" placeholder="Six-digit code" inputmode="numeric"
         pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
       <button class="primary">Join</button>

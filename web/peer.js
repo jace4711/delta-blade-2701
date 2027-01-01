@@ -328,7 +328,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
         refreshInvite();
         return channel.close();
       }
-      if (data !== "code" || !approval.hidden || step) return channel.close();
+      if (typeof data !== "string" || !approval.hidden || step) return channel.close();
+      const request = /^code(?: ([^\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]{1,20}))?$/u.exec(data);
+      if (!request) return channel.close();
+      approval.querySelector("bdi").textContent = request[1]?.trim() || "Someone";
       approval.channel = channel;
       approval.hidden = false;
       approval.onclick = event => {
@@ -587,7 +590,10 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     }, 30000);
     channel.on("open", () => {
       if (joining !== channel || closed) return;
-      if (!quick) channel.send(proof);
+      if (!quick) {
+        const name = form.querySelector("#player-name").value.trim();
+        channel.send(proof === "code" && name ? `code ${name}` : proof);
+      }
       progress.textContent = !quick && proof === "code" ? "Waiting for host approval…" : "Joining room…";
     });
     channel.on("data", data => {
