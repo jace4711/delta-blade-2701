@@ -57,6 +57,8 @@ sources:
     resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
+  - id: openwiki-source-4823faee21a18ff599098408
+    resource: repo://tools/lan.test.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
     resource: repo://tools/matches.mjs
   - id: openwiki-source-feee9bf33b125a7ac86ddb0c
@@ -73,10 +75,12 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:03:54.136Z" }
+  - id: openwiki-source-55fda30940be7cce5ed66b76
+    resource: repo://web/skill.js
+generated: { by: "codex", at: "2027-01-01T00:09:40.425Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:03:54.136Z
+    at: 2027-01-01T00:09:40.425Z
 ---
 
 # Delta Blade 2701
@@ -240,7 +244,9 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Local autosave** keeps campaign progress, learned skills, controls, settings and match records in this browser. Local play remembers the arena, teams mode, respawn, goal and sword drops. Clearing site data removes these saves.
 - **Unrated results** show separate match and round totals for the selected user after a fight against ordinary bots. These results leave skill unchanged. Matches with multiple people on one keyboard or with bot steering enabled do not count toward a personal record.
 - **Your skill** changes only in matches against **Ghost**, or against people online. It goes up with a won match and down with a lost one, and stays in this browser. Baby is at 1%, Easy at 10% and Impossible at 100%, and whoever beats Impossible most of the time goes above that. It starts at the place of Medium, and the first ten matches count three times as much. The places come from `node tools/rate.mjs`, where the bots play each other, so run it after every change to the bots and copy the numbers to `bots/ghost.blood`. While one person plays alone against bots, the bots do not adjust to them, because that would hide how good they are. Not rated are matches with any other bot as an opponent, two people at one computer, and matches with several people and bots as opponents. Other people online count as equally strong, since ratings are not exchanged yet.
-- **Export / import skill** in the settings shows a short code that brings the skill to another browser. With the developer options, **Select user** switches between Jace and Rodman, who each have their own.
+- In local **Settings → Export / Import Saves**, choose **Export JSON** to download `delta-blade-2701.json`. It includes campaign progress, manual slots, both profiles’ ratings and match records, arena choices and settings. Recordings and unfinished matches stay out of the file.
+- To move your saves, open the same menu in the other browser and choose **Import JSON**. Select the file and confirm to replace matching entries and restart the game. Entries missing from the file stay as they are. Export the destination browser’s saves first if you want to keep a copy.
+- **Skill code** still lets you transfer just the skill record. In online play this is **Export / Import Skill**. With the developer options, **Select user** switches between Jace and Rodman, who each have their own.
 - **Bots have human reaction times.** They see everyone else late: Baby by 0.52 seconds, Easy 0.37, Medium 0.27, Hard 0.22, Expert 0.17, Impossible 0.13. A sword thrown from closer than that cannot be blocked on sight, so near an armed opponent they back off, jump, throw first or attack, and better levels do so more often. `node tools/reactions.mjs matches.gz` measures reactions in recorded matches.
 - **Ghost** is about as strong as you, so an even match is likely, and it gets stronger as your skill goes up. It plays like one of the two bots next to your skill for a second or two at a time, and more often like the better one the better you are. It cannot be weaker than Baby or stronger than Impossible. `node tools/ghost.mjs` checks how strong it really is.
 - **Impossible** looks 0.6 seconds ahead: it plays out what it could do with the real rules, and does what ends best.

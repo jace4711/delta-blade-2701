@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a53a8e749ebbc8c99f22242c8e3143754f37a6f2fc5f148000cb0fc1f9ea1df7",
+  "pageVersion": "sha256:21f2f19f55755da9f77904230723ae7ef1e440ef629c25e7b55e35195c5cab1e",
   "claims": [
     {
       "id": "claim_9f9a665a38714c05b9ebd5a1c5c80d24",
@@ -156,7 +156,7 @@
       "evidence": [
         {
           "resource": "repo://web/index.html",
-          "version": "repo-file-v1:sha256:3489eb4b00ab38f03f9cec72113043bea26c26608d1e86a461e17686e4979a11"
+          "version": "repo-file-v1:sha256:5f0ff0a723945475dd7db1352b2618022941facac05dd6f02c863a78ee46c92d"
         },
         {
           "resource": "repo://web/peer.js",
@@ -337,11 +337,11 @@
       "statement": "Direct invites, hosting and Quick Play wait for consent before signaling.",
       "evidence": [
         {
-          "resource": "repo://web/index.html#L119-L128",
+          "resource": "repo://web/index.html#L137-L146",
           "version": "repo-lines-v1:sha256:47880d67d8b2173c14d562761b3c9127fb55b9c2393d5d761ee5fe421383a2fd:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNjkxNjU1Y2Y5YjRlMTBmODI1Y2VmZjM2MzQ1NTZlZGMyZmUyNThkZDU5OTlkNmY1MmQ3NjhiZjlmZjRhZjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNGU1MzkyNDViMmJjZDczZTEzMGU2MWM4M2MyZWQyMjE5NzQ4OWU2YjBlZjlmYTE4OGYxMzJlMWI2N2UzMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJjOTE0ZjcxNjU5MWRkMGFmNzU2MTE0YWIwMzdhN2MwMDQyOGIxYWEzMzczM2UwZGVlMjk1ODVhYmFhNzcxNzYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU2ZDE2MzU3YTRjMTY3MGE1N2ZlNzliY2VhYTZiNmFmMDYyYzQ1OGQxMDgwNThmYzQ5MDBlMGJkNGU4Y2QzMjcifQ"
         },
         {
-          "resource": "repo://web/main.js#L112-L124",
+          "resource": "repo://web/main.js#L116-L128",
           "version": "repo-lines-v1:sha256:4915fe34f89b9d68430ce95370a05d2db957bf186db91a37e039cd06499639fb:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmYzQwZmRkYTg2MjhhNTU0YTZlYzI1NDVhZGMyZTg2NWFjYWEzNTBkZGFhMzVlYWNjZDRmMTY5MGNjMmEzMTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY2OWRlMTE2YWExOTRlZDE0Y2ZhNzE4OGEwYmYyMGE4ZWU5YjA2OGM0ZmZjOWQ1M2M5MGVhZjU1ZTI5NTM5MDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkzNGFhYTljZGIwOGRiZDU4Y2ZkY2I3MWNjOGNhYzczNWFmMTdiYzg1OTE4M2E0NWQ2N2ZlMDg0M2Y1YjRhYzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg3MDUwOTU1ZGU4MTdhNmViMzU3MGRkZWI4MjVlY2UyN2Q0YjdiZGE2MzlkM2FhZjg0NzVkNzUyMzcxZTNkZjkifQ"
         }
       ]
@@ -349,6 +349,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:03:54.136Z"
+    "at": "2027-01-01T00:09:40.425Z"
   }
 }
