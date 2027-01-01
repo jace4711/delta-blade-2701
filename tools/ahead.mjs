@@ -14,7 +14,7 @@ if (!isMainThread) {
   const { instance } = await WebAssembly.instantiate(readFileSync(file), {});
   const w = instance.exports;
   w.__wasm_call_ctors?.();
-  const data = w.blood_alloc(512, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
+  const data = w.blood_alloc(619, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
   const { jobs, op, start, opponent, goal } = workerData;
   const bytes = way => way.flatMap(v => [v & 255, v >> 8]);
   for (const { n, i, way } of jobs) {
@@ -44,13 +44,13 @@ if (!isMainThread) {
   const ways = [];
   if (train) {
     const source = readFileSync(join(root, "bots", "ai.blood"), "utf8");
-    const net = source.match(/const NETWORK: \[i8; 456\] = \[([^\]]+)\]/)[1].match(/-?\d+/g).map(Number);
-    assert.equal(net.length, 456);
-    // Keep the 32 feature weights of each neuron. Mutate the six button weights.
+    const net = source.match(/const NETWORK: \[i8; 608\] = \[([^\]]+)\]/)[1].match(/-?\d+/g).map(Number);
+    assert.equal(net.length, 608);
+    // Keep the 32 feature weights of each neuron. Bot matches cannot train the four human responses.
     let rand = 12345;
     ways.push(net);
     for (let n = 1; n < 6; n++) ways.push(net.map((x, i) => {
-      if (i % 38 < 32) return x;
+      if (i >= 12 * 38 || i % 38 < 32) return x;
       rand = rand * 16807 % 2147483647;
       return Math.min(127, Math.max(-128, x + rand % 17 - 8));
     }));

@@ -154,7 +154,7 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 }
 
 /// `usual` is what it would do without looking ahead, which knows the ways through the arena.
-fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8]) -> u8 {
+fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [i8], habits: [Habits; 8], bot: [bool; 8]) -> u8 {
     let w = b.ahead
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
@@ -177,7 +177,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     let (me, them) = (s.robots[who], s.robots[foe])
     let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
     let react = skill(b.level).late.to_i32()
-    let scores = if b.chosen == AI { policy(s, who, foe, network) } else { [0i32; 6] }
+    let scores = if b.chosen == AI { policy(s, who, foe, if bot[foe] { Habits {} } else { habits[foe] }, network) } else { [0i32; 6] }
     let best: i32 = -99999999
     let first = usual
     b.idea = 255

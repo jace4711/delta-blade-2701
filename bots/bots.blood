@@ -143,7 +143,7 @@ const MEMORY: u64 = 32
 
 /// All bots of a match, and what they remember of the last half second.
 pub struct Crew {
-    /// They neither learn nor hold back during the match, so that a result says how good somebody is.
+    /// Solo matches disable score balancing. Only the unrated AI still learns habits.
     pub steady: bool = false
     /// How strong the ghosts are, on the scale of [[RATINGS]].
     pub ghost: i32 = 1500
@@ -152,7 +152,7 @@ pub struct Crew {
     past: Vec<delta_blade_2701.sim.State>
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
-    network: [i8; 456] = NETWORK
+    network: [i8; 608] = NETWORK
     seen: u64
 }
 
@@ -232,7 +232,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
-        if c.brains[i].level == TOP || c.brains[i].level == AI { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network) }
+        if c.brains[i].level == TOP || c.brains[i].level == AI { out[i] = c.brains[i].look_ahead(c.imagine(s, i, late), i, out[i], c.network, c.habits[i], bot) }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]
         if way_x(out[i]) == -me.facing && out[i] & (ATTACK | THROW) == 0 && c.brains[i].alarm == 0 &&
@@ -322,9 +322,9 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     if foe < 0 { return 0 }
     let target = foe.to_u64()
     let them = old.robots[target]
-    if !steady && !bot[target] && late == k.late.to_i32() {
+    if (!steady || b.chosen == AI) && !bot[target] && late == k.late.to_i32() {
         habits[target].adapt(old, who, target, mut b.weights, mut k)
-        k.balance(old.robots[who].wins, them.wins, b.chosen, mut b.weights)
+        if !steady { k.balance(old.robots[who].wins, them.wins, b.chosen, mut b.weights) }
     }
     // It guesses that they went on a little.
     let fx = them.middle().0 / UNIT + them.vx * std.num.min(late, 10) / UNIT / 2

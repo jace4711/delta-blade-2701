@@ -10,7 +10,7 @@
 /// | 6  | plays the level `data[0]` of the campaign, for one or two (`data[1]`), with `data[2]` percent mistakes |
 /// | 7  | plays rounds for two minutes and writes how much the first bot stays in one place, see [[restless]]; `data[10]` above 0 means that the others are people who do nothing |
 /// | 8  | like 1, and the ghosts are as strong as the two bytes after the setup say, the low one first     |
-/// | 9  | like 1 with 456 AI weights after the setup, each offset by 128 |
+/// | 9  | like 1 with 608 AI weights after the setup, each offset by 128 |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -28,7 +28,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
         3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
-        9 if n == 2 && data.len() == 467 && out.len() >= 116 => watch(setup, levels, data[11..467], mut out),
+        9 if n == 2 && data.len() == 619 && out.len() >= 116 => watch(setup, levels, data[11..619], mut out),
         5 if n == 2 && data.len() == 75 && out.len() >= 116 => watch(setup, levels, data[11..75], mut out),
         8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
         _ => 99,
