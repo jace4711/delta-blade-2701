@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f3f72388c15ecd3d058d53a243d5615eb948e23307e7b21967328ed54aaf570b",
+  "pageVersion": "sha256:6a72adfd503737a8a4d9d132df83c3e2ac6f0e11eb660bda0424ed4b89e651c1",
   "claims": [
     {
       "id": "claim_aa6bf898a7a74787a5955d1569eac45d",
@@ -30,7 +30,7 @@
       "evidence": [
         {
           "resource": "repo://AGENTS.md",
-          "version": "repo-file-v1:sha256:99c3eb4c9c28d90f22bc965c2ed0716ef3307fcbd4dd8bf765df72123d59de44"
+          "version": "repo-file-v1:sha256:461d9a1d257398b17fad38e2a4b4dee5b94eeacdd9af864d6928930d2c3071d8"
         },
         {
           "resource": "repo://sim/arenas.blood",
@@ -38,7 +38,7 @@
         },
         {
           "resource": "repo://sim/tuning.blood",
-          "version": "repo-file-v1:sha256:90ae73f95560636aeef44c92aeb1d6a5f27b08e959ddd24178d8bb4f00328938"
+          "version": "repo-file-v1:sha256:74615dcfaead40c96e8ccff2b33947ba2d3e280a22a397c5108b42c0ab4db81c"
         },
         {
           "resource": "repo://web/main.js",
@@ -73,8 +73,8 @@
           "version": "repo-lines-v1:sha256:095579652c43dd30b81f113de59f13d4356ec24596d369962fefd2eaebab2433:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2ZjU4NmU4NzIyYWU4YzM5OTA0YjUwYmQ3ZmI1YmVjNTI2ZjBiYmE2N2NiOTgwM2Y2ZTgxNzNmYmQ3MzcxYTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhkYjMzOWMxN2Q0Y2M1NGU3MGM0ZmNmZWNiNjExYmI5ZTdkMzYzZjI1YjE4ZTA5MjNhMWQzMDZjYzk1OTI0ZTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE5ZTc2MzU1Y2YxMTk5NDgwYzNmOTk4MzZiMTQ4NmM4NDFkODkxZmFhZDkwNGM2MDhlMDkzMDIyZDM3NTdhZWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhYWVhMjZkODZmMDIyYWVlN2NjZDNmZjcxODhlYjQ3OWJiMzdmZGI3YWEyYjc0NjNjNDgyNWI3ZjhkZWVhNTUifQ"
         },
         {
-          "resource": "repo://web/match.js#L103-L109",
-          "version": "repo-lines-v1:sha256:a0305816e6a10a18fd5cd7dd53fee1f7cb3b90680fffedfcd9b487fa3c9cd0c4:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjNmMGY3NjM0MmU4ZjAwYWM4NzMxMTI2MWM2Nzg1ZGNiZTNhOTgwNGJjMTc0ZWQxYTEyNzVmODkxYTAwMzg1MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTAzYTY3ZDg5NmM1ZmQ0OGQ1Y2MyYjI1YmMxMmRlZDU4NGRiYjQ0ZGM4ZGRjNGMzYWNmZTYzYTkxYmE4MTg2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzVjMGI2YzNmMDg3MzExNjhmZDY4ZDhlMGQ4ZDU1OThhYzU0MGY2Y2FjZTBlOTg5MWY4OGMzYTQ2NjZkNjQ5NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYwZDEzOTkyODhiZjY4NWFlODM5YmQ3OGZiOGE0YzJhZWZlZGIzZTkyZWMyNGQ0NDUyMTcwZTI4MWM4ODU5ZSJ9"
+          "resource": "repo://web/match.js#L103-L112",
+          "version": "repo-lines-v1:sha256:7309006cdae82c7392a15d77b43d01b50190209c2bbe6330372fe6877096fc2c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1YTBiMmJkOWI5NmU5ODgyYmUzMmI1MDE5ZDcxOTNkMWExNzI5NTM1MGVmOGM2ZGVmNGRhOWFhYzNlZTU3YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2ZDI1ZGUwOWNlMjdjZDk5ZmE5MmE5ZjY0NzI0ZmM4YWRhNzRjZTQzNmMxYjljYzA1MTI0YmRiNTBhYzg5ZjEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YzBiNmMzZjA4NzMxMTY4ZmQ2OGQ4ZTBkOGQ1NTk4YWM1NDBmNmNhY2UwZTk4OTFmODhjM2E0NjY2ZDY0OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRmMGQxMzk5Mjg4YmY2ODVhZTgzOWJkNzhmYjhhNGMyYWVmZWRiM2U5MmVjMjRkNDQ1MjE3MGUyODFjODg1OWUifQ"
         }
       ]
     },
@@ -84,11 +84,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5e8c7857f000b0e899a753ce581dee384698eddf1cf5324993852ff8c0564850"
+          "version": "repo-file-v1:sha256:0eb0089fda1c22d9221393f6de79500a28d1184dc2f4265b690d70628d9e8759"
         },
         {
           "resource": "repo://web/rollback.js",
@@ -106,7 +106,7 @@
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:a20cfea06103ca3106c15408c503bb379e28e06804c823c4f9c9741d2b632c26"
+          "version": "repo-file-v1:sha256:5b025951fbb6d32e777df30045e16b7f2902838c090321b5842c1d9d6c833f88"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -114,7 +114,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5e8c7857f000b0e899a753ce581dee384698eddf1cf5324993852ff8c0564850"
+          "version": "repo-file-v1:sha256:0eb0089fda1c22d9221393f6de79500a28d1184dc2f4265b690d70628d9e8759"
         }
       ]
     },
@@ -137,7 +137,7 @@
           "version": "repo-lines-v1:sha256:09db25b77a1a396aad388baa9661789a63def23237ee34c003b490beb6acd83c:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZWFlOTFiZGQ0MjU4MzhlYjIyMGFmM2E3OThjODllY2JiNDYxZDY0MDYwMTg4YjhiOTFhNDcwNThmMGQwZTE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzdkZjJjMDBlODZjNWE3ZTYzODdjOWI3MTBkYjA4NGQ4MDRmZTEzYzU2YjQ5MDA1ZDZmYjM1NGU0MjJkNzAwZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTAxOGNhMjAyYjNlNGU0YjM2YjFhNzY2ZDU2NjRiMTNlMGY4YzA2NjYyZDJkMTgwZGE0ZDU4YzQ3ZTkyNDI1ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGYyM2Y3MGFkNmUwYWJiOGRjMjkyNzczZjg0ZjJmNGUxMzExN2ZiNTkyYTM5M2ZjMWY5YTBlZDgxYzc5YzU3NCJ9"
         },
         {
-          "resource": "repo://web/match.js#L129-L139",
+          "resource": "repo://web/match.js#L132-L142",
           "version": "repo-lines-v1:sha256:717c276c43d2215c5804977664ff60f951aff39b821bde75e7624fcdeac69698:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlYzNiZGE5ODc5NDQ3ZTNhODI5NTY4MzhlNDE2YTNjNDY1Y2UzNTRlZTNiMzI2MjEyNTM0NTVlODliMDc1NmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjczNzE2NjY4OWY5OGM5YjRjZjczYjIxZGVkMWIzMDMwNDVjZjBlYjk4NDY2OWQzOTk3NDVmYjdkMWFiNjM3NmIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -152,11 +152,11 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5e8c7857f000b0e899a753ce581dee384698eddf1cf5324993852ff8c0564850"
+          "version": "repo-file-v1:sha256:0eb0089fda1c22d9221393f6de79500a28d1184dc2f4265b690d70628d9e8759"
         },
         {
           "resource": "repo://web/match.js",
-          "version": "repo-file-v1:sha256:8e15e9378b1b02519d83a0ecadfbd107be41536e53a9137be74d6a0db67be3e7"
+          "version": "repo-file-v1:sha256:742f09cfff29c4f6a6990b0d6cf1db3b3e99d2e6b53b4e3cf97cf82c1cfeaa0e"
         }
       ]
     },
@@ -166,11 +166,11 @@
       "evidence": [
         {
           "resource": "repo://game/robot.blood",
-          "version": "repo-file-v1:sha256:956c216d3928ae091f2479d78ddbce694234106cf93c017aeab77ac2d2e303f1"
+          "version": "repo-file-v1:sha256:3041c599fb820cc127fbdde2d0a8bb9e3a5519f0be9acae4aa79c5a832bee4cf"
         },
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:f4f9db09d276f1dcf6183e65ec2c6d885c4b2b4890c580c9676d30cced06c913"
+          "version": "repo-file-v1:sha256:b27bb7f858ae8381beb63ca404369a25f1d070f7a34261b13341414729157cce"
         },
         {
           "resource": "repo://sim/state.blood",
@@ -188,11 +188,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:a20cfea06103ca3106c15408c503bb379e28e06804c823c4f9c9741d2b632c26"
+          "version": "repo-file-v1:sha256:5b025951fbb6d32e777df30045e16b7f2902838c090321b5842c1d9d6c833f88"
         },
         {
           "resource": "repo://game/settings.blood",
@@ -200,7 +200,7 @@
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5e8c7857f000b0e899a753ce581dee384698eddf1cf5324993852ff8c0564850"
+          "version": "repo-file-v1:sha256:0eb0089fda1c22d9221393f6de79500a28d1184dc2f4265b690d70628d9e8759"
         },
         {
           "resource": "repo://web/main.js",
@@ -218,7 +218,7 @@
         },
         {
           "resource": "repo://web/peer.js#L353-L365",
-          "version": "repo-lines-v1:sha256:7bddf2ff982c5bbe2be565d78f55e9916aab4c4bbfeaad29f2121e3e57e7094b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YjllOWZiNDNmM2U4OWY0OGJhYzhiMDUwOTQ1ZDBiMTUxMmY5ZjBiNzI1ZGViMmUyOTIwYmY0MTVhZTNlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMzUyOTdhZTM3MmRhYTgzOGNhMmJkNTRhNWI3MWIwNzJkNzAxNjlkODU2M2FiODJlM2MxNjhkNTQzOWQwNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZGZhYzA4NWEwMTFkOGU5ZWQ1MTE3NDFlYzU1NmM2YTRlY2Q0ZWRjM2I0Zjg1MjI5OWJiYWIwNWU3MzZiODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NzMyMTVhNzgxMjc5ZGMwMDUwOGVjMmRjYTQ5ZWNmMDg1NzIxZTc4MDNlMmJiZjVjZDUxYjBmNmVjN2ZlODcifQ"
+          "version": "repo-lines-v1:sha256:033456214c66528261087a2a19077cb09547086f9827557a8720dba25e7dbdf2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0YjllOWZiNDNmM2U4OWY0OGJhYzhiMDUwOTQ1ZDBiMTUxMmY5ZjBiNzI1ZGViMmUyOTIwYmY0MTVhZTNlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImExMzUyOTdhZTM3MmRhYTgzOGNhMmJkNTRhNWI3MWIwNzJkNzAxNjlkODU2M2FiODJlM2MxNjhkNTQzOWQwNWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBkZGZhYzA4NWEwMTFkOGU5ZWQ1MTE3NDFlYzU1NmM2YTRlY2Q0ZWRjM2I0Zjg1MjI5OWJiYWIwNWU3MzZiODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ4NzMyMTVhNzgxMjc5ZGMwMDUwOGVjMmRjYTQ5ZWNmMDg1NzIxZTc4MDNlMmJiZjVjZDUxYjBmNmVjN2ZlODcifQ"
         },
         {
           "resource": "repo://web/peer.js#L627-L632",
@@ -268,7 +268,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://game/pen.blood",
@@ -286,7 +286,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://tools/build.mjs",
@@ -322,11 +322,11 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0d96612c8a574c673224a7b6005941ba1a3652f1c24ef7e8f496c89644ea3dde"
+          "version": "repo-file-v1:sha256:13516be09119829f13e1030907ffce6d9783522160ce62b577c3ee28ca6ce578"
         }
       ]
     },
@@ -336,7 +336,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         }
       ]
     },
@@ -346,15 +346,15 @@
       "evidence": [
         {
           "resource": "repo://tools/direct-browser.mjs",
-          "version": "repo-file-v1:sha256:f8dcad44d2cbc634493c011163395c2e66503489c7381631b919e27302194817"
+          "version": "repo-file-v1:sha256:f6ba2918feb6dda1b15dec037e8451b17e74aeb4d1f3553f10b64e2cd0a5c637"
         },
         {
           "resource": "repo://web/lan.js",
-          "version": "repo-file-v1:sha256:5e8c7857f000b0e899a753ce581dee384698eddf1cf5324993852ff8c0564850"
+          "version": "repo-file-v1:sha256:0eb0089fda1c22d9221393f6de79500a28d1184dc2f4265b690d70628d9e8759"
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0d96612c8a574c673224a7b6005941ba1a3652f1c24ef7e8f496c89644ea3dde"
+          "version": "repo-file-v1:sha256:13516be09119829f13e1030907ffce6d9783522160ce62b577c3ee28ca6ce578"
         }
       ]
     },
@@ -368,7 +368,7 @@
         },
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         }
       ]
     },
@@ -496,7 +496,7 @@
       "evidence": [
         {
           "resource": "repo://game/game.blood",
-          "version": "repo-file-v1:sha256:22c5a106688ef4d420f0047e7fbb809684f5f02fd52d32c83c949c0402579d91"
+          "version": "repo-file-v1:sha256:4bedf934fa47500cf6eebeac9cd31fb7a3bd47255553c468a0d52919a71536b3"
         },
         {
           "resource": "repo://game/rating.blood",
@@ -560,7 +560,7 @@
       "evidence": [
         {
           "resource": "repo://sim/rules_tests.blood",
-          "version": "repo-file-v1:sha256:f4f9db09d276f1dcf6183e65ec2c6d885c4b2b4890c580c9676d30cced06c913"
+          "version": "repo-file-v1:sha256:b27bb7f858ae8381beb63ca404369a25f1d070f7a34261b13341414729157cce"
         },
         {
           "resource": "repo://sim/step.blood",
@@ -574,11 +574,11 @@
       "evidence": [
         {
           "resource": "repo://game/screens.blood",
-          "version": "repo-file-v1:sha256:a20cfea06103ca3106c15408c503bb379e28e06804c823c4f9c9741d2b632c26"
+          "version": "repo-file-v1:sha256:5b025951fbb6d32e777df30045e16b7f2902838c090321b5842c1d9d6c833f88"
         },
         {
           "resource": "repo://tools/lan.test.mjs",
-          "version": "repo-file-v1:sha256:4dc1f7e37024bb0cbad6bc40f53999e659608afcfed3e12528bcd8b1190bddce"
+          "version": "repo-file-v1:sha256:2ad67cfd4ae69fbe3f9c9a4a37a48ba410d772cf0e38665c4bce03e21b63dde3"
         },
         {
           "resource": "repo://web/main.js",
@@ -586,7 +586,7 @@
         },
         {
           "resource": "repo://web/skill.js",
-          "version": "repo-file-v1:sha256:cb16b68845136aa3a244d0ecd2470eb1e72f85cf1f55d43991633e20f83e132c"
+          "version": "repo-file-v1:sha256:1b9a1af1f98ef9d96b3eee8c0d8fadf76d9caab30b11325d38fd1dc07cd14644"
         }
       ]
     },
@@ -680,11 +680,11 @@
     },
     {
       "id": "claim_9f5a133ef2484119a68bd09a18e24a8e",
-      "statement": "Seven fighter designs use the same versus combat actions, with the build applied when drawing the pose.",
+      "statement": "Six fighter designs use the same versus combat actions, with the build applied when drawing the pose.",
       "evidence": [
         {
-          "resource": "repo://game/art.blood#L6-L18",
-          "version": "repo-lines-v1:sha256:a80a49e57a8263aada0ea6342fa20e27bad7ed2e8fa690b8d1007157cb2adb44:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZjQ4Y2EzNTIwZmY3NDZhZWY3M2IwNWZlN2VmMTFmZjRjZjVhZjk5ZmIzNzUzOWE2MmRhYzYwYTc5YTY4Y2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1NGZiNjgxMTUxMjcxZWU0MWI4ZTYzM2MxOWRkMjIxYmM5ODE5MjkyOGI3ZTg0ZWYwNzA3YmYwNTU0NDY0OGYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5MThjNWE1MTU0ODU5ODgyYmQzMjE0ZjMwYjZkYzI1NDhiZWEzMmY5OGEyZjBjOWUyMDM3ZDQyNzY3ODIxMjkifQ"
+          "resource": "repo://game/art.blood#L6-L19",
+          "version": "repo-lines-v1:sha256:c7bf73b49250dd0882f43b3a1996b205322a0a477185557b85a27427f886bc13:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkN2M5NDZlZmNlNGMxYzM4MDNkZjU1ODUwN2ZlNGUyYjY0NjdjZGZjNmJlYjlhYmJmNWJkMWZiYzA3MTgzMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZGFlOGZjZmRiYTg0MTU1MWY5MDE5ODJlOGRkN2IzNzA1NTdjOTkxZjlmMGU1OWQ3ZjgwY2VjYzAwN2ZlODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3NWM2Yjc5NzI5YjNkMTZiZTcwOTM4OWQzYThhZGEwMTIwNDVjZDFjODA2NGQzODQzN2UxYTM0MjY0ZjMxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmQxYWVhNzE3MDZiZmM1NGMwZjYxMDA0NTE1ZWE0ZjMxZjQ5ZDcxNDcxMGI5MWNlOTNkOTQ5YTNlMDc1YjQifQ"
         },
         {
           "resource": "repo://game/play.blood#L436-L441",
@@ -806,13 +806,13 @@
         },
         {
           "resource": "repo://web/peer.js",
-          "version": "repo-file-v1:sha256:0d96612c8a574c673224a7b6005941ba1a3652f1c24ef7e8f496c89644ea3dde"
+          "version": "repo-file-v1:sha256:13516be09119829f13e1030907ffce6d9783522160ce62b577c3ee28ca6ce578"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:42:02.119Z"
+    "at": "2027-01-01T00:46:24.988Z"
   }
 }

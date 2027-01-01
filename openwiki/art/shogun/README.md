@@ -3,9 +3,6 @@ type: Reference
 title: Shogun
 description: "Study Shogun’s design, eight selection colors, battle stance and 16 animated moves and reactions."
 tags: [game, art]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T00:28:39.775Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
@@ -23,7 +20,10 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T00:46:24.988Z
 ---
 
 # Shogun
@@ -32,7 +32,7 @@ Shogun is an old warlord in heavy armor. A crescent crowns the helmet, a tall ba
 
 ![Shogun standing ready, airborne and crouching in profile](concept.png)
 
-[Full concept](concept.png) · [All eight colors](selection.png) · [Battle](battle.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
+[Full concept](concept.png) · [All eight colors](selection.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
 
 ## Selection
 
@@ -41,8 +41,6 @@ Shogun is an old warlord in heavy armor. A crescent crowns the helmet, a tall ba
 [Choose Shogun](../../quickstart.md#choose-a-fighter) and pick a color independently. Each color has its own chest mark.
 
 ## Battle
-
-![Shogun on the left swinging a sword toward Straw-hat Ronin](battle.png)
 
 Try a plunge with a sword in hand. Jump above a rival, hold Down and press Attack. A miss keeps Shogun low for 24 ticks (24 ÷ 60 = 0.40 seconds), compared with 9 ticks (9 ÷ 60 = 0.15 seconds) after a hit.
 

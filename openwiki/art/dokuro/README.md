@@ -5,7 +5,7 @@ description: "Study Dokuro’s design, eight selection colors, battle stance and
 tags: [game, art]
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:28:39.775Z
+    at: 2027-01-01T00:46:24.988Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
@@ -21,7 +21,7 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
 ---
 
 # Dokuro
@@ -30,7 +30,7 @@ A small turquoise flame burns inside Dokuro’s rib cage. The skull and bare joi
 
 ![Dokuro standing ready, airborne and crouching in profile](concept.png)
 
-[Full concept](concept.png) · [All eight colors](selection.png) · [Battle](battle.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
+[Full concept](concept.png) · [All eight colors](selection.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
 
 ## Selection
 
@@ -39,8 +39,6 @@ A small turquoise flame burns inside Dokuro’s rib cage. The skull and bare joi
 [Choose Dokuro](../../quickstart.md#choose-a-fighter) and pick a color independently. Each color has its own chest mark.
 
 ## Battle
-
-![Dokuro on the left swinging a sword toward Straw-hat Ronin](battle.png)
 
 Watch the hand after the sword leaves it. The glow in the chest stays on even when Dokuro is unarmed. Press Attack or Throw to send three shuriken, then touch a resting sword to get your slash back.
 

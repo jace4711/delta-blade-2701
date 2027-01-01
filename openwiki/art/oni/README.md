@@ -1,11 +1,8 @@
 ---
 type: Reference
 title: Oni
-description: "Explore Oni’s original concept, eight colors, duel with Ronin, pose sheets and 16 animated moves and reactions."
+description: "Explore Oni’s original concept, eight colors, pose sheets and 16 animated moves and reactions."
 tags: [game, art]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T00:37:11.498Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
@@ -15,7 +12,10 @@ sources:
     resource: repo://sim/rules_tests.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T00:37:11.498Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T00:46:24.988Z
 ---
 
 # Oni
@@ -24,7 +24,7 @@ Two curved horns rise above a dark mask. Bronze shoulder plates taper down to a 
 
 ![Oni standing ready, airborne and crouching in profile](current-concept.png)
 
-[Original concept](concept.png) · [All eight colors](current-selection.png) · [Battle](battle.png) · [Transparent pose sheet](current-poses.png) · [Animated moves](current-moves.gif)
+[Original concept](concept.png) · [All eight colors](current-selection.png) · [Transparent pose sheet](current-poses.png) · [Animated moves](current-moves.gif)
 
 ## Selection
 
@@ -34,9 +34,7 @@ Two curved horns rise above a dark mask. Bronze shoulder plates taper down to a 
 
 ## Battle
 
-![Oni in blue on the left swinging a sword toward Ronin](battle.png)
-
-The heavy plates give Oni the same six health as Ronin in versus. Try landing one slash, then throw your sword past your rival. While unarmed, press Attack or Throw to send three shuriken. If all three connect, the slash and volley take 3 + 3 × 1 = 6 health. Touch a resting sword to rearm.
+Oni has six health in versus, like every other fighter. Try landing one slash, then throw your sword past your rival. While unarmed, press Attack or Throw to send three shuriken. If all three connect, the slash and volley take 3 + 3 × 1 = 6 health. Touch a resting sword to rearm.
 
 ## Moves and reactions
 

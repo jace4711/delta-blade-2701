@@ -1,6 +1,6 @@
 ---
 type: "Reference"
-title: "Build, play and test Delta Blade 2701"
+title: "Build, play and test Last Strike"
 description: "Build the browser game, invite players through the Multiplayer menu and verify changes."
 tags: [game, multiplayer, testing]
 openwiki_generated: true
@@ -47,17 +47,17 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:36:29.267Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:39:56.360Z
+    at: 2027-01-01T00:46:24.988Z
 ---
 
 
 Private and LAN hosts can choose Easy, Medium, Hard, Expert, Impossible or AI under **CPU difficulty**. AI is the strongest bot. In private and LAN rooms, change **Guest seats** from **Humans only** to a number to fill vacant seats with CPUs.
-# Build, play and test Delta Blade 2701
+# Build, play and test Last Strike
 
-[Full guide](guide.md) · [Server and simulation](server.md) · [Oni](art/oni/README.md) · [Ronin](art/shinobi/README.md) · [Credits](credits.md)
+[Full guide](guide.md) · [Server and simulation](server.md) · [Oni](art/oni/README.md) · [Credits](credits.md)
 
 ## Run locally
 
@@ -85,7 +85,7 @@ The host uses A/D for color, W/S to change fighters and Enter to lock in. Guests
 
 ## Choose a fighter
 
-On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between [Ronin](art/shinobi/README.md), [Oni](art/oni/README.md), [Kitsune](art/kitsune/README.md), [Kage](art/kage/README.md), [Shogun](art/shogun/README.md), [Raijin](art/raijin/README.md) and [Dokuro](art/dokuro/README.md). Online, choose your fighter before arena selection.
+On the join screen, highlight a seat with Left or Right. Press Space or gamepad Y to switch that player or bot between [Oni](art/oni/README.md), [Kitsune](art/kitsune/README.md), [Kage](art/kage/README.md), [Shogun](art/shogun/README.md), [Raijin](art/raijin/README.md) and [Dokuro](art/dokuro/README.md). Online, choose your fighter before arena selection.
 
 Each fighter comes in eight colors. Open a fighter above for artwork and animated poses, or see [fighter moves](guide.md#fighter-moves) for attack timing and recovery.
 

@@ -5,5 +5,4 @@
 - [kitsune](kitsune/)
 - [oni](oni/)
 - [raijin](raijin/)
-- [shinobi](shinobi/)
 - [shogun](shogun/)

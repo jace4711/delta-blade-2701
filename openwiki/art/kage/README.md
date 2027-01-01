@@ -3,9 +3,6 @@ type: Reference
 title: Kage
 description: "Study Kage’s design, eight selection colors, battle stance and 16 animated moves and reactions."
 tags: [game, art]
-verified:
-  - by: openwiki/0.7.0
-    at: 2027-01-01T00:28:39.775Z
 sources:
   - id: openwiki-source-708c6480a89ef81fab53a2c5
     resource: repo://game/art.blood
@@ -21,7 +18,10 @@ sources:
     resource: repo://sim/step.blood
   - id: openwiki-source-98cc568282c9cc424237ceb3
     resource: repo://sim/tuning.blood
-generated: { by: "codex", at: "2027-01-01T00:28:39.775Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
+verified:
+  - by: openwiki/0.7.0
+    at: 2027-01-01T00:46:24.988Z
 ---
 
 # Kage
@@ -30,7 +30,7 @@ Kage is a living shadow. A single line of light marks the face under a pointed h
 
 ![Kage standing ready, airborne and crouching in profile](concept.png)
 
-[Full concept](concept.png) · [All eight colors](selection.png) · [Battle](battle.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
+[Full concept](concept.png) · [All eight colors](selection.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
 
 ## Selection
 
@@ -39,8 +39,6 @@ Kage is a living shadow. A single line of light marks the face under a pointed h
 [Choose Kage](../../quickstart.md#choose-a-fighter) and pick a color independently. Each color has its own chest mark.
 
 ## Battle
-
-![Kage on the left swinging a sword toward Straw-hat Ronin](battle.png)
 
 Follow the bright edge of the blade through the slash. Time Attack to meet an incoming sword and knock it away. If you meet another active slash instead, both fighters recoil.
 

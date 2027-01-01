@@ -1,6 +1,6 @@
 ---
 type: "Reference"
-title: "Delta Blade 2701"
+title: "Last Strike"
 description: "Install, play, host and test the game."
 tags: [game, guide]
 openwiki_generated: true
@@ -87,13 +87,13 @@ sources:
     resource: repo://web/skill.js
   - id: openwiki-source-8b95e9faadf928f59610b4cb
     resource: repo://web/touch.js
-generated: { by: "codex", at: "2027-01-01T00:42:02.119Z" }
+generated: { by: "codex", at: "2027-01-01T00:46:24.988Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:42:02.119Z
+    at: 2027-01-01T00:46:24.988Z
 ---
 
-# Delta Blade 2701
+# Last Strike
 
 Choose **Campaign** for the levels, or **Play** for arena combat.
 The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
@@ -163,7 +163,7 @@ You begin with only your sword. Golden scrolls teach the rest: the dive in level
 
 | Foe | What it does |
 |-----|--------------|
-| Ronin | One slash beats it |
+| Guard | One slash beats it |
 | Shield monk | Stops slashes from the front until its own blow is stopped |
 | Archer | Shoots arrows |
 | Ambusher | Takes two slashes, but only one thrown sword or dive. Hides, often above you. Its hiding place shakes just before it comes |
@@ -203,7 +203,7 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Slot 1 is reserved for a human. Click **Disable** to sit out, then click the card to play again with the same fighter. You can also select the disabled card and press Up or Down. Bots can use slots 2–8.
 
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
 Space or Start on the title begins a fight against one bot at once.
 
 On an empty local seat in slots 2–8, press Up once for Ghost, twice for AI or three times for Impossible. The scripted bots use nine signed bytes for slash timing, spacing and defense. They can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.
@@ -269,7 +269,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Local autosave** keeps campaign progress, learned skills, controls, settings and match records in this browser. Local play remembers the arena, teams mode, respawn, goal and sword drops. Clearing site data removes these saves.
 - **Unrated results** show separate match and round totals for the selected user after a fight against ordinary bots. These results leave skill unchanged. Matches with multiple people on one keyboard or with bot steering enabled do not count toward a personal record.
 - **Your skill** changes only in matches against **Ghost**, or against people online. It goes up with a won match and down with a lost one, and stays in this browser. It starts at 30%, and nobody goes below 1%. 100% is a ghost that plays like Impossible, and whoever keeps beating that goes above it. The first ten matches count three times as much. The scale comes from `node tools/rate.mjs`, where the bots play each other, so run it after every change to the bots and copy the numbers to `bots/ghost.blood`. While one person plays alone against bots, the bots do not adjust to them, because that would hide how good they are. Not rated are matches with any other bot as an opponent, two people at one computer, and matches with several people and bots as opponents. Other people online count as equally strong, since ratings are not exchanged yet.
-- In local **Settings → Export / Import Saves**, choose **Export JSON** to download `delta-blade-2701.json`. It includes campaign progress, manual slots, both profiles’ ratings and match records, arena choices and settings. Recordings and unfinished matches stay out of the file.
+- In local **Settings → Export / Import Saves**, choose **Export JSON** to download `last-strike.json`. It includes campaign progress, manual slots, both profiles’ ratings and match records, arena choices and settings. Recordings and unfinished matches stay out of the file.
 - To move your saves, open the same menu in the other browser and choose **Import JSON**. Select the file and confirm to replace matching entries and restart the game. Entries missing from the file stay as they are. Export the destination browser’s saves first if you want to keep a copy.
 - **Skill code** still lets you transfer just the skill record. In online play this is **Export / Import Skill**. With the developer options, **Select user** switches between Jace and Rodman, who each have their own.
 - **Scripted bots have human reaction times.** They see everyone else late by these amounts. Baby by 0.52 seconds, Easy 0.37, Medium 0.27, Hard 0.22, Expert 0.17, Impossible 0.13. A sword thrown from closer than that cannot be blocked on sight, so near an armed opponent they back off, jump, throw first or attack, and better levels do so more often. `node tools/reactions.mjs matches.gz` measures reactions in recorded matches.
@@ -293,7 +293,7 @@ match data in KB/s (1 KB = 1,000 bytes) and messages per second.
 ## Two to eight players online
 
 You can pick a fighter as soon as you enter either lobby, even if you’re alone.
-Press W/S to switch between Ronin, Oni, Kitsune, Kage, Shogun, Raijin and Dokuro and A/D to change color, or use
+Press W/S to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro and A/D to change color, or use
 the buttons below the player cards. Friends can still join while you choose.
 With at least two players, the lobby closes automatically when everyone locks in.
 
@@ -385,7 +385,7 @@ plays whole matches in Chrome and Edge, and saves pictures of all screens in `bu
 
 ## Fighter moves
 
-All seven fighters use the same [controls](#play) and timing in versus. A heavier suit of armor gives no extra health. The art previews slow down the action. In a match, divide ticks by 60 to get seconds. Count from tick 0 when the action starts.
+All six fighters use the same [controls](#play) and timing in versus. A heavier suit of armor gives no extra health. The art previews slow down the action. In a match, divide ticks by 60 to get seconds. Count from tick 0 when the action starts.
 
 | Action | Input and result | Timing |
 | --- | --- | --- |
@@ -398,19 +398,16 @@ All seven fighters use the same [controls](#play) and timing in versus. A heavie
 
 ## Art references
 
-Each fighter guide shows the concept, all eight colors, a staged duel, a transparent pose sheet and 16 animated moves and reactions. Ronin and Oni also include their original artwork and motion studies.
+Each fighter guide shows the concept, all eight colors, a transparent pose sheet and 16 animated moves and reactions. Oni also includes its original artwork and motion studies.
 
 | Fighter | What to look for |
 | --- | --- |
-| [Straw-hat Ronin](art/shinobi/README.md) | Wide straw hat and sash |
 | [Oni](art/oni/README.md) | Horned helmet and bronze armor |
 | [Kitsune](art/kitsune/README.md) | Fox mask and three independently moving tails |
 | [Kage](art/kage/README.md) | Pointed hood, split scarf and torn cloak |
 | [Shogun](art/shogun/README.md) | Crescent helmet, back banner and heavy coat |
 | [Raijin](art/raijin/README.md) | Ring of drums with jumping sparks |
 | [Dokuro](art/dokuro/README.md) | Exposed ribs and a flickering heart flame |
-
-- [Shuriken](art/shuriken.png)
 
 ## Versions
 

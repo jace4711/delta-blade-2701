@@ -1,18 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e12c2e8332e9cc4a50aae709d5ce14ea65239ecff413629a5fe7603a5d5d1ce9",
+  "pageVersion": "sha256:6ee548601b800cf5b80f82bd840e1b1e7f79c757985e4db4747d07d3aecf5c89",
   "claims": [
     {
       "id": "claim_ab70b930fb2f4238b89c11bb5d803e06",
       "statement": "The game builds Oni from separate head, torso and limb sprites for each color.",
       "evidence": [
         {
-          "resource": "repo://game/art.blood#L13-L20",
-          "version": "repo-lines-v1:sha256:e5b41d2fe1c608923762ccac9ccd5858102292cef4e3b961731410d11cd3c90c:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFmMWY0M2I0YTI5ZTQ2NTYxMTJjZDFlMmMzMzY2NWQ0Y2VlZjM5NDAwMGFhNjQ1MGFiNTAyZjFlZTM3NjY0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYxNGYwY2IzYTNlZDA3ODYzYzA5ZWUyZDYzZWJjYjVlMmU0ZjNhMDU5M2ZiN2U5NjJiNjRjMWU4ZjZlY2MzNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDkyMWI1YjdkODk3NmEzZjJiNzA4ODhhNmYxZWViZjllOTEyZGM0MTk1MjYwZjM0ZDEyYjAxZTU1MWJiYjE3YiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzhjZWRkYmZiOTc0MDZkZjc5ZmFmNmZmNWRkM2Q4YjhhYjUyNzkwOGIyYjBiYjM5YzZjMWQwMDM3NjkyZTdlNSJ9"
-        },
-        {
-          "resource": "repo://game/art.blood#L85-L95",
-          "version": "repo-lines-v1:sha256:102e691aefdcd126f204dc8b9cfb233703071005299b2bb72dc68bdc49e172f2:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM5MGIxMmJiYjE0MGRhMWFmZTdhYzY1NGRkYWRmMzgzZDk1MDM0MDBhN2EwNjgxMzM3MDQzNjNkNTFmZTdiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFmOThiZjQyOTcwYjBjNTFmODJmMzY0M2MxNDIzNjM3MjNkNDU5YWQxNGM2YjczYjY0NzkxZGY3MWZhNGY2MDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM0MTlkMjYyZDlkOTAyMzg4OTlmMGFmNjBhYzA4MzAwNmI0ZGU1MmUwZTI0ZjQ5NWZlNDIzNGEwZTg1ZjdmNWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc1ZDdjN2NmNjc4NWE2Nzg1ZTAxMzEzMDliYTI3Y2VkZDEzOGY4MDk5YzRiZmJhNjQyNDNmMjQxMjExMTdmNDgifQ"
+          "resource": "repo://game/art.blood#L6-L19",
+          "version": "repo-lines-v1:sha256:c7bf73b49250dd0882f43b3a1996b205322a0a477185557b85a27427f886bc13:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNkN2M5NDZlZmNlNGMxYzM4MDNkZjU1ODUwN2ZlNGUyYjY0NjdjZGZjNmJlYjlhYmJmNWJkMWZiYzA3MTgzMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI0ZGFlOGZjZmRiYTg0MTU1MWY5MDE5ODJlOGRkN2IzNzA1NTdjOTkxZjlmMGU1OWQ3ZjgwY2VjYzAwN2ZlODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3NWM2Yjc5NzI5YjNkMTZiZTcwOTM4OWQzYThhZGEwMTIwNDVjZDFjODA2NGQzODQzN2UxYTM0MjY0ZjMxNWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIwMmQxYWVhNzE3MDZiZmM1NGMwZjYxMDA0NTE1ZWE0ZjMxZjQ5ZDcxNDcxMGI5MWNlOTNkOTQ5YTNlMDc1YjQifQ"
         }
       ]
     },
@@ -21,15 +17,15 @@
       "statement": "Oni pairs a horned helmet and bronze armor with clawed arms.",
       "evidence": [
         {
-          "resource": "repo://game/art.blood#L20-L21",
+          "resource": "repo://game/art.blood#L21-L22",
           "version": "repo-lines-v1:sha256:67f8dde8bff0aafc68661f427160ef6f20c3cc6a309f52e5001fe8568400d946:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMGYxNGYwY2IzYTNlZDA3ODYzYzA5ZWUyZDYzZWJjYjVlMmU0ZjNhMDU5M2ZiN2U5NjJiNjRjMWU4ZjZlY2MzNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDQ2ZTlmODdiOTljMDA3ZWFjNGE2YTIzNzI5NWUwYjIwYmM5MDAwMTNkMmM4NDk1YWFhZDE1ZjFjYWFlNDkyZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzliZGU5ZjRhZjY1MDM2YTc0NTM0MWQwMTJhYjA1NGNiMzE0ZDk0MjJkNzdlYjUyMDBlMTg5YjVjZGQ3N2RjMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzA4Yzg3NGEwM2U1NDlkMzI4ZmQ2ZWE1OTdiMDg1MGVlMGNjYmY5ODJkZjIyMjA1ZTljODZhNjhjMjk1MDJlNCJ9"
         },
         {
-          "resource": "repo://game/art.blood#L353-L384",
+          "resource": "repo://game/art.blood#L210-L241",
           "version": "repo-lines-v1:sha256:dba954323a1e97a93eced336ddba23ab2b171ec31e6f818b49fa2fd3fc31a63d:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5YWQ1NmRkOWY5ZTY5NThlYmY4ZTA0Y2NhYjM2ZDhjOTc1Y2RhNWRjMmU4MmY2ZTA4NDljNDA0ZGJjODdhNzkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMDFjZjcwOTU0NGFkZTBhNmNkZmNjMzlhMzgzNmEzYmMwMThiNjMzZGM0MmE2Y2Q4NzJiNmRlZmM3NjNlYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1OTJjMjZlNDE4ODZhZjQwMTk0NTk3ZDhlODA3OWFmY2RiNTRlZjM3N2E3N2QzN2Q4Yjk3YTIwODllODExYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImYxMThjMjdjZTZlYWRlZWY2MzgyM2ZjNDVlYTQ1YzNjODc1MzY1YWUxOGI1ZTc5NzI0NjlhNWEyOTA5MDAwOTQifQ"
         },
         {
-          "resource": "repo://game/art.blood#L401-L422",
+          "resource": "repo://game/art.blood#L258-L279",
           "version": "repo-lines-v1:sha256:05148fd09a906b7d76e5e366ab4cd982a8f8c6fe6ddc5386ce9ef08004bf57a4:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkNDUzZjMwZTQ2NDFmZGNkMDVkNjVmYzE4MGI2YzdkMzM3MTA3MWIxNzZjYjVhYWIyNTlhNjVmMTY1YTYxYTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVjMDFjZjcwOTU0NGFkZTBhNmNkZmNjMzlhMzgzNmEzYmMwMThiNjMzZGM0MmE2Y2Q4NzJiNmRlZmM3NjNlYTciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIxNTEyYWJmNjk0ZGM1YWIzMjFhNDc2OTk2MmY2OThjN2M1MmI3Y2M5YjQ0MzIwYTdkYWNjYWYzZTVlZmY1OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2N2ZiMGQzYmIyNDM2OWE5NDQwNTNlMzJjYTdlNmQyOTUyOTI5NTE2MzIyOGI2N2RjMmY0NmE0M2I0ZTUzMzQifQ"
         }
       ]
@@ -39,11 +35,11 @@
       "statement": "Blue has a ring and orange a triangle on the chest.",
       "evidence": [
         {
-          "resource": "repo://game/art.blood#L26-L29",
+          "resource": "repo://game/art.blood#L27-L30",
           "version": "repo-lines-v1:sha256:f4ae5c5f0081296dbdc66ecd2f06dcb4a2c0cff0e4836cb4d27f4cfd4dc5adc4:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTI5ZTAzZjZlOGNhYjhkNTAyODZmNGYwZWNkZWQ5MjQ5YTJkZTUzNTZlZmE1MmJmMTI1OGRiZTE5MjI1YTY1ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjcxY2E0MzZkNDVlZTUyNDg0MjA1ZDBjNzg3ZmQyMjM2ZjhlNjQ3MmMyN2ZkYmUyYzQ5YjRiMWE5ZGRhYmEyMiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGFlYzg5ZjM1ZWEwNmM3NDU0ZTMyMmRkMjIzM2IwNTZhN2RlNWUwODQ2YTYyZWQ0YjE1MzNmMWI4ZGNhYjdmYiJ9"
         },
         {
-          "resource": "repo://game/art.blood#L81-L86",
+          "resource": "repo://game/art.blood#L82-L87",
           "version": "repo-lines-v1:sha256:eb154ddbc52852ad331a2ad6cf61fd78d521d678d0a8c2ba596be87fd349ed03:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjY3NTAxYmYzOGMwNzUyNzY0ZWViN2QxOWFmZDQyMWY0YjNlNDgyOWRlYTE5N2Y5MWVjYjg1N2UwOGZhZmU0ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzFhNGIwODhiZTMzMTJhMTZlNmRkODZkYWU1OGRkMjc3MTBmOTlkYmZjNzQ3NjY4YjBjNWNkMGY4YzRlYTdjZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYzAzZTViYmIyMmMyYmI2MzZiNTdjNWYzNmRlZTliNDY2ZjcwOTI3NjdjYjRlNDhhNWRmMDY3MGQwYjYzNTQxMSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTk1YzhiMWYwOTExOWZmZGJkMzhhOTJlNTk2YmVhNWU0NDUwZWU3N2U2ZWRlMWFhNTliYzQ4OTc5YWQ1ODdkOCJ9"
         },
         {
@@ -83,6 +79,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.0",
-    "at": "2027-01-01T00:37:11.498Z"
+    "at": "2027-01-01T00:46:24.988Z"
   }
 }
