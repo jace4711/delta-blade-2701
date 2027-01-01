@@ -138,6 +138,8 @@ pub const STAGGER: i32 = 50
 pub const HEAVY_HURT: i32 = 6
 /// What a player loses to a foe, or in a pit: a third of the health.
 pub const FOE_HURTS: i32 = 2
+/// Foes only turn around for a player who is this many units to their other side.
+pub const FOE_TURN: i32 = 12
 pub const FALL_HURT: i32 = 2
 pub const HEART_HEALS: i32 = 2
 /// One of so many beaten foes leaves a heart, and only for somebody at half health or less.
