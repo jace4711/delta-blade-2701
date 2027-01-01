@@ -40,7 +40,7 @@ sources:
 generated: { by: "codex", at: "2027-01-01T00:36:29.267Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:53:30.968Z
+    at: 2027-01-01T00:54:06.959Z
 ---
 # The rules on a server, or on every player's computer
 

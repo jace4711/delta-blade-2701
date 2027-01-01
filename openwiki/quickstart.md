@@ -31,6 +31,8 @@ sources:
     resource: repo://tools/browser-test.mjs
   - id: openwiki-source-b8ad925ff8608957375ba38a
     resource: repo://tools/build.mjs
+  - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
+    resource: repo://tools/direct-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
@@ -47,10 +49,10 @@ sources:
     resource: repo://web/peer.js
   - id: openwiki-source-338ac318e7229dd28bb325b1
     resource: repo://web/rollback.js
-generated: { by: "codex", at: "2027-01-01T00:49:53.197Z" }
+generated: { by: "codex", at: "2027-01-01T00:54:06.959Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T00:49:53.197Z
+    at: 2027-01-01T00:54:06.959Z
 ---
 
 
@@ -75,7 +77,7 @@ Run `node tools/quest.mjs` to let the computer play them all, for example after 
 
 Choose **Multiplayer → Quick Play** to find or host a public room on the same build. Choose **Connect** to continue or **Cancel** to leave before contacting other players. No code is required. Hosts start against one bot and can change the bots in the lobby. If a guest or host drops, their fighter stops receiving input for the rest of the match. Late arrivals replace the bots after the current round, or join the next match if there are no bots. Strangers may see your IP address.
 
-**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. Guests open the link and choose **Connect**. A valid link admits them for 15 minutes after creation. If you share the six-digit code instead, guests choose **Join with code** and the host must approve the request. Choose **Close room** to stop new arrivals and **Reopen room** to create a fresh link. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Kicking a guest invalidates the old private link. They can request admission again by code. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. If the host leaves a match, another player takes over hosting. In Quick Play the old fighter stays idle until the next match. In private rooms a CPU takes over immediately. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
+**Direct play** works from a static build. Everyone opens the same game version. Choose **Multiplayer → Host game**, click **Copy link** and send it privately. If copying fails, copy the selected link manually. Guests open the link and choose **Connect**. A valid link admits them for 15 minutes after creation. If you share the six-digit code instead, guests choose **Join with code** and the host must approve the request. Open **•••** for **Leave lobby** or choose **Close room** to stop new arrivals and **Reopen room** to create a fresh link. If prompted, refresh both pages and share a new room code. Until everyone locks in, hosts in either lobby can highlight a guest with the pointer or Tab and press **K**, or select the card and click **Kick**. Kicking a guest invalidates the old private link. They can request admission again by code. [Direct play](guide.md#direct-play-with-webrtc) uses PeerJS Cloud for signaling and Cloudflare STUN for address discovery. Peers can see your IP address. If the host leaves a match, another player takes over hosting. In Quick Play the old fighter stays idle until the next match. In private rooms a CPU takes over immediately. In a Quick Play lobby, guests automatically try to take over hosting if the host leaves. Lock in again after reconnecting.
 
 Private and LAN hosts choose a shared CPU difficulty. Quick Play hosts can change each bot separately. Switching tabs during an arena match requests a pause for everyone. The lobby marks your seat with **You**.
 
