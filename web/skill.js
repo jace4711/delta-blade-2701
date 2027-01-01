@@ -58,13 +58,13 @@ function valid(key, value) {
 export function backup(storage) {
   const saves = Object.fromEntries(keys.map(key => [key, storage.getItem(PREFIX + key)]).filter(([, value]) => value !== null));
   if (!Object.keys(saves).length) throw new Error("No saved progress or settings yet.");
-  return JSON.stringify({ game: "delta-blade-2701", version: 1, saves }, null, 2);
+  return JSON.stringify({ game: "last-strike", version: 1, saves }, null, 2);
 }
 
 export function restore(storage, text, approve) {
   const { game, version, saves } = JSON.parse(text) ?? {};
-  if (game !== "delta-blade-2701" || version !== 1 || !saves || typeof saves !== "object" || Array.isArray(saves)) {
-    throw new Error("Choose a Delta Blade 2701 JSON backup.");
+  if (!["last-strike", "delta-blade-2701"].includes(game) || version !== 1 || !saves || typeof saves !== "object" || Array.isArray(saves)) {
+    throw new Error("Choose a Last Strike JSON backup.");
   }
   const entries = Object.entries(saves);
   if (!entries.length || !entries.every(([key, value]) => valid(key, value))) {
@@ -104,7 +104,7 @@ export function watchSkill(canvas, release, reload, room) {
   dialog.querySelector("#export-save").onclick = () => {
     try {
       const link = document.createElement("a");
-      link.download = "delta-blade-2701.json";
+      link.download = "last-strike.json";
       link.href = URL.createObjectURL(new Blob([backup(localStorage)], { type: "application/json" }));
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);

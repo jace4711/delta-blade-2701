@@ -6,7 +6,7 @@ Other AIs work on this game at the same time. Before you start on something, rea
 
 ## Project Structure
 
-Delta Blade 2701 is a local multiplayer sword-fighting game written in Blood.
+Last Strike is a local multiplayer sword-fighting game written in Blood.
 `workspace.blood` groups the packages. Each package declares its dependencies
 in `package.blood`.
 

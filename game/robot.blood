@@ -28,7 +28,7 @@ pub struct Pose {
     pub jet: bool = false
 }
 
-/// Where the parts of a fighter sit: from each joint to the middle of the part. The Ronin has the usual numbers.
+/// Where the parts of a fighter sit: from each joint to the middle of the part.
 @derive(Copy)
 pub struct Rig {
     head_x: f32 = 0.0
@@ -216,11 +216,11 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     let (c, s) = (cos(p.lean), sin(p.lean))
     // What a fighter has behind it that is no picture, such as light.
     match p.build {
-        2 => kitsune_behind(p, mut pen, hip),
-        3 => kage_behind(p, mut pen, hip),
-        4 => shogun_behind(p, mut pen, hip),
-        5 => raijin_behind(p, mut pen, hip),
-        6 => dokuro_behind(p, mut pen, hip),
+        1 => kitsune_behind(p, mut pen, hip),
+        2 => kage_behind(p, mut pen, hip),
+        3 => shogun_behind(p, mut pen, hip),
+        4 => raijin_behind(p, mut pen, hip),
+        5 => dokuro_behind(p, mut pen, hip),
         _ => {}
     }
     p.hang(mut pen, rig, hip, false)
@@ -261,7 +261,7 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     }
 }
 
-test "Ronin guards low, crouches and releases the blade" {
+test "Oni guards low, crouches and releases the blade" {
     let r = delta_blade_2701.sim.Robot { alive: true, grounded: true, armed: true }
     let idle = pose_of(r, 4, 0.0, 0.0, 0.0, 0.0)
     assert(idle.armed && idle.sword > 1.0)

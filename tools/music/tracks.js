@@ -189,7 +189,7 @@ function currentFight() {
 }
 
 // Fight: night drive synths. A minor, with a tune that one can hum.
-const neonRonin = () => piece(124, 16, (add, at, s) => {
+const neonDrift = () => piece(124, 16, (add, at, s) => {
   const chords = [[0, 3], [0, 3], [-4, 4], [-2, 4], [0, 3], [0, 3], [-4, 4], [-5, 4]];
   const tune = [[0, 24, 6], [6, 27, 2], [8, 26, 4], [12, 22, 4], [16, 24, 10], [28, 19, 4], [32, 20, 6], [38, 24, 2], [40, 27, 6], [46, 26, 2], [48, 26, 8], [56, 22, 4], [60, 26, 4],
     [64, 31, 6], [70, 29, 2], [72, 27, 4], [76, 29, 4], [80, 24, 12], [92, 27, 4], [96, 27, 6], [102, 24, 2], [104, 20, 4], [108, 24, 4], [112, 23, 8], [120, 26, 8]];
@@ -370,7 +370,7 @@ const midnightDojo = () => piece(98, 16, (add, at, s) => {
 });
 
 export const TRACKS = [
-  { id: "A", use: "fight", name: "Neon Ronin", about: "Night drive synths with a tune you can hum", bpm: 124, make: neonRonin },
+  { id: "A", use: "fight", name: "Neon Drift", about: "Night drive synths with a tune you can hum", bpm: 124, make: neonDrift },
   { id: "B", use: "fight", name: "Taiko Storm", about: "War drums, plucked koto, then a bamboo flute", bpm: 108, make: taikoStorm },
   { id: "C", use: "fight", name: "Razor Rush", about: "Drum and bass, with a quiet build before it drops", bpm: 172, make: razorRush },
   { id: "D", use: "fight", name: "Iron Shogun", about: "Galloping metal guitars and a solo", bpm: 144, make: ironShogun },

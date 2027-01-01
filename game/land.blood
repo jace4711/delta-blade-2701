@@ -943,10 +943,10 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
 /// The colours of a kind of foe, and which of the bodies it has.
 fn foe_look(kind: u8) -> (u8, u8) {
     match kind {
-        delta_blade_2701.sim.MONK => (2, 1), delta_blade_2701.sim.ARCHER => (4, 0), delta_blade_2701.sim.AMBUSHER => (7, 0), delta_blade_2701.sim.THROWER => (3, 0),
-        delta_blade_2701.sim.ONI => (5, 1), delta_blade_2701.sim.LANCER => (1, 1), delta_blade_2701.sim.DUELIST => (6, 0),
-        delta_blade_2701.sim.TENGU => (7, 1), delta_blade_2701.sim.WISP => (5, 0), delta_blade_2701.sim.KITE => (3, 0),
-        delta_blade_2701.sim.SMITH => (6, 1), delta_blade_2701.sim.SHOGUN => (4, 4), _ => (5, 0),
+        delta_blade_2701.sim.MONK => (2, 0), delta_blade_2701.sim.ARCHER => (4, 2), delta_blade_2701.sim.AMBUSHER => (7, 2), delta_blade_2701.sim.THROWER => (3, 2),
+        delta_blade_2701.sim.ONI => (5, 0), delta_blade_2701.sim.LANCER => (1, 0), delta_blade_2701.sim.DUELIST => (6, 2),
+        delta_blade_2701.sim.TENGU => (7, 0), delta_blade_2701.sim.WISP => (5, 2), delta_blade_2701.sim.KITE => (3, 2),
+        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), _ => (5, 2),
     }
 }
 fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
@@ -1128,7 +1128,8 @@ fn Play.lurk(m: Play, mut p: Pen, i: u64, x0: f32, y0: f32, time: f32) {
     let feet = y0 + 24.0
     let side: f32 = if odd(k, 21) < 0.5 { -1.0 } else { 1.0 }
     let plate = q.level != 1 && q.level != 3
-    let look = sprite_index(foe_look(q.kinds[i]).0, 0)
+    let (color, build) = foe_look(q.kinds[i])
+    let look = sprite_index(color, build)
     // It breathes.
     let up = sin(time * 0.045 + k.to_f32()) * 1.2
     let which = (k + i) % 3

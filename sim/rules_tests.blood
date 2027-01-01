@@ -1080,9 +1080,9 @@ test "players begin with the sword alone, and scrolls teach them more" {
     assert count(play(mut t, first(THROW), 20), .Throw) == 1
 }
 
-test "one slash beats a ronin, and an oni takes four" {
+test "one slash beats a guard, and an oni takes four" {
     let s = alone(1, false)
-    face(mut s, RONIN, 24)
+    face(mut s, GUARD, 24)
     let hits = play(mut s, first(ATTACK), 12)
     assert count(hits, .Death) == 1 && !s.robots[2].alive
     let t = alone(1, false)
@@ -1139,7 +1139,7 @@ fn blockable(kind: u8) -> bool {
     last_ok >= 16 && last_ok - first_ok >= 7
 }
 
-test "a slash at the last moment stops a ronin" { assert blockable(RONIN) }
+test "a slash at the last moment stops a guard" { assert blockable(GUARD) }
 test "a slash at the last moment stops a monk" { assert blockable(MONK) }
 test "a slash at the last moment stops an oni" { assert blockable(ONI) }
 test "a slash at the last moment stops a lancer" { assert blockable(LANCER) }
@@ -1233,7 +1233,7 @@ test "whoever serves the shogun falls with it, its fire goes out, and the last g
     face(mut s, SHOGUN, 24)
     s.robots[3] = s.robots[2]
     put(mut s, 3, 360, 312, -1)
-    s.quest.kinds[3] = RONIN
+    s.quest.kinds[3] = GUARD
     s.quest.calm[3] = 500
     s.quest.more[0] = 5
     s.stars[0] = Star { on: true, owner: 2, x: 200 * UNIT, y: 305 * UNIT, vx: -speed(tune.WAVE_SPEED) }
@@ -1284,7 +1284,7 @@ test "two players meet more foes, but not while one of them is down" {
 
 test "foes share the players, and a heart is only for whoever takes it and needs it" {
     let s = alone(1, true)
-    face(mut s, RONIN, 200)
+    face(mut s, GUARD, 200)
     put(mut s, 0, 60, 312, 1)
     put(mut s, 1, 120, 312, 1)
     s.robots[3] = s.robots[2]
@@ -1314,7 +1314,7 @@ test "a player loses a third at a time, and falls into a pit without dying" {
 
 test "checkpoints are open to whoever gets there, but the last gate waits until nobody is after the players" {
     let s = alone(1, true)
-    face(mut s, RONIN, 60)
+    face(mut s, GUARD, 60)
     s.robots[1].alive = false
     put(mut s, 0, 1168, 284, 1)
     // Its foe is near. One that is far behind is forgotten.
@@ -1322,7 +1322,7 @@ test "checkpoints are open to whoever gets there, but the last gate waits until 
     let events = play(mut s, first(RIGHT), 20)
     assert count(events, .Gate) == 1 && s.quest.check == 1 && s.robots[1].alive && s.robots[1].health == tune.HEALTH / 2
     let t = alone(1, false)
-    face(mut t, RONIN, 60)
+    face(mut t, GUARD, 60)
     t.quest.check = 2
     put(mut t, 0, 3343, 312, 1)
     put(mut t, 2, 3200, 312, 1)
@@ -1365,7 +1365,7 @@ test "a checkpoint gives a new sword and takes the lost one away" {
     assert all == 1
 }
 
-/// How many of 100 beaten ronin leave their sword.
+/// How many of 100 beaten guards leave their sword.
 priv fn left_behind(armed: bool, away: i32) -> i32 {
     let n: i32 = 0
     for seed in 0..100u64 {
@@ -1374,7 +1374,7 @@ priv fn left_behind(armed: bool, away: i32) -> i32 {
         for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
         s.robots[0].armed = armed
         s.swords[0] = if armed { s.swords[0] } else if away > 0 { Sword { mode: .Stuck, owner: 0, x: (60 + away) * UNIT, y: 300 * UNIT } } else { Sword {} }
-        s.quest.kinds[2] = RONIN
+        s.quest.kinds[2] = GUARD
         s.leave(2, 100 * UNIT, 200 * UNIT)
         for w in s.swords { if w.mode == .Loose { n += 1 } }
     }
@@ -1425,7 +1425,7 @@ test "skills help a little, and each level is harder than the one before" {
     for level in 2..LEVELS + 1 {
         let s = alone(level, false)
         // Nobody can answer a sign that is shorter than 16 ticks.
-        assert s.sign(RONIN) <= old.sign(RONIN) && s.pause(100) < old.pause(100) && s.sign(RONIN) >= 16
+        assert s.sign(GUARD) <= old.sign(GUARD) && s.pause(100) < old.pause(100) && s.sign(GUARD) >= 16
         old = s
     }
     let bytes: Vec<u8> = best.to_bytes()
@@ -1490,7 +1490,7 @@ test "a lantern ghost drops fire, and a kite archer shoots" {
 /// A guard on the right that looks at the player, who is 100 units away.
 priv fn guarded(away: i32) -> State {
     let s = alone(1, false)
-    face(mut s, RONIN, away)
+    face(mut s, GUARD, away)
     s.quest.watch[2] = true
     s.quest.post[2] = 60 + away
     s.quest.span[2] = -40

@@ -4,7 +4,7 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { match, run } from "../web/match.js";
+import { fighters, lobbyPick, match, run } from "../web/match.js";
 import { NEWS } from "../web/rollback.js";
 import { backup, restore } from "../web/skill.js";
 
@@ -33,6 +33,8 @@ test("JSON saves round-trip only game records and reject damaged imports before 
   data.set(prefix + "page", "temporary");
   data.set("other", "private");
   const json = backup(storage);
+  assert.equal(JSON.parse(json).game, "last-strike");
+  assert.equal(restore(storage, json.replace("last-strike", "delta-blade-2701"), () => false), false);
   assert.deepEqual(JSON.parse(json).saves, saves);
   data.clear();
   data.set(prefix + "campaign-slot-1", campaign);
@@ -468,9 +470,18 @@ test("LAN guests cannot change CPU difficulty", { timeout: 3000 }, async t => {
   assert.equal((await closed)[0], 1008);
 });
 
+test("cycling all six fighters keeps the color and wraps to Oni", () => {
+  assert.deepEqual(fighters, ["Oni", "Kitsune", "Kage", "Shogun", "Raijin", "Dokuro"]);
+  const seat = { pick: 7 };
+  for (const pick of [15, 23, 31, 39, 47, 7]) {
+    lobbyPick(new Map(), seat, "fighter", false);
+    assert.equal(seat.pick, pick);
+  }
+});
+
 test("every fighter and color reaches the game of the others", async () => {
   const module = new WebAssembly.Module(await readFile(new URL("../build/web/game.wasm", import.meta.url)));
-  for (const picks of [[0, 9], [18, 27], [36, 7], [39, 32], [55, 48]]) {
+  for (const picks of [[0, 9], [18, 27], [36, 7], [39, 32], [47, 40]]) {
     const step = match(module, 5, [0, 1], picks);
     const state = step(Array(8).fill(0), 0);
     assert.match(state, new RegExp(`^(pick|arena,\\d+),${picks[0]}\\d,${picks[1]}\\d`), state);
@@ -496,7 +507,7 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
   const open = (40 << 16) | 4096;
   const start = 4096;
   const play = () => {
-    const step = match(module, 1, [0, 1], [48, 41]);
+    const step = match(module, 1, [0, 1], [40, 41]);
     assert.equal(step([open, 0], 3), "levels,0,1");
     // Ten points and no upgrades. Input repeats must not advance the handshake twice.
     for (let i = 0; i < 6; i++) {

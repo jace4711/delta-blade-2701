@@ -100,13 +100,16 @@ export function lobbyMessage(peers, lineup, id) {
   return JSON.stringify({ id, ...lineup, ready: lineup.ready.length ? lineup.ready : undefined, kicks });
 }
 
-// The low three bits select a color, and the rest the fighter: Ronin, Oni, Kitsune, Kage, Shogun, Raijin or Dokuro.
+// The low three bits select a color, and the rest the fighter.
+export const fighters = ["Oni", "Kitsune", "Kage", "Shogun", "Raijin", "Dokuro"];
+export const pickCount = fighters.length * 8;
+
 export function lobbyPick(peers, seat, command, started) {
   if (!["fighter", "previous", "next", "lock"].includes(command)) return false;
   if (started) return true; // A pick can cross the last lock.
   if (command === "lock") seat.ready = !seat.ready;
   if (command === "lock" || seat.ready) return true;
-  seat.pick = command === "fighter" ? (seat.pick + 8) % 56 : available(peers, seat.pick, command === "next" ? 1 : -1);
+  seat.pick = command === "fighter" ? (seat.pick + 8) % pickCount : available(peers, seat.pick, command === "next" ? 1 : -1);
   return true;
 }
 

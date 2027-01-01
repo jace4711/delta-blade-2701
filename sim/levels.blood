@@ -6,7 +6,7 @@ pub const LEVELS: u8 = 6
 /// Level 1 is arena 8, level 2 is arena 9, and so on.
 pub const FIRST_LEVEL: u8 = 7
 
-pub const RONIN: u8 = 1
+pub const GUARD: u8 = 1
 pub const MONK: u8 = 2
 pub const ARCHER: u8 = 3
 pub const AMBUSHER: u8 = 4
@@ -247,10 +247,10 @@ pub fn foe_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_FOES.len(
 pub fn foe(id: u8, i: u64) -> Foe { match id - FIRST_LEVEL { 1 => VALLEY_FOES[i], 2 => ROOFS_FOES[i], 3 => SHRINE_FOES[i], 4 => CASTLE_FOES[i], 5 => FORGE_FOES[i], _ => COLOSSUS_FOES[i] } }
 pub fn nest_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_NESTS.len(), 2 => ROOFS_NESTS.len(), 3 => SHRINE_NESTS.len(), 4 => CASTLE_NESTS.len(), 5 => FORGE_NESTS.len(), _ => COLOSSUS_NESTS.len() } }
 pub fn nest(id: u8, i: u64) -> Nest { match id - FIRST_LEVEL { 1 => VALLEY_NESTS[i], 2 => ROOFS_NESTS[i], 3 => SHRINE_NESTS[i], 4 => CASTLE_NESTS[i], 5 => FORGE_NESTS[i], _ => COLOSSUS_NESTS[i] } }
-/// Now and then one of these comes instead of a ronin.
+/// Now and then one of these comes instead of a guard.
 fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } else { AMBUSHER }, 2 => if n == 0 { LANCER } else if n == 1 { DUELIST } else { AMBUSHER }, _ => if n == 0 { LANCER } else if n == 1 { DUELIST } else if level == 5 { SMITH } else if level >= 4 { TENGU } else { THROWER } } }
 /// Who waits in a thicket, in a heap or behind a post.
-fn lurker(level: u8, n: u32) -> u8 { match n { 0 => RONIN, 1 => if level >= 3 { DUELIST } else { RONIN }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
+fn lurker(level: u8, n: u32) -> u8 { match n { 0 => GUARD, 1 => if level >= 3 { DUELIST } else { GUARD }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
 pub fn item_count(id: u8) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), 4 => CASTLE_ITEMS.len(), 5 => FORGE_ITEMS.len(), _ => COLOSSUS_ITEMS.len() } }
 pub fn item(id: u8, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], 4 => CASTLE_ITEMS[i], 5 => FORGE_ITEMS[i], _ => COLOSSUS_ITEMS[i] } }
 /// The last of them is the end.

@@ -19,7 +19,7 @@ const AT_RANDOM: i32 = 1
 fn tunes(place: u64) -> u64 { if place == FIGHT_PLACE { FIGHT_TUNES.len() } else { MENU_TUNES.len() } }
 fn tune_of(place: u64, i: u64) -> (u32, f32) { if place == FIGHT_PLACE { FIGHT_TUNES[i] } else { MENU_TUNES[i] } }
 fn tune_name(id: u32) -> str {
-    match id { 40 => "COLD HEARTBEAT", 41 => "HALF TIME", 42 => "NEON RONIN", 43 => "RAZOR RUSH", 44 => "IRON SHOGUN", 45 => "COIN-OP KATANA", 46 => "RAIN OVER NEO EDO", _ => "CHROME DAWN" }
+    match id { 40 => "COLD HEARTBEAT", 41 => "HALF TIME", 42 => "NEON DRIFT", 43 => "RAZOR RUSH", 44 => "IRON SHOGUN", 45 => "COIN-OP KATANA", 46 => "RAIN OVER NEO EDO", _ => "CHROME DAWN" }
 }
 
 /// Whether a track takes part when they play in order or at random.
@@ -88,7 +88,7 @@ fn Jukebox.play(mut j: Jukebox, mut f: playlet.Frame, id: u32, volume: f32) {
 }
 
 fn load_music(mut f: playlet.Frame) {
-    f.sound(42, neon_ronin())
+    f.sound(42, neon_drift())
     f.sound(43, razor_rush())
     f.sound(44, iron_shogun())
     f.sound(45, coin_op_katana())
@@ -172,7 +172,7 @@ fn Tune.square(mut m: Tune, n: i32, when: f32, seconds: f32, volume: f32, wobble
 // In the tunes below, each note is the sixteenth when it starts, its pitch, and its length in sixteenths.
 
 /// Night drive synths, in A minor.
-fn neon_ronin() -> Vec<f32> {
+fn neon_drift() -> Vec<f32> {
     let m = Tune {}
     let s: f32 = 15.0 / 124.0
     let chords: [(i32, i32); 8] = [(0, 3), (0, 3), (-4, 4), (-2, 4), (0, 3), (0, 3), (-4, 4), (-5, 4)]

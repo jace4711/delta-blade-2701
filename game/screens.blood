@@ -387,8 +387,8 @@ fn Game.card(mut g: Game, x: f32, y: f32, on: bool, here: bool, look: u8, i: u64
     g.pen.panel(x, y, 296.0, 200.0, if here { color } else { 0x2d3145 }, 1.0)
     g.pen.text("${i + 1}", x + 12.0, y + 10.0, 1.0, DIM, 1.0)
     if here {
-        // Tails, scarfs and banners need more room than a hat. The feet stay on the line.
-        let (mid, scale): (f32, f32) = if g.seats[i].build >= 2 { (86.0, 2.35) } else { (70.0, 2.7) }
+        // Tails, scarfs and banners need more room than Oni. The feet stay on the line.
+        let (mid, scale): (f32, f32) = if g.seats[i].build >= 1 { (86.0, 2.35) } else { (70.0, 2.7) }
         g.pen.glow(x + mid, y + 104.0, 230.0, color, 0.4)
         g.model(look, g.seats[i].build, x + mid, y + 165.6 - 48.0 * scale, scale, 1.0)
         g.pen.mid(build_name(g.seats[i].build), x + mid, y + 178.0, 1.0, INK, 1.0)

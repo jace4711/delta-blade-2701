@@ -1,4 +1,4 @@
-import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, run, seats } from "./match.js";
+import { acceptInput, budget, lineup, lobbyMessage, lobbyPick, match, pickCount, run, seats } from "./match.js";
 
 // The build puts every release in its own UUID directory.
 const version = new URL(".", import.meta.url).pathname.split("/").at(-2);
@@ -354,7 +354,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites) {
     if (returning) {
       const { generation, pick } = channel.metadata;
       if (previousGeneration === undefined || generation !== previousGeneration ||
-          !Number.isInteger(pick) || pick < 0 || pick >= 56) return channel.close();
+          !Number.isInteger(pick) || pick < 0 || pick >= pickCount) return channel.close();
     } else if (channel.metadata !== version) {
       progress.textContent = mismatch;
       channel.send("mismatch");

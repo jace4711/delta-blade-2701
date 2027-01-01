@@ -1,4 +1,4 @@
 namespace delta_blade_2701.game
 
 /// The name of the game. This is the only place it is written: the page gets it from here too.
-pub const TITLE: str = "Delta Blade 2701"
+pub const TITLE: str = "Last Strike"

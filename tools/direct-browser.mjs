@@ -60,7 +60,7 @@ test("private hosts can fill empty seats with CPUs", async t => {
   await guest.run(`document.querySelector("#incoming").value = "${code}";
     document.querySelector("#join-room").requestSubmit()`);
   await approve(host, wait);
-  await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Ronin. P3 CPU")');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("P2 Orange: You, Oni. P3 CPU")');
   assert.equal(await guest.run('document.querySelector("#capacity").hidden'), true);
   await host.run(`const cpu = document.querySelector("#cpu");
     cpu.value = "Impossible";
@@ -111,7 +111,7 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   const grid = 'document.querySelector("#players").textContent';
   await wait(first, grid + '.includes("P2 Orange: You")');
   await first.run('document.querySelector("[value=fighter]").click()');
-  await wait(first, grid + '.includes("You, Oni")');
+  await wait(first, grid + '.includes("You, Kitsune")');
   const second = await player("quick");
   await wait(second, grid + '.includes("P3 Green: You")');
   const lock = 'document.querySelector("[value=lock]").click()';
@@ -125,14 +125,14 @@ test("Quick Play promotes a guest and reconnects the lobby after the host leaves
   }
   await arenaAndBack(host, first, second);
   await second.run(lock);
-  await wait(first, grid + '.includes("Ronin, ready")');
+  await wait(first, grid + '.includes("Oni, ready")');
   await host.goto("about:blank");
   await wait(first, grid + '.includes("Connected") && !' + grid + '.startsWith("P1 Blue")');
   const [owner, guest] = await first.run(grid + '.includes("You (Host)")') ? [first, second] : [second, first];
   await wait(owner, '!!document.querySelector("#kicks button")');
   await wait(guest, grid + '.includes("Connected (Host)") && !' + grid + '.startsWith("P1 Blue")');
-  assert.ok(await first.run(grid + '.includes("Orange: You") && ' + grid + '.includes("Oni")'));
-  assert.ok(await second.run(grid + '.includes("Green: You") && ' + grid + '.includes("Ronin")'));
+  assert.ok(await first.run(grid + '.includes("Orange: You") && ' + grid + '.includes("Kitsune")'));
+  assert.ok(await second.run(grid + '.includes("Green: You") && ' + grid + '.includes("Oni")'));
   assert.ok(await owner.run('document.querySelector("#notice").textContent.startsWith("0/2")'));
   await owner.shot("build/migrated.png");
   await arenaAndBack(owner, guest);
@@ -215,7 +215,7 @@ test("Quick Play survives host loss during a fight and a second migration", asyn
     await second.sleep(100);
   }
   // The last line of the pause goes back to the lobby.
-  await wait(second, 'document.querySelector("#lobby").open && document.querySelector("#players").textContent.includes("P1 Green: You (Host), Ronin. P2 CPU")');
+  await wait(second, 'document.querySelector("#lobby").open && document.querySelector("#players").textContent.includes("P1 Green: You (Host), Oni. P2 CPU")');
   await second.run(lock);
   await wait(second, state + '?.startsWith("arena,")');
 });
@@ -285,7 +285,7 @@ test("Quick Play keeps both fighters through arena handoff and adds a CPU next m
   assert.equal(await guest.run(state), "arena,7,01,11");
   await guest.key("Escape", true);
   await guest.key("Escape", false);
-  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host), Ronin. P2 CPU") && !document.querySelector("#picks").hidden');
+  await wait(guest, 'document.querySelector("#players").textContent.includes("You (Host), Oni. P2 CPU") && !document.querySelector("#picks").hidden');
 });
 
 test("a guest hears that the host paused and then left, and can go on", async t => {
@@ -357,9 +357,9 @@ test("direct guests join by six-digit code with approval and receive confirmed f
   let guest = firstGuest;
   await host.run('document.querySelector("#room-code").select()');
   await press(host, "KeyW");
-  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Oni")');
-  await press(host, "KeyS");
   await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Kitsune")');
+  await press(host, "KeyS");
+  await wait(host, 'document.querySelector("#players").textContent.includes("You (Host), Kage")');
   const submit = 'document.querySelector("#join-room").requestSubmit()';
   await guest.run('document.querySelector("#incoming").value = "12345";' + submit);
   assert.equal(await guest.run('document.querySelector("#incoming").validity.valid'), false);

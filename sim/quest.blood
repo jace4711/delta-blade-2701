@@ -327,7 +327,7 @@ fn State.summon(mut s: State) {
         s.quest.next += 1
         // The players got past this one before it came.
         if f.kind != SHOGUN && f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
-        if f.kind == RONIN && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
+        if f.kind == GUARD && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
         let armed = has_sword(f.kind)
         // Now and then somebody comes from behind.
         let back = false
@@ -381,10 +381,10 @@ fn companion(kind: u8, level: u8, n: u64) -> u8 {
         WISP | KITE => TENGU,
         MONK | ONI | SMITH => ARCHER,
         SHOGUN => DUELIST,
-        DUELIST => if level > 1 { ARCHER } else { RONIN },
+        DUELIST => if level > 1 { ARCHER } else { GUARD },
         THROWER => MONK,
-        RONIN if n % 2 == 0 => AMBUSHER,
-        _ => RONIN,
+        GUARD if n % 2 == 0 => AMBUSHER,
+        _ => GUARD,
     }
 }
 
@@ -833,7 +833,7 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     if s.quest.cue[i] > 0 {
         s.quest.cue[i] -= 1
         // Not every blow comes. After the first level some only pretend.
-        if s.quest.cue[i] == 11 && s.quest.level > 1 && (kind == RONIN || kind == DUELIST || kind == AMBUSHER) && roll(mut s.rng, 6) == 0 {
+        if s.quest.cue[i] == 11 && s.quest.level > 1 && (kind == GUARD || kind == DUELIST || kind == AMBUSHER) && roll(mut s.rng, 6) == 0 {
             s.quest.cue[i] = 0
             s.quest.calm[i] = 6 + roll(mut s.rng, 16).to_i32()
             return 0
@@ -878,7 +878,7 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         return 0
     }
     let way = if shoots { if far < 90 { -to } else if far > 230 { to } else { 0 } } else if far > 28 { to } else if dy.abs() > 30 { if i % 2 == 0 { 1 } else { -1 } } else { 0 }
-    let agile = kind == AMBUSHER || kind == THROWER || kind == ONI || kind == RONIN || kind == DUELIST || kind == SHOGUN
+    let agile = kind == AMBUSHER || kind == THROWER || kind == ONI || kind == GUARD || kind == DUELIST || kind == SHOGUN
     // A leap at somebody who is higher, or over a pit.
     if agile && ready && dy < -34 && far < 130 && roll(mut s.rng, 40) == 0 { return JUMP | headed(to) }
     if kind == ONI && ready && far > 70 && far < 170 && roll(mut s.rng, 45) == 0 { return JUMP | headed(to) }
@@ -1035,7 +1035,7 @@ fn State.find(mut s: State, mut out: Vec<Event>) {
 /// stays too, if somebody needs one.
 fn State.leave(mut s: State, v: u64, x: i32, y: i32) {
     let kind = s.quest.kinds[v]
-    if (kind == RONIN || kind == MONK || kind == AMBUSHER || kind == DUELIST) && y < arena_h(s.arena) * UNIT {
+    if (kind == GUARD || kind == MONK || kind == AMBUSHER || kind == DUELIST) && y < arena_h(s.arena) * UNIT {
         let far = std.slice.to_vec([0u64, 1]).fold(0i32) { best, i => if s.robots[i].alive { std.num.max(best, s.sword_far(i)) } else { best } }
         let chance = tune.LEAVE_LEAST + (tune.LEAVE_MOST - tune.LEAVE_LEAST) * far / tune.LEAVE_FAR
         if roll(mut s.rng, 100).to_i32() < chance {

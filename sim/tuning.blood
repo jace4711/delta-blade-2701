@@ -120,7 +120,7 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 // ---- The campaign ----
 
-/// A slash does 3 and a shuriken 1. By kind: ronin, monk, archer, ambusher, thrower, oni, lancer, duelist,
+/// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
 /// tengu, lantern ghost, kite archer, smith, shogun. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
 pub const FOE_HEALTH: [i32; 13] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 54]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.

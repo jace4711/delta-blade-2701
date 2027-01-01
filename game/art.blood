@@ -1,22 +1,23 @@
 /// All pictures, as text: one letter is one pixel. The robots are put together from parts, so the same
-/// parts can fly apart. The first two fighters are in here, and follow openwiki/art/shinobi and
-/// openwiki/art/oni. Each of the others has a file of its own.
+/// parts can fly apart. Oni follows openwiki/art/oni. Each other fighter has its own file.
 namespace delta_blade_2701.game
 
 /// What tells the looks apart: a colour, and always a shape too.
 pub const LOOKS: u8 = 8
 /// How many fighters there are to choose from, in the order of [[build_name]].
-pub const BUILDS: u8 = 7
-fn build_name(build: u8) -> str { (match build { 0 => "RONIN", 1 => "ONI", 2 => "KITSUNE", 3 => "KAGE", 4 => "SHOGUN", 5 => "RAIJIN", _ => "DOKURO" }).clone() }
+pub const BUILDS: u8 = 6
+fn build_name(build: u8) -> str {
+    let names = ["ONI", "KITSUNE", "KAGE", "SHOGUN", "RAIJIN", "DOKURO"]
+    names[std.num.min(build, BUILDS - 1).to_u64()].clone()
+}
 /// The pictures of a fighter: head, body, near thigh, near arm, sash, far arm, far thigh with its knee, shin, boot, and
 /// two loose pieces for [[Loose]].
 fn build_parts(build: u8) -> [str; 11] {
-    match build { 0 => ronin_parts(), 1 => oni_parts(), 2 => kitsune_parts(), 3 => kage_parts(), 4 => shogun_parts(), 5 => raijin_parts(), _ => dokuro_parts() }
+    match build { 0 => oni_parts(), 1 => kitsune_parts(), 2 => kage_parts(), 3 => shogun_parts(), 4 => raijin_parts(), _ => dokuro_parts() }
 }
 fn build_rig(build: u8) -> Rig {
-    match build { 0 => Rig {}, 1 => oni_rig(), 2 => kitsune_rig(), 3 => kage_rig(), 4 => shogun_rig(), 5 => raijin_rig(), _ => dokuro_rig() }
+    match build { 0 => oni_rig(), 1 => kitsune_rig(), 2 => kage_rig(), 3 => shogun_rig(), 4 => raijin_rig(), _ => dokuro_rig() }
 }
-fn ronin_parts() -> [str; 11] { [HAT, TORSO, THIGH, ARM, SASH, FAR_ARM, KNEE, SHIN, BOOT, NONE, NONE] }
 fn oni_parts() -> [str; 11] { [ONI_HAT, ONI_TORSO, ONI_THIGH, ONI_ARM, ONI_SASH, ONI_FAR_ARM, ONI_KNEE, ONI_SHIN, ONI_BOOT, NONE, NONE] }
 fn oni_rig() -> Rig { Rig { head: -5.0, neck: 12.0, torso_x: 0.0, arm: 5.0, far_arm: 5.5, sash_x: 16.0, thigh: 1.5, knee: 1.5, shin: -9.0, boot: -9.0 } }
 /// No loose piece.
@@ -52,18 +53,18 @@ fn sprite_index(look: u8, build: u8) -> u64 {
 
 pub struct Art {
     pub atlas: playlet.Atlas
-    pub heads: [playlet.Sprite; 56]
-    pub torsos: [playlet.Sprite; 56]
-    pub legs: [playlet.Sprite; 56]
-    pub arms: [playlet.Sprite; 56]
-    pub sashes: [playlet.Sprite; 56]
-    pub emblems: [playlet.Sprite; 56]
-    pub far_arms: [playlet.Sprite; 56]
-    pub knees: [playlet.Sprite; 56]
-    pub shins: [playlet.Sprite; 56]
-    pub boots: [playlet.Sprite; 56]
+    pub heads: [playlet.Sprite; 48]
+    pub torsos: [playlet.Sprite; 48]
+    pub legs: [playlet.Sprite; 48]
+    pub arms: [playlet.Sprite; 48]
+    pub sashes: [playlet.Sprite; 48]
+    pub emblems: [playlet.Sprite; 48]
+    pub far_arms: [playlet.Sprite; 48]
+    pub knees: [playlet.Sprite; 48]
+    pub shins: [playlet.Sprite; 48]
+    pub boots: [playlet.Sprite; 48]
     /// Two for each.
-    pub loose: [playlet.Sprite; 112]
+    pub loose: [playlet.Sprite; 96]
     pub sword: playlet.Sprite
     pub star: playlet.Sprite
 }
@@ -71,7 +72,7 @@ pub struct Art {
 /// Without any pictures, for a game that nobody looks at, like in a test. Painting them takes long.
 fn Art.blank() -> Art {
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 56], torsos: [none; 56], legs: [none; 56], arms: [none; 56], sashes: [none; 56], emblems: [none; 56], far_arms: [none; 56], knees: [none; 56], shins: [none; 56], boots: [none; 56], loose: [none; 112], sword: none, star: none }
+    Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 48], torsos: [none; 48], legs: [none; 48], arms: [none; 48], sashes: [none; 48], emblems: [none; 48], far_arms: [none; 48], knees: [none; 48], shins: [none; 48], boots: [none; 48], loose: [none; 96], sword: none, star: none }
 }
 
 pub fn Art.new() -> Art {
@@ -127,150 +128,6 @@ test "unknown looks and parts use the violet sash" {
     assert(look_name(255) == "VIOLET" && look_color(255) == look_color(7))
 }
 
-const HAT: str = "
-..............................
-..............am..............
-..............ahm.............
-............aadhhm............
-..........aaaoohhhm...........
-........aaaaooohhhohh.........
-.....aaaoaaoooohhhhohmm.......
-...aaaaadaoooomhohhhohmmm.....
-.aaaaaooaoooaomhmhhhhhhmmmm...
-.aaaaaooaddddodhohhhhohhmmmmm.
-.........ddddmmmdddddhkhh.....
-.........mmllmmkkaakdm........
-.........mmllmlkkppkdm........
-.........mmllmllkkkdll........
-.........lmmmhllbbbdll........
-.................bdmm.........
-"
-const TORSO: str = "
-....................
-....bggggg..........
-.bbbbgggggg.........
-.bkkkgmdlll.........
-.bbbbgmdllllgggggg..
-.......rllllgggggg..
-.......allllgggggg..
-.......gbbbggggggg..
-.......gbbbggggggg..
-.......bkbbggggg....
-.......bbbbggggg....
-.......ggkkbbb......
-.......gbbbbbb......
-.......bbbbggg......
-.......bggbbgg......
-.......bgggbgg......
-.......bgggbgg......
-.......rgggkkk......
-"
-const FAR_ARM: str = "
-................
-.ddmmdm.........
-..kdddddm.......
-...kbdddm.......
-.....ddddm......
-........kk......
-........kk......
-.........bb.....
-.........bddd...
-.........bmmm...
-.........bmdmmd.
-..........ddmmd.
-..........ddmmd.
-..........dd.dd.
-..........dd.d..
-................
-"
-const ARM: str = "
-............
-......bdhhhr
-......llllmg
-.....mmmmmgg
-....llllrmgg
-....llllrbbb
-.....kkbbbgg
-.....bbbbbgg
-...ggkk.....
-...ggg......
-...mmm......
-..lllm......
-.lmllmm.....
-.mlmmmm.....
-lll.llm.....
-....ll......
-....l.......
-............
-"
-const SASH: str = "
-.rr.
-.rr.
-.rr.
-.rr.
-.rr.
-.rr.
-.rr.
-.rr.
-.rr.
-..r.
-..r.
-..r.
-"
-const THIGH: str = "
-.ggggm
-.mmmmm
-.lllll
-.mmmmm
-.lllll
-.lllll
-.lllll
-llllll
-"
-const SHIN: str = "
-..gggg
-..ggg.
-..ggg.
-..gg..
-..g...
-..g...
-..g...
-..g...
-..g...
-..g...
-.ggg..
-.ggg..
-ggggg.
-ggggg.
-"
-const KNEE: str = "
-bbbb......
-bbbbbbbb..
-bbbbbdmmmm
-bbbbddmmmm
-bbbbdkddd.
-.kbbbdmmmm
-....admmmm
-....ddmmmm
-....ddmmmm
-....ddmmmm
-"
-const BOOT: str = "
-.bbb..
-.bbb..
-.bbb..
-.bbb..
-.ddb..
-.ddb..
-.ddb..
-.bbb..
-.bbb..
-.bbb..
-.bbb..
-.bbb..
-.gbbg.
-.ggbg.
-"
 const MARK_RING: str = "
 .wwww.
 ww..ww

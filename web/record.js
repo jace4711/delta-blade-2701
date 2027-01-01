@@ -69,7 +69,7 @@ export function watchRecord(canvas, toggle, hold) {
       const all = await wait((await parts("readonly")).getAll());
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob(all.map(part => part.data)));
-      link.download = "delta-blade-matches-" + new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-") + ".gz";
+      link.download = "last-strike-matches-" + new Date().toISOString().slice(0, 16).replace(/[T:]/g, "-") + ".gz";
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     } catch (error) { fail(error); }

@@ -561,7 +561,7 @@ fn foe_words(kind: u8) -> (str, str) {
         delta_blade_2701.sim.KITE => ("KITE ARCHER", "STRIKE THE ARROW BACK, OR FLY UP TO IT"),
         delta_blade_2701.sim.SMITH => ("SMITH", "ITS HAMMER SENDS FIRE ALONG THE GROUND. JUMP OVER IT, OR CUT IT"),
         delta_blade_2701.sim.SHOGUN => ("THE IRON SHOGUN", "IT PARRIES. STOP ITS SWORD, THEN CUT. JUMP OVER ITS FIRE"),
-        _ => ("RONIN", "ONE CUT IS ENOUGH"),
+        _ => ("GUARD", "ONE CUT IS ENOUGH"),
     }
 }
 
@@ -725,7 +725,7 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
             m.fx.shake = 16.0
             m.fx.noise(DRAW_SOUND, 0.8, x)
         }
-        if m.met & bit == 0 && kind != delta_blade_2701.sim.RONIN {
+        if m.met & bit == 0 && kind != delta_blade_2701.sim.GUARD {
             m.met |= bit
             let (name, how) = foe_words(kind)
             m.say_new(name, how, 0xff8a9a)
