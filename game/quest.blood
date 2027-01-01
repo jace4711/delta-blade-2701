@@ -168,6 +168,31 @@ fn Game.join_level(mut g: Game, d: u8) {
     g.say(OK_SOUND)
 }
 
+/// The next fighter for a player of the campaign, or the next color in either direction.
+fn Game.dress(mut g: Game, i: u64, color: u8) {
+    if color > 0 { g.recolor(i, color) } else { g.seats[i].build = next_build(g.seats[i].build, g.deeds.done()) }
+    g.note = ""
+    g.say(MOVE_SOUND)
+}
+
+/// The keys for the fighter and for the color on each half of the keyboard.
+const DRESS_KEYS: [[u16; 2]; 2] = [[playlet.key.C, playlet.key.V], [playlet.key.N, playlet.key.M]]
+
+/// Both players choose how they look with their own controls. Whoever plays alone can use any. Says whether somebody did.
+fn Game.press_dress(mut g: Game, input: playlet.Input) -> bool {
+    for d in 0..DEVICES {
+        let (next, back, build) = if d >= 2 { (button(input, d, 5, true), button(input, d, 4, true), button(input, d, 3, true)) } else {
+            let keys = DRESS_KEYS[d.to_u64()]
+            (button(input, d, keys[1], true), false, button(input, d, keys[0], true))
+        }
+        if !next && !back && !build { continue }
+        let who: u64 = if !g.pair || d == g.heroes[0] { 0 } else if d == g.heroes[1] { 1 } else { continue }
+        g.dress(who, if build { 0 } else if next { 1 } else { LOOKS - 1 })
+        return true
+    }
+    false
+}
+
 fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() == 3 }
 
 fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
@@ -176,6 +201,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         if n.ok || n.back || n.start || n.left { g.points_of = 0; g.say(NO_SOUND) }
         return
     }
+    if !g.online() && g.press_dress(input) { return }
     let joining: Option<u8> = if g.online() { .None } else { g.joiner(input) }
     if !g.online() && g.pair {
         // Throw is also what goes back in a menu. From the second player it only means that they leave.
@@ -477,8 +503,15 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.panel(x, 130.0, 320.0, 84.0, if here { look_color(g.seats[i].look) } else { 0x3a4468 }, 0.92)
         if here {
             g.model(g.seats[i].look, g.seats[i].build, x + 16.0, 144.0, 1.3, 1.0)
-            g.pen.text("PLAYER ${i + 1}", x + 84.0, 150.0, 1.5, INK, 1.0)
-            g.pen.text(if g.online() { if i == g.player { "YOU" } else { "ONLINE" } } else if i == 0 && !g.pair { "ANY CONTROLLER OR KEYBOARD" } else { device_name(g.heroes[i]) }, x + 84.0, 184.0, 1.0, DIM, 1.0)
+            g.pen.text("PLAYER ${i + 1}", x + 84.0, if g.online() { 150.0 } else { 136.0 }, 1.5, INK, 1.0)
+            if !g.online() {
+                let pad = if g.pair { g.heroes[i] >= 2 } else { g.pad }
+                let half: u64 = if g.pair { std.num.min(g.heroes[i], 1).to_u64() } else if g.half { 1 } else { 0 }
+                let (one, two) = if pad { (g.settings.pad(3), "${g.settings.pad(4)} / ${g.settings.pad(5)}") } else { (key_name(0, DRESS_KEYS[half][0]), key_name(0, DRESS_KEYS[half][1])) }
+                g.pen.text("$one: ${build_name(g.seats[i].build)}", x + 84.0, 160.0, 1.0, GOLD, 1.0)
+                g.pen.text("$two: COLOR", x + 84.0, 177.0, 1.0, GOLD, 1.0)
+            }
+            g.pen.text(if g.online() { if i == g.player { "YOU" } else { "ONLINE" } } else if i == 0 && !g.pair { "ANY CONTROLLER OR KEYBOARD" } else { device_name(g.heroes[i]) }, x + 84.0, if g.online() { 184.0 } else { 195.0 }, 1.0, DIM, 1.0)
         } else {
             for k in 0..2u64 {
                 let y = PARTNER_LAYOUT.at(k)
@@ -1089,6 +1122,42 @@ test "a second controller joins the campaign with A, and each controller moves i
     assert g.screen == .Fight && g.play.now.robots[1].here
     assert g.quest_press(pad_stage(1, 15).input) == [0u8, delta_blade_2701.sim.RIGHT, 0, 0, 0, 0, 0, 0]
     assert g.quest_press(pad_stage(0, 15).input) == [delta_blade_2701.sim.RIGHT, 0, 0, 0, 0, 0, 0, 0]
+}
+
+test "both campaign players choose their own fighter and color" {
+    let g = Game.new()
+    g.go(.Levels)
+    let second = g.seats[1].build
+    // Alone, any controller will do, and the keyboard as well.
+    let change = pad_stage(1, 3)
+    g.press(mut change)
+    assert g.seats[0].build == 1 && g.seats[1].build == second
+    let key = playlet.Stage.new()
+    key.input.keys.press(playlet.key.C)
+    g.press(mut key)
+    assert g.seats[0].build == 2
+    g.pair = true
+    g.heroes = [2, 3]
+    g.press(mut change)
+    assert g.seats[0].build == 2 && g.seats[1].build == next_build(second, false)
+    let (one, two) = (g.seats[0].look, g.seats[1].look)
+    let color = pad_stage(1, 4)
+    g.press(mut color)
+    assert g.seats[1].look == (two + LOOKS - 1) % LOOKS && g.seats[0].look != g.seats[1].look && one != two
+    // A click on the card of the first player.
+    let click = playlet.Stage.new()
+    click.width = 1280.0
+    click.height = 720.0
+    click.input.mouse_x = 420.0
+    click.input.mouse_y = 166.0
+    click.input.mouse.press(0)
+    g.press(mut click)
+    assert g.seats[0].build == 3 && g.screen == .Levels
+    // The last fighter stays locked.
+    for _ in 0..BUILDS { g.press(mut change) }
+    assert g.seats[1].build != REWARD
+    g.begin_level(1)
+    assert g.play.builds[0] == 3 && g.play.builds[1] == g.seats[1].build && g.play.looks[1] == g.seats[1].look
 }
 
 test "campaign invites a local player or opens a private online lobby" {

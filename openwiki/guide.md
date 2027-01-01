@@ -211,7 +211,7 @@ You have three hearts. A pit costs one. Hearts lie in a few places, and foes sel
 
 In **Campaign**, click a Player 2 option or press Left from the level list, then use Up or Down and confirm.
 
-For **local co-op**, choose **Local Player**. Have your partner press A or attack on a second gamepad, or attack on the other half of the keyboard. Throw leaves again. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
+For **local co-op**, choose **Local Player**. Have your partner press A or attack on a second gamepad, or attack on the other half of the keyboard. Throw leaves again. On the campaign screen each player chooses a fighter and a color: **Y** and **LB / RB** on a gamepad, **C** and **V** on the left half of the keyboard, **N** and **M** on the right half, or a click on the player's card. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 
 Co-op has about a quarter more foes, and harder ones, but not faster ones. One of three foes who come for you brings somebody along, sometimes from behind, and a few more hiding places are taken. Most guards and some ambushers are shield monks, lancers or duelists instead. They share the two of you between them, an oni takes six slashes instead of four, the iron shogun 27 instead of 18, and Dokuro 30 instead of 20. Nobody extra comes while one of you is down. Each heart heals only the player who takes it, and nobody with full health can take one. Patrols do not bring anybody along.
 

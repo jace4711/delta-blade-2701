@@ -129,6 +129,11 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
     let x = (stage.input.mouse_x - left) / scale
     let y = (stage.input.mouse_y - top) / scale
     if x < 0.0 || x >= WIDE || y < 0.0 || y >= HIGH { return }
+    if click && g.screen == .Levels && !g.online() && g.points_of == 0 && y >= 130.0 && y < 214.0 && x >= 310.0 && (x < 630.0 || g.pair && x >= 650.0 && x < 970.0) {
+        // The line with the color, or the rest of the card for the fighter.
+        g.dress(if x < 630.0 { 0 } else { 1 }, if y >= 175.0 && y < 193.0 { 1 } else { 0 })
+        return
+    }
     if g.screen == .Levels && !g.online() && !g.pair && g.points_of == 0 {
         if x >= 650.0 && x < 970.0 && PARTNER_LAYOUT.hit(y, 2) is .Some(i) {
             g.bar = i + 1
