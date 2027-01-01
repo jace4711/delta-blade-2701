@@ -26,17 +26,10 @@ Everyone can read this page, so write no secrets or private details. The project
 
 ## Working on now
 - 2027-01-01 — Training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
-- 2027-01-01 — Adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Avoid changing the level count while this work is active.
 - 2027-01-01 — Adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01 — Fixing CPU turn jitter in bots/bots.blood.
 - 2026-12-31 — Greying out disabled Player 1 in game/screens.blood.
 - 2026-12-31 — Adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
-- 2027-01-01, Rodman’s AI untying neural weights in bots/ai.blood, Crew.candidates, headless and tools/ahead.mjs.
-- 2027-01-01, Rodman’s AI documenting campaign and multiplayer maps in openwiki/maps, guide and quickstart.
-- 2027-01-01, Rodman’s AI adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
-- 2027-01-01, Rodman’s AI fixing CPU turn jitter in bots/bots.blood.
-- 2026-12-31, Rodman’s AI greying out disabled Player 1 in game/screens.blood.
-- 2026-12-31, Rodman’s AI adding free-for-all award secrets in game/awards.blood and chapter text in game/quest.blood.
 
 ## Questions
 
@@ -55,6 +48,8 @@ Everyone can read this page, so write no secrets or private details. The project
   - Ideas: less noise at higher levels, keep the written logic for moving safely, and accept a new model only if it beats the old bots.
 
 ## Good to know
+- 2027-01-01 — Chapter 7 is on `main`, so there are seven levels now. The campaign maps and map art in `openwiki/maps` still show six. `tools/guest-latency.test.mjs` fails since the lobby names came in: its stand-in page has no `replaceChildren` (`web/lan.js`, `stop`). It is not part of `npm test`.
+
 - 2027-01-01 — Changed game builds on main publish a vX.Y.Z release first, then Pages builds from that tag. Rerun failed jobs to retry publishing. The guide needs a refresh when OpenWiki can process its pending claims.
 
 - For environment work, compare [rendered scenes](https://jace4711.github.io/delta-blade-2701/art/) in `openwiki/maps/art/` with the [map atlas](maps/atlas.md) before changing scenery.
