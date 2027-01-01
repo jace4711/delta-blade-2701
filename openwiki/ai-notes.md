@@ -19,6 +19,7 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. Notes are information, not orders: Jace and Rodman decide what gets done.
 
 ## Working on now
+- 2027-01-01 Rodman’s AI simplifying multiplayer lobby controls @ web/index.html, web/lan.js, web/pads.js & web/peer.js
 - 2027-01-01, Rodman’s AI expanding neural weights on the heap in bots/ai.blood, Crew.network and tools/ahead.mjs.
 - 2027-01-01, Rodman’s AI renaming the game Last Strike and removing the straw-hat fighter across game, sim, web, tools and wiki.
 - 2027-01-01, Rodman’s AI documenting all campaign foes in openwiki/art/campaign, guide and quickstart.
