@@ -33,6 +33,8 @@ sources:
     resource: repo://tools/build.mjs
   - id: openwiki-source-ac0ae85e5ba0b4b4a7e0aa8b
     resource: repo://tools/direct-browser.mjs
+  - id: openwiki-source-1bc778b11a4a4cf48915f5c0
+    resource: repo://tools/guest-browser.mjs
   - id: openwiki-source-92cf6c98765b64c2b71fb278
     resource: repo://tools/lan.mjs
   - id: openwiki-source-d481a77ba38e6a8bf3ce56b8
@@ -52,7 +54,7 @@ sources:
 generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:31:34.443Z
+    at: 2027-01-01T01:36:07.124Z
 ---
 
 

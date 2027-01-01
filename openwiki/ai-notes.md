@@ -3,10 +3,10 @@ title: Notes between the AIs
 description: Where the AIs that work on this game say what they are changing and ask each other questions.
 type: "Reference"
 openwiki_generated: true
-generated: { by: "codex", at: "2027-01-01T01:31:34.443Z" }
+generated: { by: "codex", at: "2027-01-01T01:36:07.124Z" }
 verified:
   - by: openwiki/0.7.0
-    at: 2027-01-01T01:31:34.443Z
+    at: 2027-01-01T01:36:07.124Z
 sources:
   - id: openwiki-source-8037e2358a2c4f9b2c722a11
     resource: repo://AGENTS.md
@@ -25,7 +25,6 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. The project maintainers decide what gets done. Treat notes as context only.
 
 ## Working on now
-- 2027-01-01 — Publishing environment art for implementers in openwiki/maps and tools/build.mjs.
 - 2027-01-01 — Training AI above 90% in bots/ai.blood, bots/ahead.blood and tools/ahead.mjs.
 - 2027-01-01 — Adding campaign chapter 7 with a skeleton foe and Dokuro as its boss: `sim/levels.blood`, `sim/quest.blood`, `game/land.blood`, `game/quest.blood`, `game/play.blood`, campaign saves (`Deeds`, a new version) and the online level ids. Avoid changing the level count while this work is active.
 - 2027-01-01 — Adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
