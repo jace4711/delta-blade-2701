@@ -10,6 +10,10 @@ const STAKES: i32 = 32
 /// The first matches count more, to find out quickly where somebody belongs.
 const FIRST_STAKES: i32 = 96
 const FIRST_MATCHES: i32 = 10
+/// From so many wins in a row on, each one counts more: two times, then two and a half, and then always three times.
+/// Two in a row are only luck. Together with the first matches it is never more than this.
+const STREAK: i32 = 3
+const MOST_STAKES: i32 = 192
 const BOT_RATINGS: [i32; 8] = delta_blade_2701.bots.RATINGS
 const HISTORY: u64 = 60
 
@@ -65,11 +69,29 @@ fn expected(lead: i32) -> i32 {
     if lead > 0 { 100 - p } else { p }
 }
 
+/// How many of the last matches were won, one after the other. The history knows it, as far back as it goes.
+fn Rating.streak(r: Rating) -> i32 {
+    let n: i32 = 0
+    let i = r.past.len() - 1
+    while i > 0 && r.past[i] > r.past[i - 1] {
+        n += 1
+        i -= 1
+    }
+    n
+}
+
+/// Somebody who keeps winning is better than the rating says, so it follows faster. `streak` has the new win in it.
+fn sped_up(stakes: i32, streak: i32) -> i32 {
+    if streak < STREAK { return stakes }
+    std.num.min(stakes * std.num.min(4 + streak - STREAK, 6) / 2, MOST_STAKES)
+}
+
 /// Counts a match against `sides` opponents or teams. `strength` is that of all of them after a win, and of the winner after a loss.
 fn Rating.count(mut r: Rating, won: bool, strength: i32, sides: i32) {
     let e = expected(strength - r.now())
     let stakes = if r.wins + r.losses < FIRST_MATCHES { FIRST_STAKES } else { STAKES }
     let by = if won {
+        stakes = sped_up(stakes, r.streak() + 1)
         r.wins = std.num.min(r.wins + 1, 65535)
         std.num.max((stakes * (100 - e) + 50) / 100, 1)
     } else {
@@ -171,7 +193,8 @@ fn Game.draw_rating(mut g: Game) {
     let r = g.rating
     let now = tenths(r.now())
     let by = now - tenths(r.past[r.past.len() - 2])
-    let change = if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
+    let streak = r.streak()
+    let change = if streak >= STREAK { "+${percent(by)}, $streak WINS IN A ROW" } else if g.rated > 0 { "+${percent(by)}" } else { "-${percent(-by)}" }
     g.pen.mid("${g.whose()} SKILL ${percent(now)} ($change)", 330.0, 616.0, 1.5, if g.rated < 0 { 0xff7a6a } else { 0x7fe39a }, 1.0)
     g.pen.mid(r.record(), 330.0, 640.0, 1.0, INK, 1.0)
     let least = r.past.fold(r.now()) { a, b => std.num.min(a, b) }
@@ -208,6 +231,34 @@ test "the rating goes up with a win and down with a loss, and more against someb
     assert old.wins == 4 && old.losses == 1 && old.rounds_won == 0 && old.now() == 1400
     assert back.now() == even.now() && back.wins == 101 && back.losses == 100 && back.past.len() == HISTORY
     for text in ["", "1,2", "a,1,1000", "1,2,", "1,2,99999"] { assert Rating.from_text(text).now() == begin }
+}
+
+test "a streak of wins raises the rating faster, and a loss ends it" {
+    // After the first matches, always against somebody equally strong.
+    let r = Rating { wins: 5, losses: 5 }
+    let gains: Vec<i32> = []
+    for _ in 0..6u64 {
+        let before = r.now()
+        r.count(true, before, 1)
+        gains.push(r.now() - before)
+    }
+    assert gains == [16, 16, 32, 40, 48, 48] && r.streak() == 6
+    assert Rating.from_text(r.to_text()).streak() == 6
+    let high = r.now()
+    r.count(false, high, 1)
+    assert r.now() == high - 16 && r.streak() == 0
+    r.count(true, r.now(), 1)
+    assert r.now() == high && r.streak() == 1
+    // Somebody new gets to 80 percent with few wins, and no single one counts too much.
+    let new = Rating {}
+    let matches: i32 = 0
+    while tenths(new.now()) < 800 {
+        let before = new.now()
+        new.count(true, before, 1)
+        assert new.now() - before <= MOST_STAKES / 2
+        matches += 1
+    }
+    assert matches <= 8
 }
 
 test "the rating settles where the wins and losses belong" {
