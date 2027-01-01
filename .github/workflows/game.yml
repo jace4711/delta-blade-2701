@@ -22,18 +22,28 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     outputs:
+      version: ${{ steps.release.outputs.version }}
+      previous: ${{ steps.release.outputs.previous }}
       unchanged: ${{ steps.live.outputs.unchanged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.ref == 'refs/heads/main' && '0' || '1' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Install multiplayer dependencies
         run: npm ci --ignore-scripts
+      - name: Calculate release from Git tags
+        id: release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: node tools/release.mjs
       - name: Build the WebAssembly game and fetch Blood dependencies
+        env:
+          GAME_VERSION: ${{ steps.release.outputs.version }}
         run: npm run build
+      - run: node --test tools/release.test.mjs
       - name: Run Blood tests
         run: npm test
       - name: Compare the built game with GitHub Pages
@@ -44,7 +54,9 @@ jobs:
           SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           built=$(cat build/web/version.txt)
-          if live=$(curl -fsS --max-time 10 "$SITE/version.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT") && [[ -n "$built" && "$live" == "$built" ]]; then
+          live=$(curl -fsS --retry 2 --max-time 10 "$SITE/version.txt?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          [[ -n "$built" && -n "$live" ]]
+          if [[ "$live" == "$built" ]]; then
             echo "Already published $built"
             echo "unchanged=true" >> "$GITHUB_OUTPUT"
           fi
@@ -94,3 +106,18 @@ jobs:
       - name: Publish game
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  release:
+    needs: [game, pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Tag the deployed commit and publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.game.outputs.version }}
+          PREVIOUS: ${{ needs.game.outputs.previous }}
+        run: |
+          gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --generate-notes --notes-start-tag "$PREVIOUS"

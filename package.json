@@ -1,6 +1,5 @@
 {
   "name": "last-strike",
-  "version": "0.1.0",
   "private": true,
   "type": "module",
   "description": "A sword fight for up to eight robots on one screen, written in Blood",
