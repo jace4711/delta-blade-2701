@@ -39,15 +39,13 @@ priv fn play(mut s: State, inputs: [u8; 8], ticks: i32) -> Vec<Event> {
     for _ in 0..ticks {
         let next = step(s, inputs)
         s = next.state
-        for e in next.events { all.push(e) }
+        all.append_copy(next.events)
     }
     all
 }
 
 priv fn count(events: Vec<Event>, what: What) -> i32 {
-    let n: i32 = 0
-    for e in events { if e.what == what { n += 1 } }
-    n
+    events.count { e => e.what == what }.to_i32()
 }
 
 const NOTHING: [u8; 8] = [0; 8]
@@ -117,7 +115,7 @@ priv fn jump_before_landing(n: i32) -> bool {
     // The tick after it has landed is the first in which it can jump.
     let _ = play(mut s, NOTHING, ticks - n)
     let events = play(mut s, first(JUMP), 1)
-    for e in play(mut s, NOTHING, 12) { events.push(e) }
+    events.append_copy(play(mut s, NOTHING, 12))
     count(events, .Jump) == 1
 }
 
