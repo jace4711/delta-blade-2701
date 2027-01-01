@@ -217,7 +217,7 @@ Choose PLAY, let everyone press their attack button to join, and choose an arena
 Slot 1 is reserved for a human. Click **Disable** to sit out, then click the card to play again with the same fighter. You can also select the disabled card and press Up or Down. Bots can use slots 2–8.
 
 Whatever you choose PLAY with is player 1. To change to a controller on the join screen, press A, X or Start on it: it takes player 1 unless someone pressed the keyboard attack key on the join screen. If you play alone, you can also change between keyboard and controller during a fight.
-On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena.
+On the join screen, highlight a player or bot with Left or Right and press Space or gamepad Y to switch between Oni, Kitsune, Kage, Shogun, Raijin and Dokuro. Online, choose your fighter before the host selects an arena. Dokuro is locked until you finish all six campaign levels in this browser. This also counts for bots and online.
 Space or Start on the title begins a fight against one bot at once.
 
 On an empty local seat in slots 2–8, press Up once for Ghost, twice for AI or three times for Impossible. The scripted bots use nine signed bytes for slash timing, spacing and defense. They can use Down + Melee to plunge when a fighter is directly below and there is solid ground beneath them.

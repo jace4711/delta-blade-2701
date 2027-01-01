@@ -59,6 +59,10 @@ fn menu_id(screen: Screen) -> u64 {
     match screen { .Arenas => 1, .Paused => 2, .Result | .Levels => 3, .Skills => 5, .Options => 4, .Join => 5, .Help => 6, _ => 0 }
 }
 
+/// Nobody knows the saves of the others. So whoever finished the campaign presses these two together with the button
+/// that switches the fighter, and then every computer also offers the last one.
+const EVERY_FIGHTER: u8 = delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN
+
 fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     let input = stage.input
     if input.pad.just_pressed(421) && !g.guest && g.screen == .Arenas && g.coop_room() {
@@ -97,6 +101,12 @@ fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
     }
     if !g.guest { g.mode_key(input, mut n) }
     if mask != 128 { mask |= n.pick.to_u64() }
+    if mask != 128 && (g.screen == .Join || g.screen == .Arenas) {
+        let both = EVERY_FIGHTER.to_u64()
+        if !g.deeds.done() {
+            if mask & both == both { mask = mask & ~delta_blade_2701.sim.DOWN.to_u64() }
+        } else if if g.screen == .Arenas { mask & delta_blade_2701.sim.ATTACK.to_u64() != 0 } else { mask & both != 0 || (!g.guest && (n.up || n.down)) } { mask |= both }
+    }
     if g.guest { return mask }
     mask |= g.settings.goal.to_u64() << 16
     if g.screen == .Keys { return mask }
@@ -186,7 +196,7 @@ fn Game.pick_fighters(mut g: Game, n: Nav, masks: [u8; 8]) {
         g.selecting[i] = masks[i] & delta_blade_2701.sim.ATTACK != 0
         let change = if i == g.host { n.up || n.down } else { pressed & (delta_blade_2701.sim.UP | delta_blade_2701.sim.DOWN) != 0 }
         if change && !g.seats[i].locked {
-            g.seats[i].build = next_build(g.seats[i].build)
+            g.seats[i].build = next_build(g.seats[i].build, masks[i] & EVERY_FIGHTER == EVERY_FIGHTER)
             g.say(MOVE_SOUND)
         }
         let lock = if i == g.host { n.ok || n.start } else { pressed & delta_blade_2701.sim.ATTACK != 0 }
@@ -217,6 +227,30 @@ fn Game.available(g: Game, from: u8, by: u8) -> u8 {
     let look = (from + by) % LOOKS
     while std.slice.any(g.seats, { s => s.locked && s.look == look }) { look = (look + by) % LOOKS }
     look
+}
+
+test "online, only whoever finished the campaign gets to the last fighter" {
+    for done in [false, true] {
+        let g = Game.new()
+        if done { g.deeds.best = [60; 6] }
+        g.network_match(3, 1)
+        g.guest = true
+        let stage = playlet.Stage.new()
+        stage.input.keys.press(playlet.key.W)
+        stage.input.keys.press(playlet.key.DOWN)
+        // Both directions at once are no way around it.
+        assert (g.sample(stage).to_u8() & EVERY_FIGHTER == EVERY_FIGHTER) == done
+        g.go(.Arenas)
+        stage.input = playlet.Input.new()
+        stage.input.keys.press(playlet.key.F)
+        let mask = g.sample(stage).to_u8()
+        assert mask & delta_blade_2701.sim.ATTACK != 0
+        let input = playlet.Input.new()
+        for b in 0..7u16 { if (mask >> b.to_u8()) & 1 != 0 { input.pad.press(360 + b) } }
+        g.seats[1].build = REWARD - 1
+        g.select_online(input)
+        assert g.seats[1].build == (if done { REWARD } else { 0 })
+    }
 }
 
 test "a held guest pick cannot change the host or repeatedly lock the guest" {

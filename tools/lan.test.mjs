@@ -4,7 +4,7 @@ import test from "node:test";
 import { WebSocket } from "ws";
 import { readFile } from "node:fs/promises";
 import { room } from "./lan.mjs";
-import { fighters, lobbyPick, match, run } from "../web/match.js";
+import { fighters, finished, lobbyPick, match, run } from "../web/match.js";
 import { NEWS } from "../web/rollback.js";
 import { backup, restore } from "../web/skill.js";
 
@@ -474,9 +474,22 @@ test("cycling all six fighters keeps the color and wraps to Oni", () => {
   assert.deepEqual(fighters, ["Oni", "Kitsune", "Kage", "Shogun", "Raijin", "Dokuro"]);
   const seat = { pick: 7 };
   for (const pick of [15, 23, 31, 39, 47, 7]) {
+    lobbyPick(new Map(), seat, "any-fighter", false);
+    assert.equal(seat.pick, pick);
+  }
+});
+
+test("only a finished campaign gives Dokuro in the lobby", () => {
+  const seat = { pick: 7 };
+  for (const pick of [15, 23, 31, 39, 7]) {
     lobbyPick(new Map(), seat, "fighter", false);
     assert.equal(seat.pick, pick);
   }
+  const rest = ",0".repeat(18);
+  assert.equal(finished("v2,6,60,60,60,60,60,60" + rest), true);
+  assert.equal(finished("v2,6,60,60,60,60,60,0" + rest), false);
+  assert.equal(finished("6,1,1,1,1,1,1" + rest), true);
+  for (const saved of [null, "", "6" + ",0".repeat(24), "4,90,120,130,140,0,1,2,3"]) assert.equal(finished(saved), false);
 });
 
 test("every fighter and color reaches the game of the others", async () => {

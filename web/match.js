@@ -104,12 +104,23 @@ export function lobbyMessage(peers, lineup, id) {
 export const fighters = ["Oni", "Kitsune", "Kage", "Shogun", "Raijin", "Dokuro"];
 export const pickCount = fighters.length * 8;
 
+// Whether a saved campaign has a time for all six levels, like Deeds.done in game/quest.blood. That gives the last fighter.
+export function finished(saved) {
+  const parts = (saved ?? "").split(",");
+  const times = /^v[23]$/.test(parts[0]) ? parts.slice(2, 8) : parts.length === 25 ? parts.slice(1, 7) : [];
+  return times.length === 6 && times.every(time => Number(time) > 0);
+}
+
+// "fighter" leaves out the last one, and "any-fighter" is for whoever finished the campaign.
 export function lobbyPick(peers, seat, command, started) {
-  if (!["fighter", "previous", "next", "lock"].includes(command)) return false;
+  if (!["fighter", "any-fighter", "previous", "next", "lock"].includes(command)) return false;
   if (started) return true; // A pick can cross the last lock.
   if (command === "lock") seat.ready = !seat.ready;
   if (command === "lock" || seat.ready) return true;
-  seat.pick = command === "fighter" ? (seat.pick + 8) % pickCount : available(peers, seat.pick, command === "next" ? 1 : -1);
+  if (command.endsWith("fighter")) {
+    const next = seat.pick + 8;
+    seat.pick = next < pickCount - (command === "fighter" ? 8 : 0) ? next : seat.pick & 7;
+  } else seat.pick = available(peers, seat.pick, command === "next" ? 1 : -1);
   return true;
 }
 

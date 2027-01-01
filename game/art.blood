@@ -22,7 +22,9 @@ fn oni_parts() -> [str; 11] { [ONI_HAT, ONI_TORSO, ONI_THIGH, ONI_ARM, ONI_SASH,
 fn oni_rig() -> Rig { Rig { head: -5.0, neck: 12.0, torso_x: 0.0, arm: 5.0, far_arm: 5.5, sash_x: 16.0, thigh: 1.5, knee: 1.5, shin: -9.0, boot: -9.0 } }
 /// No loose piece.
 const NONE: str = ""
-fn next_build(build: u8) -> u8 { (build + 1) % BUILDS }
+/// The last fighter is a reward: only whoever finished the whole campaign can choose it. See [[Deeds.done]].
+const REWARD: u8 = BUILDS - 1
+fn next_build(build: u8, all: bool) -> u8 { if build + 1 >= (if all { BUILDS } else { REWARD }) { 0 } else { build + 1 } }
 
 pub fn look_name(look: u8) -> str {
     let values = ["BLUE", "ORANGE", "GREEN", "PINK", "YELLOW", "RED", "WHITE", "VIOLET"]
