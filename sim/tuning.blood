@@ -9,8 +9,10 @@ pub const ROBOT_W: i32 = 16
 pub const ROBOT_H: i32 = 24
 /// A robot can be hit a little inside its outline, so a hit always looks like one.
 pub const HURT_INSET: i32 = 2
-/// That area goes up this much farther, because the head is above the body: 25 units tall instead of 20.
-pub const HURT_ABOVE: i32 = 5
+/// That area goes up this much farther, because the head is above the body, and ends this much higher, so that the feet are
+/// safe: 22 units tall instead of 20.
+pub const HURT_ABOVE: i32 = 4
+pub const HURT_FEET: i32 = 2
 /// How far the top of that area is below the top of the robot while it crouches: shuriken from the same floor pass above.
 pub const CROUCH_TOP: i32 = 16
 
@@ -113,6 +115,8 @@ pub const PLUNGE_WINDUP: i32 = 5
 pub const PLUNGE_SPEED: i32 = 480
 /// How far the blade is below the feet.
 pub const PLUNGE_REACH: i32 = 12
+/// How wide its blade is, in percent of the robot.
+pub const PLUNGE_WIDE: i32 = 115
 pub const PLUNGE_MISS: i32 = 24
 pub const PLUNGE_HIT: i32 = 9
 

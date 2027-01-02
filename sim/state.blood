@@ -113,8 +113,11 @@ pub fn Robot.crouching(r: Robot) -> bool { r.alive && r.grounded && r.act == .Fr
 /// Where it can be hit.
 pub fn Robot.hurt(r: Robot) -> Rect {
     let all = r.body().wider(-tune.HURT_INSET * UNIT)
-    let top = if r.crouching() { r.y + tune.CROUCH_TOP * UNIT } else { all.y - tune.HURT_ABOVE * UNIT }
-    Rect { y: top, h: all.y + all.h - top, ..all }
+    if r.crouching() {
+        let top = r.y + tune.CROUCH_TOP * UNIT
+        return Rect { y: top, h: all.y + all.h - top, ..all }
+    }
+    Rect { y: all.y - tune.HURT_ABOVE * UNIT, h: all.h + (tune.HURT_ABOVE - tune.HURT_FEET) * UNIT, ..all }
 }
 pub fn Robot.middle(r: Robot) -> (i32, i32) { (r.x + tune.ROBOT_W * UNIT / 2, r.y + tune.ROBOT_H * UNIT / 2) }
 
@@ -126,9 +129,10 @@ pub fn Robot.blade(r: Robot) -> Rect {
     Rect { x, y: r.y - tune.SLASH_ABOVE * UNIT, w: long, h: (tune.ROBOT_H + tune.SLASH_ABOVE) * UNIT }
 }
 
-/// The blade of a plunge, around and below the feet. It is as wide as the robot.
+/// The blade of a plunge, around and below the feet. It is a little wider than the robot.
 pub fn Robot.spike(r: Robot) -> Rect {
-    Rect { x: r.x, y: r.y + (tune.ROBOT_H - 8) * UNIT, w: tune.ROBOT_W * UNIT, h: (tune.PLUNGE_REACH + 8) * UNIT }
+    let wide = tune.ROBOT_W * UNIT * tune.PLUNGE_WIDE / 100
+    Rect { x: r.x - (wide - tune.ROBOT_W * UNIT) / 2, y: r.y + (tune.ROBOT_H - 8) * UNIT, w: wide, h: (tune.PLUNGE_REACH + 8) * UNIT }
 }
 
 /// The slash can destroy robots in this tick.

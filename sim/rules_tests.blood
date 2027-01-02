@@ -480,9 +480,9 @@ test "a plunge kills what is below, and then recovers quickly" {
     assert ticks == tune.PLUNGE_HIT
 }
 
-test "a plunge is as wide as the robot" {
-    // Beside each other: the edge of the robot is enough, and past it is a miss.
-    for (off, dies) in [(13i32, true), (15i32, false)] {
+test "a plunge is a little wider than the robot" {
+    // Beside each other: a little past the edge of the robot is enough, and farther is a miss.
+    for (off, dies) in [(15i32, true), (16i32, false)] {
         let s = fight(2)
         put(mut s, 0, 400 - off, FLOOR - 40, 1)
         put(mut s, 1, 400, FLOOR, 1)
@@ -1694,9 +1694,9 @@ test "with extra swords everyone carries more, and none is ever lost or made" {
     }
 }
 
-test "a robot can be hit a little above its body, but not while it crouches" {
+test "a robot can be hit a little above its body and not at its feet, and lower while it crouches" {
     let r = Robot { alive: true, grounded: true }
-    assert r.hurt() == Rect { x: 2 * UNIT, y: -3 * UNIT, w: 12 * UNIT, h: 25 * UNIT }
+    assert r.hurt() == Rect { x: 2 * UNIT, y: -2 * UNIT, w: 12 * UNIT, h: 22 * UNIT }
     r.before = DOWN
     assert r.hurt().y == tune.CROUCH_TOP * UNIT && r.hurt().h == 6 * UNIT
 }
