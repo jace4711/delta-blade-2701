@@ -14,7 +14,8 @@
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 12 | a whole match of one ghost against others, see [[versus]] |
 /// | 13 | puts foes of the campaign near somebody who stands still, higher or lower, see [[chases]] |
-/// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128. With 156 output bytes, ten u32s follow the 116-byte report for the first AI (missed slashes, swords, stars, parries, dodges, damage dealt, damage taken, kills, deaths, wasted movement) |
+/// | 14 | 42 response weights after setup for a Clockwork drill against a stationary player on a lift. Winner -1 on timeout. |
+/// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128. With 156 output bytes, ten u32s follow the 116-byte report for the first AI (missed slashes, swords, stars, parries, dodges, damage dealt, damage taken, kills, deaths, wasted movement). At 176 bytes add unproductive travel in units, wasted thrust ticks, obstructed or off-target stars, openings after waiting and successful approaches. |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -36,6 +37,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
         3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
+        14 if n == 2 && setup.arena == 2 && data.len() == 53 && out.len() >= 176 => drill(setup, levels, data[11..data.len()], mut out),
         9 if n == 2 && data.len() == 11 + delta_blade_2701.bots.AI_WEIGHTS && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
         5 if n == 2 && data.len() == 75 && out.len() >= 116 => watch(setup, levels, data[11..75], mut out),
         8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
@@ -222,6 +224,17 @@ struct Training {
     kills: u32 = 0
     deaths: u32 = 0
     wasted: u32 = 0
+    travel: u32 = 0
+    fuel: u32 = 0
+    blind: u32 = 0
+    openings: u32 = 0
+    positioned: u32 = 0
+    still: u32 = 0
+    waiting: u32 = 0
+    elapsed: u32 = 0
+    path: i32 = 0
+    burn: u32 = 0
+    progress: i32 = 0
     productive: bool = false
     ticks: u32 = 0
     distance: i32 = 0
@@ -242,6 +255,20 @@ fn dodged(before: delta_blade_2701.sim.Robot, s: delta_blade_2701.sim.State, sea
         std.slice.any(s.stars, { w => w.on && w.owner == foe.to_i32() && w.edge().meets(old) })
 }
 
+// Test the lane at release, without knowing future enemy inputs.
+fn clear_shot(s: delta_blade_2701.sim.State, e: delta_blade_2701.sim.Event, foe: u64, aim: i32) -> bool {
+    let target = s.robots[foe].hurt()
+    let star = delta_blade_2701.sim.Star { on: true, x: e.x, y: e.y, vx: aim * delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.STAR_SPEED) }
+    let events: Vec<delta_blade_2701.sim.Event> = []
+    // Three seconds covers 960 units, more than the widest arena.
+    for tick in 0..180 {
+        star.fly(s.arena, s.clock + tick.to_i32(), mut events)
+        if !star.on { return false }
+        if star.edge().meets(target) { return true }
+    }
+    false
+}
+
 // Charge once at release. A cut or defensive contact refunds a swing only once.
 fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta_blade_2701.sim.Stepped, seat: u64) {
     let before = prior.robots[seat]
@@ -249,10 +276,11 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
     let foe = 1 - seat
     let who = seat.to_i32()
     let useful = false
+    let dealt = m.dealt
     for e in next.events {
         if e.what == .Hit || e.what == .Death {
-            useful = true
             if e.other == who && e.who == foe.to_i32() {
+                useful = true
                 m.dealt += std.num.max(0, prior.robots[foe].health - next.state.robots[foe].health).to_u32()
                 if e.what == .Death { m.kills += 1 }
             }
@@ -265,7 +293,10 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
             if e.what == .Pickup { useful = true }
             if e.what == .Slash { m.slashes += 1; m.pending = true; m.parried = false }
             if e.what == .Throw { m.swords += 1 }
-            if e.what == .Star { m.stars += 1 }
+            if e.what == .Star {
+                m.stars += 1
+                if !clear_shot(next.state, e, foe, me.aim_x) { m.blind += 1 }
+            }
         }
         let parry = e.who == who && (e.what == .Deflect || e.what == .StarBroken)
         let clash = e.what == .Clash && me.act == .Recoil && (e.who == who || e.other == who)
@@ -280,8 +311,38 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
     if me.act != .Slash { m.pending = false }
     if dodged(before, next.state, seat) { m.dodges += 1; useful = true }
 
+    if prior.freeze > 0 { return }
+    // Bank one pause only if it leads to damage within a second.
+    if me.grounded && me.vx == 0 && me.act == .Free { m.still += 1 } else { m.still = 0 }
+    if m.still >= 12 { m.waiting = 60 }
+    if m.dealt > dealt && m.waiting > 0 {
+        m.openings += 1
+        m.waiting = 0
+        m.still = 0
+    }
+    if m.still < 12 && m.waiting > 0 { m.waiting -= 1 }
+    // Credit closing distance, pickups and combat, including airborne approaches.
+    let enemy = prior.robots[foe]
+    m.progress += (enemy.x - before.x).abs() - (enemy.x - me.x).abs()
+    m.progress += (enemy.y - before.y).abs() - (enemy.y - me.y).abs()
+    m.elapsed += 1
+    m.path += me.vx.abs()
+    if me.fuel < before.fuel { m.burn += 1 }
+    if useful || m.elapsed >= 60 || next.state.phase != .Fight || !me.alive {
+        let progress = std.num.max(0, m.progress)
+        if progress >= 12 * delta_blade_2701.sim.UNIT && m.dealt > dealt { m.positioned += 1 }
+        if !useful {
+            m.travel += (std.num.max(0, m.path - progress) / delta_blade_2701.sim.UNIT).to_u32()
+            if progress < 12 * delta_blade_2701.sim.UNIT { m.fuel += m.burn }
+        }
+        m.elapsed = 0
+        m.progress = 0
+        m.path = 0
+        m.burn = 0
+    }
+
     // Count short runs that double back without achieving anything in 200 ms.
-    if me.alive && me.grounded && before.grounded && prior.freeze == 0 {
+    if me.alive && me.grounded && before.grounded {
         m.productive = m.productive || useful
         m.ticks += 1
         m.distance += (me.x - before.x).abs()
@@ -295,6 +356,40 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
     m.distance = 0
     m.dx = 0
     m.dy = 0
+}
+
+fn Training.report(m: Training, hits: delta_blade_2701.sim.ProjectileHits, mut out: [u8]) {
+    let stats = [m.slashes, m.swords - hits.swords, m.stars - hits.stars, m.parries, m.dodges,
+        m.dealt, m.taken, m.kills, m.deaths, m.wasted, m.travel, m.fuel, m.blind, m.openings, m.positioned]
+    let count = if out.len() >= 176 { stats.len() } else { 10 }
+    for i in 0..count { std.bytes.store_u32_le_slice(mut out, 116 + i * 4, stats[i]) }
+}
+
+fn drill(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], mut out: [u8]) -> u64 {
+    let s = delta_blade_2701.sim.begin(setup)
+    let seat = if levels[0] == delta_blade_2701.bots.AI { 0u64 } else { 1u64 }
+    let foe = 1 - seat
+    s.phase = .Fight
+    s.clock = (setup.seed % 320).to_i32()
+    let lift = delta_blade_2701.sim.mover(2, 1 + foe).at(s.clock)
+    s.robots[foe].x = lift.x + (lift.w - delta_blade_2701.sim.tune.ROBOT_W * delta_blade_2701.sim.UNIT) / 2
+    s.robots[foe].y = lift.y - delta_blade_2701.sim.tune.ROBOT_H * delta_blade_2701.sim.UNIT
+    s.robots[seat].armed = false
+    s.swords[seat].mode = .None
+    let bots = [seat == 0, seat == 1, false, false, false, false, false, false]
+    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
+    crew.response(seat, candidates)
+    let hits = delta_blade_2701.sim.ProjectileHits { owner: seat.to_i32() }
+    let training = Training {}
+    while s.phase == .Fight && s.tick < 840 {
+        let next = delta_blade_2701.sim.step_counted(s, crew.press(s, bots), mut hits)
+        training.note(s, next, seat)
+        s = next.state
+    }
+    training.report(hits, mut out)
+    std.bytes.store_u32_le_slice(mut out, 0, s.tick)
+    std.bytes.store_u32_le_slice(mut out, 8, if training.kills > 0 { seat.to_u32() } else { std.u32.MAX })
+    0
 }
 
 /// An hour. No match may take that long.
@@ -357,11 +452,7 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
         let swords = std.iter.filter_map_fold(s.swords, 0i32, { w => w.mode != .None }, { _ => 1i32 }, { move n, move one => n + one })
         if swords != players * (1 + s.tweaks.extra.to_i32()) { return 4 }
     }
-    if train {
-        let stats = [training.slashes, training.swords - hits.swords, training.stars - hits.stars,
-            training.parries, training.dodges, training.dealt, training.taken, training.kills, training.deaths, training.wasted]
-        for i in 0..stats.len() { std.bytes.store_u32_le_slice(mut out, 116 + i * 4, stats[i]) }
-    }
+    if train { training.report(hits, mut out) }
     let at: u64 = 0
     for v in [s.tick, s.round.to_u32(), s.winner.to_u32(), draws, longest] {
         std.bytes.store_u32_le_slice(mut out, at, v)
@@ -485,4 +576,51 @@ test "training charges a short return run but not a pickup or steady approach" {
         s = next.state
         assert m.wasted == (if n < 11 { 0u32 } else { 1 })
     }
+}
+
+test "training checks each shuriken against height, direction and walls" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: 2, here: [true, true, false, false, false, false, false, false] })
+    let unit = delta_blade_2701.sim.UNIT
+    let shot = delta_blade_2701.sim.Event { what: .Star, who: 0, x: 100 * unit, y: 100 * unit }
+    s.robots[1].x = 500 * unit
+    s.robots[1].y = 88 * unit
+    assert clear_shot(s, shot, 1, 1)
+    assert !clear_shot(s, shot, 1, -1)
+    s.robots[1].y += 36 * unit
+    assert !clear_shot(s, shot, 1, 1)
+    shot.y += 36 * unit
+    assert !clear_shot(s, shot, 1, 1)
+}
+
+test "training charges fruitless airborne travel and only credits a converted pause" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    let m = Training {}
+    let unit = delta_blade_2701.sim.UNIT
+    s.robots[0].x = 80 * unit
+    s.robots[1].x = 480 * unit
+    s.robots[0].grounded = false
+    for i in 0..60 {
+        let next = delta_blade_2701.sim.Stepped { state: s, events: [] }
+        next.state.robots[0].vx = if i < 30 { unit } else { -unit }
+        next.state.robots[0].x += next.state.robots[0].vx
+        next.state.robots[0].fuel -= delta_blade_2701.sim.tune.JET_REFILL_TICKS
+        m.note(s, next, 0)
+        s = next.state
+    }
+    assert m.travel == 60 && m.fuel == 60
+    s.robots[0].grounded = true
+    s.robots[0].vx = 0
+    let next = delta_blade_2701.sim.Stepped { state: s, events: [] }
+    for _ in 0..90 { m.note(s, next, 0) }
+    assert m.openings == 0 && m.positioned == 0
+    next.state.robots[1].x -= 32 * unit
+    m.note(s, next, 0)
+    assert m.progress == 0
+    s = next.state
+    next.state.robots[0].x += 16 * unit
+    next.state.robots[1].health -= 1
+    next.events.push(delta_blade_2701.sim.Event { what: .Hit, who: 1, other: 0 })
+    m.note(s, next, 0)
+    assert m.openings == 1 && m.positioned == 1
 }

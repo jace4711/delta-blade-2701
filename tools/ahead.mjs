@@ -1,5 +1,6 @@
 // node tools/ahead.mjs 42 9=30,10=8 ... compares planners against Old Impossible (override with LEVEL).
 // node tools/ahead.mjs --train writes the best AI network to build/weights.blood. --evaluate checks the shipped AI against Impossible.
+// --position trains human-response weights. --check-position compares them to the zero adjustment on fresh drills.
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -8,7 +9,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { root, wasm } from "./common.mjs";
 
-const metrics = ["missed slashes", "missed swords", "missed stars", "parries", "dodges", "dealt", "taken", "kills", "deaths", "backtracks"];
+const metrics = ["missed slashes", "missed swords", "missed stars", "parries", "dodges", "dealt", "taken", "kills", "deaths", "backtracks", "travel", "fuel", "blind", "openings", "positioned"];
 const weights = 65536 * 38;
 const file = join(root, "build", "ahead.wasm");
 export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
@@ -29,7 +30,8 @@ if (!isMainThread) {
     const seat = i % 2, pair = Math.floor(i / 2);
     const levels = [op === 5 ? 4 : 8, opponent];
     if (seat) levels.reverse();
-    const input = [pair % 7, 2, ...levels, 0, 0, 0, 0, 0, 0, goal];
+    const input = [op === 14 ? 2 : pair % 7, 2, ...levels, 0, 0, 0, 0, 0, 0, goal];
+    if (op === 14) input.push(...way);
     if (op === 5) input.push(...bytes(seat ? SHIPPED : way), ...bytes(seat ? way : SHIPPED));
     const buffer = new Uint8Array(w.memory.buffer, data, size);
     buffer.set(input);
@@ -42,40 +44,56 @@ if (!isMainThread) {
     assert.equal(w.delta_blade_2701(op, seed, data, op === 9 ? size : input.length, out, 256), 0n, `seed ${seed} seat ${seat}`);
     const view = new DataView(w.memory.buffer);
     const winner = view.getInt32(out + 8, true);
-    assert.ok(winner === 0 || winner === 1);
-    const stats = op === 9 ? metrics.map((_, i) => view.getUint32(out + 116 + i * 4, true)) : [];
+    assert.ok(winner === 0 || winner === 1 || (op === 14 && winner === -1));
+    const stats = op === 9 || op === 14 ? metrics.map((_, i) => view.getUint32(out + 116 + i * 4, true)) : [];
     parentPort.postMessage([n, winner === seat, view.getUint32(out, true), performance.now() - before, stats]);
   }
 } else {
   const [mode, ...args] = process.argv.slice(2);
-  const train = mode === "--train", evaluate = mode === "--evaluate";
-  const op = train ? 9 : evaluate ? 1 : 5;
-  const many = train ? 42 : evaluate ? 140 : Number(mode);
-  const start = train ? 11800123 : evaluate ? 12800001 : 90001;
+  const compare = mode === "--check-position";
+  const drill = compare || mode === "--position";
+  const train = drill || mode === "--train", evaluate = mode === "--evaluate";
+  const op = drill ? 14 : train ? 9 : evaluate ? 1 : 5;
+  const many = compare ? 48 : drill ? 16 : train ? 42 : evaluate ? 140 : Number(mode);
+  const start = compare ? 15417109 : drill ? 12033750 : train ? 11800123 : evaluate ? 12800001 : 90001;
   const opponent = op === 5 ? Number(process.env.LEVEL ?? 6) : 4;
   assert.ok(Number.isSafeInteger(many) && many > 0 && Number.isInteger(opponent) && opponent >= 0 && opponent <= 8);
   const ways = [];
-  const source = train && readFileSync(join(root, "bots", "weights.blood"), "utf8");
+  const source = train && readFileSync(join(root, "bots", drill ? "ahead.blood" : "weights.blood"), "utf8");
   if (train) {
-    const packed = source.match(/const NETWORK: str = "([^"]+)"/)[1];
-    const net = inflateRawSync(Buffer.from(packed, "base64"), { maxOutputLength: weights });
-    assert.equal(net.length, weights);
-    // Share read-only candidates across workers. Each has its own simulation memory.
-    const shared = new Uint8Array(new SharedArrayBuffer(weights));
-    shared.set(net);
-    ways.push(shared);
     let rand = Number(process.env.MUTATION_SEED ?? 12345);
     assert.ok(Number.isSafeInteger(rand) && rand > 0 && rand < 2147483647);
-    // Mutate one independently chosen input or output in every neuron.
-    for (let n = 1; n < 6; n++) {
-      const candidate = new Uint8Array(new SharedArrayBuffer(weights));
-      candidate.set(net);
-      for (let row = 0; row < weights; row += 38) {
-        rand = rand * 16807 % 2147483647;
-        const i = row + rand % 38;
-        candidate[i] += candidate[i] === 0 || (candidate[i] < 255 && rand % 76 < 38) ? 1 : -1;
+    if (drill) {
+      const base = source.match(/const RESPONSE: .*? = \[(.*?)\]/)[1].split(",").map(Number);
+      assert.equal(base.length, 42);
+      if (compare) ways.push(Array(base.length).fill(128));
+      ways.push(base);
+      for (let n = 1; n <= 24 && !compare; n++) {
+        const step = 8 * (1 + n % 4);
+        ways.push(base.map(v => {
+          rand = rand * 16807 % 2147483647;
+          return Math.min(255, Math.max(0, v + rand % (2 * step + 1) - step));
+        }));
       }
-      ways.push(candidate);
+    } else {
+      const packed = source.match(/const NETWORK: str = "([^"]+)"/)[1];
+      const net = inflateRawSync(Buffer.from(packed, "base64"), { maxOutputLength: weights });
+      assert.equal(net.length, weights);
+      // Share read-only candidates across workers. Each has its own simulation memory.
+      const shared = new Uint8Array(new SharedArrayBuffer(weights));
+      shared.set(net);
+      ways.push(shared);
+      // Mutate one independently chosen input or output in every neuron.
+      for (let n = 1; n < 6; n++) {
+        const candidate = new Uint8Array(new SharedArrayBuffer(weights));
+        candidate.set(net);
+        for (let row = 0; row < weights; row += 38) {
+          rand = rand * 16807 % 2147483647;
+          const i = row + rand % 38;
+          candidate[i] += candidate[i] === 0 || (candidate[i] < 255 && rand % 76 < 38) ? 1 : -1;
+        }
+        ways.push(candidate);
+      }
     }
   } else if (evaluate) ways.push([]);
   else for (const text of args) {
@@ -115,18 +133,26 @@ if (!isMainThread) {
   })));
   assert.ok(results.every(r => r.played === many));
   if (evaluate) assert.equal(results[0].wins, many, "AI must win every match against Impossible");
-  if (train) {
+  if (train && !compare) {
     // Three shuriken per attack. Keep the incumbent's win count and penalize each missed projectile.
     const scores = results.map(({ wins, stats }) => {
-      if (wins < results[0].wins) return -Infinity;
-      const [slashes, swords, stars, parries, dodges, dealt, taken, kills, deaths, backtracks] = stats;
-      return 42 * wins + 6 * (kills - deaths) + dealt - taken + 2 * (parries + dodges)
-        - slashes - swords - stars / 3 - backtracks;
+      const baseline = results[0];
+      if (wins < baseline.wins) return -Infinity;
+      const [slashes, swords, stars, parries, dodges, dealt, taken, kills, deaths, backtracks, travel, fuel, blind, openings, positioned] = stats;
+      // A quieter fighter must still land hits. Do not trade pacing for hovering or blind fire.
+      if (drill && (dealt < baseline.stats[5] || travel > baseline.stats[10] ||
+          fuel > baseline.stats[11] || blind > baseline.stats[12])) return -Infinity;
+      return 42 * wins + 6 * (kills - deaths) + dealt - taken + 2 * (parries + dodges + openings + positioned)
+        - slashes - swords - (stars + blind) / 3 - backtracks - travel / 60 - fuel / 12;
     });
     const winner = scores.indexOf(Math.max(...scores));
     console.log(`Selected AI ${winner} with ${scores[winner]} points`);
     const best = ways[winner];
-    const packed = deflateRawSync(best, { level: 9 }).toString("base64");
-    writeFileSync(join(root, "build", "weights.blood"), source.replace(/(const NETWORK: str = ")[^"]+/, "$1" + packed));
+    if (drill) {
+      writeFileSync(join(root, "build", "response.json"), JSON.stringify(best));
+    } else {
+      const packed = deflateRawSync(best, { level: 9 }).toString("base64");
+      writeFileSync(join(root, "build", "weights.blood"), source.replace(/(const NETWORK: str = ")[^"]+/, "$1" + packed));
+    }
   }
 }

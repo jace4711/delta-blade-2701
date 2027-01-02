@@ -153,6 +153,7 @@ struct Brain {
     wander_go: u8 = 0
     /// What it holds until it looks ahead again, or 255 for its usual way.
     idea: u8 = 255
+    response: [u8; 42] = RESPONSE
     ahead: [i32; 16] = AHEAD
 }
 

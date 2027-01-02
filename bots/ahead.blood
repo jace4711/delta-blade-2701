@@ -76,6 +76,14 @@ fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 
     sum - std.num.min(far, 400) * w[5] / 32
 }
 
+// Direct input-to-output weights trained against human stand-ins.
+const RESPONSE: [u8; 42] = [118, 109, 144, 119, 112, 101, 143, 123, 109, 125, 107, 120, 112, 113, 129, 121, 135, 125, 150, 139, 141, 130, 135, 154, 112, 152, 147, 117, 142, 103, 129, 112, 129, 131, 119, 137, 132, 123, 142, 112, 114, 124]
+
+pub fn Crew.response(mut c: Crew, who: u64, bytes: [u8]) {
+    assert who < c.brains.len() && bytes.len() == RESPONSE.len()
+    let _ = std.slice.copy_from(mut c.brains[who].response, bytes)
+}
+
 /// Another way to look ahead for one bot, two bytes for each number, to compare them.
 pub fn Crew.ahead(mut c: Crew, who: u64, bytes: [u8]) -> bool {
     if who >= c.brains.len() || bytes.len() < 32 || std.bytes.load_u16_le(bytes, 22) == 0 { return false }
@@ -225,6 +233,15 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
     let react = skill(b.level).late.to_i32()
     let scores = if learned(b.level) { infer(s, who, foe, if bot[foe] { Habits {} } else { habits[foe] }, network, mut neurons) } else { [0i32; 6] }
+    if b.chosen == AI && !bot[foe] {
+        let dy = (them.y - me.y) / UNIT
+        let features = [16i32, clip((them.x - me.x).abs() / UNIT / 24), clip(dy / 8), clip(dy.abs() / 4),
+            clip(me.vy / 80), flag(me.grounded), me.fuel * 16 / delta_blade_2701.sim.FUEL_FULL]
+        for j in 0..scores.len() {
+            for k in 0..features.len() { scores[j] += features[k] * (b.response[j * features.len() + k].to_i32() - 128) * 1024 }
+        }
+        if neurons.seat == who { neurons.outputs = scores }
+    }
     let best: i32 = -99999999
     let first = usual
     b.idea = 255
