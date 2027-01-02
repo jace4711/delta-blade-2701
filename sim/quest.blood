@@ -104,7 +104,7 @@ pub fn begin_party(level: u8, who: u8, hard: u8, seed: u64) -> State {
 /// Goes on in the arena at the end of the last level, from its first stage and with full health.
 pub fn State.to_ring(mut s: State) {
     s.arena = RING
-    s.quest.check = (GATES - 2).to_u8()
+    s.quest.check = (gate_count(RING) - 2).to_u8()
     s.quest.stage = 1
     s.bring_back()
 }
@@ -389,7 +389,7 @@ pub fn State.lead(s: State) -> i32 {
 }
 
 /// Whether the way ends at the next gate. All others are open to whoever gets there.
-pub fn State.last_gate(s: State) -> bool { s.quest.check.to_u64() + 1 == GATES - 1 }
+pub fn State.last_gate(s: State) -> bool { s.quest.check.to_u64() + 1 == gate_count(s.arena) - 1 }
 
 /// Whether the last gate would still be shut: someone who belongs before it is after the players, or on the way. Whoever has
 /// not seen them does not matter, so a way past the guards is as good as a fight.
@@ -907,7 +907,7 @@ fn companion(kind: u8, level: u8, n: u64) -> u8 {
 fn State.reinforce(mut s: State) {
     if s.quest.wait > 0 || !s.both() { return }
     let lead = s.lead()
-    let end = gate(s.arena, GATES - 1).0
+    let end = gate(s.arena, gate_count(s.arena) - 1).0
     for k in 0..s.quest.more.len() {
         if s.quest.more[k] == 0 { continue }
         let n = s.quest.more[k].to_u64() - 1
@@ -1048,7 +1048,7 @@ fn State.rearm(mut s: State, i: u64, was: i32, mut out: Vec<Event>) {
     let r = s.robots[i]
     if !r.alive || r.armed { return }
     let (x, y) = r.middle()
-    for g in 1..GATES - 1 {
+    for g in 1..gate_count(s.arena) - 1 {
         let at = gate(s.arena, g).0 * UNIT
         if (was < at) == (x < at) { continue }
         for w in s.swords { if w.owner == i.to_i32() && w.wait < 0 && (w.x - x).abs() < 200 * UNIT { return } }
@@ -1712,8 +1712,8 @@ fn State.gates(mut s: State, mut out: Vec<Event>) {
         return
     }
     let next = s.quest.check.to_u64() + 1
-    if next >= GATES || s.lead() < gate(s.arena, next).0 || (next == GATES - 1 && s.shut()) { return }
-    if next == GATES - 1 {
+    if next >= gate_count(s.arena) || s.lead() < gate(s.arena, next).0 || (next == gate_count(s.arena) - 1 && s.shut()) { return }
+    if next == gate_count(s.arena) - 1 {
         if s.quest.level == LEVELS {
             // The last gate of all leads into the arena.
             s.to_ring()

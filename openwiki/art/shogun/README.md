@@ -28,15 +28,9 @@ verified:
 
 # Shogun
 
-Shogun is an old warlord in heavy armor. A crescent crowns the helmet, a tall banner rises behind one shoulder and a long coat hangs below the plates.
+Shogun is a samurai in light armor: a golden crescent on the helmet, a red belt and two sword sheaths across the back.
 
-![Shogun standing ready, airborne and crouching in profile](concept.png)
-
-[Full concept](concept.png) · [All eight colors](selection.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
-
-## Selection
-
-![Shogun in blue, orange, green, pink, yellow, red, white and violet](selection.png)
+![Shogun in all eight colors and sixteen moves](board.png)
 
 [Choose Shogun](../../quickstart.md#choose-a-fighter) and pick a color independently. Each color has its own chest mark.
 
@@ -44,23 +38,14 @@ Shogun is an old warlord in heavy armor. A crescent crowns the helmet, a tall ba
 
 Try a plunge with a sword in hand. Jump above a rival, hold Down and press Attack. A miss keeps Shogun low for 24 ticks (24 ÷ 60 = 0.40 seconds), compared with 9 ticks (9 ÷ 60 = 0.15 seconds) after a hit.
 
-The **campaign boss** has separate rules. The final Shogun dashes into a slash and speeds up at half health or less. Choosing Shogun in versus gives you the regular player moves.
+The **campaign boss** has separate rules, and [artwork of its own](../../../game/warlord.blood) in heavy armor. The final Shogun dashes into a slash and speeds up at half health or less. Choosing Shogun in versus gives you the regular player moves.
 
 ## Moves and reactions
 
-Compare the banner and the coat in the run and landing rows. The pole tracks the torso closely while the coat sweeps out behind the legs.
+The board above shows six frames of every move. The game draws Shogun from the [artwork](../../../game/shogun.blood) and the shared [poses](../../../game/robot.blood). See [battle timing and controls](../../guide.md#fighter-moves) for live play.
 
-![Shogun performing the 16 actions listed below, in reading order](moves.gif)
+## Original artwork
 
-| Sheet rows | Preview, left to right |
-| --- | --- |
-| 1–4 | Idle, run, crouch, turn |
-| 5–8 | Jump, jetpack, airborne, plunge landing |
-| 9–12 | Slash, sword throw, shuriken, plunge |
-| 13–16 | Clash recoil, unarmed stance, sword pickup, knockout |
-
-The [pose sheet](poses.png) has eight frames per row. Each cell measures 160 × 180 px, giving 8 × 160 = 1,280 px across and 16 × 180 = 2,880 px down. Keep the cells aligned to preserve the jump and plunge.
-
-These studies use the [Shogun artwork](../../../game/shogun.blood) and [game poses](../../../game/robot.blood). The preview holds each frame for 140 ms, so a loop lasts 8 × 140 = 1,120 ms. It shows one shuriken from the volley and reduces large flashes to keep adjacent poses visible. See [battle timing and controls](../../guide.md#fighter-moves) for live play.
+The first Shogun wore heavy armor with a banner and a long coat. It is still the [Iron Shogun](../campaign/iron-shogun/README.md) of the campaign: [concept](concept.png) · [selection screen](selection.png) · [pose sheet](poses.png) · [motion studies](moves.gif)
 
 [All fighters](../../guide.md#art-references)

@@ -1,0 +1,264 @@
+/// The Iron Shogun, the last foe of the sixth campaign level: an old warlord in heavy armour. Nobody can choose it. Who plays
+/// Shogun has the slim one, in its own file.
+namespace delta_blade_2701.game
+
+fn warlord_parts() -> [str; 11] { [WARLORD_HAT, WARLORD_TORSO, WARLORD_THIGH, WARLORD_ARM, WARLORD_SASH, WARLORD_FAR_ARM, WARLORD_KNEE, WARLORD_SHIN, WARLORD_BOOT, WARLORD_BANNER, WARLORD_COAT] }
+fn warlord_rig() -> Rig {
+    Rig {
+        head_x: -1.0, head: -7.5, neck: 12.0, torso_x: -0.5, torso: -3.5, arm_x: -6.5, arm: 7.5, far_arm_x: 6.0, far_arm: 6.0,
+        sash_x: 3.0, sash: 6.5, thigh: 4.5, knee_x: 3.0, knee: 5.0, shin: -9.0, boot: -9.0, mark_x: 1.0, mark: -5.5,
+        loose: [
+            Loose { art: 1, x: -8.0, y: 0.0, ox: -4.0, oy: -19.0, turn: -0.12, lean: 0.6, rush: -0.12, sway: 0.025, beat: 2.2 },
+            Loose { art: 2, x: -5.0, y: -11.0, ox: -3.0, oy: 16.0, turn: 0.05, lean: 0.4, rush: 0.5, sway: 0.05, beat: 2.6, late: 0.8 },
+            Loose {}, Loose {}, Loose {}, Loose {},
+        ],
+    }
+}
+
+const WARLORD_HAT: str = "
+..........................y...
+..........................yy..
+...........................ye.
+...........................yye
+............................ye
+.........y..y...............ye
+.........yy.yy.............yye
+..........yyyee............yee
+......dmmk.yyyee.........yyyez
+....ddmmlmk.yyyyee.....yyyyeez
+...ddkmmklmk.yyyyyyyyyyyyeeez.
+...dmkdmkmllkkzyyyyyyyyeeezz..
+..ddmkdmkmmlmkkkzzeeeeezz.....
+..ddmkdmkmmlmmlkkkkzyzkk......
+.zqqzzqzzzezzeezeeyyyyyyyyy...
+..kkkkkkkkkkkklmmkkkkkkkkkkk..
+.bgggggjjjk.kllmmkkkkrppwwk...
+.kkkkkkkkkk.kmlzmkbbkkkkkktg..
+bbggggjjjk..kmmzkkbgggjkjttk..
+kkkkkkkkk...kkkkkbbgjjkjttgk..
+bggggjjj......kkbbbgkkkkkjk...
+zqqzzee........kkbbkwswsk.....
+.kkkk...........kkkwswswk.....
+...................kswsk......
+....................kwk.......
+"
+const WARLORD_TORSO: str = "
+.......kkkkkkkkkkkk......
+.....kkddmmkkkkmmllk.....
+....kddmmmkbbbbkmmmll....
+....kddkkkkbbbbkkkkmml...
+...kkkkkkkkbbbkkkkkyyk...
+...kbbbbbbbbkkzeeyyyjt...
+...kbbbbbbbbbbbbbbgggj...
+...kbbbbbbbbbbbbbbbggjt..
+...kkbbbbbbbbbbbbbbbggj..
+....kbbbbbbbbbbbbbbbggj..
+....kkbbbbbbbbbbbbbggjk..
+.....kkdkkdkkmkkmkkmkk...
+.....kddmmmmmmmmmllkk....
+.....kkaaarrraaarrrrk....
+....kbkarrraaarrrrrrak...
+...kddmmkkkddmmmlkkmmll..
+...kkdkkk.kkdkkmk.kkmkk..
+..kddmmmk.kddmmmlk.kmmll.
+..kkdkkd..kkdkkmkk..kmkkm
+..kqqzzk..kqqzzeek..kzzee
+...kkkk...kkkkkkkk...kkk.
+"
+const WARLORD_ARM: str = "
+.......kzzeeyy...
+.....kkddmmmmlll.
+....kdddmmmmmmll.
+....kkdkkdkkmkkmk
+...ddmmmmmmmlllll
+...dddmmmmmmmmll.
+..kkdkkdkkmkkmkk.
+..ddmmmmmmmllll..
+..dddmmmmmmmml...
+.kkdkkdkkmkkmk...
+.ddmmmmmmmlll....
+dddddmmmmmml.....
+.qqzzqzzzee......
+...kkkkkkkk......
+....kbbgggk......
+....dmmmll.......
+...ddmmmlk.......
+...kkkkkk........
+..zqzzek.........
+..gjjtk..........
+.gjjttk..........
+.jkjkjt..........
+.t.t.j...........
+"
+const WARLORD_FAR_ARM: str = "
+.kdddmmk.........
+kkddddmmk........
+.kkkkkkkk........
+.kdkdkdmk........
+..kddddmmk.......
+...kzqqzzk.......
+.....kkbbbk......
+......kbbggk.....
+.......kbbggk....
+.......kdddmmk...
+........kkdddk...
+.........kqzzk...
+..........kbggk..
+..........kgkgg..
+............g.g..
+"
+const WARLORD_SASH: str = "
+...................kyz.
+................kkaraze
+.............kkaaraak..
+...........kaaraakk....
+........kkaaraakk......
+......kaaraakk.........
+...kzezraakk...........
+.kaazekk...............
+zeaakk.................
+zzqk...................
+.k.....................
+"
+const WARLORD_THIGH: str = "
+..kbbbbbbgk.
+..kbbbbbbgk.
+..kbbbbbbgg.
+..kbbbbbbgg.
+..kkbbbbbgg.
+..kkbbbbggk.
+..kkbbbbgkk.
+...kkkkkkk..
+...ddmmmll..
+...kddmmmll.
+....kddmlk..
+.....kkkk...
+"
+const WARLORD_SHIN: str = "
+..kbbbgg..
+..kbbbgg..
+..kbbbgg..
+..kbbbgg..
+..kkbbgk..
+..kkkkkk..
+..kbggjt..
+..kbggjt..
+..kbbgjt..
+..kkkkkk..
+..kdmmml..
+...kbgjk..
+...kbgj...
+...qzee...
+...bbgg...
+..kbbbgg..
+.kbbbbbggj
+.kkkkkkbbb
+"
+const WARLORD_KNEE: str = "
+kkbbbbk.......
+kkbbbbbk......
+.kkbbbbbk.....
+..kbbbbbgg....
+..kkbbbbbgg...
+...kkbbbbgg...
+....kkbbbgg...
+.....kkkkkkk..
+.....dddmmmm..
+.....kdddmmmm.
+......kdddmk..
+.......kkkk...
+"
+const WARLORD_BOOT: str = "
+.....kbbg.
+.....kbbg.
+.....kbbg.
+.....kbbg.
+.....kbbg.
+.....kkkkk
+.....kbbgj
+.....kbbgj
+....kbbgj.
+....kkkkk.
+....kddmk.
+....kbbg..
+....kbbg..
+....qzzz..
+....kbbg..
+...kkbbg..
+..kkbbbbgg
+..kkkkkkbb
+"
+const WARLORD_BANNER: str = "
+...........y.
+..........ye.
+..........ye.
+...........z.
+zzqzzzqzzzzqk
+.dmmmmmmmllqk
+.ddmmmmmmmlqk
+.eeyeeyeeyyqk
+.eezeezeezeqk
+.dmmmmmmmllqk
+.ddmmmmmmmlqk
+.dmmmmmm.llqk
+.ddmmmm.dmlqk
+.dmmm..dmmlqk
+.dd...dmmllqk
+.....dmmmmlqk
+...ddmmmmmlqk
+.ddmmmmmmllqk
+.dmmmmmmmmlqk
+.dddmmmmmmlqk
+.dmm.mmmmllqk
+.ddm.dmmmmlqk
+.dm..dmmmllqk
+.d...ddm.mlqk
+.d...d.m.mlqk
+.....d.d..lqk
+.......d..mqk
+..........dqk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+...........qk
+"
+const WARLORD_COAT: str = "
+.......kkbbbbkk...
+......kddbbbbbbk..
+......kdbbbkbbbk..
+.....kddbbbkbbbk..
+.....kdbbbkkbbbk..
+....kddbbbkbbbbk..
+....kdbbbbkbbbbk..
+....kdbbbkkbbbbk..
+...kddbbbkbbbbbk..
+...kdbbbbkbbbbbkb.
+...kdbbbkkbbbbbkb.
+...kdbbbkbbbbbkbb.
+..kddbbbkbbbbbkbb.
+..kdbbbkkbbbbbkbb.
+..kdbbbkbbbbbbkbb.
+..kdbbbkbbbbkbkbbk
+.kddbbkkbbbbkbkbbk
+.kdbbbkbbbbkkbkbbk
+.kdbbbkbbbbkbbkkbk
+.kdbbkkbbbbkbbkkbk
+.kddbkbbbbbkbbk.bk
+.kddbkbbbbkkbbk.bk
+kddbbkbbbbkbbbk.kz
+kddbkkbbbbkbbk..kq
+kdbbkbbbbkkbbk..k.
+kdbbkbbbbkbbbk....
+kddbk.bbbkbbk.....
+.zdbk.bbk.kbk.....
+.qzk..zbk.kzk.....
+..qk..qzk..q......
+...k...q..........
+.......q..........
+"

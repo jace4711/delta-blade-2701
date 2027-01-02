@@ -253,7 +253,8 @@ const COLOSSUS_NESTS: [Nest; 20] = [
     Nest { what: 5, x: 2945, y: 300 }, Nest { what: 3, x: 3150, y: 360 }, Nest { what: 4, x: 3360, y: 220 }, Nest { what: 1, x: 3450, y: 220 }, Nest { what: 3, x: 3600, y: 270 },
 ]
 const COLOSSUS_ITEMS: [Item; 8] = [Item { kind: 0, x: 1400, y: 120 }, Item { kind: 32, x: 1900, y: 235 }, Item { kind: 32, x: 2335, y: 225 }, Item { kind: 0, x: 2745, y: 180 }, Item { kind: 0, x: 3410, y: 206 }, Item { kind: 32, x: 3518, y: 190 }, Item { kind: 0, x: 3750, y: 198 }, Item { kind: 0, x: 4030, y: 198 }]
-const COLOSSUS_GATES: [(i32, i32); 4] = [(60, 540), (1590, 240), (3010, 300), (4140, 270)]
+/// The fourth is right before the hall, so that whoever falls there need not fight their way back to it.
+const COLOSSUS_GATES: [(i32, i32); 5] = [(60, 540), (1590, 240), (3010, 300), (3575, 270), (4140, 270)]
 
 // ---- 7: River of souls. The dead get up again, and ferries cross the river. -----------------------
 
@@ -323,8 +324,8 @@ fn stand_in(level: u8, n: u32) -> u8 { match level { 1 => if n == 0 { DUELIST } 
 fn lurker(level: u8, n: u32) -> u8 { match n { 0 => if level == 7 { BONES } else { GUARD }, 1 => if level >= 3 { DUELIST } else { GUARD }, 2 => if level > 1 { LANCER } else { AMBUSHER }, _ => AMBUSHER } }
 pub fn item_count(id: u16) -> u64 { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS.len(), 2 => ROOFS_ITEMS.len(), 3 => SHRINE_ITEMS.len(), 4 => CASTLE_ITEMS.len(), 5 => FORGE_ITEMS.len(), 6 => COLOSSUS_ITEMS.len(), 7 => RIVER_ITEMS.len(), _ => 0 } }
 pub fn item(id: u16, i: u64) -> Item { match id - FIRST_LEVEL { 1 => VALLEY_ITEMS[i], 2 => ROOFS_ITEMS[i], 3 => SHRINE_ITEMS[i], 4 => CASTLE_ITEMS[i], 5 => FORGE_ITEMS[i], 6 => COLOSSUS_ITEMS[i], _ => RIVER_ITEMS[i] } }
-/// The last of them is the end.
-pub const GATES: u64 = 4
+/// How many gates a level has. The last of them is the end.
+pub fn gate_count(id: u16) -> u64 { if id == FIRST_LEVEL + 6 { COLOSSUS_GATES.len() } else { 4 } }
 pub fn gate(id: u16, i: u64) -> (i32, i32) { match id - FIRST_LEVEL { 1 => VALLEY_GATES[i], 2 => ROOFS_GATES[i], 3 => SHRINE_GATES[i], 4 => CASTLE_GATES[i], 5 => FORGE_GATES[i], 6 => COLOSSUS_GATES[i], 7 => RIVER_GATES[i], _ => RING_GATES[i] } }
 /// What players can do at the start of a level, before its scrolls.
 fn level_tools(level: u8) -> u8 { match level { 1 => 0, 2 => DIVE_SCROLL, 3 => DIVE_SCROLL | THROW_SCROLL, 4 => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL, _ => DIVE_SCROLL | THROW_SCROLL | STAR_SCROLL | DROP_SCROLL | JET_SCROLL } }

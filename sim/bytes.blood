@@ -221,7 +221,7 @@ pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
     if t.bad || t.at != bytes.len() { fail BadBytes {} }
     // Numbers that are used as places in lists have to be there.
     let q = s.quest
-    if q.level > 0 && (q.level > LEVELS || s.arena != (if q.stage > 0 { RING } else { FIRST_LEVEL + q.level.to_u16() }) || q.stage > STAGES || (q.stage > 0 && q.level != LEVELS) || q.check.to_u64() >= GATES || q.next.to_u64() > foe_count(s.arena)) { fail BadBytes {} }
+    if q.level > 0 && (q.level > LEVELS || s.arena != (if q.stage > 0 { RING } else { FIRST_LEVEL + q.level.to_u16() }) || q.stage > STAGES || (q.stage > 0 && q.level != LEVELS) || q.check.to_u64() >= gate_count(s.arena) || q.next.to_u64() > foe_count(s.arena)) { fail BadBytes {} }
     if (!is_arena(s.arena) && q.level == 0) || s.rotate > 4 || s.winner < -1 || s.winner > 7 { fail BadBytes {} }
     let platforms = mover_count(s.arena).to_i32()
     for r in s.robots { if r.ride < -1 || r.ride >= platforms { fail BadBytes {} } }

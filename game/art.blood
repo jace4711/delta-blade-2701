@@ -6,6 +6,9 @@ namespace delta_blade_2701.game
 pub const LOOKS: u8 = 8
 /// How many fighters there are to choose from, in the order of [[build_name]].
 pub const BUILDS: u8 = 6
+/// The heavy Shogun that only the campaign has, as its last foe of the sixth level. Nobody can choose it, and it has one colour.
+const WARLORD: u8 = BUILDS
+const WARLORD_LOOK: u8 = 4
 fn build_name(build: u8) -> str {
     let names = ["ONI", "KITSUNE", "KAGE", "SHOGUN", "RAIJIN", "DOKURO"]
     names[std.num.min(build, BUILDS - 1).to_u64()].clone()
@@ -13,10 +16,10 @@ fn build_name(build: u8) -> str {
 /// The pictures of a fighter: head, body, near thigh, near arm, sash, far arm, far thigh with its knee, shin, boot, and
 /// two loose pieces for [[Loose]].
 fn build_parts(build: u8) -> [str; 11] {
-    match build { 0 => oni_parts(), 1 => kitsune_parts(), 2 => kage_parts(), 3 => shogun_parts(), 4 => raijin_parts(), _ => dokuro_parts() }
+    match build { 0 => oni_parts(), 1 => kitsune_parts(), 2 => kage_parts(), 3 => shogun_parts(), 4 => raijin_parts(), 6 => warlord_parts(), _ => dokuro_parts() }
 }
 fn build_rig(build: u8) -> Rig {
-    match build { 0 => oni_rig(), 1 => kitsune_rig(), 2 => kage_rig(), 3 => shogun_rig(), 4 => raijin_rig(), _ => dokuro_rig() }
+    match build { 0 => oni_rig(), 1 => kitsune_rig(), 2 => kage_rig(), 3 => shogun_rig(), 4 => raijin_rig(), 6 => warlord_rig(), _ => dokuro_rig() }
 }
 fn oni_parts() -> [str; 11] { [ONI_HAT, ONI_TORSO, ONI_THIGH, ONI_ARM, ONI_SASH, ONI_FAR_ARM, ONI_KNEE, ONI_SHIN, ONI_BOOT, NONE, NONE] }
 fn oni_rig() -> Rig { Rig { head: -5.0, neck: 12.0, torso_x: 0.0, arm: 5.0, far_arm: 5.5, sash_x: 16.0, thigh: 1.5, knee: 1.5, shin: -9.0, boot: -9.0 } }
@@ -49,24 +52,25 @@ fn look_palette(look: u8) -> str {
 }
 
 fn sprite_index(look: u8, build: u8) -> u64 {
+    if build == WARLORD { return (LOOKS * BUILDS).to_u64() }
     let color = std.num.min(look, LOOKS - 1)
     (color + LOOKS * std.num.min(build, BUILDS - 1)).to_u64()
 }
 
 pub struct Art {
     pub atlas: playlet.Atlas
-    pub heads: [playlet.Sprite; 48]
-    pub torsos: [playlet.Sprite; 48]
-    pub legs: [playlet.Sprite; 48]
-    pub arms: [playlet.Sprite; 48]
-    pub sashes: [playlet.Sprite; 48]
-    pub emblems: [playlet.Sprite; 48]
-    pub far_arms: [playlet.Sprite; 48]
-    pub knees: [playlet.Sprite; 48]
-    pub shins: [playlet.Sprite; 48]
-    pub boots: [playlet.Sprite; 48]
+    pub heads: [playlet.Sprite; 49]
+    pub torsos: [playlet.Sprite; 49]
+    pub legs: [playlet.Sprite; 49]
+    pub arms: [playlet.Sprite; 49]
+    pub sashes: [playlet.Sprite; 49]
+    pub emblems: [playlet.Sprite; 49]
+    pub far_arms: [playlet.Sprite; 49]
+    pub knees: [playlet.Sprite; 49]
+    pub shins: [playlet.Sprite; 49]
+    pub boots: [playlet.Sprite; 49]
     /// Two for each.
-    pub loose: [playlet.Sprite; 96]
+    pub loose: [playlet.Sprite; 98]
     pub sword: playlet.Sprite
     pub star: playlet.Sprite
 }
@@ -74,7 +78,7 @@ pub struct Art {
 /// Without any pictures, for a game that nobody looks at, like in a test. Painting them takes long.
 fn Art.blank() -> Art {
     let none = playlet.Sprite { x: 0, y: 0, w: 0, h: 0 }
-    Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 48], torsos: [none; 48], legs: [none; 48], arms: [none; 48], sashes: [none; 48], emblems: [none; 48], far_arms: [none; 48], knees: [none; 48], shins: [none; 48], boots: [none; 48], loose: [none; 96], sword: none, star: none }
+    Art { atlas: playlet.Atlas.new(1, 1), heads: [none; 49], torsos: [none; 49], legs: [none; 49], arms: [none; 49], sashes: [none; 49], emblems: [none; 49], far_arms: [none; 49], knees: [none; 49], shins: [none; 49], boots: [none; 49], loose: [none; 98], sword: none, star: none }
 }
 
 pub fn Art.new() -> Art {
@@ -85,9 +89,10 @@ pub fn Art.new() -> Art {
     // Every fighter wears the same sign for a colour.
     let signs: [playlet.Sprite; 8] = [none; 8]
     for look in 0..LOOKS { signs[look.to_u64()] = a.art(look_palette(look), marks[look.to_u64()]) }
-    for build in 0..BUILDS {
+    for build in 0..=WARLORD {
         let parts = build_parts(build)
         for look in 0..LOOKS {
+            if build == WARLORD && look != WARLORD_LOOK { continue }
             let p = look_palette(look)
             let i = sprite_index(look, build)
             art.heads[i] = a.art(p, parts[0])
@@ -103,11 +108,14 @@ pub fn Art.new() -> Art {
         }
     }
     // The loose pieces are taller, so they get rows of their own.
-    for build in 0..BUILDS {
+    for build in 0..=WARLORD {
         let parts = build_parts(build)
         for k in 0..2u64 {
             if parts[9 + k].is_empty() { continue }
-            for look in 0..LOOKS { art.loose[sprite_index(look, build) * 2 + k] = a.art(look_palette(look), parts[9 + k]) }
+            for look in 0..LOOKS {
+                if build == WARLORD && look != WARLORD_LOOK { continue }
+                art.loose[sprite_index(look, build) * 2 + k] = a.art(look_palette(look), parts[9 + k])
+            }
         }
     }
     art.sword = a.art("k#241c30 d#514861 g#9286a6 h#c1b6d9 m#9789b5 w#e8e2ff", SWORD)

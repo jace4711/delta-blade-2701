@@ -966,12 +966,12 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
             p.spot(DIAMOND, x, 29.0, if big { 19.0 } else { 11.0 }, if k < q.stage { 0x7fe39a } else if k == q.stage { GOLD } else { 0x5a6690 }, 1.0, 0.0, 0.0)
         }
     }
-    let whole = delta_blade_2701.sim.gate(n.arena, delta_blade_2701.sim.GATES - 1).0.to_f32()
+    let whole = delta_blade_2701.sim.gate(n.arena, delta_blade_2701.sim.gate_count(n.arena) - 1).0.to_f32()
     if q.stage == 0 {
         p.rect(from - 6.0, 22.0, long + 12.0, 14.0, 0x07080f, 0.85)
         p.rect(from, 27.0, long * (n.lead().to_f32() / whole).min(1.0), 4.0, 0xffb0c8, 1.0)
     }
-    for g in 1..(if q.stage > 0 { 1 } else { delta_blade_2701.sim.GATES }) {
+    for g in 1..(if q.stage > 0 { 1 } else { delta_blade_2701.sim.gate_count(n.arena) }) {
         let x = from + long * delta_blade_2701.sim.gate(n.arena, g).0.to_f32() / whole
         p.spot(DIAMOND, x, 29.0, 16.0, if g <= q.check.to_u64() { 0xffc94a } else { 0x8f9cc4 }, 1.0, 0.0, 0.0)
     }

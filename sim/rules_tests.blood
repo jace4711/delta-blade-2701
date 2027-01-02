@@ -1198,7 +1198,7 @@ priv fn face(mut s: State, kind: u8, away: i32) {
 test "levels are sound: gates, foes and items have ground, and gates come one after the other" {
     for level in 1..LEVELS + 1 {
         let a = FIRST_LEVEL + level.to_u16()
-        for i in 0..GATES {
+        for i in 0..gate_count(a) {
             let at = gate(a, i)
             assert touching(a, 0, around(at.0 * UNIT, at.1 * UNIT, 4 * UNIT)).hit && at.0 < arena_w(a)
             if i > 0 { assert at.0 > gate(a, i - 1).0 + 500 }
@@ -1212,7 +1212,7 @@ test "levels are sound: gates, foes and items have ground, and gates come one af
             assert !touching(a, 0, body).hit
             assert flies(f.kind) || touching(a, 0, Rect { y: body.y + UNIT, ..body }).hit
             // Whoever comes for a gate stands before it, so that it can always be opened.
-            for g in 1..GATES { if f.at <= gate(a, g).0 { assert f.x < gate(a, g).0 } }
+            for g in 1..gate_count(a) { if f.at <= gate(a, g).0 { assert f.x < gate(a, g).0 } }
         }
         assert nest_count(a) <= 32
         for i in 0..nest_count(a) {
@@ -1375,6 +1375,18 @@ test "the shogun parries until it has lost half of its health" {
     assert t.furious(2)
     let _ = play(mut t, first(ATTACK), 12)
     assert t.robots[2].health == whole / 2 - tune.SLASH_HURT
+}
+
+test "whoever falls in the hall of the shogun comes back right before it, and meets nobody else" {
+    let s = begin_quest(6, false, 4)
+    put(mut s, 0, 3580, 270, 1)
+    s.quest.check = 2
+    s.quest.next = 21
+    let events = play(mut s, NOTHING, 1)
+    assert count(events, .Gate) == 1 && s.quest.check == 3 && s.last_gate() && s.shut()
+    s.bring_back()
+    assert s.robots[0].middle().0 / UNIT > 3560 && s.robots[0].armed && s.robots[0].health == s.full_health(0)
+    assert s.quest.next == 21 && foe(s.arena, 21).kind == SHOGUN && s.quest.nest.to_u64() == nest_count(s.arena)
 }
 
 test "a block opens the shogun, and the next slash counts twice" {

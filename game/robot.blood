@@ -221,7 +221,6 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
     match p.build {
         1 => kitsune_behind(p, mut pen, hip),
         2 => kage_behind(p, mut pen, hip),
-        3 => shogun_behind(p, mut pen, hip),
         5 => dokuro_behind(p, mut pen, hip),
         _ => {}
     }
@@ -236,14 +235,14 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
         pen.shape(TRIANGLE, fx - 5.0 * k, fy, 10.0 * k, long, fire, 0.9 * p.a, std.f32.PI, 0.0)
         pen.shape(TRIANGLE, fx - 2.5 * k, fy, 5.0 * k, long * 0.72, 0xffffff, p.a, std.f32.PI, 0.0)
     }
-    // One knee is on the floor, and the other foot is flat in front. Shogun has thicker legs.
+    // One knee is on the floor, and the other foot is flat in front. The warlord has thicker legs.
     let far = if p.kneel { -1.85 } else { -0.68 * p.stride - 0.6 * p.low - 0.2 * p.air }
-    let near = if p.kneel { if p.build == 3 { -0.95 } else { -0.2 } } else { 0.72 * p.stride + 0.85 * p.low + 0.2 * p.air }
+    let near = if p.kneel { if p.build == WARLORD { -0.95 } else { -0.2 } } else { 0.72 * p.stride + 0.85 * p.low + 0.2 * p.air }
     let thigh_y = hip + (if p.kneel { 3.0 } else { 4.0 })
     // The floor stays at 48 even while the hips bob or crouch.
     let knee_y = thigh_y - 5.0 * p.air
     let far_floor = 48.0 - 12.0 * p.air - p.lift.max(0.0) * 6.0
-    let near_floor = (if !p.kneel { 48.0 } else if p.build == 3 { 41.5 } else { 45.0 }) - (-p.lift).max(0.0) * 6.0
+    let near_floor = (if !p.kneel { 48.0 } else if p.build == WARLORD { 41.5 } else { 45.0 }) - (-p.lift).max(0.0) * 6.0
     let far_bend = if p.kneel { 0.22 } else { far * 0.85 - 0.55 * p.low + 0.7 * p.air }
     let near_bend = if p.kneel { 1.5 } else { near * 0.6 + 0.45 * p.low }
     p.part(mut pen, pen.art.boots[i], 20.0 - sin(far) * 7.0 - sin(far_bend) * 12.0, far_floor, far_bend, 0.0, rig.boot, 1.0)

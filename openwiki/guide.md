@@ -222,7 +222,7 @@ Choose a foe for its concept art, encounters, battle scene, move animations and 
 
 **All four trees belong to the campaign save.** Older saves keep the skills they have and give the other players all earned points unspent. When playing alone, open **Skills** and press Left or Right, or click the switch above the list, to edit any tree. In local co-op, highlight **Skills** and press your own attack button to open your side of the screen. Everyone can choose at the same time: attack learns, and throw closes your side.
 
-You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
+You have three hearts. A pit costs one. Hearts lie in a few places, and foes seldom drop one. The red gates are checkpoints, one of them right before the hall of the Iron Shogun, and you can run through them with foes behind you. Only the last gate of a level stays shut while somebody is after you.
 
 **Campaign** first opens a page for the difficulty and the players. **Choose a Level** leads on to the levels, and Back leads here again. **Difficulty** is the first line: **Easy**, **Medium** or **Hard**. Click one, or press Left or Right. Easy gives you more time before every blow, weaker bosses and more hearts. Hard gives less time, tougher bosses and fewer hearts. You can change it between levels, and all three share the same progress, points and best times.
 
@@ -459,7 +459,7 @@ Each fighter guide shows the concept, all eight colors, a transparent pose sheet
 | [Oni](art/oni/README.md) | Horned helmet and bronze armor |
 | [Kitsune](art/kitsune/README.md) | White fox mask, rope belt and three thin tails |
 | [Kage](art/kage/README.md) | Two eyes in a pointed hood, long scarf and short torn cape |
-| [Shogun](art/shogun/README.md) | Crescent helmet, back banner and heavy coat |
+| [Shogun](art/shogun/README.md) | Crescent helmet, red belt and two sword sheaths |
 | [Raijin](art/raijin/README.md) | Mane of blades and a charged fist |
 | [Dokuro](art/dokuro/README.md) | Exposed ribs and a flickering heart flame |
 

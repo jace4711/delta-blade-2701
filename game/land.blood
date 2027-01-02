@@ -876,7 +876,7 @@ fn clutter(mut p: Pen, level: u8, arena: u16, eye: f32, half: f32, time: f32) {
                 let nest = delta_blade_2701.sim.nest(arena, g)
                 if (nest.x - at).abs() < 44 && nest.what != delta_blade_2701.sim.CANOPY { close = true }
             }
-            for g in 1..delta_blade_2701.sim.GATES { if (delta_blade_2701.sim.gate(arena, g).0 - at).abs() < 60 { close = true } }
+            for g in 1..delta_blade_2701.sim.gate_count(arena) { if (delta_blade_2701.sim.gate(arena, g).0 - at).abs() < 60 { close = true } }
             if close { continue }
             let kinds: [u8; 5] = [delta_blade_2701.sim.THICKET, delta_blade_2701.sim.HEAP, delta_blade_2701.sim.POST, delta_blade_2701.sim.HEAP, delta_blade_2701.sim.THICKET]
             cover(mut p, hide_style(level), kinds[(odd(k, 11) * 4.99).to_u64()], x, r.y.to_f32() * 2.0, k, time, 0.0)
@@ -887,7 +887,7 @@ fn clutter(mut p: Pen, level: u8, arena: u16, eye: f32, half: f32, time: f32) {
 /// Gates, scrolls and hearts, and what surrounds the shogun. That is behind everybody, so that nobody disappears in it.
 fn Play.things(m: Play, mut p: Pen, time: f32) {
     let n = m.now
-    for g in 1..delta_blade_2701.sim.GATES {
+    for g in 1..delta_blade_2701.sim.gate_count(n.arena) {
         if n.quest.stage > 0 { break }
         let at = delta_blade_2701.sim.gate(n.arena, g)
         let (x, y) = (at.0.to_f32() * 2.0, at.1.to_f32() * 2.0)
@@ -958,7 +958,7 @@ fn foe_look(kind: u8) -> (u8, u8) {
         delta_blade_2701.sim.MENDER => (2, 2), delta_blade_2701.sim.BREAKER => (7, 0), delta_blade_2701.sim.BOMBER => (1, 2),
         delta_blade_2701.sim.ONI => (5, 0), delta_blade_2701.sim.LANCER => (1, 0), delta_blade_2701.sim.DUELIST => (6, 2),
         delta_blade_2701.sim.TENGU => (7, 0), delta_blade_2701.sim.WISP => (5, 2), delta_blade_2701.sim.KITE => (3, 2),
-        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5),
+        delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (WARLORD_LOOK, WARLORD), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5),
         delta_blade_2701.sim.RIVAL_HARD => (3, 1), delta_blade_2701.sim.RIVAL_EXPERT => (1, 4), _ => (5, 2),
     }
 }
