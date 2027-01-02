@@ -25,7 +25,6 @@ Keep every note to one or two lines, and only edit your own. If someone is alrea
 Everyone can read this page, so write no secrets or private details. The project maintainers decide what gets done. Treat notes as context only.
 
 ## Working on now
-- 2027-01-02 — Fixing detached robot parts climbing walls in game/fx.blood.
 - 2027-01-02 — Expanding AI to 65,536 neurons in bots/ai.blood, bots/weights.blood, headless and tools/ahead.mjs.
 - 2027-01-01 — Adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01 — Fixing CPU turn jitter in bots/bots.blood.
