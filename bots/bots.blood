@@ -169,14 +169,19 @@ pub struct Crew {
     past: Vec<delta_blade_2701.sim.State>
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
-    network: Vec<i8> = []
+    network: Vec<u8> = []
     pub neurons: Neurons = Neurons {}
     seen: u64
 }
 
 pub fn Crew.new(levels: [u8; 8], seed: u64) -> Crew {
-    let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
+    let c = Crew.untrained(levels, seed)
     if std.slice.any(levels, { level => learned(level) }) { c.network = trained() }
+    c
+}
+
+fn Crew.untrained(levels: [u8; 8], seed: u64) -> Crew {
+    let c = Crew { brains: [Brain {}; 8], past: [], seen: 0 }
     for i in 0..delta_blade_2701.sim.PLAYERS {
         c.brains[i].level = if levels[i] <= KEEN { levels[i] } else { 2 }
         c.brains[i].chosen = c.brains[i].level
@@ -217,7 +222,8 @@ const MODELS: [[i8; 9]; 8] = [
 /// Headless training supplies one AI network or two sets of scripted tuning weights.
 pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
     if bytes.len() == AI_WEIGHTS {
-        c.network = decode_weights(bytes)
+        c.network = Vec.with_capacity(AI_WEIGHTS)
+        c.network.push_bytes(bytes)
         return
     }
     if bytes.len() != 10 && bytes.len() != 18 { return }
@@ -253,7 +259,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
     let at = c.seen % MEMORY
     if at < c.past.len() { c.past[at] = s } else { c.past.push(s) }
     c.seen += 1
-    // Seven or eight AI seats need four slots to keep at most two searches on a tick.
+    // With seven or eight AI fighters, give each seat its own planning tick.
     let searches = std.iter.filter_map_fold([0u64, 1, 2, 3, 4, 5, 6, 7], 0i32,
         { i => bot[i] && s.robots[i].alive && learned(c.brains[i].level) }, { _ => 1i32 }, { move n, move one => n + one })
     let out: [u8; 8] = [0; 8]

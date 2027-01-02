@@ -14,7 +14,7 @@
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 12 | a whole match of one ghost against others, see [[versus]] |
 /// | 13 | puts foes of the campaign near somebody who stands still, higher or lower, see [[chases]] |
-/// | 9  | like 1 with 1,245,184 AI weights after the setup, each offset by 128 |
+/// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128 |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless

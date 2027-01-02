@@ -8,7 +8,7 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { root, wasm } from "./common.mjs";
 
-const weights = 32768 * 38;
+const weights = 65536 * 38;
 const file = join(root, "build", "ahead.wasm");
 export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
 

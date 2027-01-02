@@ -1,18 +1,12 @@
 namespace delta_blade_2701.bots
 
-pub const AI_WEIGHTS: u64 = 32768 * 38
+pub const AI_WEIGHTS: u64 = 65536 * 38
 
-fn trained() -> Vec<i8> {
+fn trained() -> Vec<u8> {
     let compressed = std.enc.base64_decode_vec(std.bytes.of_str(NETWORK).view_of(), .Standard) ?? []
     let bytes = std.compress.deflate.inflate_raw(compressed.view_of(), AI_WEIGHTS) ?? []
     assert bytes.len() == AI_WEIGHTS
-    decode_weights(bytes.view_of())
-}
-
-fn decode_weights(bytes: [u8]) -> Vec<i8> {
-    let rows: Vec<i8> = Vec.with_capacity(bytes.len())
-    for b in bytes { rows.push((b.to_i32() - 128).to_i8()) }
-    rows
+    bytes
 }
 
 fn flag(on: bool) -> i32 { if on { 16 } else { 0 } }
@@ -26,12 +20,12 @@ pub struct Neurons {
     outputs: [i32; 6] = [0; 6]
 }
 
-priv fn policy(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [i8]) -> [i32; 6] {
+priv fn policy(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [u8]) -> [i32; 6] {
     let off = Neurons {}
     infer(s, i, target, h, weights, mut off)
 }
 
-fn infer(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [i8], mut neurons: Neurons) -> [i32; 6] {
+fn infer(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [u8], mut neurons: Neurons) -> [i32; 6] {
     let (me, foe) = (s.robots[i], s.robots[target])
     let side = if foe.x >= me.x { 1 } else { -1 }
     let (mx, feet) = (me.middle().0 / UNIT, me.y / UNIT + 24)
@@ -57,10 +51,10 @@ fn infer(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights:
     for row in 0..weights.len() / 38 {
         let at = row * 38
         let z: i32 = 0
-        for j in 0..32u64 { z += x[j] * weights[at + j].to_i32() }
+        for j in 0..32u64 { z += x[j] * (weights[at + j].to_i32() - 128) }
         if z > 0 {
             if capture { neurons.active[row * 8 / (AI_WEIGHTS / 38)] += 1 }
-            for j in 0..6u64 { sum[j] += z.to_i64() * weights[at + 32 + j].to_i64() }
+            for j in 0..6u64 { sum[j] += z.to_i64() * (weights[at + 32 + j].to_i64() - 128) }
         }
     }
     // Keep button scores on the scale expected by the planner.
@@ -101,7 +95,7 @@ fn weapons(s: delta_blade_2701.sim.State, who: u64, me: delta_blade_2701.sim.Rob
     (sx, sy, incoming)
 }
 
-const AI_PLAN: [i32; 16] = [100, 450, 500, 600, 6, 6, 80, 20, 50, 36, 14, 3, 20, 12, 0, 250]
+const AI_PLAN: [i32; 16] = [100, 450, 500, 600, 6, 6, 80, 20, 50, 36, 14, 3, 20, 21, 0, 250]
 
 test "AI uses its own policy with a four tick reaction delay" {
     let c = Crew.new([AI, TOP, 0, 0, 0, 0, 0, 0], 1)
@@ -119,21 +113,21 @@ test "AI uses its own policy with a four tick reaction delay" {
 // The network is large, and one test may only take so many steps. So each of these runs it once or twice.
 /// What a network of candidate bytes makes of the start of a fight.
 priv fn judged(candidate: [u8]) -> [i32; 6] {
-    let c = Crew.new([0; 8], 1)
-    c.candidates(candidate)
-    policy(delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }), 0, 1, Habits {}, c.network.view_of())
+    policy(delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }), 0, 1, Habits {}, candidate)
 }
 test "a candidate without weights has no opinion" {
     let candidate = Vec.filled(AI_WEIGHTS, 128u8)
     assert judged(candidate.view_of()) == [0i32; 6]
 }
-test "the first and the last neuron of a candidate count" {
+test "the first two neurons and the last have independent weights" {
     let candidate = Vec.filled(AI_WEIGHTS, 128u8)
     candidate[0] = 144
     candidate[32] = 129
+    candidate[38] = 160
+    candidate[38 + 33] = 130
     candidate[AI_WEIGHTS - 38] = 144
     candidate[AI_WEIGHTS - 1] = 130
-    assert judged(candidate.view_of()) == [1i32, 0, 0, 0, 0, 2]
+    assert judged(candidate.view_of()) == [1i32, 4, 0, 0, 0, 2]
 }
 
 test "AI learns each human's fighting habits even in solo play" {
@@ -141,9 +135,7 @@ test "AI learns each human's fighting habits even in solo play" {
     s.phase = .Fight
     s.robots[1].act = .Throw
     let bots = [true, false, false, false, false, false, false, false]
-    let c = Crew.new([AI; 8], 17)
-    // What it remembers does not depend on the network, and without one the test is quick enough.
-    c.network = []
+    let c = Crew.untrained([AI; 8], 17)
     c.brains[0].ahead[9] = 1
     c.steady = true
     for _ in 0..skill(AI).late { let _ = c.press(s, bots) }
@@ -157,8 +149,7 @@ test "AI learns nothing from other bots, and forgets by the next match" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
-    let c = Crew.new([AI; 8], 17)
-    c.network = []
+    let c = Crew.untrained([AI; 8], 17)
     c.steady = true
     // Both have been seen for long enough to react.
     c.past = std.slice.to_vec([s; 6])
@@ -198,12 +189,12 @@ pub fn Neurons.report(n: Neurons) -> str {
 
 test "the neuron map counts positive activations only for the selected seat" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
-    let net: [i8; 114] = [0; 114]
-    net[0] = 16
-    net[32] = 1
-    net[38] = -16
-    net[76] = 16
-    net[113] = 2
+    let net: [u8; 114] = [128; 114]
+    net[0] = 144
+    net[32] = 129
+    net[38] = 112
+    net[76] = 144
+    net[113] = 130
     let map = Neurons { seat: 0 }
     let scores = infer(s, 0, 1, Habits {}, net, mut map)
     assert map.fresh && map.active == [2i32, 0, 0, 0, 0, 0, 0, 0]
