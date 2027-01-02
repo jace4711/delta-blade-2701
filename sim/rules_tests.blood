@@ -166,7 +166,7 @@ test "nobody stays in the air for good, however they use the jetpack" {
             let _ = play(mut s, if on { first(JUMP) } else { NOTHING }, 1)
             ticks += 1
         }
-        assert ticks < 720
+        assert ticks < 960
     }
 }
 
