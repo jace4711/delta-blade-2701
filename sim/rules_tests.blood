@@ -166,7 +166,7 @@ test "nobody stays in the air for good, however they use the jetpack" {
             let _ = play(mut s, if on { first(JUMP) } else { NOTHING }, 1)
             ticks += 1
         }
-        assert ticks < 720
+        assert ticks < 960
     }
 }
 
@@ -1555,6 +1555,24 @@ fn runner(skills: [u8; 7]) -> (State, i32) {
     put(mut s, 0, 60, 312, 1)
     let _ = play(mut s, first(RIGHT), 60)
     (s, s.robots[0].x)
+}
+
+test "an empty jetpack fills up in the air in 14 seconds, and in 20 in the campaign" {
+    assert FUEL_FULL / (tune.JET_REFILL_TICKS / tune.JET_AIR_REST) / 60 == 13
+    let (s, _) = runner([0; 7])
+    put(mut s, 0, 60, 100, 1)
+    s.quest.tools = s.quest.tools | JET_SCROLL
+    s.robots[0].grounded = false
+    s.robots[0].fuel = 0
+    let arena = begin(Setup { here: [true, false, false, false, false, false, false, false] })
+    arena.phase = .Fight
+    arena.robots[0].y = 20 * UNIT
+    arena.robots[0].grounded = false
+    arena.robots[0].fuel = 0
+    let _ = play(mut s, NOTHING, 3)
+    let _ = play(mut arena, NOTHING, 3)
+    assert !s.robots[0].grounded && !arena.robots[0].grounded
+    assert arena.robots[0].fuel == 21 && s.robots[0].fuel == 12
 }
 
 test "skills help a little, and each level is harder than the one before" {

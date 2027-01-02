@@ -42,7 +42,10 @@ pub const QUEST_JET_TICKS: i32 = 138
 /// 0.6 seconds on the ground fill it up again.
 pub const JET_REFILL_TICKS: i32 = 36
 /// In the air, this many ticks without thrust give back one tick of it: too little to stay up for good.
-pub const JET_AIR_REST: i32 = 9
+pub const JET_AIR_REST: i32 = 5
+/// The same in the campaign, where it is an ability to be careful with. An empty tank takes 13.6 seconds in a match and 20.7
+/// in the campaign.
+pub const QUEST_AIR_REST: i32 = 9
 pub const JET_GAIN: i32 = 950
 pub const JET_SPEED: i32 = 135
 

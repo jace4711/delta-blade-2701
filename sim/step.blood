@@ -220,7 +220,7 @@ fn State.advance(mut s: State, pressed: [u8; 8], mut out: Vec<Event>) {
         if !s.robots[i].alive { continue }
         s.robots[i].carry(s.arena, s.clock)
         // The winner can do everything after the round too, but nobody can be hurt any more.
-        s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, 100, s.tweaks.jet, tune.JET_TICKS, mut out)
+        s.robots[i].drive(inputs[i], s.arena, s.clock, i.to_i32(), live, 100, s.tweaks.jet, tune.JET_TICKS, tune.JET_AIR_REST, mut out)
     }
     if live && s.respawn { s.revive(inputs) }
     for i in 0..PLAYERS { s.release(i, mut out) }
@@ -376,7 +376,7 @@ fn Robot.make_way(mut r: Robot, wall: Rect) {
 }
 
 /// One robot's turn: what it wants, what it is busy with, and where that takes it.
-fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, legs: i32, jet: i32, tank: i32, mut out: Vec<Event>) {
+fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, legs: i32, jet: i32, tank: i32, air_rest: i32, mut out: Vec<Event>) {
     let pressed = (input & ~r.before) | r.queued
     r.before = input
     r.queued = 0
@@ -477,7 +477,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
     if r.vy >= 0 || !held(input, JUMP) { r.rising = false }
 
     let using_jet = free && !r.grounded && !r.rising && held(input, JUMP)
-    if !using_jet { r.fuel = std.num.min(r.fuel + (if r.grounded { tank } else { tune.JET_REFILL_TICKS / tune.JET_AIR_REST }) * jet / 100, tank * tune.JET_REFILL_TICKS) }
+    if !using_jet { r.fuel = std.num.min(r.fuel + (if r.grounded { tank } else { tune.JET_REFILL_TICKS / air_rest }) * jet / 100, tank * tune.JET_REFILL_TICKS) }
     if plunging {
         r.vy = if r.act_tick < tune.PLUNGE_WINDUP { 0 } else { speed(tune.PLUNGE_SPEED) }
     } else {

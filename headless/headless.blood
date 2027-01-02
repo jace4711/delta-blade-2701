@@ -10,6 +10,8 @@
 /// | 6  | plays the level `data[0]` of the campaign, for one or two (`data[1]`), with `data[2]` percent mistakes |
 /// | 7  | plays rounds for two minutes and writes how much the first bot stays in one place, see [[restless]]; `data[10]` above 0 means that the others are people who do nothing |
 /// | 8  | like 1, and the ghosts are as strong as the two bytes after the setup say, the low one first     |
+/// | 10 | plays rounds against somebody without a sword who keeps away and throws shuriken, see [[pelted]]; `data[10]` above 0 takes the sword of the bot as well |
+/// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 9  | like 1 with 1,245,184 AI weights after the setup, each offset by 128 |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
@@ -21,6 +23,8 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     if op == 4 { return go_on(data, handle, mut out) }
     if op == 6 && out.len() >= 152 { return hero(data[0], data[1] > 0, data[2].to_u32(), handle, mut out) }
     if op == 7 && out.len() >= 32 { return restless(data, handle, mut out) }
+    if op == 10 && out.len() >= 28 { return pelted(data, handle, mut out) }
+    if op == 11 && out.len() >= 16 { return relive(data, handle, mut out) }
     let n = data[1].to_u64()
     let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
     let levels: [u8; 8] = [data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]]
@@ -33,6 +37,89 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
         _ => 99,
     }
+}
+
+/// How a bot in the second seat does in a moment of a recorded match, against what the person in the first seat pressed then.
+/// `data` has its level, or 255 for what was recorded, its luck, the ticks that it only watches, the state in `size` bytes,
+/// and the presses. Writes the health that the bot lost after that, what the person lost, whether the bot was destroyed, and how much
+/// of its health shuriken took.
+fn relive(data: [u8], size: u64, mut out: [u8]) -> u64 {
+    if data.len() < 3 + size || (data.len() - 3 - size) % 8 != 0 { return 99 }
+    let s = delta_blade_2701.sim.from_bytes(data[3..3 + size]) catch { delta_blade_2701.sim.BadBytes => return 98 }
+    let level = data[0]
+    let crew = delta_blade_2701.bots.Crew.new([if level == 255 { 0 } else { level }; 8], data[1].to_u64() + 1)
+    crew.steady = true
+    let sums: [u32; 4] = [0; 4]
+    let at = 3 + size
+    let tick: u64 = 0
+    while at < data.len() && s.phase == .Fight {
+        let all: [u8; 8] = [0; 8]
+        for i in 0..2u64 { all[i] = data[at + i] }
+        if level != 255 {
+            let own = crew.press(s, [false, true, false, false, false, false, false, false])
+            if tick >= data[2].to_u64() { all[1] = own[1] }
+        }
+        let next = delta_blade_2701.sim.step(s, all).state
+        if tick >= data[2].to_u64() {
+            let hurt = std.num.max(s.robots[1].health - next.robots[1].health, 0).to_u32()
+            // A slash or a sword takes more at once than shuriken do.
+            if hurt < delta_blade_2701.sim.tune.SLASH_HURT.to_u32() { sums[3] += hurt }
+            sums[0] += hurt
+            sums[1] += std.num.max(s.robots[0].health - next.robots[0].health, 0).to_u32()
+            if s.robots[1].alive && !next.robots[1].alive { sums[2] = 1 }
+        }
+        s = next
+        at += 8
+        tick += 1
+    }
+    for i in 0..4u64 { std.bytes.store_u32_le_slice(mut out, i * 4, sums[i]) }
+    0
+}
+
+/// Somebody without a sword who keeps away from the first bot and throws shuriken whenever they are on one height. Six
+/// rounds of at most 40 seconds. Writes: volleys, health that the bot lost, rounds that it won, rounds that it lost,
+/// ticks, ticks in which it stood still, and ticks until the end of the rounds that it won.
+fn pelted(data: [u8], seed: u64, mut out: [u8]) -> u64 {
+    let here = [true, true, false, false, false, false, false, false]
+    let bots = [true, false, false, false, false, false, false, false]
+    let sums: [u32; 7] = [0; 7]
+    for round in 0..6u64 {
+        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0], here, goal: 5, seed: seed + round * 7919 })
+        let crew = delta_blade_2701.bots.Crew.new([data[2]; 8], seed + round)
+        crew.steady = true
+        let left: i32 = 2400
+        while left > 0 && (s.phase == .Countdown || s.phase == .Fight) {
+            for i in 0..(if data[10] > 0 { 2u64 } else { 1u64 }) {
+                let who = 1 - i
+                s.robots[who].armed = false
+                s.swords[who].mode = .None
+            }
+            let all = crew.press(s, bots)
+            let (bot, me) = (s.robots[0], s.robots[1])
+            let (dx, dy) = ((bot.x - me.x) / 256, (bot.y - me.y) / 256)
+            let side = if dx >= 0 { delta_blade_2701.sim.RIGHT } else { delta_blade_2701.sim.LEFT }
+            let away = if dx >= 0 { delta_blade_2701.sim.LEFT } else { delta_blade_2701.sim.RIGHT }
+            let fresh = me.before & delta_blade_2701.sim.ATTACK == 0
+            all[1] = if me.star_wait == 0 && fresh && dy.abs() < 16 { side | delta_blade_2701.sim.ATTACK } else if dx.abs() < 130 { away | (if s.tick / 20 % 2 == 0 { delta_blade_2701.sim.JUMP } else { 0 }) } else { 0 }
+            let next = delta_blade_2701.sim.step(s, all)
+            if s.phase == .Fight {
+                left -= 1
+                sums[4] += 1
+                if next.state.robots[1].act == .Star && me.act != .Star { sums[0] += 1 }
+                sums[1] += std.num.max(bot.health - next.state.robots[0].health, 0).to_u32()
+                if bot.grounded && bot.vx.abs() < 15 * 256 / 60 { sums[5] += 1 }
+            }
+            s = next.state
+        }
+        if s.phase != .Fight {
+            if s.robots[0].alive {
+                sums[2] += 1
+                sums[6] += (2400 - left).to_u32()
+            } else { sums[3] += 1 }
+        }
+    }
+    for i in 0..7u64 { std.bytes.store_u32_le_slice(mut out, i * 4, sums[i]) }
+    0
 }
 
 /// Writes for the first bot: ticks alive, ticks in one place beyond the first three seconds, how often that was, the

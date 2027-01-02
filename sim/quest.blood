@@ -462,7 +462,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         s.robots[i].carry(s.arena, s.clock)
         let waited = s.robots[i].slash_wait
         let legs = if foe { 100 } else { 100 + s.skill(i, SKILL_LEGS) * tune.SKILL_SPEED }
-        s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, 100, tune.QUEST_JET_TICKS, mut out)
+        s.robots[i].drive(press, s.arena, s.clock, i.to_i32(), true, legs, 100, tune.QUEST_JET_TICKS, tune.QUEST_AIR_REST, mut out)
         // It only goes up when a slash begins.
         if s.robots[i].slash_wait > waited && !rival { s.robots[i].slash_wait = if foe { tune.FOE_SLASH_WAIT } else { tune.QUEST_SLASH_WAIT - s.skill(i, SKILL_HAND) * tune.SKILL_SLASH } }
         if !foe {

@@ -33,17 +33,19 @@ struct Skill {
     wary: u32 = 0
     /// How often out of 100 it runs off to be followed, and then turns around, each time that it thinks about it.
     bait: u32 = 0
+    /// How often out of 100 it jumps over shuriken, or drops under them, instead of only blocking.
+    dodge: u32 = 0
 }
 
 // People need about a quarter of a second to answer what they see, and the fastest about 0.15 seconds. So nobody here is
 // faster than that by much: late by 0.52, 0.37, 0.27, 0.22, 0.17 and 0.13 seconds.
-const BABY_SKILL: Skill = Skill { late: 31, think: 30, parry: 0, strike: 10, toss: 2, rest: 100, wary: 0, bait: 10 }
-const EASY: Skill = Skill { late: 22, think: 16, parry: 12, strike: 35, toss: 6, rest: 45, wary: 20, bait: 25 }
-const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22, wary: 55, bait: 40 }
-const HARD: Skill = Skill { late: 13, think: 4, parry: 80, strike: 85, toss: 14, rest: 10, wary: 75, bait: 50 }
+const BABY_SKILL: Skill = Skill { late: 31, think: 30, parry: 0, strike: 10, toss: 2, rest: 100, wary: 0, bait: 10, dodge: 15 }
+const EASY: Skill = Skill { late: 22, think: 16, parry: 12, strike: 35, toss: 6, rest: 45, wary: 20, bait: 25, dodge: 35 }
+const MEDIUM: Skill = Skill { late: 16, think: 8, parry: 45, strike: 60, toss: 12, rest: 22, wary: 55, bait: 40, dodge: 55 }
+const HARD: Skill = Skill { late: 13, think: 4, parry: 80, strike: 85, toss: 14, rest: 10, wary: 75, bait: 50, dodge: 70 }
 
-const EXPERT: Skill = Skill { late: 10, think: 2, parry: 92, strike: 94, toss: 16, rest: 5, wary: 88, bait: 55 }
-const IMPOSSIBLE: Skill = Skill { late: 8, think: 1, parry: 100, strike: 100, toss: 0, rest: 0, wary: 95, bait: 55 }
+const EXPERT: Skill = Skill { late: 10, think: 2, parry: 92, strike: 94, toss: 16, rest: 5, wary: 88, bait: 55, dodge: 82 }
+const IMPOSSIBLE: Skill = Skill { late: 8, think: 1, parry: 100, strike: 100, toss: 0, rest: 0, wary: 95, bait: 55, dodge: 100 }
 
 /// Original contiguous scripted levels from Easy through Impossible.
 pub const LEVELS: u8 = 5
@@ -118,6 +120,14 @@ struct Brain {
     /// An answer to a weapon that comes: whether it was decided already, and what to do.
     alarm: i32 = 0
     plan: Plan = .None
+    /// Ticks until it decides about the next shuriken, and whether it gets out of the way of these.
+    dodge: i32 = 0
+    dodging: bool = false
+    avoiding: bool = false
+    volley: bool = false
+    /// The way out that it keeps to for so many ticks, or 255 for none.
+    way: u8 = 255
+    way_left: i32 = 0
     /// Ticks until it thinks about that again.
     plan_left: i32 = 0
     /// The last buttons.
@@ -253,6 +263,9 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         let base = c.brains[i].weights
         out[i] = c.brains[i].press(i, s.robots[i], old, s.clock, late.to_i32(), bot, c.steady, mut c.habits[i])
         c.brains[i].weights = base
+        if c.brains[i].avoiding {
+            out[i] = c.brains[i].get_out(c.project(s, i, late).0, i, out[i])
+        }
         if c.brains[i].level == TOP || learned(c.brains[i].level) {
             let (view, prediction) = c.project(s, i, late)
             out[i] = c.brains[i].look_ahead(view, i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6, prediction)
@@ -357,9 +370,24 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     let fy = them.middle().1 / UNIT
     let (dx, dy) = (fx - mx, fy - my)
 
+    // ---- Shuriken come three at a time, and a slash does not stop them all: it gets out of the way ----
+    b.dodge = std.num.max(b.dodge - 1, 0)
+    // There are many shuriken to look through, so it does not do that in every tick.
+    if clock % 4 == 0 { b.volley = volley_at(who, me, old, late) }
+    let volley = b.volley
+    if volley && b.dodge == 0 {
+        b.dodge = 30
+        b.dodging = chance(mut b.luck, k.dodge)
+        b.way_left = 0
+    }
+
+    // See [[Brain.get_out]]. Swords it still blocks as always. Those who look ahead anyway find a way out by that.
+    let avoiding = volley && b.dodging && me.act == .Free && b.level != TOP && !learned(b.level)
+    b.avoiding = avoiding
+
     // ---- Does something fly at it? ----
     if b.alarm == 0 || (sharp(b.level) && me.act == .Free && me.slash_wait == 0) {
-        let danger = b.incoming(who, me, old, late)
+        let danger = b.incoming(who, me, old, late, !avoiding)
         if danger != 0 {
             b.alarm = 24
             if chance(mut b.luck, defense(b.weights, k.parry, dx.abs())) {
@@ -370,6 +398,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
                     b.plan_left = 45
                     b.run = 0
                     b.was = turn | ATTACK
+                    b.avoiding = false
                     return b.was
                 }
                 if me.grounded {
@@ -453,7 +482,7 @@ fn Brain.press(mut b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delt
     } else if hot(arena, clock, mx + way_x(out) * 14) { out = out & ~(LEFT | RIGHT) }
 
     // ---- Attacks ----
-    if me.act == .Free && b.rest == 0 && clock % k.attack_interval == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if sharp(b.level) { 7 } else { 25 }) {
+    if !avoiding && me.act == .Free && b.rest == 0 && clock % k.attack_interval == 0 && b.was & (ATTACK | THROW) == 0 && them.guard < (if sharp(b.level) { 7 } else { 25 }) {
         let hit = b.attack(k, me, them, arena, clock, mx, my, dx, dy)
         if hit != 0 {
             out = if hit & DOWN != 0 { hit } else { hit | (out & JUMP) }
@@ -538,19 +567,71 @@ fn Brain.decide(mut b: Brain, k: Skill, arena: u8, mx: i32, dx: i32, dy: i32, th
 }
 
 /// Whether a weapon will be here in a moment: 1 from the right, -1 from the left, 0 for no.
-fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> i32 {
+fn Brain.incoming(b: Brain, who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32, stars: bool) -> i32 {
     let (mx, my) = me.middle()
     if std.slice.find_index(old.swords, { w => w.mode == .Flying && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) &&
         arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
         let w = old.swords[i]
         return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
-    if std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) &&
+    if stars && std.slice.find_index(old.stars, { w => w.on && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) &&
         arrives(w.x + w.vx * late - mx, w.y + w.vy * late - my, w.vx, w.vy) != 0 }) is .Some(i) {
         let w = old.stars[i]
         return if w.x + w.vx * late > mx { 1 } else { -1 }
     }
     0
+}
+
+/// Whether shuriken will be here soon, or close by.
+fn volley_at(who: u64, me: delta_blade_2701.sim.Robot, old: delta_blade_2701.sim.State, late: i32) -> bool {
+    let (mx, my) = me.middle()
+    std.slice.any(old.stars, { w =>
+        let dx = w.x + w.vx * late - mx
+        w.on && w.owner != who.to_i32() && !old.allied(w.owner, who.to_i32()) && dx * w.vx < 0 && (dx / w.vx).abs() <= DODGE_AHEAD && (w.y - my).abs() < 60 * UNIT
+    })
+}
+
+const DODGE_AHEAD: i32 = 22
+/// What it can do about shuriken: go under them, over them, let itself fall, or stop them with a slash and then go down.
+const WAYS_OUT: [u8; 7] = [DOWN | RIGHT, DOWN, JUMP | RIGHT, JUMP | LEFT, JUMP, RIGHT, LEFT]
+
+/// Plays the next moments for each way out, and takes the one that hurts least. `s` is what it believes is going on, and
+/// `usual` what it would do otherwise, which is best if nothing hits it then.
+fn Brain.get_out(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8) -> u8 {
+    b.way_left -= 1
+    if b.way_left > 0 && b.way != 255 {
+        b.was = b.way
+        return b.way
+    }
+    let me = s.robots[who]
+    let right = s.robots[closest(s, who)].x >= me.x
+    let moves: [u8; 8] = [0; 8]
+    for i in 0..delta_blade_2701.sim.PLAYERS { moves[i] = drift(s.robots[i]) }
+    let least: i32 = 9999
+    let first = usual
+    b.way = 255
+    for n in 0..WAYS_OUT.len() + 2 {
+        let slash = n == WAYS_OUT.len() + 1
+        if slash && (!me.armed || me.slash_wait > 0) { continue }
+        let hold = if n == 0 { usual & ~(ATTACK | THROW) } else if slash { DOWN } else { turned(WAYS_OUT[n - 1], right) }
+        let start = if n == 0 { usual } else if slash { turned(RIGHT, right) | ATTACK } else { hold }
+        let t = s
+        for k in 0..DODGE_AHEAD + 6 {
+            if t.phase != .Fight || !t.robots[who].alive { break }
+            moves[who] = if k == 0 { start } else { hold }
+            t = delta_blade_2701.sim.step(t, moves).state
+        }
+        let after = t.robots[who]
+        let pain = (me.health - after.health) * 10 + (if after.alive { 0 } else { 100 })
+        if pain < least {
+            least = pain
+            first = start
+            b.way = if n == 0 { 255 } else { hold }
+        }
+    }
+    b.way_left = 4
+    b.was = first
+    first
 }
 
 /// Something is `dx`, `dy` away and moves: is it here in five to nine ticks?
@@ -715,6 +796,28 @@ test "no bot stays in one place, whatever the others do" {
             assert still <= 200
         }
     }
+}
+
+test "the older Impossible gets out of the way of shuriken" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    for i in 0..2u64 { s.robots[i] = delta_blade_2701.sim.Robot { x: (if i == 0 { 200 } else { 400 }) * UNIT, y: 304 * UNIT, alive: true, here: true, grounded: true, health: delta_blade_2701.sim.tune.HEALTH } }
+    let c = Crew.new([SHARP; 8], 17)
+    let moved = false
+    for tick in 0..60 {
+        for i in 0..2u64 {
+            s.robots[i].armed = false
+            s.robots[i].guard = 0
+            s.swords[i].mode = .None
+        }
+        if tick == 12 {
+            let me = s.robots[0].middle()
+            for k in 0..3u64 { s.stars[k] = delta_blade_2701.sim.Star { on: true, owner: 1, x: me.0 + (160 + k.to_i32() * 21) * UNIT, y: me.1, vx: -320 * UNIT / 60 } }
+        }
+        s = delta_blade_2701.sim.step(s, c.press(s, [true, false, false, false, false, false, false, false])).state
+        if c.brains[0].avoiding { moved = true }
+    }
+    assert moved && s.robots[0].health == delta_blade_2701.sim.tune.HEALTH
 }
 
 test "somebody too close to block is not answered by standing still" {
