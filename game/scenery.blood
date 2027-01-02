@@ -243,6 +243,71 @@ fn portals(mut p: Pen, o: Place, arena: u8, time: f32) {
     }
 }
 
+/// The gaps in the floor where a fall is deadly, from left to right, in units. Those with a portal are not.
+fn deadly_gaps(arena: u8) -> Vec<(i32, i32)> {
+    let (wide, high) = (delta_blade_2701.sim.arena_w(arena), delta_blade_2701.sim.arena_h(arena))
+    let gaps: Vec<(i32, i32)> = []
+    let x: i32 = 0
+    while x < wide {
+        // To the end of the floor here, or else to where the next one begins.
+        let (end, next) = (x, wide)
+        for i in 0..delta_blade_2701.sim.solid_count(arena) {
+            let s = delta_blade_2701.sim.solid(arena, i)
+            if s.y + s.h < high { continue }
+            if s.x <= x { end = std.num.max(end, s.x + s.w) } else { next = std.num.min(next, s.x) }
+        }
+        if end > x {
+            x = end
+            continue
+        }
+        let unit = delta_blade_2701.sim.UNIT
+        if delta_blade_2701.sim.portal_at(arena, true, (x + 1) * unit, (next - 1) * unit).is_none() { gaps.push((x, next)) }
+        x = next
+    }
+    gaps
+}
+
+/// Lava or spikes in every deadly gap, so that nobody takes one for a portal. They are in front of whoever falls in.
+fn pits(mut p: Pen, o: Place, arena: u8, time: f32) {
+    let (_, high) = world(arena)
+    let spikes = style(arena) % 2 == 1
+    for (from, to) in deadly_gaps(arena) {
+        let (x, w) = (from.to_f32() * 2.0, (to - from).to_f32() * 2.0)
+        let beat = sin(time * 0.05) * 0.5 + 0.5
+        if spikes {
+            o.rect(mut p, FADE_UP, x, high - 92.0, w, 92.0, 0xff2a3a, 0.5 + beat * 0.15, 0.0, 0.0)
+            let n = (w / 24.0).round().max(1.0)
+            let step = w / n
+            for k in 0..n.to_u64() {
+                let at = x + k.to_f32() * step
+                let tall: f32 = if k % 2 == 0 { 46.0 } else { 36.0 }
+                o.rect(mut p, TRIANGLE, at, high - tall, step, tall, 0xaab2c8, 1.0, 0.0, 0.0)
+                o.rect(mut p, TRIANGLE, at + step * 0.34, high - tall, step * 0.32, tall * 0.5, 0xff4a4a, 1.0, 0.0, 0.0)
+            }
+            o.rect(mut p, RECT, x, high - 8.0, w, 8.0, 0x3c4152, 1.0, 0.0, 0.0)
+            continue
+        }
+        o.light(mut p, x + w / 2.0, high - 10.0, w * 0.7 + 180.0, 0xff6a1a, 0.5 + beat * 0.12)
+        o.rect(mut p, FADE_UP, x, high - 110.0, w, 80.0, 0xff5a1a, 0.4, 0.0, 0.0)
+        o.rect(mut p, RECT, x, high - 32.0, w, 32.0, 0xd8470e, 1.0, 0.0, 0.0)
+        let n = (w / 24.0).round().max(1.0)
+        for k in 0..n.to_u64() { o.rect(mut p, RECT, x + k.to_f32() * w / n, high - 38.0 + sin(time * 0.05 + k.to_f32() * 0.8) * 3.0, w / n + 0.5, 9.0, 0xffb648, 1.0, 0.0, 0.0) }
+        for k in 0..(w / 60.0).to_u64() {
+            // A bubble grows slowly, and is gone.
+            let t = (time * 0.011 + k.to_f32() * 0.37) % 1.0
+            let size = 6.0 + t * 18.0
+            o.rect(mut p, DISK, x + 30.0 + k.to_f32() * 60.0 - size / 2.0, high - 30.0 - t * 5.0 - size / 2.0, size, size, 0xff8a2a, ((1.0 - t) * 5.0).min(1.0), 0.0, 0.0)
+            o.rect(mut p, RECT, x + (k.to_f32() * 60.0 + time * 0.2) % (w - 26.0).max(1.0), high - 16.0 + (k % 2).to_f32() * 6.0, 26.0, 4.0, 0x8a2a10, 0.9, 0.0, 0.0)
+        }
+    }
+}
+
+test "every pit has lava or spikes, unless it is a portal or there is none" {
+    assert deadly_gaps(0).len() == 0 && deadly_gaps(4).len() == 0
+    assert deadly_gaps(1) == [(150, 240), (400, 490)] && deadly_gaps(2) == [(208, 432)] && deadly_gaps(5).len() > 0
+    assert deadly_gaps(delta_blade_2701.sim.GATEWAY).len() == 0 && deadly_gaps(delta_blade_2701.sim.RIFT).len() == 0
+}
+
 fn moving_parts(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
     let t = theme(arena)
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
@@ -327,6 +392,7 @@ fn miniature(mut p: Pen, x: f32, y: f32, w: f32, arena: u8, time: f32) {
         o.rect(mut p, RECT, h.x.to_f32() * 2.0, h.y.to_f32() * 2.0, h.w.to_f32() * 2.0, h.h.to_f32() * 2.0, 0xff4060, 0.3 + sin(time * 0.06) * 0.12, 0.0, 0.0)
     }
     stage_set(mut p, o, arena, time.to_i32(), 0.0)
+    pits(mut p, o, arena, time)
     p.inside(0.0, 0.0, WIDE, HIGH)
 }
 

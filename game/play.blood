@@ -382,6 +382,7 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
         if n.quest.watch[i] { m.beam(mut p, i, between(o.x, r.x, part) + 16.0, between(o.y, r.y, part) + 24.0) }
         m.robot(mut p, i, r, between(o.x, r.x, part), between(o.y, r.y, part), part, tags, s.flash)
     }
+    if level == 0 { pits(mut p, Place { x: 0.0, y: 0.0, k: 1.0 }, n.arena, n.tick.to_f32() + part) }
     if level > 0 {
         m.covers(mut p, WIDE / 2.0 / m.zoom.max(0.1), time)
         m.eyes(mut p, time)
