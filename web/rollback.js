@@ -1,5 +1,5 @@
 // In the place of a goal, this says that someone waits to join after the round.
-export const NEWS = 15;
+export const NEWS = 16;
 
 // Playlet button pulses carry a fresh bit field even when consecutive masks match.
 export function bits(game, base, value) {

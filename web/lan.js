@@ -436,13 +436,13 @@ export function connect(token, canvas, word, game, direct) {
       }
       const next = message.next;
       return players && uint(message.seed) && message.seed && !message.invites &&
-        (next === undefined || (direct === "quick" && uint(next?.arena) && next.arena <= 13 && uint(next.goal) && next.goal >= 1 && next.goal <= 10));
+        (next === undefined || (direct === "quick" && uint(next?.arena) && next.arena <= 13 && uint(next.goal) && next.goal <= 15));
     }
     if (!Array.isArray(message) || (message.length !== 4 && message.length !== 5)) return false;
     const [masks, goal, sequences, state, owner = 0] = message;
     return owner === (socket.leader ?? 0) && Array.isArray(masks) && masks.length === 8 &&
       masks.every((n, i) => n === null ? i !== owner && i !== id : uint(n) && (i === owner ? validTarget(n >>> 16) : n < 256)) &&
-      uint(goal) && (goal <= 10 || (direct === "quick" && goal === NEWS)) && Array.isArray(sequences) && sequences.length === 8 &&
+      uint(goal) && (goal <= 15 || (direct === "quick" && goal === NEWS)) && Array.isArray(sequences) && sequences.length === 8 &&
       sequences.every(uint) && sequences[id] <= sent && typeof state === "string" &&
       submitted.verify(sequences[id], masks[id]);
   }

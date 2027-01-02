@@ -102,6 +102,8 @@ pub struct Game {
     /// Players can call their sword back in the arena.
     pub recall: bool = false
     rules: Rules = Rules {}
+    /// The points to win that an online room begins with or chose, or 0 for the usual.
+    room_goal: i32 = 0
     /// The level of the campaign that is played, or 0. Then one or two devices, and how far they got.
     quest: u8 = 0
     host_open: u64 = 1
@@ -511,7 +513,7 @@ fn Game.begin(mut g: Game) {
         while !delta_blade_2701.sim.roomy(arena, many) { arena = any_arena(mut g.luck) }
     }
     let seed = g.luck.next().to_u64() + 1
-    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, recall: g.recall, tweaks: g.rules.tweaks(), seed }, bots, levels, looks)
+    g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.goal(), second, respawn: g.mode >= 2, drop: g.drop, recall: g.recall, tweaks: g.rules.tweaks(), seed }, bots, levels, looks)
     g.play.crew.haunted(g.ghosts())
     g.note_skill()
     g.play.replays = true
@@ -713,12 +715,13 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
             g.drop = false
             g.recall = false
             g.rules = Rules {}
+            g.room_goal = 0
             g.crowd = 0
             g.make_teams()
             // Straight on to the next fight, in the arena of the last one.
             if stage.input.pad.just_pressed(245) {
                 g.arena = std.num.min(packet(stage.input, 224, 4), RIFT_TILE.to_u64()).to_u8()
-                if g.guest { g.settings.goal = std.num.clamp(packet(stage.input, 256, 4).to_i32(), 1, 10) }
+                g.room_goal = packet(stage.input, 256, 4).to_i32()
                 g.begin()
             }
             return
@@ -1021,7 +1024,7 @@ fn Game.press_options(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         1 => g.settings.effects = std.num.clamp(g.settings.effects + by, 0, 100),
         2 => if turn { g.settings.shake = !g.settings.shake },
         3 => if turn { g.settings.flash = !g.settings.flash },
-        4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 1, 10),
+        4 => g.settings.goal = std.num.clamp(g.settings.goal + by, 0, GOAL_MOST),
         6 => if turn { g.settings.stats = !g.settings.stats },
         PADS_LINE => if turn { g.settings.shapes = !g.settings.shapes },
         RUMBLE_LINE => if turn {
@@ -1296,7 +1299,7 @@ impl playlet.App for Game {
         if sample { stage.saves.push(("net-input", "$mask")) }
         let advance = !app.online() || stage.input.pad.just_pressed(32)
         if advance {
-            if app.guest && stage.input.pad.just_pressed(228) { app.settings.goal = std.num.clamp(packet(stage.input, 224, 4).to_i32(), 1, 10) }
+            if app.online() && stage.input.pad.just_pressed(228) { app.room_goal = packet(stage.input, 224, 4).to_i32() }
             app.age += dt
             app.press(mut stage)
             if app.online() && stage.input.pad.just_pressed(246) { app.arriving = true }
@@ -1818,7 +1821,7 @@ test "arena choices autosave when changed and leave guest settings alone" {
     g.line = GOAL_LINE
     stage.input.keys.press(playlet.key.ENTER)
     g.press(mut stage)
-    assert Settings.from_text(stage.saved.get("settings") ?? "").goal == 6
+    assert Settings.from_text(stage.saved.get("settings") ?? "").goal == 1
     g.line = DROP_LINE
     g.press(mut stage)
     let fresh = Game.new()

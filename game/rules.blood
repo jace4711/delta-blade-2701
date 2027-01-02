@@ -52,6 +52,19 @@ fn along(at: u8, by: i32, most: u8) -> u8 {
     std.num.clamp(at.to_i32() + by, 0, most.to_i32()).to_u8()
 }
 
+/// The points to win that somebody chose, or 0. Online the room has its own, which the host brings along.
+fn Game.chosen_goal(g: Game) -> i32 { if g.online() || g.guest { g.room_goal } else { g.settings.goal } }
+fn Game.choose_goal(mut g: Game, goal: i32) { if g.online() || g.guest { g.room_goal = goal } else { g.settings.goal = goal } }
+
+/// The points that the next match needs. Without a choice more fighters play longer, because each round has more kills.
+/// Teams and respawn stay at the usual ones.
+fn Game.goal(g: Game) -> i32 {
+    let chosen = g.chosen_goal()
+    if chosen > 0 { return chosen }
+    if g.mode != 0 { return 5 }
+    match g.taken_seats() { 0 | 1 | 2 => 5, 3 => 10, _ => 15 }
+}
+
 /// The next robot that could go to the other team. The first place always stays.
 fn Game.next_mark(mut g: Game, by: i32) {
     for _ in 0..8 {
@@ -87,8 +100,7 @@ fn Game.press_rules(mut g: Game, n: Nav) {
             }
         },
         RESPAWN_LINE => g.mode = g.mode ^ 2,
-        // A guest hears the number from the host.
-        GOAL_LINE => if !g.guest { g.settings.goal = along((g.settings.goal - 1).to_u8(), by, 9).to_i32() + 1 },
+        GOAL_LINE => g.choose_goal(along(g.chosen_goal().to_u8(), by, GOAL_MOST.to_u8()).to_i32()),
         DROP_LINE => g.drop = !g.drop,
         CALL_LINE => g.recall = !g.recall,
         RATE_LINE => g.rules.call = along(g.rules.call, by, 6),
@@ -102,7 +114,7 @@ fn Game.press_rules(mut g: Game, n: Nav) {
             g.drop = false
             g.recall = false
             g.rules = Rules {}
-            if !g.guest { g.settings.goal = 5 }
+            g.choose_goal(0)
             g.note = "EVERYTHING IS BACK TO NORMAL"
         },
         _ => return,
@@ -112,12 +124,12 @@ fn Game.press_rules(mut g: Game, n: Nav) {
 
 /// All that is not as usual, for the line above the arenas.
 fn Game.rules_words(g: Game) -> str {
-    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    let kills = g.goal() * delta_blade_2701.sim.tune.KILLS_PER_ROUND
     let words: Vec<str> = []
     if g.mode % 2 == 1 { words.push("TEAMS") }
     if g.ghosts_differ() { words.push("GHOSTS ${percent(tenths(g.ghosts()))}") }
     if g.mode >= 2 { words.push("RESPAWN") }
-    words.push(if g.mode >= 2 { "TO $kills KILLS" } else if g.settings.goal == 1 { "TO 1 POINT" } else { "TO ${g.settings.goal} POINTS" })
+    words.push(if g.mode >= 2 { "TO $kills KILLS" } else if g.goal() == 1 { "TO 1 POINT" } else { "TO ${g.goal()} POINTS" })
     if g.drop { words.push("DROP SWORD") }
     if g.recall { words.push(if g.rules.call == USUAL { "CALL SWORD" } else { "CALL SWORD ${RATES[g.rules.call.to_u64()]}%" }) }
     if g.rules.jet != USUAL { words.push("JETPACK ${RATES[g.rules.jet.to_u64()]}%") }
@@ -130,7 +142,7 @@ fn Game.rules_words(g: Game) -> str {
 fn Game.draw_rules(mut g: Game) {
     g.heading("GAME OPTIONS")
     let (teams, back) = (g.mode % 2 == 1, g.mode >= 2)
-    let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
+    let kills = g.goal() * delta_blade_2701.sim.tune.KILLS_PER_ROUND
     for i in 0..RULE_LINES {
         let on = i == g.line
         let y = OPTION_LAYOUT.at(i)
@@ -150,7 +162,7 @@ fn Game.draw_rules(mut g: Game) {
             g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 5.0, 2.0, ink, 1.0)
         }
         let value = match i {
-            GOAL_LINE => "${if back { kills } else { g.settings.goal }}", RATE_LINE => "${RATES[g.rules.call.to_u64()]}%", JET_LINE => "${RATES[g.rules.jet.to_u64()]}%"
+            GOAL_LINE => "${if g.chosen_goal() == 0 { "AUTO: " } else { "" }}${if back { kills } else { g.goal() }}", RATE_LINE => "${RATES[g.rules.call.to_u64()]}%", JET_LINE => "${RATES[g.rules.jet.to_u64()]}%"
             EXTRA_LINE => if g.rules.extra == 0 { "NONE" } else { "${g.rules.extra}" }, HEALTH_LINE => "${g.rules.health + 1}X", SPEED_LINE => "${SPEEDS[g.rules.speed.to_u64()]}%", _ => "",
         }
         if value != "" { g.pen.bold("< $value >", 700.0, y + 5.0, 2.0, ink, 1.0) }
@@ -182,6 +194,27 @@ fn Game.draw_rules(mut g: Game) {
     }
     g.pen.mid(if g.note != "" { g.note } else { hint }, WIDE / 2.0, 658.0, 1.0, if g.note != "" { 0xa8e8b8 } else { DIM }, 1.0)
     g.foot(g.tip("UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ESC: BACK TO THE ARENAS", "UP / DOWN: CHOOSE     LEFT / RIGHT: CHANGE     ${g.settings.pad(1)}: BACK TO THE ARENAS"))
+}
+
+test "more fighters play to more points unless somebody chose a number" {
+    let g = Game.new()
+    for i in 0..8u64 { g.seats[i].who = .Nobody }
+    for (i, goal) in [(0u64, 5i32), (1, 5), (2, 10), (3, 15), (4, 15)] {
+        g.seats[i].who = .Bot
+        assert g.goal() == goal
+    }
+    g.begin()
+    assert g.play.now.goal == 15
+    g.mode = 1
+    assert g.goal() == 5
+    g.mode = 0
+    g.choose_goal(7)
+    assert g.goal() == 7 && g.settings.goal == 7
+    // Online the room decides, and the own settings stay.
+    g.player = 1
+    assert g.goal() == 15
+    g.choose_goal(3)
+    assert g.goal() == 3 && g.settings.goal == 7
 }
 
 test "the game options reach the match, are saved, and can be put back" {

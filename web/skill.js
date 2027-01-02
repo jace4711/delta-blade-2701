@@ -39,7 +39,7 @@ function valid(key, value) {
   if (key === "rules") return /^[0-6],[0-6],[0-2],[0-6],[0-4]$/.test(value);
   const parts = value.split(",");
   if (key === "settings") {
-    return parts.every(p => /^\d{1,3}$/.test(p)) && [0, 30, 31, 31, 32, 36][Number(parts[0])] === parts.length &&
+    return parts.every(p => /^\d{1,3}$/.test(p)) && [0, 30, 31, 31, 32, 36, 36][Number(parts[0])] === parts.length &&
       (parts.length === 30 || ["0", "1"].includes(parts[30]));
   }
   if (key.startsWith("campaign-")) {

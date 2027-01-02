@@ -62,8 +62,9 @@ export function acceptInput(seat, data, host = 0) {
   const target = input >>> 20;
   const goal = (input >>> 16) & 15;
   // Targets 1 to 7 are the robots in the game options, 60 the button that opens them, 56 to 59 a new arena every round, 28 and 29 the arenas with portals.
-  if (seat.id === host ? goal > 10 || !validTarget(target) : input > 255) return false;
-  if (!seat.seq || goal) seat.goal = Math.max(1, goal);
+  if (seat.id === host ? !validTarget(target) : input > 255) return false;
+  // 0 leaves it to the number of fighters.
+  if (seat.id === host) seat.goal = goal;
   seat.seq++;
   // A hover must not replace a tap or combine two item numbers in one tick.
   const previous = seat.mask ?? 0;
@@ -137,7 +138,7 @@ export function lobbyPick(peers, seat, command, started) {
 }
 
 
-export function run(step, peers, broadcast, fail, quick = false, leader = 0, goal = peers.get(leader)?.goal ?? 1, news) {
+export function run(step, peers, broadcast, fail, quick = false, leader = 0, goal = peers.get(leader)?.goal ?? 0, news) {
   let clock;
   let next = performance.now();
   function tick() {
