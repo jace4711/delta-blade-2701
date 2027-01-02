@@ -1,0 +1,203 @@
+/// How the foes of the campaign follow somebody up and down. Before a foe leaps or walks off a ledge, it works out where that
+/// ends, and only goes where there is ground under it.
+namespace delta_blade_2701.sim
+
+/// What is solid around a foe, so that looking ahead does not go through a whole level again and again.
+struct Near { rects: [Rect; 40], n: u64 }
+
+const AROUND: i32 = 300
+/// How high a leap can go. The lowest that gets there is taken.
+const LEAPS: [i32; 4] = [tune.JUMP_HEIGHT, 96, 134, 176]
+/// How long a leap is worked out ahead, in ticks.
+const LEAP_TICKS: i32 = 110
+
+fn State.near(s: State, x: i32, y: i32) -> Near {
+    let found = Near { rects: [Rect { x: 0, y: 0, w: 0, h: 0 }; 40], n: 0 }
+    let view = Rect { x: x - AROUND * UNIT, y: y - AROUND * UNIT, w: 2 * AROUND * UNIT, h: 2 * AROUND * UNIT + 100 * UNIT }
+    for i in 0..solid_count(s.arena) {
+        let wall = solid(s.arena, i).fine()
+        if found.n == 40 { break }
+        if !wall.meets(view) { continue }
+        found.rects[found.n] = wall
+        found.n += 1
+    }
+    found
+}
+
+/// What a box runs into, the platforms that move included.
+fn Near.bump(n: Near, arena: u16, clock: i32, box: Rect, way: i32, sign: i32) -> Bump {
+    let found = Bump {}
+    for i in 0..n.n { found.look(box, n.rects[i], way, sign, -1) }
+    for i in 0..mover_count(arena) { found.look(box, mover(arena, i).at(clock), way, sign, i.to_i32()) }
+    found
+}
+
+/// The highest ground at or below these feet, or nothing within `deep` units.
+fn Near.ground(n: Near, x: i32, feet: i32, deep: i32) -> Option<Rect> {
+    let best: Option<Rect> = .None
+    let least = feet + deep * UNIT
+    for i in 0..n.n {
+        let r = n.rects[i]
+        if r.x >= x + tune.ROBOT_W * UNIT || r.x + r.w <= x || r.y < feet - 2 * UNIT || r.y > least { continue }
+        least = r.y
+        best = .Some(r)
+    }
+    best
+}
+
+/// All of the ground that goes on from this one at the same height.
+fn Near.whole(n: Near, one: Rect) -> Rect {
+    let (left, right) = (one.x, one.x + one.w)
+    for _ in 0..4u64 {
+        for i in 0..n.n {
+            let r = n.rects[i]
+            if (r.y - one.y).abs() > 4 * UNIT || r.x > right + 4 * UNIT || r.x + r.w < left - 4 * UNIT { continue }
+            left = std.num.min(left, r.x)
+            right = std.num.max(right, r.x + r.w)
+        }
+    }
+    Rect { x: left, w: right - left, ..one }
+}
+
+/// Which way a foe steers in the air: the way it looks, until it would fall past the ground that is below it.
+fn Near.steer(n: Near, arena: u16, clock: i32, x: i32, y: i32, vy: i32, way: i32) -> i32 {
+    if vy <= 0 { return way }
+    let drop = Rect { x, y: y + tune.ROBOT_H * UNIT, w: tune.ROBOT_W * UNIT, h: 150 * UNIT }
+    if n.bump(arena, clock, drop, 1, 1).hit && !n.bump(arena, clock, Rect { x: x + way * 20 * UNIT, ..drop }, 1, 1).hit { 0 } else { way }
+}
+
+/// Whether a hazard burns there at this time, or is about to.
+fn State.scorched(s: State, box: Rect, clock: i32) -> bool {
+    for k in 0..hazard_count(s.arena) {
+        let h = hazard(s.arena, k)
+        if h.at(clock).0 != .Quiet && h.area.fine().wider(4 * UNIT).meets(box) { return true }
+    }
+    false
+}
+
+/// How fast a leap starts that goes as high as this.
+fn leap_speed(high: i32) -> i32 {
+    let g = gain(tune.GRAVITY)
+    root(2 * g * high * UNIT + g * g / 4) + g / 2
+}
+
+/// Where somebody comes down who leaves the ground now, as the left side and the feet. None if that is a pit or a hazard.
+fn State.lands(s: State, n: Near, i: u64, way: i32, rise: i32) -> Option<(i32, i32)> {
+    let r = s.robots[i]
+    let (x, y, vx, vy) = (r.x, r.y, r.vx, -rise)
+    let box = r.body()
+    let left = if is_boss(s.quest.kinds[i]) && i >= s.heroes() { std.num.max((s.quest.post[i] - tune.SHOGUN_HALL) * UNIT, 0) } else { 0 }
+    let air = rise > 0
+    for t in 0..LEAP_TICKS {
+        let clock = s.clock + t
+        let go = if air { n.steer(s.arena, clock, x, y, vy, way) } else { way }
+        vx = if go == 0 { toward(vx, 0, gain(tune.AIR_STOP)) } else { toward(vx, go * speed(tune.RUN_SPEED), gain(tune.AIR_GAIN)) }
+        // It walks up to the ledge first.
+        if !air { vx = std.num.clamp(vx, -speed(60), speed(60)) }
+        vy = std.num.min(vy + gain(tune.GRAVITY), speed(tune.FALL_MAX))
+        x += vx
+        let side = n.bump(s.arena, clock, Rect { x, y, ..box }, 0, sign(vx))
+        if vx != 0 && side.hit {
+            x = side.edge
+            vx = 0
+        }
+        x = std.num.clamp(x, left, (arena_w(s.arena) - tune.ROBOT_W) * UNIT)
+        y += vy
+        let down = n.bump(s.arena, clock, Rect { x, y, ..box }, 1, sign(vy))
+        if vy != 0 && down.hit {
+            y = down.edge
+            if vy > 0 && air {
+                for k in 0..hazard_count(s.arena) { if hazard(s.arena, k).area.fine().wider(8 * UNIT).meets(Rect { x, y, ..box }) { return .None } }
+                return .Some((x, y + tune.ROBOT_H * UNIT))
+            }
+            vy = 0
+        } else if !air { air = true }
+        if y > arena_h(s.arena) * UNIT || (air && s.scorched(Rect { x, y, ..box }, clock)) { return .None }
+    }
+    .None
+}
+
+/// Leaves the ground. Nothing holds a button for it, so it always goes as high as it was worked out.
+fn State.leap(mut s: State, i: u64, way: i32, rise: i32, mut out: Vec<Event>) -> u8 {
+    let (x, y) = s.robots[i].middle()
+    s.robots[i].vy = -rise
+    s.robots[i].grounded = false
+    s.robots[i].late = 0
+    s.robots[i].ride = -1
+    s.robots[i].facing = way
+    out.push(Event { what: .Jump, who: i.to_i32(), x, y: y + tune.ROBOT_H * UNIT / 2 })
+    headed(way)
+}
+
+/// A jump on the spot, if there is ground where it ends.
+fn State.hop(mut s: State, i: u64, way: i32, mut out: Vec<Event>) -> Option<u8> {
+    let rise = leap_speed(tune.JUMP_HEIGHT)
+    if s.lands(s.near(s.robots[i].x, s.robots[i].y), i, way, rise).is_none() { return .None }
+    .Some(s.leap(i, way, rise, mut out))
+}
+
+/// Whether a foe on foot has ground in front of it, or falls onto some if it goes on.
+fn State.footing(s: State, i: u64, way: i32) -> bool {
+    let r = s.robots[i]
+    let ahead = Rect { x: r.x + way * 6 * UNIT, y: r.y + tune.ROBOT_H * UNIT, w: tune.ROBOT_W * UNIT, h: 20 * UNIT }
+    touching(s.arena, s.clock, ahead).hit || s.lands(s.near(r.x, r.y), i, way, 0).is_some()
+}
+
+/// Goes after somebody on foot, and up or down to them. `was` is where it looked until now.
+fn State.chase(mut s: State, i: u64, p: u64, was: i32, mut out: Vec<Event>) -> u8 {
+    let (r, q) = (s.robots[i], s.robots[p])
+    let n = s.near(r.x, r.y)
+    let feet = r.y + tune.ROBOT_H * UNIT
+    let below = q.y + tune.ROBOT_H * UNIT
+    // Somebody in the air comes down again, so what counts is the ground below them.
+    let under = n.ground(q.x, below, 220)
+    let goal = if q.grounded { below } else if under is .Some(g) { g.y } else { below }
+    let dx = (q.x - r.x) / UNIT
+    let far = dx.abs()
+    let to = if far < tune.FOE_TURN { was } else if dx < 0 { -1 } else { 1 }
+    let rise = (feet - goal) / UNIT
+    if rise.abs() <= 30 {
+        if far <= 28 { return 0 }
+        return s.walk(n, i, to, was, mut out)
+    }
+    let off = (goal - feet).abs()
+    if far < 260 && (s.clock + i.to_i32()) % 3 == 0 {
+        for high in LEAPS {
+            // Downwards it only needs to get over something.
+            if rise < 0 && high > tune.JUMP_HEIGHT { break }
+            for way in [to, -to] {
+                let fast = leap_speed(high)
+                if s.lands(n, i, way, fast) is .Some(l) {
+                    let (lx, lf) = l
+                    if (lf - goal).abs() + 24 * UNIT < off && (lx - q.x).abs() < 240 * UNIT { return s.leap(i, way, fast, mut out) }
+                }
+            }
+        }
+    }
+    // Below a platform it walks on until it is out from under it, and above somebody until the ledge.
+    let roof = if rise > 0 { if q.grounded { n.ground(q.x, below, 8) } else { under } } else { n.ground(r.x, feet, 8) }
+    let way = to
+    if roof is .Some(one) {
+        let all = n.whole(one)
+        let here = if rise > 0 { r.x } else { q.x }
+        if here + tune.ROBOT_W * UNIT > all.x - 4 * UNIT && here < all.x + all.w + 4 * UNIT { way = was }
+    }
+    s.walk(n, i, way, was, mut out)
+}
+
+/// One step this way, over what stands in the way and over a pit if there is ground behind it. Otherwise it waits and turns.
+fn State.walk(mut s: State, n: Near, i: u64, way: i32, was: i32, mut out: Vec<Event>) -> u8 {
+    let r = s.robots[i]
+    let ahead = Rect { x: r.x + way * 8 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
+    let wall = touching(s.arena, s.clock, ahead).hit
+    // Lightning goes out again, so it waits for that.
+    if !s.scorched(r.body(), s.clock) && s.scorched(ahead, s.clock) { return 0 }
+    if !wall && s.footing(i, way) { return headed(way) }
+    for high in LEAPS {
+        let fast = leap_speed(high)
+        if s.lands(n, i, way, fast) is .Some(l) { if (l.0 - r.x) * way > 20 * UNIT { return s.leap(i, way, fast, mut out) } }
+    }
+    // It looks for a moment before it goes back.
+    s.robots[i].facing = if (s.clock + i.to_i32() * 17) % 40 == 0 { -way } else { way }
+    0
+}

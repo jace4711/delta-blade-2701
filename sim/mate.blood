@@ -75,11 +75,13 @@ pub fn State.trails(s: State, i: u64, p: u64) -> u8 {
     }
     // A button only counts when it goes down.
     let jump = if r.before & JUMP != 0 { 0 } else { JUMP }
-    if dy < -44 && dx.abs() < 130 && s.tick % 30 < 15 { return jump | headed(way) }
+    if dy < -44 && dx.abs() < 130 && s.tick % 30 < 15 && (s.can(JET_SCROLL) || s.lands(s.near(r.x, r.y), i, way, jump_speed()).is_some()) { return jump | headed(way) }
     if go == 0 { return 0 }
     let ahead = Rect { x: r.x + way * 16 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
     if touching(s.arena, s.clock, ahead).hit { return jump | go }
     if touching(s.arena, s.clock, Rect { y: r.y + tune.ROBOT_H * UNIT, h: 120 * UNIT, ..ahead }).hit { return go }
+    // Without a jetpack it only jumps where there is ground behind the pit.
+    if !s.can(JET_SCROLL) && s.lands(s.near(r.x, r.y), i, way, jump_speed()).is_none() { return 0 }
     jump | go
 }
 

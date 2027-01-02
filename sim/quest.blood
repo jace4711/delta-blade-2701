@@ -552,6 +552,8 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
             } else if s.quest.kinds[i] == DOKURO && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.DOKURO_DASH) }
             } else if s.robots[i].grounded && s.quest.stun[i] == 0 { s.robots[i].vx = std.num.clamp(s.robots[i].vx, -most, most) }
+            let now = s.robots[i]
+            if now.grounded && now.act != .Recoil && s.quest.stun[i] == 0 && now.vx != 0 && !s.footing(i, sign(now.vx)) { s.robots[i].vx = 0 }
             if is_boss(s.quest.kinds[i]) { s.robots[i].x = std.num.clamp(s.robots[i].x, (s.quest.post[i] - tune.SHOGUN_HALL) * UNIT, (arena_w(s.arena) - 2 * tune.ROBOT_W) * UNIT) }
         } else {
             s.robots[i].fuel = std.num.min(s.robots[i].fuel, s.full_fuel(i))
@@ -830,7 +832,7 @@ fn State.fetches(s: State, i: u64, w: Sword) -> bool {
 
 /// A foe without a sword runs to the closest one that lies about as high as it stands. Without any it keeps away, and after
 /// a while it draws another.
-fn State.fetch(mut s: State, i: u64, p: u64) -> u8 {
+fn State.fetch(mut s: State, i: u64, p: u64, mut out: Vec<Event>) -> u8 {
     s.quest.cue[i] = 0
     s.quest.toss[i] += 1
     if s.quest.toss[i] >= tune.FETCH_TICKS {
@@ -856,23 +858,19 @@ fn State.fetch(mut s: State, i: u64, p: u64) -> u8 {
         if to.abs() > 130 { 0 } else if to < 0 { 1 } else { -1 }
     }
     if way == 0 { return 0 }
-    let ahead = Rect { x: r.x + way * 16 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
-    if touching(s.arena, s.clock, ahead).hit { return JUMP | headed(way) }
-    if touching(s.arena, s.clock, Rect { y: r.y + tune.ROBOT_H * UNIT, h: 90 * UNIT, ..ahead }).hit { return headed(way) }
-    if touching(s.arena, s.clock, Rect { x: r.x + way * 92 * UNIT, y: r.y - 30 * UNIT, h: 130 * UNIT, w: tune.ROBOT_W * UNIT }).hit { return JUMP | headed(way) }
-    0
+    s.walk(s.near(r.x, r.y), i, way, r.facing, mut out)
 }
 
 fn has_sword(kind: u8) -> bool { kind != ARCHER && kind != THROWER && kind != WISP && kind != KITE && kind != MENDER && kind != BOMBER }
 
 /// Whether somebody has room at this place, and ground under the feet.
-fn State.stands(s: State, x: i32, feet: i32) -> bool {
+pub fn State.stands(s: State, x: i32, feet: i32) -> bool {
     let there = Rect { x: x - tune.ROBOT_W / 2, y: feet - tune.ROBOT_H, w: tune.ROBOT_W, h: tune.ROBOT_H }.fine()
     there.x > 0 && !touching(s.arena, s.clock, there).hit && touching(s.arena, s.clock, Rect { y: there.y + UNIT, ..there }).hit
 }
 
 /// Puts a foe into a slot.
-fn State.arrive(mut s: State, i: u64, f: Foe, facing: i32) {
+pub fn State.arrive(mut s: State, i: u64, f: Foe, facing: i32) {
     s.robots[i] = Robot {
         here: true, alive: true, x: (f.x - tune.ROBOT_W / 2) * UNIT, y: (f.y - tune.ROBOT_H) * UNIT, facing, grounded: true,
         armed: has_sword(f.kind), health: s.foe_health(f.kind),
@@ -1187,7 +1185,7 @@ fn State.lie(mut s: State, i: u64) -> bool {
     s.quest.hid[i] = 0
     s.quest.calm[i] = 12
     s.robots[i].facing = to
-    if roll(mut s.rng, 3) == 0 {
+    if roll(mut s.rng, 3) == 0 && s.lands(s.near(x, y), i, to, jump_speed() * 4 / 5).is_some() {
         // Over the head of the player, to the other side.
         s.quest.cue[i] = 0
         s.robots[i].vy = -jump_speed() * 4 / 5
@@ -1352,18 +1350,8 @@ fn State.alarm(mut s: State, i: u64, mut out: Vec<Event>) {
 /// it looked. Otherwise it would turn around again and again.
 fn side(r: Robot, dx: i32) -> i32 { if dx.abs() < tune.FOE_TURN { r.facing } else if dx < 0 { -1 } else { 1 } }
 
-/// Which way a foe walks on foot, or 0. Each way ends somewhere else than it begins: if both were at the same distance,
-/// the foe would turn around in every tick there. `was` is where it looked until now.
-fn stroll(was: i32, dx: i32, dy: i32, to: i32, shoots: bool) -> i32 {
-    let far = dx.abs()
-    if shoots {
-        // Once somebody is much too close, it backs off until there is room again.
-        return if far < 70 || (was == -to && far < 90) { -to } else if far > 230 { to } else { 0 }
-    }
-    if dy.abs() <= 30 { return if far > 28 { to } else { 0 } }
-    // Somebody is above or below. It walks on until it is beside them, and waits there.
-    if far > 44 { to } else if far < 28 { was } else { 0 }
-}
+/// Which way somebody who shoots walks, or 0. Once anybody is much too close, it backs off until there is room again.
+fn stroll(far: i32, was: i32, to: i32) -> i32 { if far < 70 || (was == -to && far < 90) { -to } else if far > 230 { to } else { 0 } }
 
 fn headed(way: i32) -> u8 { if way < 0 { LEFT } else { RIGHT } }
 
@@ -1390,10 +1378,11 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     let to = side(r, dx)
     // The jump goes on as long as it rises, and an oni that is above somebody comes down with its blade.
     if !r.grounded {
-        if (kind == ONI || is_boss(kind)) && far < 18 && dy > 30 && r.vy > 0 { return DOWN | ATTACK }
-        return (if r.rising { JUMP } else { 0u8 }) | (if r.facing < 0 { LEFT } else { RIGHT })
+        if (kind == ONI || is_boss(kind)) && far < 18 && dy > 30 && r.vy > 0 && s.near(r.x, r.y).ground(r.x, r.y + tune.ROBOT_H * UNIT, 260).is_some() { return DOWN | ATTACK }
+        let way = s.near(r.x, r.y).steer(s.arena, s.clock, r.x, r.y, r.vy, if r.facing < 0 { -1 } else { 1 })
+        return if way == 0 { 0 } else { headed(way) }
     }
-    if !r.armed && has_sword(kind) { return s.fetch(i, p) }
+    if !r.armed && has_sword(kind) { return s.fetch(i, p, mut out) }
     if s.quest.cue[i] == 0 { s.quest.toss[i] = 0 }
     if s.quest.cue[i] > 0 {
         s.quest.cue[i] -= 1
@@ -1473,8 +1462,10 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     }
     // An angry shogun leaps at somebody now and then, and comes down with its blade.
     if ready && far > 60 && far < 170 && s.furious(i) && roll(mut s.rng, 3) == 0 {
-        s.quest.calm[i] = s.pause(70)
-        return JUMP | headed(to)
+        if s.hop(i, to, mut out) is .Some(keys) {
+            s.quest.calm[i] = s.pause(70)
+            return keys
+        }
     }
     // Now and then a sword comes flying, but only one at a time, and never through a wall.
     if ready && throws(kind) && dy.abs() < 16 && far >= tune.TOSS_NEAR && far <= tune.TOSS_FAR && roll(mut s.rng, tune.TOSS_ODDS) == 0 &&
@@ -1493,31 +1484,19 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         s.quest.calm[i] = s.pause(rest)
         return 0
     }
-    // Nobody who shoots in a moment turns away first.
-    let soon = shoots && r.facing == to && far < 90 && s.quest.calm[i] > 0 && s.quest.calm[i] < 20
-    let way = if soon { 0 } else { stroll(r.facing, dx, dy, to, shoots) }
-    let agile = kind == AMBUSHER || kind == THROWER || kind == ONI || kind == GUARD || kind == DUELIST || kind == BONES || is_boss(kind)
-    // A leap at somebody who is higher, or over a pit.
-    if agile && !shoots && ready && dy < -34 && far < 130 && roll(mut s.rng, 40) == 0 { return JUMP | headed(to) }
-    if kind == ONI && ready && far > 70 && far < 170 && roll(mut s.rng, 45) == 0 { return JUMP | headed(to) }
-    if way == 0 { return 0 }
-    // Where it cannot go on away from somebody above or below, it waits a little and then goes back.
-    let past = !shoots && way != to
-    let stop = if past && (s.clock + i.to_i32() * 17) % 50 != 0 { way } else { to }
-    // Backing off begins only where there is room for more than a step.
-    let room = if shoots && way == -to && r.facing == to { 36 } else { 16 }
-    let ahead = Rect { x: r.x + way * room * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
-    if touching(s.arena, s.clock, ahead).hit {
-        if agile && !shoots { return JUMP | headed(way) }
-        s.robots[i].facing = stop
-        return 0
+    if !shoots {
+        if kind == ONI && ready && far > 70 && far < 170 && roll(mut s.rng, 45) == 0 { if s.hop(i, to, mut out) is .Some(keys) { return keys } }
+        return s.chase(i, p, r.facing, mut out)
     }
-    let below = Rect { y: r.y + tune.ROBOT_H * UNIT, h: 90 * UNIT, ..ahead }
-    if touching(s.arena, s.clock, below).hit { return headed(way) }
-    // There is a pit. The nimble ones jump if there is ground on the other side.
-    let over = Rect { x: r.x + way * 92 * UNIT, y: r.y - 30 * UNIT, h: 130 * UNIT, w: tune.ROBOT_W * UNIT }
-    if agile && !shoots && touching(s.arena, s.clock, over).hit { return JUMP | headed(way) }
-    s.robots[i].facing = stop
+    // Nobody who shoots in a moment turns away first.
+    let soon = r.facing == to && far < 90 && s.quest.calm[i] > 0 && s.quest.calm[i] < 20
+    let way = if soon { 0 } else { stroll(far, r.facing, to) }
+    if way == 0 { return 0 }
+    // Backing off begins only where there is room for more than a step.
+    let room = if way == -to && r.facing == to { 36 } else { 16 }
+    let ahead = Rect { x: r.x + way * room * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
+    if !touching(s.arena, s.clock, ahead).hit && touching(s.arena, s.clock, Rect { y: r.y + tune.ROBOT_H * UNIT, h: 90 * UNIT, ..ahead }).hit { return headed(way) }
+    s.robots[i].facing = to
     0
 }
 

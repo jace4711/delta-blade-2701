@@ -13,6 +13,7 @@
 /// | 10 | plays rounds against somebody without a sword who keeps away and throws shuriken, see [[pelted]]; `data[10]` above 0 takes the sword of the bot as well |
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 12 | a whole match of one ghost against others, see [[versus]] |
+/// | 13 | puts foes of the campaign near somebody who stands still, higher or lower, see [[chases]] |
 /// | 9  | like 1 with 1,245,184 AI weights after the setup, each offset by 128 |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
@@ -26,6 +27,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     if op == 7 && out.len() >= 32 { return restless(data, handle, mut out) }
     if op == 10 && out.len() >= 28 { return pelted(data, handle, mut out) }
     if op == 11 && out.len() >= 16 { return relive(data, handle, mut out) }
+    if op == 13 && out.len() >= 16 { return chases(data, handle, mut out) }
     if op == 12 && out.len() >= 16 { return versus(data, handle, mut out) }
     let n = data[1].to_u64()
     let setup = delta_blade_2701.sim.Setup { arena: data[0].to_u16(), here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }

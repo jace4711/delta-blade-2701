@@ -2630,3 +2630,36 @@ test "breakers and bombers come in the later levels only" {
         assert found[0] == (level >= tune.BREAK_FROM) && found[1] == (level >= tune.BOMB_FROM)
     }
 }
+
+test "foes climb to somebody above them and never leap into a pit" {
+    for kind in [MONK, SHOGUN] {
+        let (tries, came) = (0i32, 0i32)
+        let luck: u64 = 5
+        for _ in 0..4000u64 {
+            if tries == 4 { break }
+            let s = begin_quest(5, false, 3)
+            let a = solid(s.arena, roll(mut luck, solid_count(s.arena).to_u32()).to_u64())
+            let b = solid(s.arena, roll(mut luck, solid_count(s.arena).to_u32()).to_u64())
+            let (x, fx) = (a.x + a.w / 2, b.x + b.w / 2)
+            if b.y - a.y < 40 || b.y - a.y > 150 || (x - fx).abs() > 200 || !s.stands(x, a.y) || !s.stands(fx, b.y) { continue }
+            tries += 1
+            s.quest.tools = 255
+            s.arrive(7, Foe { kind, x: fx, y: b.y, at: 0 }, 1)
+            s.robots[0].x = (x - tune.ROBOT_W / 2) * UNIT
+            s.robots[0].y = (a.y - tune.ROBOT_H) * UNIT
+            s.robots[0].grounded = true
+            let hero = s.robots[0]
+            for _ in 0..400u64 {
+                s.robots[0] = hero
+                for k in 1..7u64 { s.robots[k].alive = false }
+                s = step(s, NOTHING).state
+                assert s.robots[7].alive
+                if s.robots[7].grounded && (s.robots[7].y - hero.y).abs() < 30 * UNIT && (s.robots[7].x - hero.x).abs() < 60 * UNIT {
+                    came += 1
+                    break
+                }
+            }
+        }
+        assert tries == 4 && came >= 3
+    }
+}

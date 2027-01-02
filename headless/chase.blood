@@ -1,0 +1,51 @@
+/// How well the foes of the campaign follow somebody up and down.
+namespace delta_blade_2701.headless
+
+/// Puts a foe of the kind `data[1]` on the level `data[0]` near somebody who stands still at least 34 units higher or
+/// lower, 24 times. Writes how many there were, how many foes came close within ten seconds, how many fell into a pit, and
+/// the ticks of those who came.
+fn chases(data: [u8], seed: u64, mut out: [u8]) -> u64 {
+    let sums: [u32; 4] = [0; 4]
+    let rng = seed * 7919 + 17
+    let tries: u32 = 0
+    while sums[0] < 24 && tries < 20000 {
+        tries += 1
+        let s = delta_blade_2701.sim.begin_quest(data[0], false, seed)
+        let n = delta_blade_2701.sim.solid_count(s.arena)
+        let a = delta_blade_2701.sim.solid(s.arena, any(mut rng, n))
+        let b = delta_blade_2701.sim.solid(s.arena, any(mut rng, n))
+        let x = a.x + any(mut rng, a.w.to_u64()).to_i32()
+        let fx = b.x + any(mut rng, b.w.to_u64()).to_i32()
+        let (up, far) = ((a.y - b.y).abs(), (x - fx).abs())
+        if up < 34 || up > 180 || far > 220 || !s.stands(x, a.y) || !s.stands(fx, b.y) { continue }
+        sums[0] += 1
+        s.quest.tools = 255
+        s.arrive(7, delta_blade_2701.sim.Foe { at: 0, kind: data[1], x: fx, y: b.y }, 1)
+        let hero = s.robots[0]
+        hero.x = (x - 8) * 256
+        hero.y = s.robots[7].y + (a.y - b.y) * 256
+        hero.grounded = true
+        for t in 0u32..600 {
+            s.robots[0] = hero
+            for k in 1..7u64 { s.robots[k].alive = false }
+            s = delta_blade_2701.sim.step(s, [0; 8]).state
+            let r = s.robots[7]
+            if !r.alive || r.y > hero.y + 400 * 256 {
+                sums[2] += 1
+                break
+            }
+            if r.grounded && (r.x - hero.x).abs() < 60 * 256 && (r.y - hero.y).abs() < 30 * 256 {
+                sums[1] += 1
+                sums[3] += t
+                break
+            }
+        }
+    }
+    for i in 0..4u64 { std.bytes.store_u32_le_slice(mut out, i * 4, sums[i]) }
+    0
+}
+
+fn any(mut rng: u64, n: u64) -> u64 {
+    rng = (rng * 1103515245 + 12345) % 2147483648
+    rng / 64 % n
+}
