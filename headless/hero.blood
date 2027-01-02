@@ -111,7 +111,7 @@ fn hero(level: u8, many: u32, clumsy: u32, hard: u8, sr: i32, mates: u32, seed: 
             since[i] += 1
             if s.duel(i) is .Some(keys) { press[i] = if delta_blade_2701.sim.roll(mut luck, 100) < clumsy { 0 } else { keys } }
             if sr > 0 && !lost_way {
-                if s.busy(i) { press[i] = if knows[i] { s.duel(i) ?? fights[i] } else { fights[i] } } else if s.quest.stage == 0 { press[i] = s.helping(i) ?? press[i] }
+                if s.busy(i) { press[i] = if knows[i] { s.dodges(i) ?? s.duel(i) ?? fights[i] } else { fights[i] } } else if s.quest.stage == 0 { press[i] = s.helping(i) ?? press[i] }
             }
             if s.quest.drill > 0 { press[i] = s.drill_keys(i) }
             // Strike back at the last moment, when somebody close is about to strike.

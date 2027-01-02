@@ -1,0 +1,244 @@
+/// The first page of the campaign at one computer: how hard it is and who plays. The levels come after it. Online, the host
+/// chooses both above the levels.
+namespace delta_blade_2701.game
+
+const PARTY_LAYOUT: Rows = Rows { top: 272.0, step: 56.0, height: 48.0 }
+const PARTY_LEFT: f32 = 300.0
+const PARTY_WIDE: f32 = 680.0
+const PARTY_HARD: u64 = 0
+const PARTY_PEOPLE: u64 = 1
+const PARTY_BOTS: u64 = 2
+const PARTY_ONLINE: u64 = 3
+const PARTY_LEVELS: u64 = 4
+const PARTY_BACK: u64 = 5
+const PARTY_LINES: u64 = 6
+
+/// Opens this page, with the way to the levels chosen, so that whoever wants to change nothing only confirms.
+fn Game.open_party(mut g: Game) {
+    g.go(.Party)
+    g.line = PARTY_LEVELS
+}
+
+/// One bot more in the next free place. Not all of them look the same. Dokuro, the last one, has to be earned.
+fn Game.add_bot(mut g: Game) -> bool {
+    g.note = ""
+    if g.party == 4 { return false }
+    if g.seats[g.party].build == g.seats[0].build { g.seats[g.party].build = (g.seats[0].build + g.party.to_u8()) % 5 }
+    g.party += 1
+    g.mates += 1
+    true
+}
+
+fn Game.drop_bot(mut g: Game) -> bool {
+    g.note = ""
+    if g.mates == 0 { return false }
+    g.party -= 1
+    g.mates -= 1
+    true
+}
+
+/// Asks for another player at this computer, who takes the place of a bot if all are taken.
+fn Game.ask_player(mut g: Game, input: playlet.Input) -> bool {
+    if g.people() == 4 {
+        g.note = "ALL FOUR PLACES ARE TAKEN"
+        return false
+    }
+    // Whoever asks is the first player.
+    if g.people() == 1 { if starter(input) is .Some(d) { g.heroes[0] = d } }
+    g.note = "PLAYER ${g.people() + 1}: PRESS ${g.settings.pad(0)} ON ANOTHER CONTROLLER, OR ATTACK ON THE KEYBOARD"
+    true
+}
+
+fn Game.press_party(mut g: Game, mut stage: playlet.Stage, n: Nav) {
+    let input = stage.input
+    if g.press_dress(input) { return }
+    if g.pair() {
+        // Throw is also what goes back in a menu. From anybody but the first player with a gamepad it only means that they leave.
+        for i in 0..g.people() {
+            let d = g.heroes[i]
+            if i == 0 && d >= 2 || !(button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_THROW], true) || (d >= 2 && button(input, d, 1, true))) { continue }
+            g.leave_level(i)
+            return
+        }
+    }
+    // Attack joins. Once there are two, or the game has asked for somebody, any usual button of another controller does as well.
+    if g.people() < 4 {
+        let asked = g.line == PARTY_PEOPLE && g.note != ""
+        let who = if g.pair() || asked { g.newcomer(input) } else { g.joiner(input) }
+        if who is .Some(d) && !g.plays(d) { g.join_level(d); return }
+    }
+    if n.up || n.down { g.note = "" }
+    g.choose(n, PARTY_LINES)
+    if n.back {
+        g.say(NO_SOUND)
+        g.go(.Title)
+        g.line = 1
+        return
+    }
+    let ok = n.ok || n.start
+    if !ok && !n.left && !n.right { return }
+    let done = true
+    match g.line {
+        PARTY_HARD => { g.harder(mut stage, if n.left { 2 } else { 1 }); return },
+        PARTY_PEOPLE => if n.left {
+            if g.pair() { g.leave_level(g.people() - 1); return }
+            done = false
+            g.note = ""
+        } else { done = g.ask_player(input) },
+        PARTY_BOTS => done = if n.left { g.drop_bot() } else { g.add_bot() },
+        PARTY_ONLINE => {
+            if !ok { return }
+            done = g.party == 1
+            if done { stage.saves.push(("multiplayer", "campaign")) } else { g.note = "FOR ONLINE PLAY, FIRST REMOVE THE OTHER PLAYERS AND BOTS HERE" }
+        },
+        _ => {
+            if !ok { return }
+            done = g.line == PARTY_LEVELS
+            if done {
+                g.go(.Levels)
+                g.line = std.num.min(g.deeds.open - 1, SKILLS_LINE - 1)
+            } else {
+                g.go(.Title)
+                g.line = 1
+            }
+        },
+    }
+    g.say(if done { OK_SOUND } else { NO_SOUND })
+}
+
+/// The mouse on this page: the two arrows of a line go back and forth, and a difficulty can be clicked.
+fn Game.point_party(mut g: Game, x: f32, y: f32, click: bool, mut n: Nav) {
+    if x < PARTY_LEFT || x >= PARTY_LEFT + PARTY_WIDE { return }
+    let .Some(row) = PARTY_LAYOUT.hit(y, PARTY_LINES) else { return }
+    g.line = row
+    if !click { return }
+    if row == PARTY_HARD {
+        for k in 0..3u64 {
+            let at = hard_x(k)
+            if x < at - 60.0 || x >= at + 60.0 || k == g.deeds.hard.to_u64() { continue }
+            if k == (g.deeds.hard.to_u64() + 1) % 3 { n.right = true } else { n.left = true }
+        }
+    } else if (row == PARTY_PEOPLE || row == PARTY_BOTS) && x >= 790.0 && x < 860.0 { n.left = true } else { n.ok = true }
+}
+
+fn hard_x(k: u64) -> f32 { 670.0 + k.to_f32() * 120.0 }
+
+/// How hard it is and who plays, in one line above the levels.
+fn Game.party_words(g: Game) -> str {
+    let people = g.people()
+    let who = if people == 1 { "1 PLAYER" } else { "$people PLAYERS" }
+    let bots = if g.mates == 0 { "" } else if g.mates == 1 { " AND 1 BOT" } else { " AND ${g.mates} BOTS" }
+    "${HARD_NAMES[g.deeds.hard.to_u64()]}  -  $who$bots"
+}
+
+fn Game.draw_party(mut g: Game) {
+    g.pen.flat()
+    land(mut g.pen, std.num.min(g.deeds.open, SKILLS_LINE).to_u8(), 700.0 + g.time * 30.0, g.time * 60.0)
+    g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.5)
+    g.heading("CAMPAIGN")
+    g.pen.mid("FIRST CHOOSE HOW HARD IT IS AND WHO PLAYS", WIDE / 2.0, 92.0, 1.5, GOLD, 1.0)
+    g.draw_cards()
+    for k in 0..PARTY_LINES {
+        let y = PARTY_LAYOUT.at(k)
+        let on = g.line == k
+        let ink = if on { INK } else { DIM }
+        if k >= PARTY_LEVELS {
+            if on { g.pen.streak(400.0, y, 480.0, 44.0) }
+            g.pen.mid(if k == PARTY_LEVELS { "CHOOSE A LEVEL" } else { "BACK" }, WIDE / 2.0, y + 6.0, 2.0, if on { INK } else if k == PARTY_LEVELS { GOLD } else { DIM }, 1.0)
+            continue
+        }
+        g.pen.panel(PARTY_LEFT, y, PARTY_WIDE, PARTY_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+        if on { g.pen.streak(PARTY_LEFT + 2.0, y + 3.0, PARTY_WIDE - 4.0, PARTY_LAYOUT.height - 6.0) }
+        let (name, what) = match k {
+            PARTY_HARD => ("DIFFICULTY", "")
+            PARTY_PEOPLE => ("LOCAL PLAYERS", "EVERYBODY AT THIS COMPUTER")
+            PARTY_BOTS => ("BOT TEAMMATES", "THEY FIGHT AT YOUR SIDE")
+            _ => ("PLAY ONLINE", "WITH UP TO THREE FRIENDS ON OTHER COMPUTERS")
+        }
+        g.pen.bold(name, PARTY_LEFT + 24.0, if what == "" { y + 12.0 } else { y + 5.0 }, 1.5, ink, 1.0)
+        g.pen.text(what, PARTY_LEFT + 24.0, y + 29.0, 1.0, DIM, 1.0)
+        if k == PARTY_HARD {
+            for h in 0..3u64 {
+                let chosen = h == g.deeds.hard.to_u64()
+                if chosen { g.pen.panel(hard_x(h) - 54.0, y + 8.0, 108.0, 32.0, HARD_COLORS[h], 0.95) }
+                g.pen.mid(HARD_NAMES[h], hard_x(h), y + 13.0, 1.5, if chosen { HARD_COLORS[h] } else { DIM }, 1.0)
+            }
+        } else if k == PARTY_ONLINE {
+            g.pen.text("INVITE", 956.0 - wide("INVITE", 1.5), y + 12.0, 1.5, GOLD, 1.0)
+        } else {
+            let (count, more) = if k == PARTY_BOTS { (g.mates, g.party < 4) } else { (g.people(), g.people() < 4) }
+            let less = if k == PARTY_BOTS { count > 0 } else { count > 1 }
+            g.pen.mid("-", 825.0, y + 8.0, 2.0, if less { GOLD } else { 0x3a4468 }, 1.0)
+            g.pen.mid("$count", 875.0, y + 8.0, 2.0, INK, 1.0)
+            g.pen.mid("+", 925.0, y + 8.0, 2.0, if more { GOLD } else { 0x3a4468 }, 1.0)
+        }
+    }
+    if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
+    let (key, back) = (g.settings.pad(0), g.settings.pad(1))
+    let change = if g.line <= PARTY_BOTS { "     LEFT / RIGHT: CHANGE" } else { "" }
+    let leave = if g.pair() { "     THROW: LEAVE" } else { "" }
+    g.foot(g.tip("UP / DOWN: CHOOSE$change     ENTER / CLICK: OK$leave     ESC: BACK", "UP / DOWN: CHOOSE$change     $key: OK$leave     $back: BACK"))
+}
+
+test "the page before the levels leads to them, and back again to the title" {
+    let g = Game.new()
+    g.open_party()
+    let enter = playlet.Stage.new()
+    enter.input.keys.press(playlet.key.ENTER)
+    let away = playlet.Stage.new()
+    away.input.keys.press(playlet.key.ESCAPE)
+    g.press(mut enter)
+    assert g.screen == .Levels && g.line == 0
+    g.press(mut away)
+    assert g.screen == .Party && g.line == PARTY_LEVELS
+    g.press(mut away)
+    assert g.screen == .Title && g.line == 1
+    // Every line can be reached with the D-pad alone.
+    g.open_party()
+    let up = playlet.Stage.new()
+    up.input.pad.press(PAD_FIRST + 12)
+    for k in 0..PARTY_LEVELS {
+        g.press(mut up)
+        assert g.line == PARTY_LEVELS - 1 - k
+    }
+}
+
+test "left and right on the page before the levels add and remove players and bots" {
+    let g = Game.new()
+    g.open_party()
+    g.line = PARTY_BOTS
+    let right = playlet.Stage.new()
+    right.input.pad.press(PAD_FIRST + 15)
+    let left = playlet.Stage.new()
+    left.input.pad.press(PAD_FIRST + 14)
+    for n in 1..5u64 {
+        g.press(mut right)
+        assert g.mates == std.num.min(n, 3)
+    }
+    g.press(mut left)
+    assert g.mates == 2 && g.party == 3
+    g.line = PARTY_ONLINE
+    let ok = playlet.Stage.new()
+    ok.input.pad.press(PAD_FIRST)
+    g.press(mut ok)
+    assert ok.saves.is_empty() && g.note != ""
+    g.line = PARTY_PEOPLE
+    g.press(mut right)
+    let other = playlet.Stage.new()
+    other.input.pad.press(PAD_FIRST + PAD_EACH)
+    g.press(mut other)
+    assert g.people() == 2 && g.mates == 2 && g.party == 4
+    g.press(mut left)
+    assert g.people() == 1 && g.party == 3
+    // The mouse: minus and plus of the bots, and a difficulty.
+    for (x, row) in [(825.0f32, PARTY_BOTS), (825.0, PARTY_BOTS), (925.0, PARTY_BOTS), (hard_x(2), PARTY_HARD)] {
+        let mouse = playlet.Stage.new()
+        mouse.width = 1280.0
+        mouse.height = 720.0
+        mouse.input.mouse_x = x
+        mouse.input.mouse_y = PARTY_LAYOUT.at(row) + 20.0
+        mouse.input.mouse.press(0)
+        g.press(mut mouse)
+    }
+    assert g.mates == 1 && g.deeds.hard == delta_blade_2701.sim.HARD && g.screen == .Party
+}

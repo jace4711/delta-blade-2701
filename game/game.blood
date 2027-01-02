@@ -2,7 +2,7 @@
 namespace delta_blade_2701.game
 
 @derive(Copy, Eq, std.Json)
-pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Skills, Music, Saves, Slots, ConfirmSave, Rules }
+pub enum Screen { Title, Multiplayer, Join, Arenas, Fight, Paused, Result, Options, Keys, Help, Levels, Party, Skills, Music, Saves, Slots, ConfirmSave, Rules }
 
 /// Who plays in a slot.
 @derive(Copy, Eq, std.Json)
@@ -108,9 +108,13 @@ pub struct Game {
     quest: u8 = 0
     host_open: u64 = 1
     editor: u64 = 0
+    /// Who chooses skills right now when several do at this computer, the line of each, and why the last one did not work.
+    sides: [bool; 4] = [false; 4]
+    side_lines: [u64; 4] = [0; 4]
+    side_notes: [u8; 4] = [0; 4]
     remote_deeds: Deeds = Deeds {}
     skill_chunk: u64 = 0
-    skill_bits: [u8; 14] = [0; 14]
+    skill_bits: [u8; 17] = [0; 17]
     /// How many play at this computer, and how many of them are bots. Online only the bots count.
     party: u64 = 1
     mates: u64 = 0
@@ -152,7 +156,7 @@ struct Page {
 }
 
 fn Screen.campaign(screen: Screen) -> bool {
-    match screen { .Levels | .Skills | .Saves | .Slots | .ConfirmSave => true, _ => false }
+    match screen { .Levels | .Party | .Skills | .Saves | .Slots | .ConfirmSave => true, _ => false }
 }
 
 fn Game.page(g: Game) -> str {
@@ -451,7 +455,7 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
     if g.screen != .Arenas && g.screen != .Rules { return false }
     if item >= MENU_CAMPAIGN && item <= MENU_CAMPAIGN + SKILLS_LINE && g.coop_room() {
         g.host_open = item - MENU_CAMPAIGN + 1
-        g.skill_bits = [0; 14]
+        g.skill_bits = [0; 17]
         g.skill_chunk = 0
         g.previous = [0; 8]
         g.alone_again()
@@ -795,13 +799,13 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                         g.sure = starter(stage.input).is_some()
                         g.heroes[0] = starter(stage.input) ?? 0u8
                         g.alone_again()
-                        g.go(.Levels)
-                        g.line = std.num.min(g.deeds.open - 1, SKILLS_LINE - 1)
+                        g.open_party()
                     }
                 }
             }
         }
         .Levels => g.press_levels(mut stage, n),
+        .Party => g.press_party(mut stage, n),
         .Skills => g.press_skills(mut stage, n),
         .Saves | .Slots | .ConfirmSave => g.press_saves(mut stage, n),
         .Join => if g.online() {

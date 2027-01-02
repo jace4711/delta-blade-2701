@@ -139,15 +139,31 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 /// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
 /// tengu, lantern ghost, kite archer, smith, shogun, skeleton, Dokuro. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 18] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42, 6, 6, 3]
+pub const FOE_HEALTH: [i32; 20] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42, 6, 6, 3, 9, 3]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 18] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27, 20, 20, 70]
+pub const FOE_CUE: [i32; 20] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27, 20, 20, 70, 48, 34]
 /// A mender gives this much health to the one who needs it most, up to this much more than they had at first, and from so far.
 /// The first one comes in this level, and then instead of one guard in so many.
 pub const MEND: i32 = 3
 pub const MEND_FAR: i32 = 260
 pub const MEND_FROM: u8 = 3
 pub const MEND_ODDS: u32 = 5
+/// A breaker comes from this level on now and then instead of a guard, an ambusher, a monk or a duelist, one in so many. Its hammer reaches this much farther than a
+/// sword, and after the blow it stands open for so long.
+pub const BREAK_FROM: u8 = 4
+pub const BREAK_ODDS: u32 = 5
+pub const BREAK_REACH: i32 = 9
+pub const BREAK_OPEN: i32 = 55
+/// The same for who throws bombs, instead of an archer or a star thrower. A bomb flies sideways at one of two speeds that nothing else has, so that one can tell it
+/// from a star: on its way, and after a slash. It falls by this much, and its blast is a square of this size.
+pub const BOMB_FROM: u8 = 5
+pub const BOMB_ODDS: u32 = 5
+pub const BOMB_SPEED: i32 = 137
+pub const BOMB_BACK: i32 = 263
+pub const BOMB_GRAVITY: i32 = 340
+pub const BLAST: i32 = 56
+/// For so long nothing hurts who got up by themselves.
+pub const WIND_GUARD: i32 = 100
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -173,6 +189,8 @@ pub const HARDER_CUE: [i32; 7] = [106, 96, 90, 84, 82, 80, 80]
 pub const HARDER_CALM: [i32; 7] = [120, 100, 80, 64, 60, 56, 54]
 /// What each step of a skill gives: speed and fuel in percent, ticks between slashes and between throws, and hearts of 60 foes.
 pub const SKILL_SPEED: i32 = 6
+/// How many units farther a slash reaches.
+pub const SKILL_REACH: i32 = 3
 pub const SKILL_FUEL: i32 = 8
 pub const SKILL_SLASH: i32 = 9
 pub const SKILL_STAR: i32 = 3

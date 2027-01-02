@@ -187,7 +187,10 @@ pub fn Sword.edge(s: Sword) -> Rect { around(s.x, s.y, tune.SWORD_SIZE * UNIT) }
 @derive(Copy, Eq)
 pub struct Star { pub on: bool = false, pub owner: i32 = -1, pub x: i32 = 0, pub y: i32 = 0, pub vx: i32 = 0, pub vy: i32 = 0 }
 
-pub fn Star.edge(s: Star) -> Rect { around(s.x, s.y, tune.STAR_SIZE * UNIT) }
+/// A bomb that goes off stands still for one tick, and is as large as its blast.
+pub fn Star.edge(s: Star) -> Rect { around(s.x, s.y, (if s.bursts() { tune.BLAST } else { tune.STAR_SIZE }) * UNIT) }
+pub fn Star.is_bomb(s: Star) -> bool { s.vx.abs() == speed(tune.BOMB_SPEED) || s.vx.abs() == speed(tune.BOMB_BACK) }
+pub fn Star.bursts(s: Star) -> bool { s.on && s.vx == 0 && s.vy == 0 }
 
 // ---- The match ----
 
@@ -315,6 +318,8 @@ pub enum What {
     Found, Gate
     /// A mender, `who`, gave health to `other`.
     Mend
+    /// A bomb of `who` went off.
+    Boom
     /// A guard, `who`, has seen somebody.
     Alarm
 }

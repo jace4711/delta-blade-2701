@@ -84,7 +84,7 @@ fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
         if g.guest { return 0 }
         return (g.settings.goal.to_u64() << 16) | g.deeds.skill_packet(g.skill_chunk)
     }
-    // Guests have seven input bits. Reserve 64 for opening skills and 80..87 for row clicks.
+    // Guests have seven input bits. Reserve 64 for opening skills and 80..91 for row clicks.
     if g.guest && (g.screen == .Levels || g.screen == .Skills) {
         let keys = nav(input)
         g.point(stage, mut keys)
@@ -400,7 +400,7 @@ test "only the campaign lobby opens online campaign after lock in" {
 
 // The host sends the points (16 bits), how hard it is (2 bits) and the skills of all four players (2 bits each) through confirmed
 // menu inputs, six bits at a time. Each target identifies its chunk so repeats during network delay are harmless.
-const SKILL_CHUNKS: u64 = 14
+const SKILL_CHUNKS: u64 = 17
 const SKILL_TARGET: u64 = 32
 
 fn Deeds.bits(d: Deeds) -> Vec<bool> {
@@ -418,7 +418,7 @@ fn Deeds.skill_packet(d: Deeds, chunk: u64) -> u64 {
     ((SKILL_TARGET + chunk) << 20) | (bits << 8)
 }
 
-fn two_bits(got: [u8; 14], at: u64) -> u8 {
+fn two_bits(got: [u8; 17], at: u64) -> u8 {
     (got[at / 6] >> (at % 6).to_u8() & 1) | (got[(at + 1) / 6] >> ((at + 1) % 6).to_u8() & 1) << 1
 }
 
@@ -432,8 +432,8 @@ fn Game.receive_skills(mut g: Game, input: playlet.Input, target: u64) {
     for k in 0..8u64 { d.earned |= two_bits(got, k * 2).to_i32() << (k * 2).to_i32() }
     d.hard = std.num.min(two_bits(got, 16), 2)
     for p in 0..delta_blade_2701.sim.HEROES {
-        for k in 0..delta_blade_2701.sim.SKILLS { d.skills[p][k] = std.num.min(two_bits(got, 18 + p * 16 + k * 2), delta_blade_2701.sim.SKILL_MOST[k]) }
-        if d.points(p) < 0 { d.skills[p] = [0; 8] }
+        for k in 0..delta_blade_2701.sim.SKILLS { d.skills[p][k] = std.num.min(two_bits(got, 18 + p * 20 + k * 2), delta_blade_2701.sim.SKILL_MOST[k]) }
+        if d.points(p) < 0 { d.skills[p] = [0; 10] }
     }
     g.remote_deeds = d
 }

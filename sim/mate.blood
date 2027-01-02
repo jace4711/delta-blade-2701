@@ -30,6 +30,7 @@ pub fn State.mate_keys(s: State, i: u64, fights: u8) -> u8 {
         // Two or three times a second it knows what to do against a blow, or it does not.
         let sure = (s.tick.to_u64() / 24 * 7 + i * 3) % 10 < [4u64, 5, 7][s.quest.hard.to_u64()]
         if sure {
+            if s.dodges(i) is .Some(keys) { return keys }
             if s.stops(i) is .Some(keys) { return keys }
             if s.duel(i) is .Some(keys) { return keys }
         }
@@ -128,12 +129,25 @@ fn State.keep_together(mut s: State) {
     for i in 0..s.heroes() { s.robots[i].alive = false }
 }
 
+/// Away from a hammer that is about to come down, since nothing stops it.
+pub fn State.dodges(s: State, i: u64) -> Option<u8> {
+    let h = s.robots[i]
+    for k in s.heroes()..PLAYERS {
+        let f = s.robots[k]
+        if !f.alive || s.quest.kinds[k] != BREAKER || (f.x - h.x).abs() > 75 * UNIT || (f.y - h.y).abs() > 40 * UNIT { continue }
+        let soon = s.quest.cue[k] > 0 && s.quest.cue[k] <= 18
+        if !soon && (f.act != .Slash || f.act_tick >= tune.SLASH_WINDUP + tune.SLASH_ACTIVE) { continue }
+        return .Some((if f.x < h.x { RIGHT } else { LEFT }) | (if h.grounded && h.before & JUMP != 0 { 0 } else { JUMP }))
+    }
+    .None
+}
+
 /// Strikes at a foe close by at the last moment before its blow, which stops it.
 fn State.stops(s: State, i: u64) -> Option<u8> {
     let h = s.robots[i]
     for k in s.heroes()..PLAYERS {
         let f = s.robots[k]
-        if !f.alive || s.quest.cue[k] < 1 || s.quest.cue[k] > 4 || (f.x - h.x).abs() > 90 * UNIT || (f.y - h.y).abs() > 40 * UNIT { continue }
+        if !f.alive || s.quest.kinds[k] == BREAKER || s.quest.cue[k] < 1 || s.quest.cue[k] > 4 || (f.x - h.x).abs() > 90 * UNIT || (f.y - h.y).abs() > 40 * UNIT { continue }
         return .Some((if f.x < h.x { LEFT } else { RIGHT }) | (if h.before & ATTACK != 0 { 0 } else { ATTACK }))
     }
     .None

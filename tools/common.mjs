@@ -26,7 +26,9 @@ export function blood(args, options = {}) {
 
 /// Compiles a package to WebAssembly and makes it smaller and faster.
 export function wasm(entry, out) {
-  blood(["build", entry, "--emit", "cdylib", "--target", "wasm32-unknown-unknown", "--opt", "3", "-o", out]);
+  // The check takes the newest source into the store. The build then only reads it: writing its results there can take minutes.
+  blood(["check"]);
+  blood(["build", entry, "--read-only-store", "--emit", "cdylib", "--target", "wasm32-unknown-unknown", "--opt", "3", "-o", out]);
   const opt = join(tools, "binaryen", "wasm-opt.js");
   const args = ["--all-features", "-O4", out, "-o", out];
   if (existsSync(opt)) run(process.execPath, [opt, ...args]); else run("wasm-opt", args);

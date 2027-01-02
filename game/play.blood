@@ -416,6 +416,11 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
             if level == 7 && (w.vy != 0 || (w.owner >= 0 && n.quest.kinds[w.owner.to_u64()] == delta_blade_2701.sim.DOKURO)) { thrown_bone(mut p, x, y, time, way, back) } else { arrow(mut p, x, y, way, back) }
             continue
         }
+        if w.bursts() { continue }
+        if level > 0 && w.is_bomb() {
+            bomb(mut p, x, y, time, w.owner < n.heroes().to_i32())
+            continue
+        }
         if level > 0 && w.vy != 0 {
             fireball(mut p, x, y, time)
             continue
@@ -427,12 +432,13 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     m.fx.draw(mut p, true, s.flash)
     if tags { m.fx.words(mut p) }
     if debug {
-        for r in n.robots {
+        for i in 0..n.robots.len() {
+            let r = n.robots[i]
             if !r.here || !r.alive { continue }
             // While it crouches only the small part that can be hit matters.
             if !r.crouching() { p.hitbox(r.body(), 0xffdf54) }
             if r.guard == 0 { p.hitbox(r.hurt(), 0x00ffff) }
-            if r.slash_deadly() { p.hitbox(r.blade(), 0xff3860) }
+            if r.slash_deadly() { p.hitbox(n.blade(i), 0xff3860) }
             if r.plunge_deadly() { p.hitbox(r.spike(), 0xff3860) }
         }
         for w in n.swords { if w.mode == .Flying { p.hitbox(w.edge(), 0xff3860) } }
@@ -468,10 +474,12 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
             if after < 1.0 {
                 let done = ((t - wind) / act * 1.6).min(1.0)
                 p.glow(mx + side * 34.0, my, 230.0, color, 0.5 * (1.0 - after))
-                p.arc(mx + side * 5.0, my - 7.0, 169.0, side, 0xff2a6a, 0.6 * (1.0 - after), done)
-                p.arc(mx - side * 3.0, my - 1.0, 169.0, side, 0x2ae0ff, 0.6 * (1.0 - after), done)
-                p.arc(mx, my - 4.0, 162.0, side, color, 0.9 * (1.0 - after), done)
-                p.arc(mx, my - 4.0, 151.0, side, 0xffffff, 0.95 * (1.0 - after), done)
+                // As much larger as the blade is longer.
+                let big = m.now.blade(i).w.to_f32() / r.blade().w.to_f32()
+                p.arc(mx + side * 5.0, my - 7.0, 169.0 * big, side, 0xff2a6a, 0.6 * (1.0 - after), done)
+                p.arc(mx - side * 3.0, my - 1.0, 169.0 * big, side, 0x2ae0ff, 0.6 * (1.0 - after), done)
+                p.arc(mx, my - 4.0, 162.0 * big, side, color, 0.9 * (1.0 - after), done)
+                p.arc(mx, my - 4.0, 151.0 * big, side, 0xffffff, 0.95 * (1.0 - after), done)
             }
         }
     }
@@ -523,7 +531,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
                 pose.lean = -0.34
             }
         }
-        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH || kind == delta_blade_2701.sim.MENDER
+        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH || kind == delta_blade_2701.sim.MENDER || kind == delta_blade_2701.sim.BREAKER || kind == delta_blade_2701.sim.BOMBER
         if own { pose.armed = false }
         if kind == delta_blade_2701.sim.SMITH {
             heft(mut pose, r, m.now.quest.cue[i])

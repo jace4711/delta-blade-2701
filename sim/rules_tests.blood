@@ -1575,7 +1575,7 @@ test "a jetpack of the campaign has half of the fuel, and fuel in the air fills 
 }
 
 /// Somebody with these skills after a second of running.
-fn runner(skills: [u8; 8]) -> (State, i32) {
+fn runner(skills: [u8; 10]) -> (State, i32) {
     let s = alone(1, false)
     s.quest.skills[0] = skills
     s.robots[0].health = s.full_health(0)
@@ -1586,7 +1586,7 @@ fn runner(skills: [u8; 8]) -> (State, i32) {
 
 test "an empty jetpack fills up in the air in 14 seconds, and in 20 in the campaign" {
     assert FUEL_FULL / (tune.JET_REFILL_TICKS / tune.JET_AIR_REST) / 60 == 13
-    let (s, _) = runner([0; 8])
+    let (s, _) = runner([0; 10])
     put(mut s, 0, 60, 100, 1)
     s.quest.tools = s.quest.tools | JET_SCROLL
     s.robots[0].grounded = false
@@ -1603,8 +1603,8 @@ test "an empty jetpack fills up in the air in 14 seconds, and in 20 in the campa
 }
 
 test "skills help a little, and each level is harder than the one before" {
-    let (plain, near) = runner([0; 8])
-    let (best, far) = runner([1, 3, 3, 3, 3, 1, 3, 3])
+    let (plain, near) = runner([0; 10])
+    let (best, far) = runner([1, 3, 3, 3, 3, 1, 3, 3, 1, 3])
     let from = 60 * UNIT
     assert far > near && (far - from) * 100 < (near - from) * 121
     assert plain.full_health(0) == tune.HEALTH && best.full_health(0) == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
@@ -1621,20 +1621,25 @@ test "skills help a little, and each level is harder than the one before" {
     }
     let bytes: Vec<u8> = best.to_bytes()
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
-    assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3, 3]
+    assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3, 3, 1, 3]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 110)
+    let legacy = bytes.slice(0, bytes.len() - 119)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
-    assert shared.quest.skills[0..2] == [[1u8, 3, 3, 3, 3, 0, 0, 0]; 2]
-    let recent = bytes.slice(0, bytes.len() - 103)
+    assert shared.quest.skills[0..2] == [[1u8, 3, 3, 3, 3, 0, 0, 0, 0, 0]; 2]
+    let recent = bytes.slice(0, bytes.len() - 112)
     recent[0] = 13
     let spare = from_bytes(recent) catch { BadBytes => return assert false }
-    assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0, 0]
-    best.quest.skills[1] = [0, 1, 2, 3, 1, 0, 2, 1]
-    best.quest.skills[3] = [1, 0, 0, 2, 0, 1, 0, 3]
+    assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0, 0, 0, 0]
+    let before = bytes.slice(0, bytes.len() - 9)
+    before[0] = 18
+    let last = from_bytes(before) catch { BadBytes => return assert false }
+    assert last.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3, 3, 0, 0]
+    best.quest.wind = 5
+    best.quest.skills[1] = [0, 1, 2, 3, 1, 0, 2, 1, 1, 2]
+    best.quest.skills[3] = [1, 0, 0, 2, 0, 1, 0, 3, 0, 1]
     let both = from_bytes(best.to_bytes()) catch { BadBytes => return assert false }
-    assert both.quest.skills == best.quest.skills && both.checksum() != back.checksum()
+    assert both.quest.wind == 5 && both.quest.skills == best.quest.skills && both.checksum() != back.checksum()
 }
 
 test "a sword that is called comes back in one and a half to four seconds, and waits while its owner runs" {
@@ -2478,5 +2483,112 @@ test "one player and one bot help each other up" {
         keys[1 - fallen] = DOWN
         let _ = play(mut s, keys, 130)
         assert s.robots[fallen].alive
+    }
+}
+
+/// Somebody next to a foe that is about to strike, who begins to press these keys so many ticks before the blow.
+fn faced(kind: u8, far: i32, keys: u8, early: i32) -> State {
+    let s = party_of(5, 1, MEDIUM)
+    face(mut s, kind, far)
+    s.robots[2].health = tune.FOE_HEALTH[kind.to_u64() - 1]
+    s.quest.cue[2] = 40
+    for n in 0i32..70 {
+        s.quest.calm[2] = 100
+        let _ = play(mut s, first(if n >= 40 - early { keys } else { 0 }), 1)
+    }
+    s
+}
+
+test "nothing stops the hammer of a shield breaker, but one can jump over it or step back" {
+    // However well the slash is timed.
+    for early in 0i32..14 { assert faced(BREAKER, 34, ATTACK, early).robots[0].health == tune.HEALTH - tune.FOE_HURTS }
+    assert faced(BREAKER, 34, 0, 0).robots[0].health == tune.HEALTH - tune.FOE_HURTS
+    for early in [10i32, 14] { assert faced(BREAKER, 34, JUMP, early).robots[0].health == tune.HEALTH }
+    for early in [18i32, 26] { assert faced(BREAKER, 34, LEFT, early).robots[0].health == tune.HEALTH }
+}
+
+test "a shield breaker stands open after its blow, and every cut counts twice" {
+    let s = party_of(5, 1, MEDIUM)
+    face(mut s, BREAKER, 34)
+    s.robots[2].health = tune.FOE_HEALTH[BREAKER.to_u64() - 1]
+    s.quest.cue[2] = 1
+    s.robots[0].guard = 30
+    let _ = play(mut s, NOTHING, 25)
+    assert s.quest.stun[2] > 15
+    let _ = play(mut s, first(ATTACK), 12)
+    assert s.robots[2].health == tune.FOE_HEALTH[BREAKER.to_u64() - 1] - 2 * tune.SLASH_HURT
+}
+
+test "a bomb hurts whoever stays, and a slash sends it back to whoever threw it" {
+    let s = party_of(5, 1, MEDIUM)
+    face(mut s, BOMBER, 150)
+    s.robots[2].health = tune.FOE_HEALTH[BOMBER.to_u64() - 1]
+    s.quest.cue[2] = 1
+    let stay = s
+    let events: Vec<Event> = []
+    for _ in 0..120 {
+        stay.quest.calm[2] = 100
+        events.append_copy(play(mut stay, NOTHING, 1))
+    }
+    assert count(events, .Boom) == 1 && stay.robots[0].health == tune.HEALTH - tune.FOE_HURTS
+    let sent = false
+    for _ in 0..200 {
+        s.quest.calm[2] = 100
+        let (x, y) = s.robots[0].middle()
+        let near = std.slice.any(s.stars, { w => w.on && w.owner == 2 && (w.x - x).abs() < 44 * UNIT && (w.y - y).abs() < 44 * UNIT })
+        if count(play(mut s, first(if near { ATTACK } else { 0 }), 1), .Deflect) > 0 { sent = true }
+    }
+    assert sent && s.robots[0].health == tune.HEALTH && !s.robots[2].alive
+}
+
+test "second wind brings somebody back once in a level, also out of a pit" {
+    let s = party_of(1, 1, MEDIUM)
+    s.quest.skills[0][SKILL_WIND] = 1
+    s.robots[0].health = 1
+    face(mut s, GUARD, 34)
+    s.quest.cue[2] = 1
+    let pit = s
+    let _ = play(mut s, NOTHING, 20)
+    assert s.robots[0].alive && s.robots[0].health == tune.REVIVE_HEALTH && !s.has_wind(0) && s.robots[0].guard > 0
+    s.robots[0].guard = 0
+    s.robots[0].health = 1
+    let (x, y) = s.robots[0].middle()
+    s.stars[0] = Star { on: true, owner: 2, x, y, vx: speed(tune.STAR_SPEED) }
+    let _ = play(mut s, NOTHING, 1)
+    assert !s.robots[0].alive
+    pit.robots[2].alive = false
+    pit.robots[0].y = (arena_h(pit.arena) + 20) * UNIT
+    let _ = play(mut pit, NOTHING, 2)
+    assert pit.robots[0].alive && pit.robots[0].health == tune.REVIVE_HEALTH && !pit.has_wind(0)
+}
+
+test "each step of a longer blade reaches three units farther, on both sides" {
+    let s = party_of(1, 1, MEDIUM)
+    let short = s.blade(0)
+    s.quest.skills[0][SKILL_LONG] = 3
+    for facing in [1i32, -1] {
+        s.robots[0].facing = facing
+        let long = s.blade(0)
+        assert long.w == short.w + 9 * UNIT && long.x == (if facing > 0 { short.x } else { s.robots[0].middle().0 - long.w })
+    }
+}
+
+test "breakers and bombers come in the later levels only" {
+    for level in 1..LEVELS + 1 {
+        let found = [false, false]
+        for seed in 1u64..9 {
+            let s = begin_party(level, 1, MEDIUM, seed)
+            for k in 0..foe_count(s.arena) {
+                let lead = foe(s.arena, k).at
+                s.quest.next = k.to_u8()
+                for i in s.heroes()..PLAYERS { s.robots[i].alive = false }
+                put(mut s, 0, lead + 1, gate(s.arena, 0).1, 1)
+                s.robots[0].guard = 10
+                let _ = play(mut s, NOTHING, 1)
+                if s.has(BREAKER) { found[0] = true }
+                if s.has(BOMBER) { found[1] = true }
+            }
+        }
+        assert found[0] == (level >= tune.BREAK_FROM) && found[1] == (level >= tune.BOMB_FROM)
     }
 }

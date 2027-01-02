@@ -158,6 +158,13 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.ring(x, y - 34.0, 70.0, 14.0, 0xff4a5a)
             f.noise(COUNT_SOUND, 0.8, x)
         }
+        .Boom => {
+            f.smoke(x, y, 14, 30.0, 0x6a6070)
+            f.sparks(x, y, 34, 12.0, 0xffb040)
+            f.ring(x, y, 150.0, 16.0, 0xff9a3a)
+            f.shake = f.shake.max(8.0)
+            f.noise(LOST_SOUND, 0.9, x)
+        }
         .Mend => {
             f.sparks(x, y, 20, 7.0, 0x8affb8)
             f.ring(x, y, 120.0, 18.0, 0x5affa0)

@@ -1,0 +1,197 @@
+/// The skills of everybody who plays at this computer, side by side. Each player opens their own side with attack, and all of
+/// them can choose at the same time with their own controls. Alone or online there is one list, see [[Game.draw_skills]].
+namespace delta_blade_2701.game
+
+/// The name of a skill and what it does.
+fn skill_words(k: u64) -> (str, str) {
+    match k {
+        0 => ("EXTRA HEART", "A FOURTH HEART")
+        1 => ("FORTUNE", "FOES LEAVE HEARTS MORE OFTEN")
+        2 => ("SWIFT LEGS", "RUN 6% FASTER WITH EACH STEP")
+        3 => ("SWIFT HAND", "SLASH UP TO TWICE AS FAST, AND THROW SHURIKEN SOONER")
+        4 => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
+        5 => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
+        6 => ("SWORD MAGNET", "A SWORD YOU CALL COMES BACK UP TO TWICE AS FAST")
+        7 => ("QUICK REVIVE", "HELP A FALLEN PARTNER UP MORE THAN TWICE AS FAST")
+        8 => ("SECOND WIND", "ONCE PER LEVEL, GET BACK UP WITH ONE HEART")
+        _ => ("LONG BLADE", "YOUR SLASH REACHES FARTHER WITH EACH STEP")
+    }
+}
+
+const TREES_LAYOUT: Rows = Rows { top: 142.0, step: 38.0, height: 35.0 }
+
+/// Whether the skills are shown side by side.
+fn Game.splits(g: Game) -> bool { !g.online() && g.pair() }
+/// Where the side of a player begins, and how wide it is.
+fn side_x(i: u64, many: u64) -> (f32, f32) {
+    let w = ((WIDE - 28.0) / many.to_f32() - 12.0).min(590.0)
+    ((WIDE - many.to_f32() * (w + 12.0) + 12.0) / 2.0 + i.to_f32() * (w + 12.0), w)
+}
+
+fn Game.open_side(mut g: Game, i: u64) {
+    g.sides[i] = true
+    g.side_lines[i] = 0
+    g.side_notes[i] = 0
+}
+
+fn Game.press_sides(mut g: Game, mut stage: playlet.Stage) {
+    let input = stage.input
+    let many = g.people()
+    let saves = false
+    let (left, top, scale) = viewport(stage)
+    for i in 0..many {
+        let d = g.heroes[i]
+        let keys = g.settings.binds[std.num.min(d, 2).to_u64()]
+        let pad = d >= 2
+        let ok = button(input, d, keys[SLOT_ATTACK], true) || starter(input) == .Some(d) || (pad && (button(input, d, 0, true) || button(input, d, 9, true)))
+        let back = button(input, d, keys[SLOT_THROW], true) || (pad && button(input, d, 1, true))
+        // The mouse can be used on every side.
+        let clicked: Option<u64> = .None
+        if input.mouse.just_pressed(0) && scale > 0.0 {
+            let (x, w) = side_x(i, many)
+            let mx = (input.mouse_x - left) / scale
+            if mx >= x && mx < x + w { clicked = TREES_LAYOUT.hit((input.mouse_y - top) / scale, SKILL_LINES) }
+        }
+        if !g.sides[i] {
+            if ok || clicked.is_some() {
+                g.open_side(i)
+                g.say(OK_SOUND)
+            }
+            continue
+        }
+        let up = button(input, d, keys[2], true) || (pad && (button(input, d, 12, true) || button(input, d, 22, true)))
+        let down = button(input, d, keys[3], true) || (pad && (button(input, d, 13, true) || button(input, d, 23, true)))
+        if up || down {
+            g.side_lines[i] = (g.side_lines[i] + (if up { SKILL_LINES - 1 } else { 1 })) % SKILL_LINES
+            g.side_notes[i] = 0
+            g.say(MOVE_SOUND)
+        }
+        if clicked is .Some(row) { g.side_lines[i] = row }
+        let line = g.side_lines[i]
+        let chosen = ok || clicked.is_some()
+        if back || (chosen && line == RESET_LINE + 1) {
+            g.sides[i] = false
+            g.say(NO_SOUND)
+        } else if chosen {
+            let full = line < RESET_LINE && g.deeds.cost(i, line) == 0
+            let learned = true
+            if line == RESET_LINE { g.deeds.skills[i] = [0; 10] } else { learned = g.deeds.learn(i, line) }
+            g.side_notes[i] = if learned { 0 } else if full { 1 } else { 2 }
+            g.say(if learned { OK_SOUND } else { NO_SOUND })
+            saves = saves || learned
+        }
+    }
+    if saves { stage.save("campaign-done", g.deeds.to_text()) }
+    // Back to the levels once nobody chooses any more.
+    if input.hit(playlet.key.ESCAPE) || !std.slice.any(g.sides[0..many], { s => s }) {
+        g.sides = [false; 4]
+        g.go(.Levels)
+        g.line = SKILLS_LINE
+    }
+}
+
+/// Text in as many lines as it needs, each in the middle.
+fn Pen.lines(mut p: Pen, text: str, x: f32, y: f32, most: f32, color: u32) {
+    let line: str = ""
+    let at = y
+    for word in text.split(" ") {
+        let longer = if line == "" { word.clone() } else { "$line $word" }
+        if line != "" && wide(longer, 1.0) > most {
+            p.mid(line, x, at, 1.0, color, 1.0)
+            at += 18.0
+            line = word.clone()
+        } else { line = longer }
+    }
+    p.mid(line, x, at, 1.0, color, 1.0)
+}
+
+fn Game.draw_sides(mut g: Game) {
+    g.pen.flat()
+    land(mut g.pen, 3, 700.0 + g.time * 30.0, g.time * 60.0)
+    g.pen.rect(0.0, 0.0, WIDE, HIGH, 0x070a16, 0.55)
+    g.heading("SKILLS")
+    let many = g.people()
+    for i in 0..many {
+        let (x, w) = side_x(i, many)
+        let middle = x + w / 2.0
+        let open = g.sides[i]
+        let points = g.deeds.points(i)
+        let color = look_color(g.seats[i].look)
+        g.pen.panel(x, 90.0, w, 42.0, color, 0.92)
+        g.pen.bold("PLAYER ${i + 1}", x + 14.0, 97.0, 1.5, color, 1.0)
+        g.pen.text("$points SP", x + w - 14.0 - wide("$points SP", 1.5), 97.0, 1.5, GOLD, 1.0)
+        for k in 0..delta_blade_2701.sim.SKILLS {
+            let y = TREES_LAYOUT.at(k)
+            let on = open && g.side_lines[i] == k
+            g.pen.panel(x, y, w, TREES_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+            if on { g.pen.streak(x + 2.0, y + 3.0, w - 4.0, TREES_LAYOUT.height - 6.0) }
+            g.pen.bold(skill_words(k).0, x + 12.0, y + 5.0, if many > 2 { 1.25 } else { 1.5 }, INK, 1.0)
+            for n in 0..delta_blade_2701.sim.SKILL_MOST[k].to_u64() {
+                let px = x + w - 138.0 + n.to_f32() * 20.0
+                g.pen.rect(px, y + 9.0, 17.0, 17.0, 0x05060c, 1.0)
+                g.pen.rect(px + 3.0, y + 12.0, 11.0, 11.0, if n < g.deeds.skills[i][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
+            }
+            let cost = g.deeds.cost(i, k)
+            let price = if cost == 0 { "FULL" } else { "$cost SP" }
+            g.pen.text(price, x + w - 12.0 - wide(price, 1.25), y + 7.0, 1.25, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
+        }
+        for k in RESET_LINE..SKILL_LINES {
+            let y = TREES_LAYOUT.at(k)
+            let on = open && g.side_lines[i] == k
+            if on { g.pen.streak(x + 10.0, y, w - 20.0, TREES_LAYOUT.height) }
+            g.pen.mid(if k == RESET_LINE { "TAKE ALL POINTS BACK" } else { "DONE" }, middle, y + 6.0, 1.5, if on { INK } else { DIM }, 1.0)
+        }
+        if open {
+            let line = g.side_lines[i]
+            let words = match g.side_notes[i] { 1 => "THIS SKILL IS COMPLETE", 2 => "NOT ENOUGH SKILL POINTS", _ => if line < RESET_LINE { skill_words(line).1 } else if line == RESET_LINE { "THEN SPEND THEM IN ANOTHER WAY" } else { "BACK TO THE LEVELS ONCE ALL ARE DONE" } }
+            g.pen.lines(words, middle, 606.0, w - 8.0, if g.side_notes[i] > 0 { 0xffb0a0 } else { GOLD })
+        } else {
+            g.pen.rect(x, TREES_LAYOUT.top, w, TREES_LAYOUT.step * SKILL_LINES.to_f32(), 0x070a16, 0.72)
+            let d = std.num.min(g.heroes[i], 2).to_u64()
+            g.pen.mid("PRESS ${g.settings.name(d, g.settings.binds[d][SLOT_ATTACK])}", middle, 320.0, 2.0, color, 1.0)
+            g.pen.mid("TO CHOOSE YOUR SKILLS", middle, 360.0, 1.0, INK, 1.0)
+        }
+    }
+    g.foot("UP / DOWN: CHOOSE     ATTACK: LEARN     THROW: DONE     EVERYBODY AT THE SAME TIME")
+}
+
+priv fn pads(buttons: [(u16, u16)]) -> playlet.Stage {
+    let s = playlet.Stage.new()
+    for (i, b) in buttons { s.input.pad.press(PAD_FIRST + PAD_EACH * i + b) }
+    s
+}
+
+test "two players choose their skills at the same time, each on their own side" {
+    let g = Game.new()
+    g.deeds = Deeds.from_text("4,90,120,130,0,1,2,3,0,12,0,1,0,0,0,4,4,4,0")
+    g.party = 2
+    g.heroes[0] = 2
+    g.heroes[1] = 3
+    g.go(.Levels)
+    g.line = SKILLS_LINE
+    // The second one opens their side with attack, and then the first.
+    let second = pads([(1, 2)])
+    g.press(mut second)
+    assert g.screen == .Skills && !g.sides[0] && g.sides[1]
+    let first = pads([(0, 2)])
+    g.press(mut first)
+    assert g.sides[0] && g.sides[1]
+    // Both move at once, one down and one up, and then both learn in the same moment.
+    let apart = pads([(0, 13), (1, 23)])
+    g.press(mut apart)
+    g.press(mut first)
+    assert g.side_lines[0] == 1 && g.side_lines[1] == 1
+    let both = pads([(0, 2), (1, 0)])
+    let was = g.deeds.skills
+    g.press(mut both)
+    assert g.deeds.skills[0][1] == was[0][1] + 1 && g.deeds.skills[1][1] == was[1][1] + 1
+    assert Deeds.from_text(both.saved.get("campaign-done") ?? "").skills == g.deeds.skills
+    // One is done, the other goes on, and then both are back.
+    let done = pads([(1, 1)])
+    g.press(mut done)
+    assert g.screen == .Skills && g.sides[0] && !g.sides[1]
+    let last = pads([(0, 1)])
+    g.press(mut last)
+    assert g.screen == .Levels && g.line == SKILLS_LINE && g.party == 2
+    for many in 2..5u64 { assert side_x(0, many).0 >= 0.0 && side_x(many - 1, many).0 + side_x(0, many).1 <= WIDE }
+}
