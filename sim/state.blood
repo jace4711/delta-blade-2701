@@ -99,6 +99,7 @@ pub struct Robot {
     /// Ticks until it comes back, in a match in which robots do.
     pub wait: i32 = 0
     pub wins: i32 = 0
+    /// A point for each kill, and one less for each death that nobody else caused. Never below 0.
     pub kills: i32 = 0
 }
 

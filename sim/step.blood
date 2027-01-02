@@ -239,11 +239,18 @@ pub fn State.allied(s: State, a: i32, b: i32) -> bool {
     s.second != 0 && a >= 0 && b >= 0 && (s.second >> a.to_u8()) & 1 == (s.second >> b.to_u8()) & 1
 }
 
-/// The points of a robot and its team: one for each kill, and outside of a deathmatch never more than [[State.target]].
+/// The points of a robot and its team: one for each kill, one less for a death of one's own doing, and outside of a deathmatch never more than [[State.target]].
 pub fn State.score(s: State, who: i32) -> i32 {
     let sum: i32 = 0
     for i in 0..PLAYERS { if s.robots[i].here && (i.to_i32() == who || s.allied(i.to_i32(), who)) { sum += s.robots[i].kills } }
     if s.respawn { sum } else { std.num.min(sum, s.target()) }
+}
+/// Takes a point from somebody who died without anybody's doing. Points above the target do not soften it.
+fn State.lose_point(mut s: State, i: u64) {
+    let sum: i32 = 0
+    for k in 0..PLAYERS { if s.robots[k].here && (k == i || s.allied(k.to_i32(), i.to_i32())) { sum += s.robots[k].kills } }
+    let extra = if s.respawn { 0 } else { std.num.max(sum - s.target(), 0) }
+    s.robots[i].kills = std.num.max(s.robots[i].kills - extra - 1, 0)
 }
 /// The points that a match needs. A deathmatch ends with them, and any other match with the next round that their owner wins.
 pub fn State.target(s: State) -> i32 { if s.respawn { s.goal * tune.KILLS_PER_ROUND } else { s.goal } }
@@ -756,6 +763,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
 fn State.hits(mut s: State, mut out: Vec<Event>) {
     let quest = s.quest.level > 0
     let dead: [bool; 8] = [false; 8]
+    let alone: [bool; 8] = [false; 8]
     let by: [i32; 8] = [-1; 8]
     let struck: [bool; 8] = [false; 8]
     let used: [bool; 72] = [false; 72]
@@ -848,7 +856,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         s.robots[v].wait = tune.RESPAWN
         s.robots[v].act = .Free
         s.robots[v].jet = false
-        if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 }
+        if by[v] >= 0 { s.robots[by[v].to_u64()].kills += 1 } else if !quest { alone[v] = true }
         s.freeze = if quest { tune.KILL_FREEZE / 2 } else { tune.KILL_FREEZE }
         if quest { if v < HEROES {
             s.quest.deaths += 1
@@ -863,6 +871,8 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             }
         }
     }
+    // After all kills of this tick are counted, so that the order of the seats does not matter.
+    for v in 0..PLAYERS { if alone[v] { s.lose_point(v) } }
 }
 
 /// An unarmed robot takes any sword that it touches. If two want the same one, the closer one gets it.

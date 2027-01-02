@@ -105,7 +105,7 @@ verified:
 
 Choose **Campaign** for the levels, or **Play** for arena combat. Open the [map atlas](maps/atlas.md) for routes, spawns and hazard timing.
 The arena uses [Blood](https://github.com/anomalyco/blood) and Playlet. In the default mode,
-two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round.
+two slashes or six shuriken destroy a robot. The last survivor wins the round. Every kill is a point, also if you die later in the round. Whoever dies without being killed by somebody, in a pit or a beam, loses a point, but never goes below zero.
 To win the match you need five points **and** a won round: points stop at 5/5, and then the next round you win ends the match.
 The settings change the five to anything from 1 to 10.
 

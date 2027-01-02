@@ -516,7 +516,7 @@ fn Game.draw_result(mut g: Game) {
 
     g.pen.panel(620.0, 124.0, 590.0, 270.0, 0x8a2444, 1.0)
     if !n.respawn { g.pen.text("ROUNDS", 930.0, 136.0, 1.0, DIM, 1.0) }
-    g.pen.text("KILLS", 1090.0, 136.0, 1.0, DIM, 1.0)
+    g.pen.text("POINTS", 1086.0, 136.0, 1.0, DIM, 1.0)
     let y: f32 = 158.0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         let r = n.robots[i]

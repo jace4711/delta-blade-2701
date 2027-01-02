@@ -760,6 +760,20 @@ test "every kill is a point, and a match needs enough points and a won round" {
     assert s.phase == .MatchOver && s.winner == 0 && count(events, .MatchOver) == 1
 }
 
+test "a death that nobody caused costs a point, but never goes below zero" {
+    // Points before, whether robots come back, teammates, and points after.
+    for (had, respawn, second, left) in [(3i32, false, 0u8, 2i32), (0, false, 0, 0), (7, false, 0, 4), (7, true, 0, 6), (1, false, 4, 0)] {
+        let s = begin(Setup { here: [true, true, true, false, false, false, false, false], respawn, second, goal: 5, seed: 3 })
+        s.phase = .Fight
+        s.robots[0].kills = had
+        s.robots[1].kills = 2
+        s.robots[0].y = (arena_h(s.arena) + 30) * UNIT
+        s.robots[0].grounded = false
+        let events = play(mut s, NOTHING, 1)
+        assert count(events, .Death) == 1 && s.robots[0].kills == left && s.robots[1].kills == 2
+    }
+}
+
 test "the last robot wins the round, and with enough points the match" {
     let s = begin(Setup { here: [true, true, false, false, false, false, false, false], goal: 2, seed: 3 })
     let rounds: i32 = 0
