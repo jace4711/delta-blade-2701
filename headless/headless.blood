@@ -7,7 +7,7 @@
 /// | 3  | checks a duel with two nine-byte networks (legacy five) appended to the setup (signed weights offset by 128) |
 /// | 4  | goes on from the state in the first `handle` bytes of `data` with the presses after it, eight bytes a tick, and writes the state into `out` |
 /// | 5  | like 1 for two robots, with two ways to look ahead after the setup, 32 bytes each               |
-/// | 6  | plays the level `data[0]` of the campaign, for one or two (`data[1]`), with `data[2]` percent mistakes |
+/// | 6  | plays the level `data[0]` of the campaign, for one to four (`data[1]`), with `data[2]` percent mistakes, easy, medium or hard (`data[3]`), and above 0 with this skill in percent (`data[4]`). The last `data[5]` of them are bots of the game |
 /// | 7  | plays rounds for two minutes and writes how much the first bot stays in one place, see [[restless]]; `data[10]` above 0 means that the others are people who do nothing |
 /// | 8  | like 1, and the ghosts are as strong as the two bytes after the setup say, the low one first     |
 /// | 10 | plays rounds against somebody without a sword who keeps away and throws shuriken, see [[pelted]]; `data[10]` above 0 takes the sword of the bot as well |
@@ -22,7 +22,7 @@ namespace delta_blade_2701.headless
 pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     if data.len() < 11 { return 99 }
     if op == 4 { return go_on(data, handle, mut out) }
-    if op == 6 && out.len() >= 152 { return hero(data[0], data[1] > 0, data[2].to_u32(), handle, mut out) }
+    if op == 6 && out.len() >= 156 && data[1] >= 1 && data[1] <= 4 { return hero(data[0], data[1].to_u32(), data[2].to_u32(), data[3], data[4].to_i32(), std.num.min(data[5], data[1] - 1).to_u32(), handle, mut out) }
     if op == 7 && out.len() >= 32 { return restless(data, handle, mut out) }
     if op == 10 && out.len() >= 28 { return pelted(data, handle, mut out) }
     if op == 11 && out.len() >= 16 { return relive(data, handle, mut out) }
@@ -279,7 +279,7 @@ fn number(w: delta_blade_2701.sim.What) -> u64 {
     match w {
         .Jump => 0, .Land => 1, .JetOn => 2, .JetEmpty => 3, .Slash => 4, .Throw => 5, .Star => 6, .Plunge => 7, .PlungeMiss => 8,
         .Deflect => 9, .StarBroken => 10, .Clash => 11, .SwordStuck => 12, .StarGone => 13, .Pickup => 14, .SwordLost => 15, .SwordBack => 16,
-        .Death => 17, .Hit => 22, .Count => 18, .RoundOver => 19, .MatchOver => 21, .Found | .Gate => 23, .Alarm => 24,
+        .Death => 17, .Hit => 22, .Count => 18, .RoundOver => 19, .MatchOver => 21, .Found | .Gate | .Mend => 23, .Alarm => 24,
     }
 }
 

@@ -33,20 +33,29 @@ pub const DOKURO: u8 = 15
 /// Fighters as strong as the bots of the arena. What they press comes from outside, as for players.
 pub const RIVAL_HARD: u8 = 16
 pub const RIVAL_EXPERT: u8 = 17
+/// Keeps away and mends the others. Whoever is not hurt takes one cut more afterwards.
+pub const MENDER: u8 = 18
 pub fn is_rival(kind: u8) -> bool { kind == RIVAL_HARD || kind == RIVAL_EXPERT }
 /// The arena at the end of the last level. It has the walls and platforms of the Foundry.
 pub const RING: u8 = FIRST_LEVEL + LEVELS + 1
 /// What happens there: Dokuro, three waves of fighters, and then Dokuro with fighters who keep coming.
 pub const STAGES: u8 = 5
 /// Who comes in a stage at once, besides Dokuro. 0 is nobody.
-fn wave(stage: u8, two: bool) -> [u8; 3] {
-    match stage {
-        2 => [RIVAL_HARD, RIVAL_HARD, if two { RIVAL_HARD } else { 0 }],
-        3 => [RIVAL_HARD, RIVAL_EXPERT, if two { RIVAL_HARD } else { 0 }],
-        4 => [RIVAL_EXPERT, RIVAL_EXPERT, if two { RIVAL_EXPERT } else { 0 }],
-        _ => [0; 3],
+/// One more comes for each player after the first.
+fn wave(stage: u8, many: u64) -> [u8; 5] {
+    let all = match stage {
+        2 => [RIVAL_HARD, RIVAL_HARD, RIVAL_HARD, RIVAL_HARD, RIVAL_HARD],
+        3 => [RIVAL_HARD, RIVAL_EXPERT, RIVAL_HARD, RIVAL_EXPERT, RIVAL_HARD],
+        4 => [RIVAL_EXPERT, RIVAL_EXPERT, RIVAL_EXPERT, RIVAL_EXPERT, RIVAL_EXPERT],
+        _ => [0u8; 5],
     }
+    for i in many + 1..5 { all[i] = 0 }
+    all
 }
+/// How good such a fighter is as a bot of the arena: one level less if the campaign is easy, and one more if it is hard.
+pub fn rival_level(kind: u8, hard: u8) -> u8 { if kind == RIVAL_EXPERT { RIVAL_LEVELS[hard.to_u64() + 1] } else { RIVAL_LEVELS[hard.to_u64()] } }
+/// Medium, Hard, Expert, and the strong mixture between Expert and Impossible.
+const RIVAL_LEVELS: [u8; 4] = [1, 2, 3, 6]
 /// Whoever holds the last gate: it stays in its hall, and all others fall with it.
 pub fn is_boss(kind: u8) -> bool { kind == SHOGUN || kind == DOKURO }
 pub fn flies(kind: u8) -> bool { kind == TENGU || kind == WISP || kind == KITE }

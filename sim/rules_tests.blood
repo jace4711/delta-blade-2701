@@ -1132,7 +1132,7 @@ priv fn alone(level: u8, two: bool) -> State {
     let s = begin_quest(level, two, 5)
     s.quest.next = foe_count(s.arena).to_u8()
     s.quest.nest = nest_count(s.arena).to_u8()
-    for i in 0..HEROES { s.robots[i].guard = 0 }
+    for i in 0..s.heroes() { s.robots[i].guard = 0 }
     s
 }
 
@@ -1386,7 +1386,7 @@ test "Dokuro falls apart twice, calls skeletons up, and everybody falls with it"
         assert s.furious(2) == (times == 2) && s.ruled() && s.shut()
     }
     let called: u64 = 0
-    for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == BONES { called += 1 } }
+    for i in s.heroes()..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == BONES { called += 1 } }
     assert called > 0
     let _ = play(mut s, NOTHING, tune.QUEST_SLASH_WAIT)
     face(mut s, DOKURO, 24)
@@ -1405,7 +1405,7 @@ test "whoever crouches next to a fallen partner brings them back with one heart"
     put(mut s, 0, 100, 312, 1)
     put(mut s, 1, 110, 312, 1)
     s.robots[1].alive = false
-    let _ = play(mut s, first(DOWN), tune.REVIVE / 2)
+    let _ = play(mut s, first(DOWN), tune.REVIVE / 4)
     assert !s.robots[1].alive && s.quest.lift[1] > 0
     let _ = play(mut s, NOTHING, tune.REVIVE)
     assert s.quest.lift[1] == 0
@@ -1437,8 +1437,8 @@ fn comers(two: bool, down: bool) -> i32 {
 
 test "two players meet more foes, but not while one of them is down" {
     assert comers(false, false) == 1 && comers(true, false) == 2 && comers(true, true) == 1
-    assert begin_quest(3, true, 5).foe_health(ONI) == tune.PAIR_ONI && begin_quest(3, false, 5).foe_health(ONI) == tune.FOE_HEALTH[5]
-    assert begin_quest(6, true, 5).foe_health(SHOGUN) == tune.PAIR_SHOGUN
+    assert begin_quest(3, true, 5).foe_health(ONI) == tune.PARTY_ONI[1] && begin_quest(3, false, 5).foe_health(ONI) == tune.FOE_HEALTH[5]
+    assert begin_quest(6, true, 5).foe_health(SHOGUN) == tune.PARTY_SHOGUN[1]
 }
 
 test "foes share the players, and a heart is only for whoever takes it and needs it" {
@@ -1562,7 +1562,7 @@ test "a jetpack of the campaign has half of the fuel, and fuel in the air fills 
 }
 
 /// Somebody with these skills after a second of running.
-fn runner(skills: [u8; 7]) -> (State, i32) {
+fn runner(skills: [u8; 8]) -> (State, i32) {
     let s = alone(1, false)
     s.quest.skills[0] = skills
     s.robots[0].health = s.full_health(0)
@@ -1573,7 +1573,7 @@ fn runner(skills: [u8; 7]) -> (State, i32) {
 
 test "an empty jetpack fills up in the air in 14 seconds, and in 20 in the campaign" {
     assert FUEL_FULL / (tune.JET_REFILL_TICKS / tune.JET_AIR_REST) / 60 == 13
-    let (s, _) = runner([0; 7])
+    let (s, _) = runner([0; 8])
     put(mut s, 0, 60, 100, 1)
     s.quest.tools = s.quest.tools | JET_SCROLL
     s.robots[0].grounded = false
@@ -1590,10 +1590,10 @@ test "an empty jetpack fills up in the air in 14 seconds, and in 20 in the campa
 }
 
 test "skills help a little, and each level is harder than the one before" {
-    let (plain, near) = runner([0; 7])
-    let (best, far) = runner([1, 3, 3, 3, 3, 1, 3])
+    let (plain, near) = runner([0; 8])
+    let (best, far) = runner([1, 3, 3, 3, 3, 1, 3, 3])
     let from = 60 * UNIT
-    assert far > near && (far - from) * 100 < (near - from) * 112
+    assert far > near && (far - from) * 100 < (near - from) * 121
     assert plain.full_health(0) == tune.HEALTH && best.full_health(0) == tune.HEALTH + 2 && best.robots[0].health == tune.HEALTH + 2
     assert best.full_fuel(0) > plain.full_fuel(0) && best.full_fuel(0) < QUEST_FULL * 3 / 4
     let _ = play(mut plain, first(ATTACK), 1)
@@ -1608,17 +1608,18 @@ test "skills help a little, and each level is harder than the one before" {
     }
     let bytes: Vec<u8> = best.to_bytes()
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
-    assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3]
+    assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3, 3]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 43)
+    let legacy = bytes.slice(0, bytes.len() - 110)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
-    assert shared.quest.skills == [[1, 3, 3, 3, 3, 0, 0]; 2]
-    let recent = bytes.slice(0, bytes.len() - 36)
+    assert shared.quest.skills[0..2] == [[1u8, 3, 3, 3, 3, 0, 0, 0]; 2]
+    let recent = bytes.slice(0, bytes.len() - 103)
     recent[0] = 13
     let spare = from_bytes(recent) catch { BadBytes => return assert false }
-    assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0]
-    best.quest.skills[1] = [0, 1, 2, 3, 1, 0, 2]
+    assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0, 0]
+    best.quest.skills[1] = [0, 1, 2, 3, 1, 0, 2, 1]
+    best.quest.skills[3] = [1, 0, 0, 2, 0, 1, 0, 3]
     let both = from_bytes(best.to_bytes()) catch { BadBytes => return assert false }
     assert both.quest.skills == best.quest.skills && both.checksum() != back.checksum()
 }
@@ -1958,7 +1959,7 @@ test "somebody comes out of a thicket, and other thickets are taken the next tim
     put(mut s, 0, n.x - 200, n.y, 1)
     let _ = play(mut s, NOTHING, 2)
     assert s.living() == 2 && !s.shut()
-    for i in HEROES..PLAYERS { if s.robots[i].alive { s.quest.calm[i] = 0 } }
+    for i in s.heroes()..PLAYERS { if s.robots[i].alive { s.quest.calm[i] = 0 } }
     put(mut s, 0, n.x - 40, n.y, 1)
     let _ = play(mut s, NOTHING, tune.DROP_CUE + 4)
     assert s.shut()
@@ -2042,7 +2043,7 @@ test "after a new scroll nobody comes, and nobody gets on, until the move was ma
         assert s.robots[0].middle().0 / UNIT <= wall
         assert s.quest.next == next
         assert s.quest.drill != 0
-        for k in HEROES..PLAYERS { assert !s.robots[k].alive }
+        for k in s.heroes()..PLAYERS { assert !s.robots[k].alive }
         // Saved and read in the middle of it, it is the same.
         let copy = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
         assert copy.quest.drill == s.quest.drill && copy.checksum() == s.checksum()
@@ -2090,7 +2091,7 @@ test "nobody comes shortly before a new scroll, and nobody gets past it without 
         let _ = play(mut s, first(RIGHT), 120)
         assert s.quest.next == 0
         assert s.robots[0].middle().0 / UNIT <= s.drill_wall()
-        for k in HEROES..PLAYERS { assert !s.robots[k].alive }
+        for k in s.heroes()..PLAYERS { assert !s.robots[k].alive }
     }
 }
 
@@ -2098,7 +2099,7 @@ test "two players who take the sword of the other one still get through the prac
     let s = drilled(2, true)
     // Both throw at once, and one of them stands where the swords end up.
     let _ = play(mut s, [THROW, THROW, 0, 0, 0, 0, 0, 0], 40)
-    for i in 0..HEROES { assert s.quest.drilled[i] == 1 }
+    for i in 0..s.heroes() { assert s.quest.drilled[i] == 1 }
     let left = s.swords[0]
     for w in s.swords { if w.owner == 1 && w.mode != .Held && w.mode != .None { left = w } }
     assert left.owner == 1
@@ -2211,10 +2212,10 @@ priv fn ring(stage: u8, two: bool) -> State {
     s.bring_back()
     s
 }
-priv fn clear(mut s: State) { for i in HEROES..PLAYERS { s.robots[i].alive = false } }
+priv fn clear(mut s: State) { for i in s.heroes()..PLAYERS { s.robots[i].alive = false } }
 priv fn many(s: State, kind: u8) -> i32 {
     let n: i32 = 0
-    for i in HEROES..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == kind { n += 1 } }
+    for i in s.heroes()..PLAYERS { if s.robots[i].alive && s.quest.kinds[i] == kind { n += 1 } }
     n
 }
 
@@ -2235,7 +2236,7 @@ test "the arena has Dokuro, then three waves from hard to expert, and then all t
         let more: i32 = if two { 1 } else { 0 }
         for stage in 1..=STAGES {
             assert s.quest.stage == stage && s.living() == (if two { 2 } else { 1 })
-            for i in 0..HEROES { s.robots[i].guard = 1000 }
+            for i in 0..s.heroes() { s.robots[i].guard = 1000 }
             let _ = play(mut s, NOTHING, tune.RING_LULL)
             assert many(s, DOKURO) == (if stage == 1 || stage == 5 { 1 } else { 0 })
             let (hard, expert) = (many(s, RIVAL_HARD), many(s, RIVAL_EXPERT))
@@ -2339,4 +2340,105 @@ test "nobody can keep diving onto Dokuro, except while it staggers" {
         let _ = play(mut s, NOTHING, tune.DOKURO_BLINK + 2)
         assert !s.heaped(2) && s.quest.cue[2] > 0
     }
+}
+
+// ---- Up to four players, how hard it is, bots who play along, and healers ----
+
+fn party_of(level: u8, who: u8, hard: u8) -> State {
+    let s = begin_party(level, who, hard, 5)
+    s.quest.next = foe_count(s.arena).to_u8()
+    s.quest.nest = nest_count(s.arena).to_u8()
+    for i in 0..s.heroes() { s.robots[i].guard = 0 }
+    s
+}
+
+test "up to four play a level, each place in between can be free, and more players meet stronger bosses" {
+    let old: i32 = 0
+    for (who, players, from) in [(1u8, 1u64, 2u64), (3, 2, 2), (7, 3, 3), (15, 4, 4), (9, 2, 4)] {
+        let s = party_of(4, who, MEDIUM)
+        assert s.many() == players && s.standing() == players && s.heroes() == from
+        for i in 0..from { assert s.robots[i].here == (who >> i.to_u8() & 1 != 0) }
+        let back = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
+        assert back.checksum() == s.checksum() && back.heroes() == from
+        if who == 9 { continue }
+        assert s.foe_health(ONI) > old
+        old = s.foe_health(ONI)
+    }
+}
+
+test "easy gives more time before a blow than medium, and hard less, but always enough" {
+    for level in 1..LEVELS + 1 {
+        let (easy, medium, hard) = (party_of(level, 1, EASY), party_of(level, 1, MEDIUM), party_of(level, 1, HARD))
+        for kind in [GUARD, LANCER, ONI, SHOGUN] { assert easy.sign(kind) > medium.sign(kind) && hard.sign(kind) <= medium.sign(kind) && hard.sign(kind) >= 14 }
+        assert easy.foe_health(ONI) < medium.foe_health(ONI) && hard.foe_health(ONI) > medium.foe_health(ONI)
+    }
+}
+
+test "a player who leaves does not hold up the others" {
+    let s = party_of(1, 7, MEDIUM)
+    s.depart(1)
+    assert !s.robots[1].here && !s.robots[1].alive && s.many() == 2 && s.standing() == 2
+    let _ = play(mut s, first(RIGHT), 120)
+    assert s.standing() == 2 && !s.robots[1].alive && s.quest.wait == 0
+}
+
+test "a healer mends whoever needs it most, one cut more than full, and cutting it down stops that" {
+    let s = party_of(3, 1, MEDIUM)
+    face(mut s, GUARD, 120)
+    s.robots[3] = Robot { x: s.robots[2].x + 60 * UNIT, ..s.robots[2] }
+    s.robots[3].armed = false
+    s.robots[3].health = tune.FOE_HEALTH[MENDER.to_u64() - 1]
+    s.quest.kinds[3] = MENDER
+    s.robots[2].health = 1
+    assert s.patient(3) == 2
+    let hurt = s
+    let events: Vec<Event> = []
+    // The guard waits, so that nobody gets hurt meanwhile.
+    for _ in 0..90 {
+        s.quest.stun[2] = 5
+        s.robots[0].guard = 5
+        events.append_copy(play(mut s, NOTHING, 1))
+    }
+    assert count(events, .Mend) == 1 && s.robots[2].health == 1 + tune.MEND
+    assert s.robots[2].health <= s.mend_most(2)
+    hurt.robots[3].alive = false
+    let none = play(mut hurt, NOTHING, 90)
+    assert count(none, .Mend) == 0
+}
+
+test "each step of quick revive helps a partner up sooner" {
+    let was: i32 = 1000
+    for (rank, most) in [(0u8, 122i32), (1, 82), (2, 62), (3, 50)] {
+        let s = party_of(1, 3, MEDIUM)
+        s.quest.skills[0][SKILL_LIFT] = rank
+        s.robots[1].x = s.robots[0].x
+        s.robots[1].y = s.robots[0].y
+        s.robots[1].alive = false
+        let ticks: i32 = 0
+        while !s.robots[1].alive && ticks < 300 {
+            let _ = play(mut s, first(DOWN), 1)
+            ticks += 1
+        }
+        assert ticks < was && ticks <= most
+        was = ticks
+    }
+}
+
+test "a bot that plays along stays with its person, and comes back next to them if it is lost" {
+    let s = party_of(1, 3, MEDIUM)
+    s.quest.mates = 2
+    assert s.is_mate(1) && !s.is_mate(0) && s.leader(1) == 0
+    s.robots[1].x = s.robots[0].x + 500 * UNIT
+    let keys = NOTHING
+    for _ in 0..30 {
+        keys[1] = s.mate_keys(1, 0)
+        let _ = play(mut s, keys, 1)
+    }
+    assert s.robots[1].alive && (s.robots[1].x - s.robots[0].x).abs() < 160 * UNIT
+    // It does not run off on its own.
+    for _ in 0..60 {
+        keys[1] = s.mate_keys(1, 0)
+        let _ = play(mut s, keys, 1)
+    }
+    assert (s.robots[1].x - s.robots[0].x).abs() < 160 * UNIT
 }

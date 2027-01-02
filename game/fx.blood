@@ -158,6 +158,11 @@ fn Fx.hear(mut f: Fx, e: delta_blade_2701.sim.Event, s: delta_blade_2701.sim.Sta
             f.ring(x, y - 34.0, 70.0, 14.0, 0xff4a5a)
             f.noise(COUNT_SOUND, 0.8, x)
         }
+        .Mend => {
+            f.sparks(x, y, 20, 7.0, 0x8affb8)
+            f.ring(x, y, 120.0, 18.0, 0x5affa0)
+            f.noise(BACK_SOUND, 0.45, x)
+        }
         .Found | .Gate => {
             let light: u32 = if e.what == .Gate { 0xffb03a } else if e.other == 0 { 0xff5a7a } else { 0xffe27a }
             f.sparks(x, y, 24, 8.0, light)
@@ -189,7 +194,7 @@ fn Fx.blocked(mut f: Fx, guards: u8, s: delta_blade_2701.sim.State, looks: [u8; 
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if (guards >> i.to_u8()) & 1 == 0 { continue }
         let r = s.robots[i]
-        let large = LARGE * (if s.quest.level == 0 || i < delta_blade_2701.sim.HEROES { 1.0 } else { foe_size(s.quest.kinds[i]) })
+        let large = LARGE * (if s.quest.level == 0 || i < s.heroes() { 1.0 } else { foe_size(s.quest.kinds[i]) })
         x += r.middle().0.to_f32() / 128.0
         y += r.y.to_f32() / 128.0 - 48.0 * (large - 1.0)
         many += 1.0
@@ -204,7 +209,7 @@ fn Fx.white(f: Fx, i: u64) -> f32 { (f.struck[i] * 1.4 / WHITE_TICKS).min(1.0) }
 /// Whether somebody who plays in the campaign is on the last of their health.
 fn last_heart(s: delta_blade_2701.sim.State) -> bool {
     if s.quest.level == 0 || s.phase != .Fight { return false }
-    for i in 0..delta_blade_2701.sim.HEROES { if s.robots[i].alive && s.robots[i].health <= delta_blade_2701.sim.tune.FOE_HURTS { return true } }
+    for i in 0..s.heroes() { if s.robots[i].alive && s.robots[i].health <= delta_blade_2701.sim.tune.FOE_HURTS { return true } }
     false
 }
 

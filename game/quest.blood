@@ -1,8 +1,10 @@
-/// The campaign on the screen: the choice of a level, one or two players, and what stands above a level.
+/// The campaign on the screen: the choice of a level, one to four players, who can also be bots, and what stands above a level.
 /// The rules are in `sim/quest.blood`, and the look of the world is in `land.blood`.
 namespace delta_blade_2701.game
 
-const PARTNER_LAYOUT: Rows = Rows { top: 130.0, step: 42.0, height: 42.0 }
+/// What the free card next to the players offers, and the difficulty above them.
+const PARTNER_LAYOUT: Rows = Rows { top: 130.0, step: 28.0, height: 28.0 }
+const HARD_LAYOUT: Rows = Rows { top: 84.0, step: 36.0, height: 36.0 }
 const LEVEL_LAYOUT: Rows = Rows { top: 222.0, step: 41.5, height: 40.0 }
 /// The lines of the campaign screen: the seven levels, skills, saves and back.
 const LEVEL_LINES: u64 = 10
@@ -12,14 +14,18 @@ const LEAVE_LINE: u64 = 9
 /// Only the fight at the end. It stands right below the last level once that was won, and the others move down. Its number comes
 /// last, so that the others keep theirs, which also go to the other computer.
 const BOSS_LINE: u64 = 10
+/// How hard it is. That stands above the players, and for the keys after the last line.
+const HARD_LINE: u64 = 11
+const HARD_NAMES: [str; 3] = ["EASY", "MEDIUM", "HARD"]
+const HARD_COLORS: [u32; 3] = [0x7fe39a, GOLD, 0xff7a6a]
 /// The same place for one more line.
 const TIGHT_LAYOUT: Rows = Rows { top: 222.0, step: 37.5, height: 36.0 }
 /// The lines of the skills: one for each, then taking all points back, and the way back.
-const SKILL_LINES: u64 = 9
-const RESET_LINE: u64 = 7
-const SKILL_LAYOUT: Rows = Rows { top: 152.0, step: 54.0, height: 50.0 }
+const SKILL_LINES: u64 = 10
+const RESET_LINE: u64 = 8
+const SKILL_LAYOUT: Rows = Rows { top: 148.0, step: 49.0, height: 46.0 }
 /// What the next step of each skill costs.
-const SKILL_COST: [[i32; 3]; 7] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4], [10, 0, 0], [2, 3, 4]]
+const SKILL_COST: [[i32; 3]; 8] = [[10, 0, 0], [2, 3, 4], [2, 3, 4], [2, 3, 4], [2, 3, 4], [10, 0, 0], [2, 3, 4], [2, 3, 4]]
 
 /// How far somebody got, and how well.
 @derive(Copy)
@@ -31,9 +37,11 @@ struct Deeds {
     falls: [i32; 7] = [0; 7]
     /// All skill points that were ever earned, and what was learned with them.
     earned: i32 = 0
-    skills: [[u8; 7]; 2] = [[0; 7]; 2]
+    skills: [[u8; 8]; 4] = [[0; 8]; 4]
     /// How many of the points came from each level.
     got: [i32; 7] = [0; 7]
+    /// Easy, medium or hard: what was chosen last.
+    hard: u8 = 1
 }
 
 /// The most points that one level gives.
@@ -74,7 +82,11 @@ fn Deeds.to_text(d: Deeds) -> str {
     for n in d.got { out.push("$n") }
     for n in d.skills[1][0..6] { out.push("$n") }
     // The seventh skill came later, so it stands at the end for both.
-    for tree in d.skills { out.push("${tree[6]}") }
+    for tree in d.skills[0..2] { out.push("${tree[6]}") }
+    // Then the eighth of both, all of the third and the fourth player, and how hard it is.
+    for tree in d.skills[0..2] { out.push("${tree[7]}") }
+    for tree in d.skills[2..4] { for n in tree { out.push("$n") } }
+    out.push("${d.hard}")
     std.text.join(out, ",")
 }
 /// Reads them back, also from the time when there were three, four or six levels.
@@ -82,7 +94,7 @@ fn Deeds.from_text(text: str) -> Deeds {
     // Since version 2 times are in ticks. Version 3 had the skills of player 2 at the end if there were any. Version 4 has
     // seven levels and six skills, and always both players. Newer ones have the seventh skill of both at the end.
     let parts = text.split(",")
-    let now = (parts.len() == 36 || parts.len() == 38) && parts[0] == "v4"
+    let now = (parts.len() == 36 || parts.len() == 38 || parts.len() == 57) && parts[0] == "v4"
     let second = now || (parts.len() == 31 && parts[0] == "v3")
     let exact = second || (parts.len() == 26 && parts[0] == "v2")
     let n: Vec<i32> = []
@@ -94,7 +106,7 @@ fn Deeds.from_text(text: str) -> Deeds {
         n.push(value)
     }
     // Times and deaths come first. Then, in saves that are not as old, the points and skills, and what each level gave.
-    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, 35 | 37 if now => 7, _ => 0 }
+    let many: u64 = match n.len() { 7 => 3, 9 | 15 | 19 => 4, 25 => 6, 30 if second => 6, 35 | 37 | 56 if now => 7, _ => 0 }
     let skills: u64 = if now { 6 } else { 5 }
     if many == 0 { return Deeds {} }
     let d = Deeds { open: std.num.clamp(n[0], 1, delta_blade_2701.sim.LEVELS.to_i32()).to_u64() }
@@ -110,8 +122,16 @@ fn Deeds.from_text(text: str) -> Deeds {
         for player in 0..(if second { 2u64 } else { 1u64 }) {
             let offset = if player == 0 { at + 1 } else { at + 1 + skills + many }
             for k in 0..skills { d.skills[player][k] = std.num.min(n[offset + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
-            if n.len() == 37 { d.skills[player][6] = std.num.min(n[35 + player], delta_blade_2701.sim.SKILL_MOST[6].to_i32()).to_u8() }
-            if d.points(player) < 0 { d.skills[player] = [0; 7] }
+            if n.len() >= 37 { d.skills[player][6] = std.num.min(n[35 + player], delta_blade_2701.sim.SKILL_MOST[6].to_i32()).to_u8() }
+            if n.len() == 56 { d.skills[player][7] = std.num.min(n[37 + player], delta_blade_2701.sim.SKILL_MOST[7].to_i32()).to_u8() }
+            if d.points(player) < 0 { d.skills[player] = [0; 8] }
+        }
+        if n.len() == 56 {
+            for player in 2..4u64 {
+                for k in 0..delta_blade_2701.sim.SKILLS { d.skills[player][k] = std.num.min(n[39 + (player - 2) * 8 + k], delta_blade_2701.sim.SKILL_MOST[k].to_i32()).to_u8() }
+                if d.points(player) < 0 { d.skills[player] = [0; 8] }
+            }
+            d.hard = std.num.min(n[55], 2).to_u8()
         }
     } else {
         // Whoever finished levels before there were points gets them now.
@@ -159,21 +179,140 @@ fn Game.joiner(g: Game, input: playlet.Input) -> Option<u8> {
     if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) }) is .Some(i) { .Some(i.to_u8()) } else { .None }
 }
 
-/// Somebody other than the first player who wants to join: with attack, or with what confirms in a menu.
+/// Somebody who does not play yet and wants to join: with attack, or with what confirms in a menu.
 fn Game.newcomer(g: Game, input: playlet.Input) -> Option<u8> {
-    if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => d != g.heroes[0] && (button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) ||
+    if std.slice.find_index([0u8, 1, 2, 3, 4, 5], { d => !g.plays(d) && (button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) ||
         (d >= 2 && (button(input, d, 0, true) || button(input, d, 9, true)))) }) is .Some(i) { .Some(i.to_u8()) } else { .None }
 }
 
-/// The second player joins, or takes the place of the one who was there.
+/// How many of the players at this computer are people. The bots come after them.
+fn Game.people(g: Game) -> u64 { g.party - g.mates }
+fn Game.pair(g: Game) -> bool { g.people() > 1 }
+fn Game.alone_again(mut g: Game) {
+    g.party = 1
+    g.mates = 0
+}
+/// Whether somebody at this computer already plays with this device.
+fn Game.plays(g: Game, d: u8) -> bool { std.slice.any(g.heroes[0..g.people()], { h => h == d }) }
+
+/// Who of the first four plays, and who of them is a bot, one bit for each. Online, bots take the lowest places that are free.
+fn Game.mate_mask(g: Game) -> u8 {
+    let mask: u8 = 0
+    if !g.online() {
+        for i in g.people()..g.party { mask |= 1u8 << i.to_u8() }
+        return mask
+    }
+    let left = g.mates
+    for i in 0..delta_blade_2701.sim.HEROES {
+        if left == 0 || g.seats[i].who == .Human { continue }
+        mask |= 1u8 << i.to_u8()
+        left -= 1
+    }
+    mask
+}
+fn Game.party_mask(g: Game) -> u8 {
+    if !g.online() { return (1u8 << g.party.to_u8()) - 1 }
+    let mask = g.mate_mask()
+    for i in 0..delta_blade_2701.sim.HEROES { if g.seats[i].who == .Human { mask |= 1u8 << i.to_u8() } }
+    mask
+}
+
+/// What the free card offers: a person here, a bot, somebody online, or one bot less.
+const ADD_LOCAL: u8 = 0
+const ADD_BOT: u8 = 1
+const ADD_ONLINE: u8 = 2
+const LESS_BOTS: u8 = 3
+fn Game.offers(g: Game) -> Vec<u8> {
+    let out: Vec<u8> = []
+    if g.party < 4 || g.mates > 0 { out.push(ADD_LOCAL) }
+    if g.party < 4 { out.push(ADD_BOT) }
+    if g.party == 1 { out.push(ADD_ONLINE) }
+    if g.mates > 0 { out.push(LESS_BOTS) }
+    move out
+}
+/// Who has a card on the campaign screen, and where each card is. The free one has number 9.
+fn Game.cards(g: Game) -> Vec<u64> {
+    let out: Vec<u64> = []
+    for i in 0..delta_blade_2701.sim.HEROES { if g.party_mask() >> i.to_u8() & 1 != 0 { out.push(i) } }
+    if !g.online() && g.party < 4 { out.push(9) }
+    move out
+}
+const CARD_WIDE: f32 = 300.0
+fn card_x(at: u64, many: u64) -> f32 { (WIDE - many.to_f32() * 312.0 + 12.0) / 2.0 + at.to_f32() * 312.0 }
+
+/// Somebody gets a robot of the campaign: the next place, or that of a bot if there is none.
 fn Game.join_level(mut g: Game, d: u8) {
-    // Two gamepads: then the first player is not at the keyboard, but only opened the menu with it or with the mouse.
-    if g.pair && d >= 2 && g.heroes[1] >= 2 && g.heroes[0] < 2 { g.heroes[0] = g.heroes[1] }
-    g.heroes[1] = d
-    g.pair = true
+    let at = g.people()
+    // Whoever only opened the menu with the mouse does not play at the keyboard.
+    if !g.sure && at == 2 && d >= 2 && g.heroes[1] >= 2 && g.heroes[0] < 2 {
+        g.heroes[0] = g.heroes[1]
+        g.heroes[1] = d
+        g.sure = true
+        g.say(OK_SOUND)
+        return
+    }
+    if g.party == 4 {
+        if g.mates == 0 { return }
+        g.mates -= 1
+    } else {
+        // The bots stay behind the people, and keep their looks.
+        if g.mates > 0 {
+            let seat = g.seats[g.party]
+            g.seats[g.party] = g.seats[at]
+            g.seats[at] = seat
+        }
+        g.party += 1
+    }
+    g.heroes[at] = d
     g.bar = 0
     g.note = ""
     g.say(OK_SOUND)
+}
+
+/// Somebody at this computer stops playing along.
+fn Game.leave_level(mut g: Game, i: u64) {
+    let seat = g.seats[i]
+    for k in i..g.party - 1 { g.seats[k] = g.seats[k + 1] }
+    g.seats[g.party - 1] = seat
+    for k in i..g.people() - 1 { g.heroes[k] = g.heroes[k + 1] }
+    g.party -= 1
+    g.bar = 0
+    g.say(NO_SOUND)
+}
+
+/// One of the lines on the free card.
+fn Game.take_offer(mut g: Game, mut stage: playlet.Stage, what: u8) {
+    match what {
+        ADD_BOT => {
+            g.party += 1
+            g.mates += 1
+            g.bar = 0
+            g.note = ""
+        },
+        LESS_BOTS => {
+            g.party -= 1
+            g.mates -= 1
+            g.bar = 0
+            g.note = ""
+        },
+        ADD_ONLINE => stage.saves.push(("multiplayer", "campaign")),
+        _ => {
+            // Whoever asks is the first player.
+            if g.people() == 1 { if starter(stage.input) is .Some(d) { g.heroes[0] = d } }
+            g.note = "PLAYER ${g.people() + 1}: PRESS ${g.settings.pad(0)} ON ANOTHER CONTROLLER, OR ATTACK ON THE KEYBOARD"
+        },
+    }
+    g.say(OK_SOUND)
+}
+
+/// The next difficulty. The host decides for everyone.
+fn Game.harder(mut g: Game, mut stage: playlet.Stage, by: u8) {
+    if g.online() { g.remote_deeds.hard = (g.remote_deeds.hard + by) % 3 }
+    if !g.guest && (!g.online() || !stage.input.pad.just_pressed(254)) {
+        g.deeds.hard = if g.online() { g.remote_deeds.hard } else { (g.deeds.hard + by) % 3 }
+        stage.save("campaign-done", g.deeds.to_text())
+    }
+    g.say(MOVE_SOUND)
 }
 
 /// The next fighter for a player of the campaign, or the next color in either direction.
@@ -186,7 +325,7 @@ fn Game.dress(mut g: Game, i: u64, color: u8) {
 /// The keys for the fighter and for the color on each half of the keyboard.
 const DRESS_KEYS: [[u16; 2]; 2] = [[playlet.key.C, playlet.key.V], [playlet.key.N, playlet.key.M]]
 
-/// Both players choose how they look with their own controls. Whoever plays alone can use any. Says whether somebody did.
+/// All players choose how they look with their own controls. Whoever plays alone can use any. Says whether somebody did.
 fn Game.press_dress(mut g: Game, input: playlet.Input) -> bool {
     for d in 0..DEVICES {
         let (next, back, build) = if d >= 2 { (button(input, d, 5, true), button(input, d, 4, true), button(input, d, 3, true)) } else {
@@ -194,7 +333,12 @@ fn Game.press_dress(mut g: Game, input: playlet.Input) -> bool {
             (button(input, d, keys[1], true), false, button(input, d, keys[0], true))
         }
         if !next && !back && !build { continue }
-        let who: u64 = if !g.pair || d == g.heroes[0] { 0 } else if d == g.heroes[1] { 1 } else { continue }
+        let who: u64 = 0
+        if g.pair() {
+            let .Some(at) = std.slice.find_index(g.heroes[0..g.people()], { h => h == d }) else { continue }
+            who = at
+        }
+        if d < 2 { g.sure = true }
         g.dress(who, if build { 0 } else if next { 1 } else { LOOKS - 1 })
         return true
     }
@@ -205,11 +349,12 @@ fn Game.press_dress(mut g: Game, input: playlet.Input) -> bool {
 fn Game.boss_open(g: Game) -> bool { if g.online() { g.host_open > SKILLS_LINE } else { g.deeds.best[SKILLS_LINE - 1] > 0 || g.settings.dev } }
 fn Game.level_layout(g: Game) -> Rows { if g.boss_open() { TIGHT_LAYOUT } else { LEVEL_LAYOUT } }
 /// How many lines there are, and where each of them stands.
-fn Game.level_lines(g: Game) -> u64 { (if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES }) + (if g.boss_open() { 1 } else { 0 }) }
-fn Game.level_row(g: Game, line: u64) -> u64 { if !g.boss_open() || line < SKILLS_LINE { line } else if line == BOSS_LINE { SKILLS_LINE } else { line + 1 } }
-fn Game.level_line(g: Game, row: u64) -> u64 { if !g.boss_open() || row < SKILLS_LINE { row } else if row == SKILLS_LINE { BOSS_LINE } else { row - 1 } }
+fn Game.level_lines(g: Game) -> u64 { (if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES }) + (if g.boss_open() { 1 } else { 0 }) + 1 }
+fn Game.level_row(g: Game, line: u64) -> u64 { if line == HARD_LINE { g.level_lines() - 1 } else if !g.boss_open() || line < SKILLS_LINE { line } else if line == BOSS_LINE { SKILLS_LINE } else { line + 1 } }
+fn Game.level_line(g: Game, row: u64) -> u64 { if row == g.level_lines() - 1 { HARD_LINE } else if !g.boss_open() || row < SKILLS_LINE { row } else if row == SKILLS_LINE { BOSS_LINE } else { row - 1 } }
 
-fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() == 3 }
+/// Two to four people in the first four places, and no bots of a match.
+fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() < 16 && g.crowd_now() & (g.crowd_now() - 1) != 0 }
 
 fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     let input = stage.input
@@ -219,34 +364,35 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     }
     if !g.online() && g.press_dress(input) { return }
     let joining: Option<u8> = if g.online() { .None } else { g.joiner(input) }
-    if !g.online() && g.pair {
-        // Throw is also what goes back in a menu. From the second player it only means that they leave.
-        let d = g.heroes[1]
-        if button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_THROW], true) || (d >= 2 && button(input, d, 1, true)) {
-            g.pair = false
-            g.say(NO_SOUND)
+    if !g.online() && g.pair() {
+        // Throw is also what goes back in a menu. From anybody but the first player with a gamepad it only means that they leave.
+        for i in 0..g.people() {
+            let d = g.heroes[i]
+            if i == 0 && d >= 2 || !(button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_THROW], true) || (d >= 2 && button(input, d, 1, true))) { continue }
+            g.leave_level(i)
             return
         }
+        // Whoever else presses something joins.
+        if g.party < 4 || g.mates > 0 { if g.newcomer(input) is .Some(d) { g.join_level(d); return } }
     }
-    if !g.online() && !g.pair {
+    if !g.online() {
+        let offers = g.offers()
+        if g.bar > offers.len() { g.bar = 0 }
         if g.bar > 0 {
             // Once the game has asked for player 2, any usual button of another controller will do.
-            if g.bar == 1 && g.note != "" {
+            if offers[g.bar - 1] == ADD_LOCAL && g.note != "" {
                 if g.newcomer(input) is .Some(d) { g.join_level(d); return }
             }
             if n.back || n.right { g.bar = 0; g.note = ""; return }
-            if n.up || n.down { g.bar = 3 - g.bar; g.note = ""; g.say(MOVE_SOUND) }
+            if n.up { g.bar = if g.bar == 1 { offers.len() } else { g.bar - 1 } }
+            if n.down { g.bar = g.bar % offers.len() + 1 }
+            if n.up || n.down { g.note = ""; g.say(MOVE_SOUND) }
             if n.ok || n.start {
-                if g.bar == 2 { stage.saves.push(("multiplayer", "campaign")) } else {
-                    // Whoever asks is the first player.
-                    if starter(input) is .Some(d) { g.heroes[0] = d }
-                    g.note = "PLAYER 2: PRESS ${g.settings.pad(0)} ON ANOTHER CONTROLLER, OR ATTACK ON THE KEYBOARD"
-                }
-                g.say(OK_SOUND)
+                g.take_offer(mut stage, offers[g.bar - 1])
                 return
             }
             if joining.is_none() { return }
-        } else if n.left {
+        } else if n.left && g.line != HARD_LINE && !offers.is_empty() {
             g.bar = 1
             g.note = ""
             g.say(MOVE_SOUND)
@@ -256,9 +402,21 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
     g.line = g.level_row(g.line)
     g.choose(n, g.level_lines())
     g.line = g.level_line(g.line)
+    if g.line == HARD_LINE && (n.left || n.right || n.ok || n.start) {
+        g.harder(mut stage, if n.left { 2 } else { 1 })
+        return
+    }
     if g.online() {
+        if n.left {
+            // One bot more, or none again once every place is taken.
+            let free: u64 = 0
+            for i in 0..delta_blade_2701.sim.HEROES { if g.seats[i].who != .Human { free += 1 } }
+            g.mates = (g.mates + 1) % (free + 1)
+            g.say(MOVE_SOUND)
+            return
+        }
         if n.back || (g.line == SKILLS_LINE + 1 && (n.ok || n.start)) {
-            g.pair = false
+            g.alone_again()
             g.go(.Arenas)
         } else if n.ok || n.start {
             if g.line == SKILLS_LINE {
@@ -276,9 +434,9 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.say(OK_SOUND)
         return
     }
-    if g.line == SKILLS_LINE && g.pair {
+    if g.line == SKILLS_LINE && g.pair() {
         let device = starter(input)
-        for i in 0..2u64 {
+        for i in 0..g.people() {
             let d = g.heroes[i]
             if device == .Some(d) || button(input, d, g.settings.binds[std.num.min(d, 2).to_u64()][SLOT_ATTACK], true) {
                 g.editor = i
@@ -294,7 +452,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         return
     }
     if joining is .Some(d) {
-        if d != g.heroes[0] && !(g.pair && g.heroes[1] == d) { g.join_level(d) }
+        if !g.plays(d) { g.join_level(d) }
         return
     }
     if n.back || (g.line == LEAVE_LINE && (n.ok || n.start)) {
@@ -307,8 +465,8 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
             g.note = "FINISH THE LEVEL BEFORE IT FIRST"
             return
         }
-        // Whoever starts is the first player, unless it is the second one.
-        if starter(input) is .Some(d) { if !(g.pair && (g.heroes[1] == d || (d == 0 && g.heroes[1] == 1))) { g.heroes[0] = d } }
+        // Whoever plays alone may use any device.
+        if !g.pair() { if starter(input) is .Some(d) { g.heroes[0] = d } }
         g.say(OK_SOUND)
         if g.line == BOSS_LINE { g.begin_boss() } else { g.begin_level(g.line.to_u8() + 1) }
     }
@@ -316,13 +474,13 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
 
 fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, keys_in: Nav) {
     let n = keys_in
-    if !g.online() && !g.pair && (n.left || n.right) {
-        g.editor = 1 - g.editor
+    if !g.online() && !g.pair() && (n.left || n.right) {
+        g.editor = (g.editor + (if n.left { 3 } else { 1 })) % 4
         g.note = ""
         g.say(MOVE_SOUND)
         return
     }
-    if !g.online() && g.pair {
+    if !g.online() && g.pair() {
         let device = g.heroes[g.editor]
         let keys = g.settings.binds[std.num.min(device, 2).to_u64()]
         let input = stage.input
@@ -340,7 +498,7 @@ fn Game.press_skills(mut g: Game, mut stage: playlet.Stage, keys_in: Nav) {
     } else if n.ok {
         let d = if g.online() { g.remote_deeds } else { g.deeds }
         let ok = true
-        if g.line == RESET_LINE { d.skills[g.editor] = [0; 7] } else { ok = d.learn(g.editor, g.line) }
+        if g.line == RESET_LINE { d.skills[g.editor] = [0; 8] } else { ok = d.learn(g.editor, g.line) }
         g.say(if ok { OK_SOUND } else { NO_SOUND })
         g.note = if ok { "" } else if d.cost(g.editor, g.line) == 0 { "THIS SKILL IS COMPLETE" } else { "NOT ENOUGH SKILL POINTS. FINISH A LEVEL FOR MORE" }
         if !ok { return }
@@ -360,8 +518,8 @@ fn Game.draw_skills(mut g: Game) {
     g.heading("PLAYER ${g.editor + 1} SKILLS")
     let points = d.points(g.editor)
     let budget = "$points SKILL POINTS"
-    g.pen.mid(if !g.online() && !g.pair { "LEFT / RIGHT OR CLICK HERE TO SWITCH PLAYER" } else { budget }, WIDE / 2.0, 88.0, 1.5, GOLD, 1.0)
-    g.pen.mid(if !g.online() && !g.pair { budget } else { "2 FOR EACH LEVEL YOU FINISH, 2 MORE THE FIRST TIME, 1 MORE WITHOUT A DEATH" }, WIDE / 2.0, 126.0, 1.0, DIM, 1.0)
+    g.pen.mid(if !g.online() && !g.pair() { "LEFT / RIGHT OR CLICK HERE TO SWITCH PLAYER" } else { budget }, WIDE / 2.0, 88.0, 1.5, GOLD, 1.0)
+    g.pen.mid(if !g.online() && !g.pair() { budget } else { "2 FOR EACH LEVEL YOU FINISH, 2 MORE THE FIRST TIME, 1 MORE WITHOUT A DEATH" }, WIDE / 2.0, 126.0, 1.0, DIM, 1.0)
     for k in 0..delta_blade_2701.sim.SKILLS {
         let y = SKILL_LAYOUT.at(k)
         let on = k == g.line
@@ -370,21 +528,22 @@ fn Game.draw_skills(mut g: Game) {
         let (name, what) = match k {
             0 => ("EXTRA HEART", "A FOURTH HEART")
             1 => ("FORTUNE", "FOES LEAVE HEARTS MORE OFTEN")
-            2 => ("SWIFT LEGS", "RUN 3% FASTER")
+            2 => ("SWIFT LEGS", "RUN 6% FASTER WITH EACH STEP")
             3 => ("SWIFT HAND", "SLASH UP TO TWICE AS FAST, AND THROW SHURIKEN SOONER")
             4 => ("BIGGER TANK", "MORE FUEL FOR THE JETPACK")
             5 => ("SPARE SWORD", "CARRY ONE MORE SWORD ON YOUR BACK")
-            _ => ("SWORD MAGNET", "A SWORD YOU CALL COMES BACK UP TO TWICE AS FAST")
+            6 => ("SWORD MAGNET", "A SWORD YOU CALL COMES BACK UP TO TWICE AS FAST")
+            _ => ("QUICK REVIVE", "HELP A FALLEN PARTNER UP MORE THAN TWICE AS FAST")
         }
-        g.pen.bold(name, 324.0, y + 2.0, 2.0, INK, 1.0)
-        g.pen.text(what, 324.0, y + 32.0, 1.0, GOLD, 1.0)
+        g.pen.bold(name, 324.0, y + 1.0, 2.0, INK, 1.0)
+        g.pen.text(what, 324.0, y + 29.0, 1.0, GOLD, 1.0)
         for n in 0..delta_blade_2701.sim.SKILL_MOST[k].to_u64() {
             let x = 780.0 + n.to_f32() * 26.0
-            g.pen.rect(x, y + 15.0, 20.0, 20.0, 0x05060c, 1.0)
-            g.pen.rect(x + 3.0, y + 18.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
+            g.pen.rect(x, y + 13.0, 20.0, 20.0, 0x05060c, 1.0)
+            g.pen.rect(x + 3.0, y + 16.0, 14.0, 14.0, if n < d.skills[g.editor][k].to_u64() { 0x5affa0 } else { 0x2a3558 }, 1.0)
         }
         let cost = d.cost(g.editor, k)
-        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 13.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
+        g.pen.mid(if cost == 0 { "FULL" } else { "$cost SP" }, 918.0, y + 11.0, 1.5, if cost == 0 { 0x5affa0 } else if cost <= points { GOLD } else { DIM }, 1.0)
     }
     for k in RESET_LINE..SKILL_LINES {
         let y = SKILL_LAYOUT.at(k)
@@ -393,18 +552,37 @@ fn Game.draw_skills(mut g: Game) {
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 646.0, 1.0, 0xffb0a0, 1.0) }
     if g.online() && g.player != g.editor { g.foot("WAITING FOR PLAYER ${g.editor + 1}"); return }
-    if !g.online() && g.pair { g.foot("MOVE UP / DOWN TO CHOOSE     ATTACK TO LEARN     THROW TO GO BACK"); return }
+    if !g.online() && g.pair() { g.foot("MOVE UP / DOWN TO CHOOSE     ATTACK TO LEARN     THROW TO GO BACK"); return }
     if !g.online() { g.foot("LEFT / RIGHT: SWITCH PLAYER     UP / DOWN: CHOOSE     ENTER / CLICK: LEARN     BACK: RETURN"); return }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: LEARN     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: LEARN     ${g.settings.pad(1)}: BACK"))
 }
 
 fn Game.begin_level(mut g: Game, level: u8) {
-    let s = delta_blade_2701.sim.begin_quest(level, g.pair, g.luck.next().to_u64() + 1)
-    s.quest.skills = if g.online() { g.remote_deeds.skills } else { g.deeds.skills }
+    let d = if g.online() { g.remote_deeds } else { g.deeds }
+    let (who, mates) = (g.party_mask(), g.mate_mask())
+    let seed = g.luck.next().to_u64() + 1
+    let s = delta_blade_2701.sim.begin_party(level, who, d.hard, seed)
+    s.quest.mates = mates
+    s.quest.skills = d.skills
+    let (looks, builds) = ([0u8; 8], [0u8; 8])
+    for i in 0..delta_blade_2701.sim.HEROES {
+        looks[i] = g.seats[i].look
+        builds[i] = g.seats[i].build
+        if !s.is_mate(i) { continue }
+        // Bots have the skills of the first player. Online their places have no color yet.
+        s.quest.skills[i] = d.skills[0]
+        if g.online() {
+            looks[i] = 0
+            while std.slice.any([0u64, 1, 2, 3], { k => k != i && who >> k.to_u8() & 1 != 0 && (k < i || !s.is_mate(k)) && (if s.is_mate(k) { looks[k] } else { g.seats[k].look }) == looks[i] }) { looks[i] += 1 }
+        }
+    }
     s.equip()
-    let looks: [u8; 8] = [g.seats[0].look, g.seats[1].look, 0, 0, 0, 0, 0, 0]
     g.play = Play.new(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] }, [false; 8], [0; 8], looks)
-    g.play.builds = [g.seats[0].build, g.seats[1].build, 0, 0, 0, 0, 0, 0]
+    g.play.builds = builds
+    if mates != 0 {
+        g.play.mates = delta_blade_2701.bots.Crew.new([delta_blade_2701.sim.mate_level(d.hard); 8], seed)
+        g.play.mates.steady = true
+    }
     g.play.now = s
     g.play.was = s
     g.play.steered = true
@@ -428,8 +606,8 @@ fn Game.begin_boss(mut g: Game) {
 /// What the players of a level press. Whoever plays alone can use any device.
 fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
     let held: [u8; 8] = [0; 8]
-    if g.pair {
-        for i in 0..2u64 { held[i] = g.settings.press(input, g.heroes[i]) }
+    if g.pair() {
+        for i in 0..g.people() { held[i] = g.settings.press(input, g.heroes[i]) }
         return held
     }
     let buttons = std.slice.to_vec([0u8, 1, 2, 3, 4, 5]).map({ d => g.settings.press(input, d) })
@@ -447,7 +625,7 @@ fn Game.end_level(mut g: Game) {
     if g.online() {
         g.host_open = std.num.max(g.host_open, q.level.to_u64() + 1)
         g.skill_chunk = 0
-        g.skill_bits = 0
+        g.skill_bits = [0; 14]
     }
     if g.play.rush {
         // It was won before, so it changes neither the best time of the level nor the points.
@@ -501,7 +679,7 @@ const LEVEL_HINTS: [str; 7] = [
 
 fn Game.draw_levels(mut g: Game) {
     let d = if g.guest { g.remote_deeds } else { g.deeds }
-    let player: u64 = if g.guest { 1 } else { 0 }
+    let player: u64 = if g.online() { g.player } else { 0 }
     let level = std.num.min(g.line, SKILLS_LINE - 1).to_u8() + 1
     g.pen.flat()
     land(mut g.pen, level, 700.0 + g.time * 30.0, g.time * 60.0)
@@ -511,7 +689,17 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.mid("LOADING HOST SKILLS", 640.0, 320.0, 2.0, GOLD, 1.0)
         return
     }
-    g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. EACH PLAYER SPENDS THEIR OWN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
+    // How hard it is.
+    let hard = if g.online() { g.remote_deeds.hard } else { g.deeds.hard }
+    let on_hard = g.line == HARD_LINE && g.bar == 0
+    if on_hard { g.pen.streak(372.0, HARD_LAYOUT.top, 536.0, HARD_LAYOUT.height) }
+    g.pen.text("DIFFICULTY", 384.0, 92.0, 1.5, if on_hard { INK } else { DIM }, 1.0)
+    for k in 0..3u64 {
+        let x = 590.0 + k.to_f32() * 120.0
+        let chosen = k == hard.to_u64()
+        if chosen { g.pen.panel(x - 54.0, 86.0, 108.0, 32.0, HARD_COLORS[k], 0.95) }
+        g.pen.mid(HARD_NAMES[k], x, 92.0, 1.5, if chosen { HARD_COLORS[k] } else { DIM }, 1.0)
+    }
     let rows = g.level_layout()
     // The small text below each name. With one line more there is less room.
     let small = rows.height - 18.0
@@ -541,7 +729,7 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.text("3 STAGES", 956.0 - wide("3 STAGES", 1.5), y + 1.0, 1.5, GOLD, 1.0)
     }
     let left = d.points(player)
-    let skill_label = if g.pair && !g.online() { "SKILLS: PRESS ATTACK" } else { "SKILLS: $left POINTS" }
+    let skill_label = if g.pair() && !g.online() { "SKILLS: PRESS ATTACK" } else { "SKILLS: $left POINTS" }
     for k in SKILLS_LINE..(if g.online() { LEAVE_LINE } else { LEVEL_LINES }) {
         let y = rows.at(g.level_row(k))
         let label = if k == SKILLS_LINE { skill_label } else if !g.online() && k == SAVES_LINE { "SAVES" } else { "BACK" }
@@ -550,45 +738,68 @@ fn Game.draw_levels(mut g: Game) {
         g.pen.mid(label, WIDE / 2.0, y + 4.0, 2.0, if on { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
-    for i in 0..2u64 {
-        let x = WIDE / 2.0 - 330.0 + i.to_f32() * 340.0
-        let here = i == 0 || g.pair
-        g.pen.panel(x, 130.0, 320.0, 84.0, if here { look_color(g.seats[i].look) } else { 0x3a4468 }, 0.92)
-        if here {
+    let cards = g.cards()
+    for at in 0..cards.len() {
+        let i = cards[at]
+        let x = card_x(at, cards.len())
+        let here = i != 9
+        let bot = here && g.mate_mask() >> i.to_u8() & 1 != 0
+        g.pen.panel(x, 130.0, CARD_WIDE, 84.0, if here { look_color(g.seats[i].look) } else { 0x3a4468 }, 0.92)
+        if here && bot && g.online() {
+            g.pen.text("PLAYER ${i + 1}", x + 84.0, 150.0, 1.5, INK, 1.0)
+            g.pen.text("BOT", x + 84.0, 184.0, 1.0, DIM, 1.0)
+        } else if here && bot {
+            g.model(g.seats[i].look, g.seats[i].build, x + 16.0, 144.0, 1.3, 1.0)
+            g.pen.text("BOT ${i + 1 - g.people()}", x + 84.0, 136.0, 1.5, INK, 1.0)
+            g.pen.text("CLICK: ${build_name(g.seats[i].build)}", x + 84.0, 160.0, 1.0, GOLD, 1.0)
+            g.pen.text("CLICK: COLOR", x + 84.0, 177.0, 1.0, GOLD, 1.0)
+            g.pen.text("FIGHTS AT YOUR SIDE", x + 84.0, 195.0, 1.0, DIM, 1.0)
+        } else if here {
             g.model(g.seats[i].look, g.seats[i].build, x + 16.0, 144.0, 1.3, 1.0)
             g.pen.text("PLAYER ${i + 1}", x + 84.0, if g.online() { 150.0 } else { 136.0 }, 1.5, INK, 1.0)
             if !g.online() {
-                let pad = if g.pair { g.heroes[i] >= 2 } else { g.pad }
-                let half: u64 = if g.pair { std.num.min(g.heroes[i], 1).to_u64() } else if g.half { 1 } else { 0 }
+                let pad = if g.pair() { g.heroes[i] >= 2 } else { g.pad }
+                let half: u64 = if g.pair() { std.num.min(g.heroes[i], 1).to_u64() } else if g.half { 1 } else { 0 }
                 let (one, two) = if pad { (g.settings.pad(3), "${g.settings.pad(4)} / ${g.settings.pad(5)}") } else { (key_name(0, DRESS_KEYS[half][0]), key_name(0, DRESS_KEYS[half][1])) }
                 g.pen.text("$one: ${build_name(g.seats[i].build)}", x + 84.0, 160.0, 1.0, GOLD, 1.0)
                 g.pen.text("$two: COLOR", x + 84.0, 177.0, 1.0, GOLD, 1.0)
             }
-            g.pen.text(if g.online() { if i == g.player { "YOU" } else { "ONLINE" } } else if i == 0 && !g.pair { "ANY CONTROLLER OR KEYBOARD" } else { device_name(g.heroes[i]) }, x + 84.0, if g.online() { 184.0 } else { 195.0 }, 1.0, DIM, 1.0)
+            g.pen.text(if g.online() { if i == g.player { "YOU" } else { "ONLINE" } } else if i == 0 && !g.pair() { "ANY CONTROLLER OR KEYBOARD" } else { device_name(g.heroes[i]) }, x + 84.0, if g.online() { 184.0 } else { 195.0 }, 1.0, DIM, 1.0)
         } else {
-            for k in 0..2u64 {
-                let y = PARTNER_LAYOUT.at(k)
-                let on = g.bar == k + 1
-                if on { g.pen.streak(x + 2.0, y + 2.0, 316.0, 38.0) }
-                g.pen.mid(if k == 0 { "LOCAL PLAYER" } else { "INVITE ONLINE" }, x + 160.0, y + 10.0, 1.5, if on { INK } else { GOLD }, 1.0)
-            }
-            g.pen.rect(x + 8.0, 171.0, 304.0, 2.0, 0x3a4468, 1.0)
+            g.draw_offers(x)
         }
+    }
+    // With four players the offers lie over the last of them.
+    if !g.online() && g.party == 4 && g.bar > 0 {
+        let x = card_x(3, 4)
+        g.pen.panel(x, 130.0, CARD_WIDE, 84.0, 0x3a4468, 1.0)
+        g.draw_offers(x)
     }
     if g.note != "" { g.pen.mid(g.note, WIDE / 2.0, 640.0, 1.5, GOLD, 1.0) }
     if g.points_of > 0 { g.draw_points(g.points_of - 1); return }
     if g.line < SKILLS_LINE && (g.line < d.open || g.settings.dev) {
         g.pen.mid(CHAPTERS[g.line], WIDE / 2.0, 664.0, 1.5, INK, 1.0)
     }
-    if g.online() && g.guest { g.foot("ENTER / A: PLAYER 2 SKILLS     HOST CHOOSES THE LEVEL")
+    if g.online() && g.guest { g.foot("ENTER / A: YOUR SKILLS     HOST CHOOSES THE LEVEL")
         return
     }
-    if g.online() { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     ESC: BACK", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: PLAY     ${g.settings.pad(1)}: BACK"))
+    if g.online() { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     LEFT: BOT TEAMMATES     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     LEFT: BOT TEAMMATES     ${g.settings.pad(1)}: BACK"))
         return
     }
     if g.bar > 0 { g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: SELECT     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: SELECT     ${g.settings.pad(1)}: BACK")); return }
-    let coop = if g.pair { "P2 THROW: LEAVE CO-OP" } else { "LEFT: ADD PLAYER" }
+    if g.line == HARD_LINE { g.foot(g.tip("LEFT / RIGHT: EASY, MEDIUM OR HARD     UP / DOWN: CHOOSE     ESC: BACK", "LEFT / RIGHT: EASY, MEDIUM OR HARD     UP / DOWN: CHOOSE     ${g.settings.pad(1)}: BACK")); return }
+    let coop = if g.party < 4 { "LEFT: ADD PLAYER OR BOT" } else if g.mates > 0 { "LEFT: CHANGE BOTS" } else { "THROW: LEAVE" }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: PLAY     $coop     RIGHT: POINTS     ESC: BACK", "UP / DOWN: CHOOSE     ${g.settings.pad(0)}: PLAY     $coop     RIGHT: POINTS     ${g.settings.pad(1)}: BACK"))
+}
+
+fn Game.draw_offers(mut g: Game, x: f32) {
+    let offers = g.offers()
+    for k in 0..offers.len() {
+        let y = PARTNER_LAYOUT.at(k)
+        let on = g.bar == k + 1
+        if on { g.pen.streak(x + 2.0, y + 2.0, CARD_WIDE - 4.0, 24.0) }
+        g.pen.mid(match offers[k] { ADD_LOCAL => "LOCAL PLAYER", ADD_BOT => "ADD A BOT", ADD_ONLINE => "INVITE ONLINE", _ => "REMOVE A BOT" }, x + CARD_WIDE / 2.0, y + 4.0, 1.5, if on { INK } else { GOLD }, 1.0)
+    }
 }
 
 /// What a scroll teaches: its name, the buttons, and what it is good for.
@@ -635,11 +846,11 @@ fn Play.draw_drill(m: Play, mut p: Pen, s: Settings) {
     m.draw_wall(mut p)
     // Whoever is not done yet, and least far.
     let at: u64 = 99
-    for i in 0..delta_blade_2701.sim.HEROES {
-        if !n.robots[i].alive { continue }
+    for i in 0..m.now.heroes() {
+        if !n.robots[i].alive || n.is_mate(i) { continue }
         let done = n.quest.drilled[i] == delta_blade_2701.sim.DRILLED
         if !done { at = std.num.min(at, drill_step(n, i)) }
-        if n.two() { p.text(if done { "DONE" } else { "TRY IT" }, if i == 0 { 30.0 } else { WIDE - 258.0 }, 64.0, 1.5, if done { 0x7fe39a } else { GOLD }, 1.0) }
+        if n.two() { p.text(if done { "DONE" } else { "TRY IT" }, hud_x(i, n.heroes() > 2).0 + 6.0, 64.0, 1.5, if done { 0x7fe39a } else { GOLD }, 1.0) }
     }
     let steps = drill_steps(n.quest.drill, s)
     let high = 92.0 + steps.len().to_f32() * 34.0
@@ -723,7 +934,7 @@ fn Game.close_card(mut g: Game, input: playlet.Input, dt: f64) {
     g.play.card_age += dt.to_f32()
     if g.play.card_age < 0.8 { return }
     if g.online() {
-        if !network_nav(input).ok && !std.slice.any(confirmed_inputs(input)[0..2], { mask => mask & (delta_blade_2701.sim.JUMP | delta_blade_2701.sim.ATTACK | delta_blade_2701.sim.THROW) != 0 }) { return }
+        if !network_nav(input).ok && !std.slice.any(confirmed_inputs(input)[0..4], { mask => mask & (delta_blade_2701.sim.JUMP | delta_blade_2701.sim.ATTACK | delta_blade_2701.sim.THROW) != 0 }) { return }
     } else if !(starter(input) is .Some(_) || g.joiner(input) is .Some(_) || nav(input).ok || input.mouse.just_pressed(0)) { return }
     // The words about the move stay until it was made, see [[Play.draw_drill]].
     g.play.card = 0
@@ -747,6 +958,7 @@ fn foe_words(kind: u8) -> (str, str) {
         delta_blade_2701.sim.SHOGUN => ("THE IRON SHOGUN", "IT PARRIES. STOP ITS SWORD, THEN CUT. JUMP OVER ITS FIRE"),
         delta_blade_2701.sim.BONES => ("SKELETON", "IT FALLS APART, AND GETS UP AGAIN. STRIKE ITS BONES ONCE MORE"),
         delta_blade_2701.sim.DOKURO => ("DOKURO, THE FERRYMAN", "STOP ITS SWORD, THEN CUT. STRIKE ITS BONES BACK AT IT"),
+        delta_blade_2701.sim.MENDER => ("HEALER", "IT MENDS THE OTHERS FROM BEHIND. CUT IT DOWN FIRST"),
         delta_blade_2701.sim.RIVAL_HARD => ("DOKURO'S FIGHTER", "IT FIGHTS LIKE A PLAYER: IT FLIES, THROWS AND BLOCKS. TWO CUTS BEAT IT"),
         delta_blade_2701.sim.RIVAL_EXPERT => ("DOKURO'S CHAMPION", "FASTER THAN THE OTHERS. STOP ITS BLOW, THEN CUT"),
         _ => ("GUARD", "ONE CUT IS ENOUGH"),
@@ -774,7 +986,7 @@ const APART: str = "DOKURO FALLS APART"
 /// loses its temper at the mark in the middle, and Dokuro falls apart at two marks. The bar turns to gold while it stands open.
 fn Play.boss_bar(m: Play, mut p: Pen) {
     let n = m.now
-    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+    for i in m.now.heroes()..delta_blade_2701.sim.PLAYERS {
         let r = n.robots[i]
         let kind = n.quest.kinds[i]
         if !r.alive || !delta_blade_2701.sim.is_boss(kind) { continue }
@@ -806,6 +1018,11 @@ fn Play.boss_bar(m: Play, mut p: Pen) {
     }
 }
 
+/// Where the health of a player stands, and how wide that is. Three or four stand closer together: two on each side.
+fn hud_x(i: u64, many: bool) -> (f32, f32) {
+    if many { ([10.0f32, 188.0, 864.0, 1042.0][i], 170.0) } else { (if i == 0 { 24.0 } else { WIDE - 68.0 - 196.0 }, 196.0) }
+}
+
 /// Health, how far it is, and words about what is new.
 fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
     if m.card > 0 {
@@ -814,25 +1031,27 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
     }
     let n = m.now
     let q = n.quest
-    for i in 0..delta_blade_2701.sim.HEROES {
+    for i in 0..m.now.heroes() {
         let r = n.robots[i]
         if !r.here { continue }
-        let x = if i == 0 { 24.0f32 } else { WIDE - 68.0 - 196.0 }
-        p.rect(x, 16.0, 196.0, 40.0, 0x07080f, 0.85)
-        p.rect(x, 53.0, 196.0, 3.0, look_color(m.looks[i]), 1.0)
+        let many = n.heroes() > 2
+        let (x, w) = hud_x(i, many)
+        p.rect(x, 16.0, w, 40.0, 0x07080f, 0.85)
+        p.rect(x, 53.0, w, 3.0, look_color(m.looks[i]), 1.0)
         p.badge(m.looks[i], x + 22.0, 35.0, 18.0, if r.alive { 1.0 } else { 0.4 })
         if !r.alive {
-            p.text(if n.robots[1 - i].alive { "HELP THEM UP" } else { "FALLEN" }, x + 46.0, 30.0, 1.0, 0xff9aa8, 1.0)
-            p.rect(x + 46.0, 48.0, 140.0 * (q.lift[i].to_f32() / delta_blade_2701.sim.tune.REVIVE.to_f32()), 4.0, GOLD, 1.0)
+            p.text(if n.standing() > 0 { "HELP THEM UP" } else { "FALLEN" }, x + 46.0, 30.0, 1.0, 0xff9aa8, 1.0)
+            p.rect(x + 46.0, 48.0, (w - 56.0) * (q.lift[i].to_f32() / delta_blade_2701.sim.tune.REVIVE.to_f32()), 4.0, GOLD, 1.0)
             continue
         }
         for k in 0..n.full_health(i) / 2 {
             let left = r.health - k * 2
-            heart(mut p, x + 62.0 + k.to_f32() * (if n.full_health(i) > 6 { 37.0 } else { 44.0 }), 35.0, 30.0, if left >= 1 { 0xff4a6a } else { 0x3a2030 }, 1.0)
+            heart(mut p, x + 62.0 + k.to_f32() * (if many { 31.0 } else if n.full_health(i) > 6 { 37.0 } else { 44.0 }), 35.0, 30.0, if left >= 1 { 0xff4a6a } else { 0x3a2030 }, 1.0)
         }
     }
     // The way: gates, and who is where.
-    let (from, long) = (WIDE / 2.0 - 240.0, 480.0f32)
+    let long: f32 = if n.heroes() > 2 { 420.0 } else { 480.0 }
+    let from = WIDE / 2.0 - long / 2.0
     if q.stage > 0 {
         // The three stages, and the three waves of the second one below them.
         for k in 1..delta_blade_2701.sim.STAGES + 1 {
@@ -851,7 +1070,7 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         let x = from + long * delta_blade_2701.sim.gate(n.arena, g).0.to_f32() / whole
         p.spot(DIAMOND, x, 29.0, 16.0, if g <= q.check.to_u64() { 0xffc94a } else { 0x8f9cc4 }, 1.0, 0.0, 0.0)
     }
-    p.mid("${delta_blade_2701.sim.level_name(q.level)}   ${clock_text(n.clock)}", WIDE / 2.0, 44.0, 1.0, INK, 0.9)
+    p.mid("${delta_blade_2701.sim.level_name(q.level)}   ${clock_text(n.clock)}   ${HARD_NAMES[q.hard.to_u64()]}", WIDE / 2.0, 44.0, 1.0, INK, 0.9)
     m.boss_bar(mut p)
     if n.phase == .MatchOver {
         p.rect(0.0, 250.0, WIDE, 130.0, 0x080b18, 0.85)
@@ -859,7 +1078,7 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.rect(0.0, 380.0, WIDE, 3.0, GOLD, 1.0)
         p.mid(if m.rush { "DOKURO IS BEATEN" } else if q.level == delta_blade_2701.sim.LEVELS { "CAMPAIGN COMPLETE" } else { "LEVEL ${q.level} CLEAR" }, WIDE / 2.0, 254.0, 4.0, GOLD, 1.0)
         p.mid(CODAS[q.level.to_u64() - 1], WIDE / 2.0, 318.0, 1.5, INK, 1.0)
-        p.mid("TIME ${clock_text(n.clock)}     DEATHS ${q.deaths}     KILLS ${n.robots[0].kills + n.robots[1].kills}", WIDE / 2.0, 344.0, 1.5, INK, 1.0)
+        p.mid("TIME ${clock_text(n.clock)}     DEATHS ${q.deaths}     KILLS ${std.slice.to_vec(n.robots[0..n.heroes()]).fold(0i32) { sum, r => sum + r.kills }}", WIDE / 2.0, 344.0, 1.5, INK, 1.0)
         return
     }
     if q.drill > 0 && q.wait == 0 {
@@ -895,7 +1114,7 @@ fn Play.quake(mut m: Play) {
     if m.said_age > long { return }
     m.fx.shake = m.fx.shake.max(strong * (1.0 - m.said_age / long))
     if !fell || m.said_age % 7.0 != 0.0 { return }
-    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+    for i in m.now.heroes()..delta_blade_2701.sim.PLAYERS {
         if !delta_blade_2701.sim.is_boss(m.now.quest.kinds[i]) { continue }
         let (x, y) = (m.now.robots[i].middle().0.to_f32() / 128.0 + m.fx.any(-140.0, 140.0), m.now.robots[i].middle().1.to_f32() / 128.0 + m.fx.any(-120.0, 30.0))
         m.fx.sparks(x, y, 16, 11.0, 0xffb04a)
@@ -922,7 +1141,7 @@ fn Play.burst(mut m: Play, x: f32, y: f32, color: u32) {
 fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Settings) {
     m.said_age += 1.0
     m.quake()
-    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+    for i in m.now.heroes()..delta_blade_2701.sim.PLAYERS {
         let r = m.now.robots[i]
         if r.alive && m.was.robots[i].alive && m.was.quest.cue[i] < 0 && m.now.quest.cue[i] >= 0 {
             // Out of the leaves, the ash or the steam.
@@ -980,17 +1199,22 @@ fn Play.quest_news(mut m: Play, events: Vec<delta_blade_2701.sim.Event>, s: Sett
         m.fx.ring(x, y, 170.0, 18.0, 0x7fe39a)
         m.fx.noise(OK_SOUND, 0.8, x)
     }
+    for i in 0..m.now.heroes() {
+        // A bot that was put next to somebody.
+        let (r, old) = (m.now.robots[i], m.was.robots[i])
+        if m.now.is_mate(i) && r.alive && old.alive && ((r.x - old.x).abs() > 40 * delta_blade_2701.sim.UNIT || (r.y - old.y).abs() > 40 * delta_blade_2701.sim.UNIT) { m.fx.smoke(r.middle().0.to_f32() / 128.0, r.middle().1.to_f32() / 128.0, 12, 18.0, look_color(m.looks[i])) }
+    }
     for e in events {
         if e.what == .Gate && e.other > 10 {
             let (name, how) = stage_words(e.other - 10)
             m.say_new(name, how, SOUL)
             m.fx.noise(GO_SOUND, 0.9, e.x.to_f32() / 128.0)
-        } else if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.robots[1].here { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
+        } else if e.what == .Gate { m.say_new("CHECKPOINT", if m.now.two() { "WHOEVER FELL IS BACK" } else { "YOU GO ON FROM HERE" }, 0xffc94a) }
         if e.what == .SwordLost && m.met & 0x100000 == 0 {
             m.met |= 0x100000
             m.say_new("SWORD LOST", "STAND STILL AND HOLD ${s.drop_key()}: IT COMES BACK TO YOU", 0xffb0c0)
         }
-        if e.what == .Throw && e.who < delta_blade_2701.sim.HEROES.to_i32() && m.met & 0x200000 == 0 && m.now.holds(e.who.to_u64()) == 0 {
+        if e.what == .Throw && e.who < m.now.heroes().to_i32() && m.met & 0x200000 == 0 && m.now.holds(e.who.to_u64()) == 0 {
             m.met |= 0x200000
             m.say_new("CALL YOUR SWORD", "STAND STILL AND HOLD ${s.drop_key()}: IT FLIES BACK TO YOU", 0xd8f0ff)
         }
@@ -1023,7 +1247,7 @@ fn Play.follow_heroes(mut m: Play, dt: f32) {
     let (w, h) = world(m.now.arena)
     let (x0, x1, y, many) = (w, 0.0f32, 0.0f32, 0.0f32)
     let ahead = 0.0f32
-    for i in 0..delta_blade_2701.sim.HEROES {
+    for i in 0..m.now.heroes() {
         let r = m.now.robots[i]
         if !r.alive { continue }
         let x = r.x.to_f32() / 128.0 + 16.0
@@ -1073,7 +1297,7 @@ test "deeds come back as they were saved, and only finished levels open the next
 test "saves from the time of four levels keep everything, and whoever finished the fourth can play the fifth" {
     let old = Deeds.from_text("4,90,120,130,140,0,1,2,3,16,1,0,0,0,0,5,4,4,3")
     assert old.open == 5 && old.best == [5400, 7200, 7800, 8400, 0, 0, 0] && old.falls == [0, 1, 2, 3, 0, 0, 0]
-    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0, 0]
+    assert old.earned == 16 && old.points(0) == 6 && old.skills[0] == [1, 0, 0, 0, 0, 0, 0, 0] && old.got == [5, 4, 4, 3, 0, 0, 0]
     // From before there were points.
     let older = Deeds.from_text("4,90,120,130,140,0,1,2,3")
     assert older.open == 5 && older.earned == 16 && older.got == [4, 4, 4, 4, 0, 0, 0]
@@ -1089,9 +1313,9 @@ test "saves from the time of four levels keep everything, and whoever finished t
 test "saves from the time of six levels open the seventh, and keep the skills of both players" {
     let one = Deeds.from_text("v2,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5")
     assert one.open == 7 && !one.done() && one.best == [61, 62, 63, 64, 65, 66, 0] && one.falls == [0, 1, 2, 3, 4, 70000, 0]
-    assert one.earned == 40 && one.skills == [[1, 2, 0, 0, 1, 0, 0], [0; 7]] && one.got == [5, 6, 7, 8, 9, 5, 0]
+    assert one.earned == 40 && one.skills == [[1, 2, 0, 0, 1, 0, 0, 0], [0; 8], [0; 8], [0; 8]] && one.got == [5, 6, 7, 8, 9, 5, 0]
     let two = Deeds.from_text("v3,6,61,62,63,64,65,66,0,1,2,3,4,70000,40,1,2,0,0,1,5,6,7,8,9,5,0,3,0,1,0")
-    assert two.skills == [[1, 2, 0, 0, 1, 0, 0], [0, 3, 0, 1, 0, 0, 0]] && two.got == one.got
+    assert two.skills == [[1, 2, 0, 0, 1, 0, 0, 0], [0, 3, 0, 1, 0, 0, 0, 0], [0; 8], [0; 8]] && two.got == one.got
     // The second sword costs ten, and both players can have it.
     assert two.learn(0, 5) && two.learn(1, 5) && !two.learn(1, 5)
     let back = Deeds.from_text(two.to_text())
@@ -1099,7 +1323,7 @@ test "saves from the time of six levels open the seventh, and keep the skills of
     // Saves from before the magnet lack its two numbers at the end.
     let text = two.to_text()
     let parts = text.split(",")
-    assert parts.len() == 38 && Deeds.from_text(std.text.join(std.slice.to_vec(parts[0..36]), ",")).skills == two.skills
+    assert parts.len() == 57 && Deeds.from_text(std.text.join(std.slice.to_vec(parts[0..36]), ",")).skills == two.skills
     assert two.learn(1, 6) && Deeds.from_text(two.to_text()).skills == two.skills && Deeds.from_text(two.to_text()).skills[1][6] == 1
 }
 
@@ -1111,6 +1335,8 @@ test "keys and mouse reach the seven levels, the skills and the way back" {
     up.input.keys.press(playlet.key.UP)
     let enter = playlet.Stage.new()
     enter.input.keys.press(playlet.key.ENTER)
+    g.press(mut up)
+    assert g.line == HARD_LINE
     g.press(mut up)
     assert g.line == LEAVE_LINE
     g.press(mut up)
@@ -1138,7 +1364,7 @@ test "a level begins from the title, a second controller joins, and leaving goes
     // X on the second gamepad.
     stage.input.pad.press(PAD_FIRST + PAD_EACH + 2)
     g.press(mut stage)
-    assert g.pair && g.heroes[1] == 3 && g.screen == .Levels
+    assert g.pair() && g.heroes[1] == 3 && g.screen == .Levels
     let again = playlet.Stage.new()
     again.input.keys.press(playlet.key.ENTER)
     g.press(mut again)
@@ -1192,14 +1418,14 @@ test "online campaign uses host skills and keeps guest progress untouched" {
     g.go(.Arenas)
     g.deeds.skills[0][0] = 1
     assert g.set_up(MENU_CAMPAIGN + 1)
-    let host = Deeds { earned: 14, skills: [[0, 1, 0, 0, 0, 1, 0], [1, 0, 0, 0, 1, 0, 1]] }
+    let host = Deeds { earned: 14, skills: [[0, 1, 0, 0, 0, 1, 0, 1], [1, 0, 0, 0, 1, 0, 1, 0], [0, 0, 1, 0, 0, 0, 0, 1], [0, 0, 0, 2, 0, 0, 0, 0]], hard: 2 }
     for chunk in 0..SKILL_CHUNKS {
         let mask = host.skill_packet(chunk)
         let wire = playlet.Input.new()
         for bit in 0..6u64 { if mask & (256u64 << bit) != 0 { wire.pad.press(41 + bit.to_u16()) } }
         g.receive_skills(wire, mask >> 20)
     }
-    assert g.remote_deeds.skills == host.skills && g.remote_deeds.earned == host.earned
+    assert g.remote_deeds.hard == 2 && g.remote_deeds.skills == host.skills && g.remote_deeds.earned == host.earned
     let stage = playlet.Stage.new()
     stage.input.pad.press(45)
     g.press(mut stage)
@@ -1238,7 +1464,7 @@ test "solo edits both trees and couch partners can spend only their own points" 
     g.press(mut buy)
     let saved = Deeds.from_text(buy.saved.get("campaign-done") ?? "")
     assert saved.points(0) == 10 && saved.points(1) == 2 && saved.skills == g.deeds.skills
-    g.pair = true
+    g.party = 2
     g.go(.Levels)
     g.line = SKILLS_LINE
     let partner = playlet.Stage.new()
@@ -1269,12 +1495,12 @@ test "a second controller joins the campaign with A, and each controller moves i
     g.press(mut ask)
     let choose = pad_stage(0, 0)
     g.press(mut choose)
-    assert !g.pair && g.heroes[0] == 2
+    assert !g.pair() && g.heroes[0] == 2
     g.press(mut choose)
-    assert !g.pair
+    assert !g.pair()
     let answer = pad_stage(1, 0)
     g.press(mut answer)
-    assert g.pair && g.heroes == [2u8, 3] && g.screen == .Levels
+    assert g.pair() && g.heroes[0] == 2 && g.heroes[1] == 3 && g.screen == .Levels
     g.press(mut choose)
     assert g.screen == .Fight && g.play.now.robots[1].here
     assert g.quest_press(pad_stage(1, 15).input) == [0u8, delta_blade_2701.sim.RIGHT, 0, 0, 0, 0, 0, 0]
@@ -1293,8 +1519,8 @@ test "both campaign players choose their own fighter and color" {
     key.input.keys.press(playlet.key.C)
     g.press(mut key)
     assert g.seats[0].build == 2
-    g.pair = true
-    g.heroes = [2, 3]
+    g.party = 2
+    g.heroes = [2, 3, 4, 5]
     g.press(mut change)
     assert g.seats[0].build == 2 && g.seats[1].build == next_build(second, false)
     let (one, two) = (g.seats[0].look, g.seats[1].look)
@@ -1327,18 +1553,18 @@ test "campaign invites a local player or opens a private online lobby" {
     stage.input = playlet.Input.new()
     stage.input.keys.press(playlet.key.ENTER)
     g.press(mut stage)
-    assert !g.pair && !g.note.is_empty() && stage.saves.is_empty()
+    assert !g.pair() && !g.note.is_empty() && stage.saves.is_empty()
     stage.input = playlet.Input.new()
     stage.input.keys.press(playlet.key.K)
     g.press(mut stage)
-    assert g.pair && g.heroes[1] == 1 && g.bar == 0
+    assert g.pair() && g.heroes[1] == 1 && g.bar == 0
     // Once more changes nothing. Throw leaves.
     g.press(mut stage)
-    assert g.pair
+    assert g.pair()
     stage.input = playlet.Input.new()
     stage.input.keys.press(playlet.key.L)
     g.press(mut stage)
-    assert !g.pair && g.screen == .Levels
+    assert !g.pair() && g.screen == .Levels
     stage.input = playlet.Input.new()
     stage.width = 1280.0
     stage.height = 720.0
@@ -1347,7 +1573,7 @@ test "campaign invites a local player or opens a private online lobby" {
     stage.input.mouse.press(0)
     g.press(mut stage)
     assert stage.saves.len() == 1 && stage.saves[0] == ("multiplayer", "campaign")
-    assert g.screen == .Levels && !g.pair
+    assert g.screen == .Levels && !g.pair()
 }
 
 test "the bots of the arena fight in the last arena of the campaign, the same in every game" {
@@ -1375,11 +1601,11 @@ test "whoever won the last level can play only its boss, which changes neither t
     let g = Game.new()
     g.deeds.open = 7
     g.go(.Levels)
-    assert !g.boss_open() && g.level_lines() == LEVEL_LINES
+    assert !g.boss_open() && g.level_lines() == LEVEL_LINES + 1
     g.deeds.best[6] = 9000
     g.deeds.earned = 4
     assert g.boss_open()
-    for row in 0..g.level_lines() {
+    for row in 0..g.level_lines() - 1 {
         assert g.level_row(g.level_line(row)) == row && g.level_layout().hit(g.level_layout().at(row) + 18.0, g.level_lines()) == .Some(row)
     }
     g.line = 6
@@ -1417,4 +1643,66 @@ test "online the host's finished campaign opens the boss for both" {
     stage.input.pad.press(45)
     g.press(mut stage)
     assert g.screen == .Fight && g.play.rush && g.play.now.quest.stage == 1 && g.play.now.robots[1].here
+}
+
+test "left on the campaign screen adds bots up to four, and a person who joins takes the place of one" {
+    let g = Game.new()
+    g.go(.Levels)
+    let stage = playlet.Stage.new()
+    assert g.people() == 1 && g.offers().len() == 3
+    for n in 2..5u64 {
+        g.take_offer(mut stage, ADD_BOT)
+        assert g.party == n && g.mates == n - 1 && !g.pair()
+    }
+    assert g.party_mask() == 15 && g.mate_mask() == 14
+    g.join_level(2)
+    assert g.party == 4 && g.mates == 2 && g.people() == 2 && g.heroes[1] == 2 && g.mate_mask() == 12
+    g.begin_level(1)
+    assert g.play.now.heroes() == 4 && g.play.now.is_mate(2) && g.play.now.is_mate(3) && !g.play.now.is_mate(1)
+    for _ in 0..30 { g.play.tick([0; 8]) }
+    assert g.play.now.robots[3].alive
+    g.go(.Levels)
+    g.leave_level(1)
+    assert g.party == 3 && g.mates == 2 && g.people() == 1
+    g.take_offer(mut stage, LESS_BOTS)
+    assert g.party == 2 && g.mate_mask() == 2
+    // The cards do not run off the screen.
+    for many in 1..5u64 { assert card_x(0, many) >= 0.0 && card_x(many - 1, many) + CARD_WIDE <= WIDE }
+}
+
+test "how hard it is changes with left and right, is saved, and goes into the level" {
+    let g = Game.new()
+    g.go(.Levels)
+    assert g.deeds.hard == delta_blade_2701.sim.MEDIUM
+    g.line = HARD_LINE
+    let right = playlet.Stage.new()
+    right.input.keys.press(playlet.key.RIGHT)
+    g.press(mut right)
+    assert g.deeds.hard == delta_blade_2701.sim.HARD && g.line == HARD_LINE && Deeds.from_text(g.deeds.to_text()).hard == delta_blade_2701.sim.HARD
+    g.begin_level(2)
+    assert g.play.now.quest.hard == delta_blade_2701.sim.HARD
+    g.go(.Levels)
+    g.line = HARD_LINE
+    let left = playlet.Stage.new()
+    left.input.keys.press(playlet.key.LEFT)
+    g.press(mut left)
+    g.press(mut left)
+    assert g.deeds.hard == delta_blade_2701.sim.EASY && g.bar == 0
+    // Saves from before are medium, and the skills of all four come back.
+    assert Deeds.from_text("4,90,120,130,140,0,1,2,3").hard == delta_blade_2701.sim.MEDIUM
+    let d = Deeds { earned: 30, skills: [[0, 0, 0, 0, 0, 0, 0, 3], [0; 8], [1, 2, 0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 0, 1, 3, 0]] }
+    assert Deeds.from_text(d.to_text()).skills == d.skills
+}
+
+test "four people online play a level together, and the others go on when one leaves" {
+    let g = Game.new()
+    g.network_match(15, 1)
+    g.guest = true
+    g.go(.Arenas)
+    assert g.coop_room() && g.set_up(MENU_CAMPAIGN + 1)
+    g.skill_chunk = SKILL_CHUNKS
+    g.begin_level(1)
+    assert g.party_mask() == 15 && g.play.now.many() == 4 && g.play.now.quest.mates == 0
+    g.play.now.depart(2)
+    assert g.play.now.many() == 3 && !g.play.now.robots[2].here
 }

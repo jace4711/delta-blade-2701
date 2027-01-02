@@ -199,7 +199,7 @@ export function connect(token, canvas, word, game, direct) {
   }
 
   function position(element, player) {
-    element.style.setProperty("--col", campaign ? player + 1 : player % 4);
+    element.style.setProperty("--col", player % 4);
     element.style.setProperty("--row", Math.floor(player / 4));
   }
 
@@ -216,7 +216,7 @@ export function connect(token, canvas, word, game, direct) {
     // Quick Play has a button for each bot instead.
     campaign = message.campaign === true;
     capacity.hidden = !host || direct === "quick" || campaign;
-    lanCampaign.hidden = !!direct || !host || players.length !== 2 || !!guests;
+    lanCampaign.hidden = !!direct || !host || players.length < 2 || players.at(-1) > 3 || !!guests;
     if (lanCampaign.hidden) lanCampaign.firstElementChild.checked = false;
     if (!direct) {
       limit.value = String(guests ?? 0);
@@ -239,7 +239,7 @@ export function connect(token, canvas, word, game, direct) {
       if (playerName.form !== share) share.prepend(playerName);
       share.querySelector("button").textContent = message.names?.[roster.get(id)] ? "Save name" : "Share name";
     }
-    const descriptions = (campaign ? names.slice(0, 2) : names).map((_, i) => {
+    const descriptions = (campaign ? names.slice(0, 4) : names).map((_, i) => {
       const index = roster.get(i);
       const pick = picks[index];
       if (pick === undefined && cpus?.[i]) return `P${i + 1} CPU ${LEVELS[cpus[i]]}`;
@@ -421,7 +421,7 @@ export function connect(token, canvas, word, game, direct) {
       if (message.players) {
         const { players: list, cpus: bots } = message;
         if (message.campaign !== undefined && (message.campaign !== true || direct === "quick" ||
-            message.guests !== undefined || !Array.isArray(list) || list.length !== 2 || list[1] !== 1)) return false;
+            message.guests !== undefined || !Array.isArray(list) || list.length < 2 || list.at(-1) > 3)) return false;
         if (message.kicks !== undefined || message.seed !== undefined) return false;
         if (direct === "quick") {
           if (!Array.isArray(bots) || bots.length !== 8 || !uint(message.generation) ||

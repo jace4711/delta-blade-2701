@@ -16,6 +16,9 @@ pub struct Play {
     pub now: delta_blade_2701.sim.State
     was: delta_blade_2701.sim.State
     crew: delta_blade_2701.bots.Crew
+    /// Bots who play the campaign along with somebody, and what they pressed last.
+    mates: delta_blade_2701.bots.Crew = delta_blade_2701.bots.Crew.new([0; 8], 1)
+    mate_keys: [u8; 8] = [0; 8]
     /// Who is a bot, and how everyone looks.
     pub bots: [bool; 8]
     pub looks: [u8; 8]
@@ -189,6 +192,17 @@ fn Play.tick(mut m: Play, press: [u8; 8]) {
         let bots = m.crew.press(m.now, m.bots)
         for i in 0..delta_blade_2701.sim.PLAYERS { if m.bots[i] { all[i] = bots[i] } }
     }
+    if m.now.quest.mates != 0 && m.now.quest.level > 0 {
+        // The bots who play along, on every computer the same.
+        let here: [bool; 8] = [false; 8]
+        for i in 0..m.now.heroes() { here[i] = m.now.is_mate(i) }
+        let fights = m.mates.press(m.now.mate_view(), here)
+        for i in 0..m.now.heroes() {
+            if !here[i] { continue }
+            all[i] = m.now.mate_keys(i, fights[i])
+            m.mate_keys[i] = all[i]
+        }
+    }
     if m.now.quest.stage > 0 { m.rivals(mut all) }
     if m.replays { m.replay.keep(m.now, all) }
     let before = m.now
@@ -206,17 +220,17 @@ fn Play.rivals(mut m: Play, mut all: [u8; 8]) {
     let levels: [u8; 8] = [0; 8]
     let bots: [bool; 8] = [false; 8]
     let fresh = false
-    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS {
+    for i in m.now.heroes()..delta_blade_2701.sim.PLAYERS {
         let kind = m.now.quest.kinds[i]
         if !delta_blade_2701.sim.is_rival(kind) { continue }
-        levels[i] = if kind == delta_blade_2701.sim.RIVAL_EXPERT { 3 } else { 2 }
+        levels[i] = delta_blade_2701.sim.rival_level(kind, m.now.quest.hard)
         bots[i] = m.now.robots[i].alive
         if bots[i] && m.crew.brains[i].chosen != levels[i] { fresh = true }
     }
     if fresh { m.crew = delta_blade_2701.bots.Crew.new(levels, m.now.tick.to_u64() + 17) }
     m.crew.steady = true
     let keys = m.crew.press(m.now, bots)
-    for i in delta_blade_2701.sim.HEROES..delta_blade_2701.sim.PLAYERS { if bots[i] { all[i] = keys[i] } }
+    for i in m.now.heroes()..delta_blade_2701.sim.PLAYERS { if bots[i] { all[i] = keys[i] } }
 }
 
 /// One step of the rules, with its sounds and effects. `again` is for a replay.
@@ -386,14 +400,14 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
     if level > 0 {
         m.covers(mut p, WIDE / 2.0 / m.zoom.max(0.1), time)
         m.eyes(mut p, time)
-        for i in 0..delta_blade_2701.sim.HEROES { if n.covered(i) { p.mid("HIDDEN", n.robots[i].middle().0.to_f32() / 128.0, n.robots[i].y.to_f32() / 128.0 - 34.0, 1.0, 0xd8f0d8, 0.75) } }
+        for i in 0..m.now.heroes() { if n.covered(i) { p.mid("HIDDEN", n.robots[i].middle().0.to_f32() / 128.0, n.robots[i].y.to_f32() / 128.0 - 34.0, 1.0, 0xd8f0d8, 0.75) } }
     }
     for i in 0..n.stars.len() {
         let (w, o) = (n.stars[i], m.was.stars[i])
         if !w.on { continue }
         let (x, y) = if o.on { (between(o.x, w.x, part), between(o.y, w.y, part)) } else { (w.x.to_f32() / 128.0, w.y.to_f32() / 128.0) }
         let back = w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.RETURN_SPEED)
-        if level > 0 && w.owner >= delta_blade_2701.sim.HEROES.to_i32() && w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.WAVE_SPEED) {
+        if level > 0 && w.owner >= m.now.heroes().to_i32() && w.vx.abs() == delta_blade_2701.sim.speed(delta_blade_2701.sim.tune.WAVE_SPEED) {
             blaze(mut p, x, y + delta_blade_2701.sim.tune.WAVE_HIGH.to_f32() * 2.0, if w.vx < 0 { -1.0 } else { 1.0 }, time)
             continue
         }
@@ -437,7 +451,7 @@ fn Play.draw(m: Play, mut p: Pen, s: Settings, tags: bool) {
 fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32, y: f32, part: f32, tags: bool, flashes: bool) {
     let color = look_color(m.looks[i])
     let kind = m.now.quest.kinds[i]
-    let hero = m.now.quest.level == 0 || i < delta_blade_2701.sim.HEROES
+    let hero = m.now.quest.level == 0 || i < m.now.heroes()
     let large = LARGE * (if hero { 1.0 } else { foe_size(kind) })
     let (mx, my) = (x + 16.0, y + 24.0)
     let side = r.facing.to_f32()
@@ -509,7 +523,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
                 pose.lean = -0.34
             }
         }
-        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH
+        let own = kind == delta_blade_2701.sim.LANCER || kind == delta_blade_2701.sim.ONI || kind == delta_blade_2701.sim.MONK || kind == delta_blade_2701.sim.SMITH || kind == delta_blade_2701.sim.MENDER
         if own { pose.armed = false }
         if kind == delta_blade_2701.sim.SMITH {
             heft(mut pose, r, m.now.quest.cue[i])
@@ -537,7 +551,7 @@ fn Play.robot(m: Play, mut p: Pen, i: u64, r: delta_blade_2701.sim.Robot, x: f32
     let top = head - 17.0
     let big = 1.0 / m.zoom.max(0.1)
     if tags && m.now.second != 0 && m.now.quest.level == 0 && m.now.phase != .Countdown { p.rect(mx - 11.0 * big, head - 7.0 - 23.0 * big, 22.0 * big, 5.0 * big, team_color(m.now.second, i), 0.95) }
-    if tags && hero && (m.now.quest.level == 0 || m.now.robots[1].here) { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
+    if tags && hero && (m.now.quest.level == 0 || m.now.two()) { p.badge(m.looks[i], mx, head - 7.0 - 10.0 * big, 12.0 * big, 0.95) }
     let full = m.now.full_fuel(i)
     if hero && m.now.can(delta_blade_2701.sim.JET_SCROLL) && r.fuel < full {
         let k = r.fuel.to_f32() / full.to_f32()

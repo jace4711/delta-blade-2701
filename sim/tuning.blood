@@ -137,9 +137,15 @@ pub const KILLS_PER_ROUND: i32 = 4
 
 /// A slash does 3 and a shuriken 1. By kind: guard, monk, archer, ambusher, thrower, oni, lancer, duelist,
 /// tengu, lantern ghost, kite archer, smith, shogun, skeleton, Dokuro. With 4 to 6 it takes two slashes, but only one thrown sword or dive.
-pub const FOE_HEALTH: [i32; 17] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42, 6, 6]
+pub const FOE_HEALTH: [i32; 18] = [3, 3, 1, 6, 2, 12, 6, 6, 3, 2, 2, 6, 36, 3, 42, 6, 6, 3]
 /// Ticks between the sign that a foe is about to strike and the blow. Eyes and fingers take about 15.
-pub const FOE_CUE: [i32; 17] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27, 20, 20]
+pub const FOE_CUE: [i32; 18] = [20, 24, 34, 16, 26, 21, 24, 19, 24, 22, 34, 32, 26, 23, 27, 20, 20, 70]
+/// A mender gives this much health to the one who needs it most, up to this much more than they had at first, and from so far.
+/// The first one comes in this level, and then instead of one guard in so many.
+pub const MEND: i32 = 3
+pub const MEND_FAR: i32 = 260
+pub const MEND_FROM: u8 = 3
+pub const MEND_ODDS: u32 = 5
 /// After a block a foe stands open for so long, and every blow counts twice.
 /// A slash blocks for a little longer than it cuts.
 pub const PARRY_EXTRA: i32 = 7
@@ -152,8 +158,6 @@ pub const FOE_HURTS: i32 = 2
 pub const FOE_TURN: i32 = 12
 pub const FALL_HURT: i32 = 2
 pub const HEART_HEALS: i32 = 2
-/// One of so many beaten foes leaves a heart, and only for somebody at half health or less.
-pub const HEART_CHANCE: u32 = 6
 /// A thrown sword flies for so many ticks and then falls: 400 units, three quarters of what one sees.
 pub const SWORD_FLIGHT: i32 = 57
 /// Of 100 beaten foes with a sword, how many leave it: while the player's own is in hand, and when it is a whole picture away or gone.
@@ -166,7 +170,7 @@ pub const QUEST_FUEL: i32 = 50
 pub const HARDER_CUE: [i32; 7] = [106, 96, 90, 84, 82, 80, 80]
 pub const HARDER_CALM: [i32; 7] = [120, 100, 80, 64, 60, 56, 54]
 /// What each step of a skill gives: speed and fuel in percent, ticks between slashes and between throws, and hearts of 60 foes.
-pub const SKILL_SPEED: i32 = 3
+pub const SKILL_SPEED: i32 = 6
 pub const SKILL_FUEL: i32 = 8
 pub const SKILL_SLASH: i32 = 9
 pub const SKILL_STAR: i32 = 3
@@ -182,10 +186,9 @@ pub const HURT_GUARD: i32 = 45
 pub const DROP_CUE: i32 = 12
 /// And its first blow comes sooner than usual, in percent of the usual sign.
 pub const HIDER_CUE: i32 = 75
-/// Of 100 hiding places, how many are taken, and how many foes hide at the same time at most.
-pub const NEST_CHANCE: u32 = 55
-/// So much of that is left in each level, in percent. The first two are for learning.
+/// So much of [[PARTY_NESTS]] is left in each level, in percent. The first two are for learning.
 pub const NEST_SHARE: [u32; 7] = [65, 65, 90, 90, 90, 90, 90]
+/// How many foes hide at the same time at most.
 pub const NEST_MOST: u64 = 3
 /// How far a guard sees, and how much it has to see until it is sure.
 pub const SIGHT: i32 = 170
@@ -221,21 +224,35 @@ pub const DOKURO_APART: i32 = 105
 pub const BONE_FAN: i32 = 42
 /// How close a smith strikes with the hammer itself instead of sending fire.
 pub const SMITH_NEAR: i32 = 42
-/// For two players: the health of an oni, how many hiding places of 100 are taken, and of three foes, how many bring somebody along.
-pub const PAIR_ONI: i32 = 18
-pub const PAIR_SHOGUN: i32 = 54
-pub const PAIR_DOKURO: i32 = 63
-pub const PAIR_NESTS: u32 = 65
-pub const PAIR_MORE: u64 = 1
+/// For one to four players: the health of an oni, of the shogun and of Dokuro, how many hiding places of 100 are taken, and of three
+/// foes, how many bring somebody along. Three players leave five slots to the foes, and four players four.
+pub const PARTY_ONI: [i32; 4] = [12, 18, 24, 30]
+pub const PARTY_SHOGUN: [i32; 4] = [36, 54, 72, 90]
+pub const PARTY_DOKURO: [i32; 4] = [42, 63, 84, 105]
+pub const PARTY_NESTS: [u32; 4] = [55, 65, 75, 85]
+pub const PARTY_MORE: [u64; 4] = [0, 1, 2, 3]
+/// Easy, medium and hard, in percent of medium: how long a foe shows its blow, how long it waits between two, the health of
+/// whoever is large, and how many hiding places are taken. Then how many of 60 foes leave a heart for somebody who needs one.
+pub const HARD_CUE: [i32; 3] = [130, 100, 88]
+pub const HARD_CALM: [i32; 3] = [140, 100, 75]
+pub const HARD_BOSS: [i32; 3] = [75, 100, 125]
+pub const HARD_NESTS: [u32; 3] = [60, 100, 130]
+pub const HARD_HEARTS: [i32; 3] = [20, 10, 7]
 /// How far the one who comes along stands from the other.
 pub const PAIR_APART: i32 = 40
 /// A foe goes for its own player, unless the other one is closer than this.
 pub const PAIR_NEAR: i32 = 60
-/// Ticks that somebody has to crouch next to a fallen partner, how close, and the health that the partner has then.
-pub const REVIVE: i32 = 120
+/// How long it takes to help up a fallen partner, in half ticks: each step of the skill makes it half as fast again. How close
+/// one has to crouch, and the health that the partner has then.
+pub const REVIVE: i32 = 240
 pub const REVIVE_NEAR: i32 = 26
 pub const REVIVE_HEALTH: i32 = 2
-/// How far the two players can be apart.
+/// A bot that plays along is put next to somebody when it was away for so many ticks, or at once from so far. If nobody but
+/// bots stands for so long, everyone goes back.
+pub const MATE_LOST: i32 = 130
+pub const MATE_FAR: i32 = 430
+pub const MATE_ALONE: i32 = 900
+/// How far the players can be apart.
 pub const LEASH: i32 = 500
 pub const LEVEL_OVER: i32 = 150
 /// Ticks until a sword that was called is back: the least, the most, and one more for so many units of the way.

@@ -1,0 +1,202 @@
+/// Bots who go through the campaign with somebody. They stay close to the people, fight whoever comes, and help up whoever
+/// fell. They never run ahead, wake a guard or take a scroll. If one cannot follow any more, it is put next to somebody.
+///
+/// How they swing the sword comes from outside, like what the fighters of the last arena press: see [[State.mate_keys]].
+namespace delta_blade_2701.sim
+
+pub fn State.is_mate(s: State, i: u64) -> bool { i < s.heroes() && s.quest.mates >> i.to_u8() & 1 != 0 }
+/// Somebody who is no bot and on their feet.
+fn State.person(s: State, i: u64) -> bool { s.robots[i].alive && !s.is_mate(i) }
+fn State.people_up(s: State) -> u64 {
+    let n: u64 = 0
+    for i in 0..s.heroes() { if s.person(i) { n += 1 } }
+    n
+}
+/// How good such a bot is as a bot of the arena, for easy, medium and hard: about 40, 50 and 65 percent of skill.
+pub fn mate_level(hard: u8) -> u8 { [2u8, 3, 6][hard.to_u64()] }
+
+/// What the bots of the arena may know when they press for a mate: nothing of those who are not awake yet.
+pub fn State.mate_view(s: State) -> State {
+    let out = s
+    for k in s.heroes()..PLAYERS { if s.unaware(k) { out.robots[k].alive = false } }
+    out
+}
+
+/// What mate `i` presses. `fights` is what a bot of the arena would do.
+pub fn State.mate_keys(s: State, i: u64, fights: u8) -> u8 {
+    let r = s.robots[i]
+    if !r.alive || s.quest.drill > 0 { return 0 }
+    if s.busy(i) {
+        // Two or three times a second it knows what to do against a blow, or it does not.
+        let sure = (s.tick.to_u64() / 24 * 7 + i * 3) % 10 < [4u64, 5, 7][s.quest.hard.to_u64()]
+        if sure {
+            if s.stops(i) is .Some(keys) { return keys }
+            if s.duel(i) is .Some(keys) { return keys }
+        }
+        return fights
+    }
+    s.helping(i) ?? s.follows(i)
+}
+
+/// The person that a mate stays with: the closest one, or one who fell if nobody stands. 8 without any.
+fn State.leader(s: State, i: u64) -> u64 {
+    let best: u64 = 8
+    let least: i32 = 1000000000
+    let any = s.people_up() > 0
+    for k in 0..s.heroes() {
+        if k == i || !s.robots[k].here || s.is_mate(k) || (any && !s.robots[k].alive) { continue }
+        let far = (s.robots[k].x - s.robots[i].x).abs() + (s.robots[k].y - s.robots[i].y).abs()
+        if far < least {
+            least = far
+            best = k
+        }
+    }
+    best
+}
+
+/// The way to whom it stays with.
+fn State.follows(s: State, i: u64) -> u8 { s.trails(i, s.leader(i)) }
+pub fn State.trails(s: State, i: u64, p: u64) -> u8 {
+    if p == 8 { return 0 }
+    let (r, q) = (s.robots[i], s.robots[p])
+    let (x, y) = r.middle()
+    let (dx, dy) = ((q.middle().0 - x) / UNIT, (q.middle().1 - y) / UNIT)
+    if !r.armed && r.grounded && dx.abs() < 160 { return CALL }
+    // Each has a place of its own.
+    let near = 36 + i.to_i32() * 20
+    let go = if dx.abs() > near { headed(dx) } else { 0 }
+    let way: i32 = if dx < 0 { -1 } else { 1 }
+    // In the air it goes on as it began, and with the jetpack if it is not there yet.
+    if !r.grounded {
+        let side = if go == 0 { 0 } else { headed(way) }
+        if dy < 10 && r.vy >= 0 && s.can(JET_SCROLL) { return side | (if r.before & JUMP != 0 && !r.jet { 0 } else { JUMP }) }
+        return side | (if r.vy < 0 { r.before & JUMP } else { 0 })
+    }
+    // A button only counts when it goes down.
+    let jump = if r.before & JUMP != 0 { 0 } else { JUMP }
+    if dy < -44 && dx.abs() < 130 && s.tick % 30 < 15 { return jump | headed(way) }
+    if go == 0 { return 0 }
+    let ahead = Rect { x: r.x + way * 16 * UNIT, y: r.y, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }
+    if touching(s.arena, s.clock, ahead).hit { return jump | go }
+    if touching(s.arena, s.clock, Rect { y: r.y + tune.ROBOT_H * UNIT, h: 120 * UNIT, ..ahead }).hit { return go }
+    jump | go
+}
+
+/// Puts a mate next to whom it stays with, where they last stood safely.
+fn State.rejoin(mut s: State, i: u64) {
+    let p = s.leader(i)
+    if p == 8 { return }
+    let r = s.robots[i]
+    r.x = s.quest.safe_x[p]
+    r.y = s.quest.safe_y[p]
+    r.vx = 0
+    r.vy = 0
+    r.act = .Free
+    r.ride = -1
+    r.guard = tune.SPAWN_GUARD
+    s.robots[i] = r
+    s.quest.safe_x[i] = r.x
+    s.quest.safe_y[i] = r.y
+    s.quest.apart[i] = 0
+}
+
+/// Brings back mates who fell down or cannot follow. And where only bots are left, and none of them helps anybody up for a
+/// while, everyone goes back to the gate.
+fn State.keep_together(mut s: State) {
+    if s.quest.mates == 0 || s.quest.wait > 0 { return }
+    for i in 0..s.heroes() {
+        if !s.is_mate(i) || !s.robots[i].alive { continue }
+        if s.robots[i].y > (arena_h(s.arena) + 8) * UNIT {
+            s.rejoin(i)
+            continue
+        }
+        // In the arena at the end everybody is in the picture.
+        let p = s.leader(i)
+        if p == 8 || (s.quest.stage > 0 && s.person(p)) { continue }
+        let (dx, dy) = ((s.robots[p].x - s.robots[i].x).abs() / UNIT, (s.robots[p].y - s.robots[i].y).abs() / UNIT)
+        let far = dx > 150 || dy > 60
+        if !far || (s.busy(i) && dx < 380) { s.quest.apart[i] = 0 } else { s.quest.apart[i] += 1 }
+        if s.quest.apart[i] > tune.MATE_LOST || dx > tune.MATE_FAR { s.rejoin(i) }
+    }
+    if s.people_up() > 0 || s.standing() == 0 {
+        s.quest.alone = 0
+        return
+    }
+    s.quest.alone += 1
+    if s.quest.alone < tune.MATE_ALONE { return }
+    s.quest.alone = 0
+    for i in 0..s.heroes() { s.robots[i].alive = false }
+}
+
+/// Strikes at a foe close by at the last moment before its blow, which stops it.
+fn State.stops(s: State, i: u64) -> Option<u8> {
+    let h = s.robots[i]
+    for k in s.heroes()..PLAYERS {
+        let f = s.robots[k]
+        if !f.alive || s.quest.cue[k] < 1 || s.quest.cue[k] > 4 || (f.x - h.x).abs() > 90 * UNIT || (f.y - h.y).abs() > 40 * UNIT { continue }
+        return .Some((if f.x < h.x { LEFT } else { RIGHT }) | (if h.before & ATTACK != 0 { 0 } else { ATTACK }))
+    }
+    .None
+}
+
+/// What somebody does who knows how to fight a boss: stop its blow, cut, and keep off what it throws. Nothing without a boss.
+pub fn State.duel(s: State, i: u64) -> Option<u8> {
+    let h = s.robots[i]
+    let target: u64 = 8
+    let least: i32 = 100000
+    let boss = false
+    for k in s.heroes()..8 {
+        let f = s.robots[k]
+        if !f.alive || s.quest.cue[k] < 0 { continue }
+        if is_boss(s.quest.kinds[k]) { boss = true }
+        if f.guard > 0 { continue }
+        let by = (f.x - h.x).abs() / UNIT
+        if by < least {
+            least = by
+            target = k
+        }
+    }
+    if !boss || !h.alive { return .None }
+    // A button only counts when it goes down.
+    let hit = if s.tick % 2 == 0 { ATTACK } else { 0 }
+    for w in s.stars {
+        if !w.on || w.owner < s.heroes().to_i32() { continue }
+        let by = (w.x - h.middle().0) / UNIT
+        if by.abs() > 60 || (by < 0) == (w.vx < 0) { continue }
+        if w.vx.abs() == speed(tune.WAVE_SPEED) { return .Some(JUMP) }
+        return .Some((if by < 0 { LEFT } else { RIGHT }) | hit)
+    }
+    for w in s.swords {
+        let by = (w.x - h.middle().0) / UNIT
+        if w.mode == .Flying && w.owner >= s.heroes().to_i32() && by.abs() < 70 && (by < 0) != (w.vx < 0) { return .Some((if by < 0 { LEFT } else { RIGHT }) | hit) }
+    }
+    if target == 8 { return .Some(0) }
+    let to = if s.robots[target].x < h.x { LEFT } else { RIGHT }
+    if s.quest.cue[target] > 4 && s.quest.stun[target] == 0 { return .Some(0) }
+    .Some(if least < 46 { to | hit } else { to })
+}
+
+/// Whether a foe that is awake is close enough to fight with.
+pub fn State.busy(s: State, i: u64) -> bool {
+    let (x, y) = s.robots[i].middle()
+    for k in s.heroes()..8 {
+        let f = s.robots[k]
+        if f.alive && !s.unaware(k) && (f.middle().0 - x).abs() < 240 * UNIT && (f.middle().1 - y).abs() < 110 * UNIT { return true }
+    }
+    false
+}
+
+/// The way to somebody who lies close by, and then down to help them up. Only the first who can goes.
+pub fn State.helping(s: State, i: u64) -> Option<u8> {
+    let r = s.robots[i]
+    if !r.alive || !r.grounded { return .None }
+    for k in 0..s.heroes() {
+        let q = s.robots[k]
+        if !q.here || q.alive { continue }
+        let by = (q.middle().0 - r.middle().0) / UNIT
+        if by.abs() > 260 || ((q.y - r.y) / UNIT).abs() > 20 { continue }
+        if by.abs() < 18 { return .Some(DOWN) }
+        return .Some(if by < 0 { LEFT } else { RIGHT })
+    }
+    .None
+}

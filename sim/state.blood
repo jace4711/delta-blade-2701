@@ -257,7 +257,8 @@ pub const EXTRA_MOST: u8 = 2
 fn Tweaks.fine(t: Tweaks) -> bool { t.call >= 50 && t.call <= 400 && t.jet >= 50 && t.jet <= 400 && t.speed >= 50 && t.speed <= 200 && t.extra <= EXTRA_MOST && t.health >= 1 && t.health <= HEALTH_MOST }
 
 /// How many swords there can be.
-pub fn State.blades(s: State) -> u64 { PLAYERS * (1 + s.tweaks.extra.to_u64()) }
+/// With three or four players in the campaign there can be more swords than robots.
+pub fn State.blades(s: State) -> u64 { if s.quest.level > 0 { if s.quest.slots > 2 { PLAYERS * 2 } else { PLAYERS } } else { PLAYERS * (1 + s.tweaks.extra.to_u64()) } }
 
 /// How many steps belong to the next sixtieth of a second.
 pub fn State.due(mut s: State) -> i32 {
@@ -312,6 +313,8 @@ pub enum What {
     RoundOver, MatchOver
     /// In the campaign: `who` found a heart, or the scroll `other`, and gate `other` opened.
     Found, Gate
+    /// A mender, `who`, gave health to `other`.
+    Mend
     /// A guard, `who`, has seen somebody.
     Alarm
 }
