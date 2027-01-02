@@ -291,7 +291,9 @@ fn Fx.tick(mut f: Fx, arena: u16, clock: i32) {
     for i in 0..f.bits.len() {
         let b = f.bits[i]
         b.left -= 1.0
+        let (old_x, old_y) = (b.x, b.y)
         b.x += b.vx
+        if b.kind == .Part { b.vy += 0.5 }
         b.y += b.vy
         b.turn += b.spin
         match b.kind {
@@ -304,10 +306,22 @@ fn Fx.tick(mut f: Fx, arena: u16, clock: i32) {
                 b.vy *= 0.95
             }
             .Part => {
-                b.vy += 0.5
-                // Parts lie on what is solid.
-                if delta_blade_2701.sim.touching(arena, clock, delta_blade_2701.sim.around((b.x * 128.0).to_i32(), ((b.y + 6.0) * 128.0).to_i32(), 512)).hit {
-                    b.y -= b.vy
+                // Resolve only edges crossed this tick, even if a moving platform overlaps the part.
+                let box = delta_blade_2701.sim.Rect { x: ((b.x - 2.0) * 128.0).to_i32(), y: ((old_y + 4.0) * 128.0).to_i32(), w: 512, h: 512 }
+                if b.vx != 0.0 {
+                    let wall = delta_blade_2701.sim.blocked(arena, clock, box, 0, if b.vx > 0.0 { 1 } else { -1 })
+                    let x = wall.edge.to_f32() / 128.0 + 2.0
+                    if wall.hit && (x - old_x) * b.vx >= 0.0 {
+                        box.x = wall.edge
+                        b.x = x
+                        b.vx = 0.0
+                    }
+                }
+                box.y = ((b.y + 4.0) * 128.0).to_i32()
+                let surface = delta_blade_2701.sim.blocked(arena, clock, box, 1, if b.vy >= 0.0 { 1 } else { -1 })
+                let y = surface.edge.to_f32() / 128.0 - 4.0
+                if surface.hit && (y - old_y) * b.vy >= 0.0 && b.vy != 0.0 {
+                    b.y = y
                     b.vy = if b.vy > 2.0 { -b.vy * 0.4 } else { 0.0 }
                     b.vx *= 0.7
                     b.spin *= 0.6
@@ -376,4 +390,17 @@ fn Fx.edges(f: Fx, mut p: Pen, time: f32, flashes: bool) {
 fn Fx.sweep(mut f: Fx) {
     f.bits.clear()
     f.struck = [0.0; 8]
+}
+
+test "detached parts fall along both Sky Castle walls and settle on the floor" {
+    let f = Fx.new()
+    let castle = delta_blade_2701.sim.FIRST_LEVEL + 4
+    for side in [1.0f32, -1.0] {
+        f.bits.push(Bit { kind: .Part, x: 960.0 - side * 124.0, y: 1000.0, vx: side * 6.0, vy: 1.0, left: 200.0, all: 200.0, size: 1.0, color: 0 })
+    }
+    f.tick(castle, 0)
+    assert f.bits[0].x == 838.0 && f.bits[1].x == 1082.0
+    for b in f.bits { assert b.y == 1001.5 }
+    for t in 1..80i32 { f.tick(castle, t) }
+    for b in f.bits { assert b.y == 1072.0 && b.vy == 0.0 }
 }
