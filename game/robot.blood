@@ -23,6 +23,8 @@ pub struct Pose {
     pub lift: f32 = 0.0
     pub air: f32 = 0.0
     pub low: f32 = 0.0
+    /// On one knee, which is how a fighter crouches.
+    pub kneel: bool = false
     pub bob: f32 = 0.0
     pub lean: f32 = 0.0
     pub jet: bool = false
@@ -100,6 +102,7 @@ pub fn pose_of(r: delta_blade_2701.sim.Robot, look: u8, x: f32, y: f32, part: f3
         }
     } else if r.crouching() {
         p.low = CROUCH_LOW
+        p.kneel = true
         p.lean = 0.32
         p.sword = -0.18
         p.arm = -0.9
@@ -233,18 +236,20 @@ pub fn Pose.draw(p: Pose, mut pen: Pen) {
         pen.shape(TRIANGLE, fx - 5.0 * k, fy, 10.0 * k, long, fire, 0.9 * p.a, std.f32.PI, 0.0)
         pen.shape(TRIANGLE, fx - 2.5 * k, fy, 5.0 * k, long * 0.72, 0xffffff, p.a, std.f32.PI, 0.0)
     }
-    let far = -0.68 * p.stride - 0.6 * p.low - 0.2 * p.air
-    let near = 0.72 * p.stride + 0.85 * p.low + 0.2 * p.air
+    // One knee is on the floor, and the other foot is flat in front. Shogun has thicker legs.
+    let far = if p.kneel { -1.85 } else { -0.68 * p.stride - 0.6 * p.low - 0.2 * p.air }
+    let near = if p.kneel { if p.build == 3 { -0.95 } else { -0.2 } } else { 0.72 * p.stride + 0.85 * p.low + 0.2 * p.air }
+    let thigh_y = hip + (if p.kneel { 3.0 } else { 4.0 })
     // The floor stays at 48 even while the hips bob or crouch.
-    let knee_y = hip + 4.0 - 5.0 * p.air
+    let knee_y = thigh_y - 5.0 * p.air
     let far_floor = 48.0 - 12.0 * p.air - p.lift.max(0.0) * 6.0
-    let near_floor = 48.0 - (-p.lift).max(0.0) * 6.0
-    let far_bend = far * 0.85 - 0.55 * p.low + 0.7 * p.air
-    let near_bend = near * 0.6 + 0.45 * p.low
+    let near_floor = (if !p.kneel { 48.0 } else if p.build == 3 { 41.5 } else { 45.0 }) - (-p.lift).max(0.0) * 6.0
+    let far_bend = if p.kneel { 0.22 } else { far * 0.85 - 0.55 * p.low + 0.7 * p.air }
+    let near_bend = if p.kneel { 1.5 } else { near * 0.6 + 0.45 * p.low }
     p.part(mut pen, pen.art.boots[i], 20.0 - sin(far) * 7.0 - sin(far_bend) * 12.0, far_floor, far_bend, 0.0, rig.boot, 1.0)
     p.part(mut pen, pen.art.knees[i], 20.0, knee_y, far, rig.knee_x, rig.knee, 1.0)
     p.part(mut pen, pen.art.shins[i], 13.0 - sin(near) * 8.0 - sin(near_bend) * 13.0, near_floor, near_bend, 0.0, rig.shin, 1.0)
-    p.part(mut pen, pen.art.legs[i], 13.0, hip + 4.0, near, 0.0, rig.thigh, 1.0)
+    p.part(mut pen, pen.art.legs[i], 13.0, thigh_y, near, 0.0, rig.thigh, 1.0)
     let ax = 16.0 + 8.0 * (c + s)
     let ay = hip + 8.0 * (s - c)
     p.part(mut pen, pen.art.far_arms[i], ax, ay, p.arm, rig.far_arm_x, rig.far_arm, 1.0)

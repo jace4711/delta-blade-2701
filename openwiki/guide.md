@@ -299,7 +299,7 @@ Press **F3** during a local match to make all bots stand still. They then follow
 - **Jump:** tap for a short hop, hold for a high one. Hold jump in the air for the **jetpack**. The yellow bar shows your fuel. It fills up in 0.6 seconds on the ground. In the air it only comes back slowly while you let go of jump (an empty one takes 14 seconds, and 20 in the campaign), so nobody can fly forever.
 - **Attack** slashes, up to about twice a second. Two hits destroy a robot. Two slashes that meet push both robots back.
 - **Health** comes back with every round. A slash takes half of it and a shuriken a sixth, so they add up. The bar under a robot shows what is left. Whoever is hit and still stands is white for a moment. In the campaign, a soft red light at the edges of the picture means that a player is on the last heart.
-- **Hold Down or S** on the ground to crouch, even while moving. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
+- **Hold Down or S** on the ground to crouch, even while moving, at half your running speed. You are much harder to hit: shuriken thrown from the same floor fly over you, but swords still hit. Hold it in the air to fall 50% faster. **Hold Down and press Attack** in the air to dive. You destroy anyone you hit below you. Without a sword, you cannot dive. A miss leaves you stuck for a moment.
 - **Throw** your sword to the left or to the right. It destroys whoever it hits. Then you are unarmed until you touch any sword that lies around.
 - **Attack or Throw while unarmed** throws three shuriken in a row, to the left or to the right, every 0.8 seconds. Each leaves from where you are at that moment, so they are staggered while you fall or jump.
 - **Slash at the right moment** to knock away a flying sword or break a shuriken. BLOCKED! above a robot says that it worked.
@@ -446,7 +446,7 @@ Each fighter guide shows the concept, all eight colors, a transparent pose sheet
 | Fighter | What to look for |
 | --- | --- |
 | [Oni](art/oni/README.md) | Horned helmet and bronze armor |
-| [Kitsune](art/kitsune/README.md) | Fox mask and three independently moving tails |
+| [Kitsune](art/kitsune/README.md) | White fox mask, rope belt and three thin tails |
 | [Kage](art/kage/README.md) | Two eyes in a pointed hood, long scarf and short torn cape |
 | [Shogun](art/shogun/README.md) | Crescent helmet, back banner and heavy coat |
 | [Raijin](art/raijin/README.md) | Mane of blades and a charged fist |

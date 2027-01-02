@@ -372,6 +372,19 @@ test "shuriken only go to the left or to the right" {
     }
 }
 
+test "a robot that crouches moves at half speed, and not slower in the air" {
+    let s = fight(2)
+    let _ = play(mut s, [RIGHT, 0, 0, 0, 0, 0, 0, 0], 20)
+    let fast = s.robots[0].vx
+    let _ = play(mut s, [RIGHT | DOWN, 0, 0, 0, 0, 0, 0, 0], 20)
+    assert s.robots[0].crouching() && s.robots[0].vx * 2 == fast
+    let _ = play(mut s, [RIGHT, 0, 0, 0, 0, 0, 0, 0], 20)
+    assert s.robots[0].vx == fast
+    let _ = play(mut s, [RIGHT | JUMP, 0, 0, 0, 0, 0, 0, 0], 4)
+    let _ = play(mut s, [RIGHT | DOWN, 0, 0, 0, 0, 0, 0, 0], 3)
+    assert !s.robots[0].grounded && s.robots[0].vx == fast
+}
+
 test "crouching makes a robot smaller, so shuriken from the same floor pass above it" {
     for low in [false, true] {
         let s = fight(2)

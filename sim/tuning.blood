@@ -18,6 +18,8 @@ pub const CROUCH_TOP: i32 = 16
 
 // ---- Running ----
 pub const RUN_SPEED: i32 = 150
+/// Percent of that speed that is left while somebody crouches.
+pub const CROUCH_SPEED: i32 = 50
 /// Speed gained or lost per second.
 pub const RUN_GAIN: i32 = 1900
 pub const RUN_STOP: i32 = 2400

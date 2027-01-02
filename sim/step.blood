@@ -461,8 +461,9 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
 
     // Left and right.
     if free {
+        let pace = if r.crouching() { tune.CROUCH_SPEED } else { 100 }
         let (more, less) = if r.grounded { (gain(tune.RUN_GAIN), gain(tune.RUN_STOP)) } else { (gain(tune.AIR_GAIN), gain(tune.AIR_STOP)) }
-        r.vx = if dir == 0 { toward(r.vx, 0, less) } else { toward(r.vx, dir * speed(tune.RUN_SPEED) * legs / 100, if r.vx * dir < 0 { more + less } else { more }) }
+        r.vx = if dir == 0 { toward(r.vx, 0, less) } else { toward(r.vx, dir * speed(tune.RUN_SPEED) * legs / 100 * pace / 100, if r.vx * dir < 0 { more + less } else { more }) }
     } else if plunging { r.vx = 0 } else { r.vx = toward(r.vx, 0, gain(if r.grounded { tune.RUN_STOP } else { tune.AIR_STOP })) }
 
     // Up and down.
