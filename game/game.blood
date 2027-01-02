@@ -1332,6 +1332,7 @@ impl playlet.App for Game {
 
         let shake: f32 = 0.0
         if app.screen == .Fight {
+            if !server { app.play.neuron_keys(mut stage) }
             app.play.drops = app.drop_keys()
             let held: [u8; 8] = [0; 8]
             if app.online() {
@@ -1420,6 +1421,10 @@ impl playlet.App for Game {
         app.jukebox.play(mut stage.frame, tune, app.settings.music.to_f32() / 100.0 * 0.6 * loud * (if app.screen == .Paused { 0.3 } else { 1.0 }))
 
         if app.online() && stage.input.pad.just_pressed(255) { return }
+        if app.screen == .Fight && app.play.crew.neurons.fresh {
+            stage.saves.push(("neurons", app.play.crew.neurons.report()))
+            app.play.crew.neurons.fresh = false
+        }
         // The page shows the buttons for fingers only in a fight.
         stage.saves.push(("fight", if app.screen == .Fight { "1" } else { "0" }))
         stage.saves.push(("stats", if app.settings.stats && app.screen == .Fight { "1" } else { "0" }))

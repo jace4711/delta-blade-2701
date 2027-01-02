@@ -18,7 +18,20 @@ fn decode_weights(bytes: [u8]) -> Vec<i8> {
 fn flag(on: bool) -> i32 { if on { 16 } else { 0 } }
 fn clip(x: i32) -> i32 { std.num.clamp(x, -16, 16) }
 
-fn policy(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [i8]) -> [i32; 6] {
+pub struct Neurons {
+    pub seat: u64 = 8
+    pub fresh: bool = false
+    inputs: [i32; 32] = [0; 32]
+    active: [i32; 8] = [0; 8]
+    outputs: [i32; 6] = [0; 6]
+}
+
+priv fn policy(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [i8]) -> [i32; 6] {
+    let off = Neurons {}
+    infer(s, i, target, h, weights, mut off)
+}
+
+fn infer(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights: [i8], mut neurons: Neurons) -> [i32; 6] {
     let (me, foe) = (s.robots[i], s.robots[target])
     let side = if foe.x >= me.x { 1 } else { -1 }
     let (mx, feet) = (me.middle().0 / UNIT, me.y / UNIT + 24)
@@ -38,18 +51,26 @@ fn policy(s: delta_blade_2701.sim.State, i: u64, target: u64, h: Habits, weights
         weapons_seen.0, weapons_seen.1, weapons_seen.2, h.ranged * 2, h.reach * 2, flag(!foe.grounded),
         clip((me.health - foe.health) * 3), h.evasions * 4, clip(dx / 2 - 20),
     ]
+    let capture = neurons.seat == i
+    if capture { neurons.active = [0; 8] }
     let sum: [i64; 6] = [0; 6]
     for row in 0..weights.len() / 38 {
         let at = row * 38
         let z: i32 = 0
         for j in 0..32u64 { z += x[j] * weights[at + j].to_i32() }
         if z > 0 {
+            if capture { neurons.active[row * 8 / (AI_WEIGHTS / 38)] += 1 }
             for j in 0..6u64 { sum[j] += z.to_i64() * weights[at + 32 + j].to_i64() }
         }
     }
     // Keep button scores on the scale expected by the planner.
     let y: [i32; 6] = [0; 6]
     for j in 0..6u64 { y[j] = (sum[j] / 256).to_i32() }
+    if capture {
+        neurons.inputs = x
+        neurons.outputs = y
+        neurons.fresh = true
+    }
     y
 }
 
@@ -161,3 +182,33 @@ test "AI answers somebody who throws a lot" { assert answer(Habits { ranged: 2 }
 test "AI answers somebody who strikes from far" { assert answer(Habits { reach: 6 }, 4) > 0 }
 test "AI answers somebody who strikes from near" { assert answer(Habits { reach: -6 }, 1) > 0 }
 test "AI answers somebody who evades" { assert answer(Habits { evasions: 4 }, 5) < 0 }
+
+@derive(std.Json)
+struct NeuronReport {
+    total: u64
+    seat: u64
+    inputs: Vec<i32>
+    active: Vec<i32>
+    outputs: Vec<i32>
+}
+
+pub fn Neurons.report(n: Neurons) -> str {
+    std.json.encode(NeuronReport { total: AI_WEIGHTS / 38, seat: n.seat, inputs: std.slice.to_vec(n.inputs), active: std.slice.to_vec(n.active), outputs: std.slice.to_vec(n.outputs) })
+}
+
+test "the neuron map counts positive activations only for the selected seat" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    let net: [i8; 114] = [0; 114]
+    net[0] = 16
+    net[32] = 1
+    net[38] = -16
+    net[76] = 16
+    net[113] = 2
+    let map = Neurons { seat: 0 }
+    let scores = infer(s, 0, 1, Habits {}, net, mut map)
+    assert map.fresh && map.active == [2i32, 0, 0, 0, 0, 0, 0, 0]
+    assert map.outputs == scores && scores == [1i32, 0, 0, 0, 0, 2]
+    map.fresh = false
+    let _ = infer(s, 1, 0, Habits {}, net, mut map)
+    assert !map.fresh && map.outputs == scores
+}

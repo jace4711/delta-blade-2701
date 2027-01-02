@@ -170,6 +170,7 @@ pub struct Crew {
     /// What each bot pressed in those ticks.
     pressed: [[u8; 8]; 32] = [[0; 8]; 32]
     network: Vec<i8> = []
+    pub neurons: Neurons = Neurons {}
     seen: u64
 }
 
@@ -270,7 +271,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
         }
         if c.brains[i].level == TOP || learned(c.brains[i].level) {
             let (view, prediction) = c.project(s, i, late)
-            out[i] = c.brains[i].look_ahead(view, i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6, prediction)
+            out[i] = c.brains[i].look_ahead(view, i, out[i], c.network.view_of(), c.habits[i], bot, searches > 6, prediction, mut c.neurons)
         }
         // Allow the first turn immediately, then brake instead of reversing again within 0.15 seconds.
         let me = s.robots[i]

@@ -1,6 +1,7 @@
 // Starts the game on the page. What browsers alone can do is here and in `pads.js`; the rest is in Blood.
 import { connect } from "./lan.js";
 import { start } from "./playlet.js";
+import { watchNeurons } from "./neurons.js";
 import { watchPads } from "./pads.js";
 import { watchRecord } from "./record.js";
 import { watchSkill } from "./skill.js";
@@ -131,6 +132,7 @@ try {
   game = await start(canvas, new URL("./game.wasm", import.meta.url), { prefix: "delta-blade-2701.", chance: room ? 1 : Number(asked.get("chance") ?? 0) });
   if (room) game.pause(true);
   window.game = game;
+  watchNeurons(canvas, game);
   // 420 is the switch for recording, and 61 the key code of F4.
   let importing = false;
   watchSkill(canvas, () => game.tell(12), () => {

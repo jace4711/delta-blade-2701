@@ -1,0 +1,49 @@
+namespace delta_blade_2701.game
+
+// Seat 8 is off. Seat 9 waits for an AI to spawn between rounds.
+fn Play.neuron_keys(mut m: Play, mut stage: playlet.Stage) {
+    let seat = m.crew.neurons.seat
+    let toggle = stage.input.pad.just_pressed(422)
+    if seat == 8 && !toggle { return }
+    let back = stage.input.keys.just_pressed(47)
+    let next = stage.input.keys.just_pressed(48)
+    let selected: u64 = 8
+    if !toggle || seat == 8 {
+        selected = 9
+        if !m.replay.on && m.now.phase == .Fight {
+            let start = if seat >= 8 { 0u64 } else if back { seat + 7 } else if next { seat + 1 } else { seat }
+            let step = if back { 7u64 } else { 1u64 }
+            if std.slice.find_index([0u64, 1, 2, 3, 4, 5, 6, 7], { n =>
+                let i = (start + n * step) % 8
+                m.bots[i] && m.now.robots[i].alive && m.crew.brains[i].chosen == delta_blade_2701.bots.AI
+            }) is .Some(n) { selected = (start + n * step) % 8 }
+        }
+    }
+    if selected != seat {
+        m.crew.neurons = delta_blade_2701.bots.Neurons { seat: selected }
+        stage.saves.push(("neurons", ""))
+    }
+}
+
+test "the neuron map skips humans and scripted bots and follows the surviving AI" {
+    let here = [true, true, true, true, false, false, false, false]
+    let m = Play.new(delta_blade_2701.sim.Setup { here }, here, [0; 8], [0; 8])
+    m.now.phase = .Fight
+    m.bots[0] = false
+    for i in [0u64, 1, 3] { m.crew.brains[i].chosen = delta_blade_2701.bots.AI }
+    let stage = playlet.Stage.new()
+    stage.input.pad.press(422)
+    m.neuron_keys(mut stage)
+    assert m.crew.neurons.seat == 1
+    stage.input = playlet.Input.new()
+    stage.input.keys.press(47)
+    m.neuron_keys(mut stage)
+    assert m.crew.neurons.seat == 3
+    stage.input = playlet.Input.new()
+    m.now.robots[3].alive = false
+    m.neuron_keys(mut stage)
+    assert m.crew.neurons.seat == 1
+    stage.input.pad.press(422)
+    m.neuron_keys(mut stage)
+    assert m.crew.neurons.seat == 8
+}
