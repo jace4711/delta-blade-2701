@@ -447,7 +447,7 @@ Each fighter guide shows the concept, all eight colors, a transparent pose sheet
 | --- | --- |
 | [Oni](art/oni/README.md) | Horned helmet and bronze armor |
 | [Kitsune](art/kitsune/README.md) | Fox mask and three independently moving tails |
-| [Kage](art/kage/README.md) | Pointed hood, split scarf and torn cloak |
+| [Kage](art/kage/README.md) | Two eyes in a pointed hood, long scarf and short torn cape |
 | [Shogun](art/shogun/README.md) | Crescent helmet, back banner and heavy coat |
 | [Raijin](art/raijin/README.md) | Mane of blades and a charged fist |
 | [Dokuro](art/dokuro/README.md) | Exposed ribs and a flickering heart flame |

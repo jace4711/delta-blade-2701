@@ -26,15 +26,9 @@ verified:
 
 # Kage
 
-Kage is a living shadow. A single line of light marks the face under a pointed hood. The long scarf splits into two streamers above the torn cloak.
+Kage is a living shadow: two eyes in a dark pointed hood, a slim body with long claws, a short torn cape and one long scarf in the color of the player.
 
-![Kage standing ready, airborne and crouching in profile](concept.png)
-
-[Full concept](concept.png) · [All eight colors](selection.png) · [Transparent pose sheet](poses.png) · [Animated moves](moves.gif)
-
-## Selection
-
-![Kage in blue, orange, green, pink, yellow, red, white and violet](selection.png)
+![Kage in all eight colors and sixteen moves](board.png)
 
 [Choose Kage](../../quickstart.md#choose-a-fighter) and pick a color independently. Each color has its own chest mark.
 
@@ -44,19 +38,10 @@ Follow the bright edge of the blade through the slash. Time Attack to meet an in
 
 ## Moves and reactions
 
-Compare the windup of the slash with the landing. The cloak swings forward as Kage draws the sword back, then lifts away from the legs when the body dips after a plunge.
+The board above shows six frames of every move. Watch the scarf lift and the cape open when Kage runs or jumps. The game draws Kage from the [artwork](../../../game/kage.blood) and the shared [poses](../../../game/robot.blood). See [battle timing and controls](../../guide.md#fighter-moves) for live play.
 
-![Kage performing the 16 actions listed below, in reading order](moves.gif)
+## Original artwork
 
-| Sheet rows | Preview, left to right |
-| --- | --- |
-| 1–4 | Idle, run, crouch, turn |
-| 5–8 | Jump, jetpack, airborne, plunge landing |
-| 9–12 | Slash, sword throw, shuriken, plunge |
-| 13–16 | Clash recoil, unarmed stance, sword pickup, knockout |
-
-The [pose sheet](poses.png) has eight frames per row. Each cell measures 160 × 180 px, giving 8 × 160 = 1,280 px across and 16 × 180 = 2,880 px down. Keep the cells aligned to preserve the jump and plunge.
-
-These studies use the [Kage artwork](../../../game/kage.blood) and [game poses](../../../game/robot.blood). The preview holds each frame for 140 ms, so a loop lasts 8 × 140 = 1,120 ms. It shows one shuriken from the volley and reduces large flashes to keep adjacent poses visible. See [battle timing and controls](../../guide.md#fighter-moves) for live play.
+The first Kage was bulkier, with one slit of light, a long cloak and two scarf tails: [concept](concept.png) · [selection screen](selection.png) · [pose sheet](poses.png) · [motion studies](moves.gif)
 
 [All fighters](../../guide.md#art-references)
