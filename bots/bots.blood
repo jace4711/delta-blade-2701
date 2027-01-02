@@ -777,29 +777,35 @@ test "CPU rush turns once when crossing a target and can turn back after nine ti
     }
 }
 
-test "no bot stays in one place, whatever the others do" {
-    for level in [0u8, 1, 2, 3, 5, BABY] {
-        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false], goal: 5, seed: 3 })
-        s.phase = .Fight
-        let c = Crew.new([level; 8], 17)
-        let (x, y, still) = (0i32, 0i32, 0i32)
-        for _ in 0..900 {
-            // Somebody who cannot be reached: far above everything, and safe.
-            s.robots[1].y = -400 * UNIT
-            s.robots[1].vy = 0
-            s = delta_blade_2701.sim.step(s, c.press(s, [true, false, false, false, false, false, false, false])).state
-            if !s.robots[0].alive || s.phase != .Fight { break }
-            let r = s.robots[0]
-            still += 1
-            if (r.x / UNIT - x).abs() > PLACE_X || (r.y / UNIT - y).abs() > PLACE_Y {
-                x = r.x / UNIT
-                y = r.y / UNIT
-                still = 0
-            }
-            assert still <= 200
+/// Fails if a bot of this level stays in one place. Each level has a test of its own, because one test may only take so many steps.
+fn keeps_moving(level: u8) {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false], goal: 5, seed: 3 })
+    s.phase = .Fight
+    let c = Crew.new([level; 8], 17)
+    let (x, y, still) = (0i32, 0i32, 0i32)
+    for _ in 0..900 {
+        // Somebody who cannot be reached: far above everything, and safe.
+        s.robots[1].y = -400 * UNIT
+        s.robots[1].vy = 0
+        s = delta_blade_2701.sim.step(s, c.press(s, [true, false, false, false, false, false, false, false])).state
+        if !s.robots[0].alive || s.phase != .Fight { break }
+        let r = s.robots[0]
+        still += 1
+        if (r.x / UNIT - x).abs() > PLACE_X || (r.y / UNIT - y).abs() > PLACE_Y {
+            x = r.x / UNIT
+            y = r.y / UNIT
+            still = 0
         }
+        assert still <= 200
     }
 }
+
+test "no bot stays in one place, whatever the others do: level 0" { keeps_moving(0) }
+test "no bot stays in one place, whatever the others do: level 1" { keeps_moving(1) }
+test "no bot stays in one place, whatever the others do: level 2" { keeps_moving(2) }
+test "no bot stays in one place, whatever the others do: level 3" { keeps_moving(3) }
+test "no bot stays in one place, whatever the others do: level 5" { keeps_moving(5) }
+test "no bot stays in one place, whatever the others do: the weakest" { keeps_moving(BABY) }
 
 test "the older Impossible gets out of the way of shuriken" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
