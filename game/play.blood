@@ -669,22 +669,24 @@ fn Play.words(m: Play, mut p: Pen) {
     }
 }
 
-test "the camera keeps every living robot in the picture, with four and with eight" {
-    for arena in [1u8, 5] {
-        let m = demo_play(5, arena)
-        let (_, h) = world(arena)
-        for _ in 0..300u64 {
-            m.run(1.0 / 60.0, [0; 8])
-            if m.now.phase != .Fight { continue }
-            for r in m.now.robots {
-                let (x, y) = (r.x.to_f32() / 128.0 + 16.0, r.y.to_f32() / 128.0 + 24.0)
-                // Whoever falls into a pit leaves the arena, and the picture.
-                if !r.alive || y > h - 24.0 { continue }
-                assert(((x - m.eye_x) * m.zoom).abs() < WIDE / 2.0)
-                assert(((y - m.eye_y) * m.zoom).abs() < HIGH / 2.0)
-            }
+// One arena for each test, because a test may only take so many steps.
+test "the camera keeps every living robot in the picture, in a small arena" { assert all_in_picture(1) }
+test "the camera keeps every living robot in the picture, in a big arena" { assert all_in_picture(5) }
+
+fn all_in_picture(arena: u8) -> bool {
+    let m = demo_play(5, arena)
+    let (_, h) = world(arena)
+    for _ in 0..300u64 {
+        m.run(1.0 / 60.0, [0; 8])
+        if m.now.phase != .Fight { continue }
+        for r in m.now.robots {
+            let (x, y) = (r.x.to_f32() / 128.0 + 16.0, r.y.to_f32() / 128.0 + 24.0)
+            // Whoever falls into a pit leaves the arena, and the picture.
+            if !r.alive || y > h - 24.0 { continue }
+            if ((x - m.eye_x) * m.zoom).abs() >= WIDE / 2.0 || ((y - m.eye_y) * m.zoom).abs() >= HIGH / 2.0 { return false }
         }
     }
+    true
 }
 
 test "the camera comes closer to a duel than to a crowd" {

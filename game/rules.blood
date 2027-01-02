@@ -115,6 +115,7 @@ fn Game.rules_words(g: Game) -> str {
     let kills = g.settings.goal * delta_blade_2701.sim.tune.KILLS_PER_ROUND
     let words: Vec<str> = []
     if g.mode % 2 == 1 { words.push("TEAMS") }
+    if g.ghosts_differ() { words.push("GHOSTS ${percent(tenths(g.ghosts()))}") }
     if g.mode >= 2 { words.push("RESPAWN") }
     words.push(if g.mode >= 2 { "TO $kills KILLS" } else if g.settings.goal == 1 { "TO 1 POINT" } else { "TO ${g.settings.goal} POINTS" })
     if g.drop { words.push("DROP SWORD") }
@@ -165,6 +166,7 @@ fn Game.draw_rules(mut g: Game) {
         }
     }
     let hint = match g.line {
+        TEAMS_LINE | SIDES_LINE if g.ghosts_differ() => "GHOSTS PLAY AT ${percent(tenths(g.ghosts()))} INSTEAD OF ${percent(tenths(g.rating.now()))}, FOR A FAIR MATCH WITH THESE TEAMS"
         TEAMS_LINE => "THE LAST TEAM STANDING WINS, AND TEAMMATES CANNOT HURT EACH OTHER"
         SIDES_LINE => "LEFT / RIGHT CHOOSES A FIGHTER, AND ${if g.pad { g.settings.pad(0) } else { "ENTER" }} OR A CLICK MOVES IT TO THE OTHER TEAM"
         RESPAWN_LINE => "FIGHTERS COME BACK, THERE ARE NO ROUNDS, AND KILLS WIN THE MATCH"

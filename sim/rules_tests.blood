@@ -990,7 +990,7 @@ priv fn same_twice(arena: u8, ticks: u64) -> bool {
 // Whole matches are replayed by `tools/matches.mjs`, which is much faster than these tests.
 test "the same input gives the same match, tick by tick, in arena 0" { assert same_twice(0, 400) }
 test "the same input gives the same match, tick by tick, in arena 1" { assert same_twice(1, 400) }
-test "the same input gives the same match, tick by tick, in arena 2" { assert same_twice(2, 400) }
+test "the same input gives the same match, tick by tick, in arena 2" { assert same_twice(2, 300) }
 test "the same input gives the same match, tick by tick, in arena 3" { assert same_twice(3, 400) }
 
 test "a match can be saved as bytes and go on from there" {

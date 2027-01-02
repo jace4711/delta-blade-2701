@@ -512,7 +512,7 @@ fn Game.begin(mut g: Game) {
     }
     let seed = g.luck.next().to_u64() + 1
     g.play = Play.new(delta_blade_2701.sim.Setup { arena, rotate, here, goal: g.settings.goal, second, respawn: g.mode >= 2, drop: g.drop, recall: g.recall, tweaks: g.rules.tweaks(), seed }, bots, levels, looks)
-    g.play.crew.haunted(g.rating.now())
+    g.play.crew.haunted(g.ghosts())
     g.note_skill()
     g.play.replays = true
     g.play.builds = builds

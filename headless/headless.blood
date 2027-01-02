@@ -12,6 +12,7 @@
 /// | 8  | like 1, and the ghosts are as strong as the two bytes after the setup say, the low one first     |
 /// | 10 | plays rounds against somebody without a sword who keeps away and throws shuriken, see [[pelted]]; `data[10]` above 0 takes the sword of the bot as well |
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
+/// | 12 | a whole match of one ghost against others, see [[versus]] |
 /// | 9  | like 1 with 1,245,184 AI weights after the setup, each offset by 128 |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
@@ -25,6 +26,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     if op == 7 && out.len() >= 32 { return restless(data, handle, mut out) }
     if op == 10 && out.len() >= 28 { return pelted(data, handle, mut out) }
     if op == 11 && out.len() >= 16 { return relive(data, handle, mut out) }
+    if op == 12 && out.len() >= 16 { return versus(data, handle, mut out) }
     let n = data[1].to_u64()
     let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
     let levels: [u8; 8] = [data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]]
@@ -37,6 +39,32 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
         _ => 99,
     }
+}
+
+/// A match of the ghost in the first seat against the others. `data`: the arena, the robots, 1 for teams (the first one
+/// against all others), 1 for a deathmatch with respawn, the goal, then the strength of the first ghost and that of the others in two
+/// bytes each, low one first. Writes who won (1 for the first), the points of the first one and of the best other side, and ticks.
+fn versus(data: [u8], seed: u64, mut out: [u8]) -> u64 {
+    let n = data[1].to_u64()
+    let here = [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7]
+    let second = if data[2] > 0 { ((1u32 << data[1].to_u32()) - 2).to_u8() } else { 0u8 }
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0], here, second, respawn: data[3] > 0, goal: data[4].to_i32(), seed })
+    let crew = delta_blade_2701.bots.Crew.new([delta_blade_2701.bots.GHOST; 8], seed)
+    crew.steady = true
+    let (one, rest) = (std.bytes.load_u16_le(data, 5).to_i32(), std.bytes.load_u16_le(data, 7).to_i32())
+    crew.haunted(std.num.max(one, rest))
+    for i in 0..n { crew.brains[i].strength = if i == 0 { one } else { rest } }
+    while s.phase != .MatchOver {
+        if s.tick > LIMIT { return 1 }
+        s = delta_blade_2701.sim.step(s, crew.press(s, here)).state
+    }
+    let other: i32 = -99
+    for i in 1..n { other = std.num.max(other, s.score(i.to_i32())) }
+    std.bytes.store_u32_le_slice(mut out, 0, if s.winner == 0 { 1 } else { 0 })
+    std.bytes.store_u32_le_slice(mut out, 4, std.num.max(s.score(0), 0).to_u32())
+    std.bytes.store_u32_le_slice(mut out, 8, std.num.max(other, 0).to_u32())
+    std.bytes.store_u32_le_slice(mut out, 12, s.tick)
+    0
 }
 
 /// How a bot in the second seat does in a moment of a recorded match, against what the person in the first seat pressed then.

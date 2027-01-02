@@ -435,7 +435,7 @@ fn Game.draw_join(mut g: Game) {
                 g.pen.mid("BOT", x + 206.0, y + 88.0, 1.5, 0xffffff, 1.0)
                 let name = delta_blade_2701.bots.level_name(s.level)
                 // A ghost is as strong as the person here.
-                if s.level == delta_blade_2701.bots.GHOST { name = "$name ${percent(tenths(delta_blade_2701.bots.ghost_strength(g.rating.now())))}" }
+                if s.level == delta_blade_2701.bots.GHOST { name = "$name ${percent(tenths(g.ghosts()))}" }
                 else { g.pen.mid(skill_range(s.level), x + 206.0, y + 138.0, 1.0, DIM, 1.0) }
                 g.pen.mid(name, x + 206.0, y + 122.0, 1.0, level_color(s.level), 1.0)
                 g.pen.mid("< LEVEL >", x + 206.0, y + 162.0, 1.5, if on { GOLD } else { DIM }, 1.0)

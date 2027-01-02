@@ -107,6 +107,8 @@ struct Brain {
     level: u8 = 1
     /// The level that somebody chose for it.
     pub chosen: u8 = 1
+    /// For a ghost that is not as strong as the others, its own strength, or 0. Only to measure them.
+    pub strength: i32 = 0
     /// Ticks until a ghost chooses again how it plays.
     turn: i32 = 0
     luck: u64 = 1
@@ -256,7 +258,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
     let out: [u8; 8] = [0; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if !bot[i] || !s.robots[i].alive || s.phase != .Fight { continue }
-        if c.brains[i].chosen == GHOST { c.brains[i].haunt(c.ghost) }
+        if c.brains[i].chosen == GHOST { c.brains[i].haunt(if c.brains[i].strength > 0 { c.brains[i].strength } else { c.ghost }) }
         let late = std.num.min(skill(c.brains[i].level).late, c.seen - 1)
         let old = c.past[(c.seen - 1 - late) % MEMORY]
         // Opponent adjustments only apply to this decision.

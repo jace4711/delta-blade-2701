@@ -163,6 +163,10 @@ fn Game.rate(mut g: Game) -> bool {
     g.rating.add_rounds(n, me, won)
     let strength = if won || n.second != 0 { sum / many } else { sum }
     let before = g.rating.now()
+    let here: u64 = 0
+    for i in 0..delta_blade_2701.sim.PLAYERS { if n.robots[i].here { here |= 1u64 << i } }
+    let (own, foes) = sides(here, n.second, me)
+    strength += delta_blade_2701.bots.outnumbered(own, foes, n.respawn, before)
     // A deathmatch has no rounds, and against several opponents nobody wins most of them.
     let clear = if n.respawn || (many > 1 && n.second == 0) { EVEN } else { one_sided(n.robots[me].wins, n.round) }
     g.rating.count(won, strength, if n.second != 0 { 1 } else { many }, clear)
@@ -196,6 +200,36 @@ fn Game.save_result(mut g: Game, mut stage: playlet.Stage) {
     else { record.losses = std.num.min(record.losses + 1, 65535) }
     stage.save(key, record.to_text())
     g.unrated = record.record()
+}
+
+/// How many of the seats in `here` are in the team of `me`, and how many against it. Without teams nobody is outnumbered: everybody fights everybody.
+fn sides(here: u64, second: u8, me: u64) -> (i32, i32) {
+    if second == 0 { return (1, 1) }
+    let (own, foes): (i32, i32) = (0, 0)
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        if (here >> i) & 1 == 0 { continue }
+        if (second >> i.to_u8()) & 1 == (second >> me.to_u8()) & 1 { own += 1 } else { foes += 1 }
+    }
+    (own, foes)
+}
+
+/// How strong the ghosts of the match that is being set up are: as strong as the person, and less if they are more.
+fn Game.ghosts(g: Game) -> i32 {
+    let skill = g.rating.now()
+    let now = g.crowd_now()
+    let (people, bots) = (now % 256, now / 256)
+    if g.mode % 2 == 0 || people == 0 || bots == 0 { return delta_blade_2701.bots.ghost_strength(skill) }
+    let me: u64 = 0
+    while (people >> me) & 1 == 0 { me += 1 }
+    // Before the teams are made for these fighters, it is people against bots.
+    let (own, foes) = sides(people | bots, if now == g.crowd { g.second } else { bots.to_u8() }, me)
+    // Friends who are ghosts are no stronger than the person.
+    delta_blade_2701.bots.ghost_strength(skill - std.num.max(delta_blade_2701.bots.outnumbered(own, foes, g.mode >= 2, skill), 0))
+}
+
+/// Whether ghosts are in the match and do not play like the person.
+fn Game.ghosts_differ(g: Game) -> bool {
+    std.slice.any(g.seats, { s => s.who == .Bot && s.level == delta_blade_2701.bots.GHOST }) && g.ghosts() != delta_blade_2701.bots.ghost_strength(g.rating.now())
 }
 
 fn Game.strength(g: Game, i: u64) -> i32 {
@@ -354,6 +388,33 @@ test "only the one person at this browser is rated, and a teammate's win counts"
     g.play.crew.brains[2].chosen = delta_blade_2701.bots.GHOST
     g.steer = true
     assert !g.rate()
+}
+
+test "ghosts are weaker when there are more of them in the other team, and the skill counts that" {
+    let g = Game.new()
+    let _ = g.sit(0)
+    for i in 1..4u64 {
+        g.seats[i].who = .Bot
+        g.seats[i].level = delta_blade_2701.bots.GHOST
+    }
+    g.rating.past = [1500]
+    // Everybody against everybody, and with respawn, they are as strong as the person.
+    for mode in [0u8, 2, 3] {
+        g.mode = mode
+        assert g.ghosts() == 1500 && !g.ghosts_differ()
+    }
+    g.mode = 1
+    let three = g.ghosts()
+    assert three < 1300 && g.ghosts_differ()
+    g.begin()
+    assert g.play.crew.ghost == three && g.play.now.second == 14
+    // Together they are an even opponent, so a win counts as against one of them.
+    g.rating.wins = 20
+    g.play.now.winner = 0
+    assert g.rate() && g.rated == STAKES / 2
+    // Two against two is fair already.
+    g.second = 12
+    assert g.ghosts() == delta_blade_2701.bots.ghost_strength(g.rating.now())
 }
 
 test "autosave keeps ordinary bot wins and losses separate from skill" {
