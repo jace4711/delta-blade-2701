@@ -28,7 +28,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
     if op == 11 && out.len() >= 16 { return relive(data, handle, mut out) }
     if op == 12 && out.len() >= 16 { return versus(data, handle, mut out) }
     let n = data[1].to_u64()
-    let setup = delta_blade_2701.sim.Setup { arena: data[0], here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
+    let setup = delta_blade_2701.sim.Setup { arena: data[0].to_u16(), here: [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7], goal: data[10].to_i32(), seed: handle }
     let levels: [u8; 8] = [data[2], data[3], data[4], data[5], data[6], data[7], data[8], data[9]]
     match op {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
@@ -48,7 +48,7 @@ fn versus(data: [u8], seed: u64, mut out: [u8]) -> u64 {
     let n = data[1].to_u64()
     let here = [n > 0, n > 1, n > 2, n > 3, n > 4, n > 5, n > 6, n > 7]
     let second = if data[2] > 0 { ((1u32 << data[1].to_u32()) - 2).to_u8() } else { 0u8 }
-    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0], here, second, respawn: data[3] > 0, goal: data[4].to_i32(), seed })
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0].to_u16(), here, second, respawn: data[3] > 0, goal: data[4].to_i32(), seed })
     let crew = delta_blade_2701.bots.Crew.new([delta_blade_2701.bots.GHOST; 8], seed)
     crew.steady = true
     let (one, rest) = (std.bytes.load_u16_le(data, 5).to_i32(), std.bytes.load_u16_le(data, 7).to_i32())
@@ -112,7 +112,7 @@ fn pelted(data: [u8], seed: u64, mut out: [u8]) -> u64 {
     let bots = [true, false, false, false, false, false, false, false]
     let sums: [u32; 7] = [0; 7]
     for round in 0..6u64 {
-        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0], here, goal: 5, seed: seed + round * 7919 })
+        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0].to_u16(), here, goal: 5, seed: seed + round * 7919 })
         let crew = delta_blade_2701.bots.Crew.new([data[2]; 8], seed + round)
         crew.steady = true
         let left: i32 = 2400
@@ -161,7 +161,7 @@ fn restless(data: [u8], seed: u64, mut out: [u8]) -> u64 {
     let sums: [u32; 7] = [0; 7]
     let ticks: u32 = 0
     while ticks < 7200 {
-        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0], here, goal: 5, seed: seed + sums[5].to_u64() * 7919 })
+        let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { arena: data[0].to_u16(), here, goal: 5, seed: seed + sums[5].to_u64() * 7919 })
         let crew = delta_blade_2701.bots.Crew.new(levels, seed + sums[5].to_u64())
         let (x, y, still) = (0i32, 0i32, 0u32)
         let left: i32 = 3600
@@ -279,7 +279,7 @@ fn number(w: delta_blade_2701.sim.What) -> u64 {
     match w {
         .Jump => 0, .Land => 1, .JetOn => 2, .JetEmpty => 3, .Slash => 4, .Throw => 5, .Star => 6, .Plunge => 7, .PlungeMiss => 8,
         .Deflect => 9, .StarBroken => 10, .Clash => 11, .SwordStuck => 12, .StarGone => 13, .Pickup => 14, .SwordLost => 15, .SwordBack => 16,
-        .Death => 17, .Hit => 22, .Count => 18, .RoundOver => 19, .MatchOver => 21, .Found | .Gate | .Mend => 23, .Alarm => 24,
+        .Death => 17, .Hit => 22, .Count => 18, .RoundOver => 19, .MatchOver => 21, .Found | .Gate | .Mend | .Boom => 23, .Alarm => 24,
     }
 }
 

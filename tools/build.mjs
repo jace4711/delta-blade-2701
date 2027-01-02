@@ -7,7 +7,12 @@ import { blood, root, title, tools, wasm } from "./common.mjs";
 import { releaseLabel } from "./release.mjs";
 
 if (process.platform === "win32") await import("./setup.mjs");
-const out = join(root, "build", "web");
+// Everything goes into a folder of its own first, so that the last build stays playable until this one is complete.
+const web = join(root, "build", "web"), out = join(root, "build", "web-next");
+const publish = () => {
+  rmSync(web, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  renameSync(out, web);
+};
 rmSync(out, { recursive: true, force: true });
 // Keep every browser import and the WASM it loads on the same release.
 const assets = join(out, "assets");
@@ -67,9 +72,10 @@ const version = digest.slice(0, 32).replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,
 
 const commit = git.status === 0 ? git.stdout.trim().slice(0, 12) : "unknown";
 writeFileSync(join(out, "version.txt"), version);
-if (process.argv.includes("--check")) process.exit(0);
+if (process.argv.includes("--check")) { publish(); process.exit(0); }
 writeFileSync(join(out, "index.html"), template.replaceAll("{{VERSION}}", version).replaceAll("{{COMMIT}}", commit).replaceAll("{{TITLE}}", () => safe));
 cpSync(join(peerjs, "LICENSE"), join(assets, "peerjs-license.txt"));
 cpSync(game, join(assets, "game.wasm"));
 renameSync(assets, join(out, version));
+publish();
 console.log(`Built: build/web (${Math.round(bytes.length / 1000)} KB of game code)`);

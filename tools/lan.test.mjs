@@ -562,7 +562,7 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
     const step = match(module, 1, [0, 1], [40, 41]);
     assert.equal(step([open, 0], 3), "levels,0,1");
     // Ten points and no upgrades. Input repeats must not advance the handshake twice.
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 17; i++) {
       const chunk = ((32 + i) << 16) | (i ? 0 : 10 << 8);
       assert.equal(step([chunk, 0], 3), "levels,0,1");
       assert.equal(step([chunk, 0], 3), "levels,0,1");

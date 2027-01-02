@@ -136,7 +136,7 @@ export function connect(token, canvas, word, game, direct) {
     ["KeyA", "previous"], ["ArrowLeft", "previous"], ["KeyD", "next"], ["ArrowRight", "next"],
   ]);
   lobby.addEventListener("keydown", event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input:not([readonly]), select")) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches("input:not([readonly], [type=checkbox]), select")) return;
     if (event.target.readOnly && event.code.startsWith("Arrow")) return;
     if (host && event.code === "KeyK") {
       const target = kicks.querySelector("button:hover") ?? kicks.querySelector("button:focus");

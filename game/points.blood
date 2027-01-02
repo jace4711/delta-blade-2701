@@ -55,7 +55,7 @@ test "the points of a level can be looked up, and the way to the missing ones is
     // A click on the points explains them, and does not start the level.
     let click = playlet.Stage.new()
     click.input.mouse_x = 900.0
-    click.input.mouse_y = LEVEL_LAYOUT.at(0) + 10.0
+    click.input.mouse_y = g.level_layout().at(0) + 10.0
     click.input.mouse.press(0)
     g.press(mut click)
     assert g.points_of == 1 && g.screen == .Levels

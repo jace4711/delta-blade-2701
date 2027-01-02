@@ -955,14 +955,14 @@ fn Play.things(m: Play, mut p: Pen, time: f32) {
 fn foe_look(kind: u8) -> (u8, u8) {
     match kind {
         delta_blade_2701.sim.MONK => (2, 0), delta_blade_2701.sim.ARCHER => (4, 2), delta_blade_2701.sim.AMBUSHER => (7, 2), delta_blade_2701.sim.THROWER => (3, 2),
-        delta_blade_2701.sim.MENDER => (2, 2),
+        delta_blade_2701.sim.MENDER => (2, 2), delta_blade_2701.sim.BREAKER => (7, 0), delta_blade_2701.sim.BOMBER => (1, 2),
         delta_blade_2701.sim.ONI => (5, 0), delta_blade_2701.sim.LANCER => (1, 0), delta_blade_2701.sim.DUELIST => (6, 2),
         delta_blade_2701.sim.TENGU => (7, 0), delta_blade_2701.sim.WISP => (5, 2), delta_blade_2701.sim.KITE => (3, 2),
         delta_blade_2701.sim.SMITH => (6, 0), delta_blade_2701.sim.SHOGUN => (4, 3), delta_blade_2701.sim.BONES => (6, 5), delta_blade_2701.sim.DOKURO => (5, 5),
         delta_blade_2701.sim.RIVAL_HARD => (3, 1), delta_blade_2701.sim.RIVAL_EXPERT => (1, 4), _ => (5, 2),
     }
 }
-fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN | delta_blade_2701.sim.DOKURO => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
+fn foe_size(kind: u8) -> f32 { match kind { delta_blade_2701.sim.SHOGUN | delta_blade_2701.sim.DOKURO => 1.5, delta_blade_2701.sim.ONI => 1.34, delta_blade_2701.sim.SMITH => 1.2, delta_blade_2701.sim.BREAKER => 1.26, delta_blade_2701.sim.LANCER | delta_blade_2701.sim.MONK => 1.12, delta_blade_2701.sim.AMBUSHER | delta_blade_2701.sim.ARCHER => 0.94, _ => 1.0 } }
 
 /// Where the front hand of a robot is.
 fn Pose.hand(p: Pose) -> (f32, f32) {
@@ -1059,6 +1059,15 @@ fn arms(mut p: Pen, kind: u8, pose: Pose, r: delta_blade_2701.sim.Robot, open: b
             p.spot(DIAMOND, x + side * 4.0, y - 66.0, 26.0, 0x1c5a3a, 1.0, 0.0, 0.0)
             p.spot(DIAMOND, x + side * 4.0, y - 66.0, 17.0, 0xa8ffd0, 1.0, 0.0, 0.0)
         }
+        delta_blade_2701.sim.BREAKER => {
+            // A maul with a violet light in it, the colour of its warning.
+            let (hx, hy) = (x + c * 56.0, y + s * 56.0)
+            p.bar(x - c * 18.0, y - s * 18.0, x + c * 54.0, y + s * 54.0, 8.0, 0x5a4a6a, 1.0)
+            p.glow(hx, hy, 130.0, 0xb060ff, 0.7)
+            p.bar(hx + s * 30.0, hy - c * 30.0, hx - s * 30.0, hy + c * 30.0, 34.0, 0x2a2338, 1.0)
+            p.bar(hx + s * 30.0, hy - c * 30.0, hx - s * 30.0, hy + c * 30.0, 8.0, 0xc890ff, 1.0)
+        }
+        delta_blade_2701.sim.BOMBER => if r.act == .Free { bomb(mut p, x + side * 8.0, y - 26.0, x, false) }
         delta_blade_2701.sim.LANCER => {
             let (dx, dy) = if r.act == .Slash { (side, 0.0f32) } else { (c * 0.5 + side * 0.8, -0.25f32) }
             p.bar(x - dx * 46.0, y - dy * 46.0, x + dx * 66.0, y + dy * 66.0, 6.0, 0x6a3a28, 1.0)
@@ -1150,6 +1159,18 @@ fn Play.sign(m: Play, mut p: Pen, i: u64, x: f32, y0: f32, part: f32) {
         }
         p.spot(RING, x, y - 10.0, 150.0 - gone * 84.0, light, 0.9, 0.0, 0.93)
         p.mid("!", x, y0 - 108.0, 3.0, light, 1.0)
+        return
+    }
+    if kind == delta_blade_2701.sim.BREAKER {
+        // Nothing stops this one: where the hammer comes down, and when.
+        let way = m.now.robots[i].facing.to_f32()
+        let gone = (1.0 - (cue.to_f32() - part) / m.now.sign(kind).to_f32()).clamp(0.0, 1.0)
+        let light: u32 = if cue <= 14 { 0xffffff } else { 0xc070ff }
+        let long = (delta_blade_2701.sim.tune.SLASH_REACH + delta_blade_2701.sim.tune.BREAK_REACH + 8).to_f32() * 2.0
+        p.rect(if way > 0.0 { x } else { x - long }, y0 - 30.0, long, 56.0, 0xb050ff, 0.12 + gone * 0.3)
+        p.rect(if way > 0.0 { x } else { x - long }, y0 + 20.0, long, 6.0, light, 0.95)
+        p.spot(RING, x, y - 10.0, 170.0 - gone * 90.0, light, 0.95, 0.0, 0.92)
+        p.mid("DODGE", x, y0 - 118.0, 2.0, light, 1.0)
         return
     }
     let left = ((cue.to_f32() - part) / 24.0).clamp(0.0, 1.0)
@@ -1264,6 +1285,17 @@ fn ghost(mut p: Pen, x: f32, y: f32, time: f32, hot: bool) {
     p.spot(DISK, x + sin(time * 1.3) * 4.0, y - 8.0, 10.0, 0x1a1018, 1.0, 0.0, 0.0)
     p.rect(x - 13.0, y + 7.0, 26.0, 8.0, 0x3a1018, 1.0)
     for k in 0..4u64 { p.rect(x - 4.0 + sin(time * 4.0 + k.to_f32() * 0.8) * 3.0, y + 13.0 + k.to_f32() * 7.0, 9.0, 8.0, 0xe0304a, 1.0) }
+}
+
+/// A round bomb whose fuse burns. One that was struck back is blue.
+fn bomb(mut p: Pen, x: f32, y: f32, time: f32, back: bool) {
+    let light: u32 = if back { 0x7de8ff } else { 0xff9a3a }
+    p.glow(x, y, 96.0, light, 0.75)
+    p.spot(DISK, x, y, 27.0, light, 1.0, 0.0, 0.0)
+    p.spot(DISK, x, y, 21.0, 0x181824, 1.0, 0.0, 0.0)
+    p.spot(DISK, x - 4.0, y - 4.0, 6.0, 0x8a90b0, 1.0, 0.0, 0.0)
+    p.bar(x + 6.0, y - 9.0, x + 12.0, y - 18.0, 3.0, 0xd8c090, 1.0)
+    p.spot(DIAMOND, x + 12.0, y - 20.0, 11.0 + sin(time * 1.3) * 4.0, 0xfff0a0, 1.0, 0.0, 0.0)
 }
 
 fn fireball(mut p: Pen, x: f32, y: f32, time: f32) {

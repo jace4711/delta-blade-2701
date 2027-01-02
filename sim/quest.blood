@@ -32,7 +32,9 @@ pub struct Quest {
     pub taken: u32 = 0
     pub deaths: i32 = 0
     /// The skills of the players, how far each is: the list below.
-    pub skills: [[u8; 8]; 4] = [[0; 8]; 4]
+    pub skills: [[u8; 10]; 4] = [[0; 10]; 4]
+    /// Who has already got up by themselves in this level, one bit for each.
+    pub wind: u8 = 0
     /// Ticks until everyone is back at the last gate.
     pub wait: i32 = 0
     /// What is in each slot: 0 for a player.
@@ -325,10 +327,20 @@ pub const SKILL_JET: u64 = 4
 pub const SKILL_SWORD: u64 = 5
 pub const SKILL_MAGNET: u64 = 6
 pub const SKILL_LIFT: u64 = 7
-pub const SKILLS: u64 = 8
+pub const SKILL_WIND: u64 = 8
+pub const SKILL_LONG: u64 = 9
+pub const SKILLS: u64 = 10
 /// How far each can go.
-pub const SKILL_MOST: [u8; 8] = [1, 3, 3, 3, 3, 1, 3, 3]
+pub const SKILL_MOST: [u8; 10] = [1, 3, 3, 3, 3, 1, 3, 3, 1, 3]
 fn State.skill(s: State, i: u64, k: u64) -> i32 { if i < s.heroes() { s.quest.skills[i][k].to_i32() } else { 0 } }
+/// Whether somebody can still get up by themselves, which works once in a level.
+pub fn State.has_wind(s: State, i: u64) -> bool { s.skill(i, SKILL_WIND) > 0 && s.quest.wind >> i.to_u8() & 1 == 0 }
+/// Where the blade of a slash is, with the skill for a longer one. A hammer also reaches farther.
+pub fn State.blade(s: State, i: u64) -> Rect {
+    let b = s.robots[i].blade()
+    let more = (if s.quest.kinds[i] == BREAKER { tune.BREAK_REACH } else { s.skill(i, SKILL_LONG) * tune.SKILL_REACH }) * UNIT
+    Rect { x: if s.robots[i].facing > 0 { b.x } else { b.x - more }, w: b.w + more, ..b }
+}
 /// The most health and fuel of a player.
 pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH * s.tweaks.health.to_i32() + s.skill(i, SKILL_HEART) * 2 }
 pub fn State.full_fuel(s: State, i: u64) -> i32 { if s.quest.level == 0 { FUEL_FULL } else { QUEST_FULL * (tune.QUEST_FUEL + s.skill(i, SKILL_JET) * tune.SKILL_FUEL) / 100 } }
@@ -532,7 +544,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
         }
         if rival { continue }
         if foe {
-            let most = speed(if s.quest.watch[i] { 32 } else if has_sword(s.quest.kinds[i]) && !s.robots[i].armed { 95 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, BONES => 52, DOKURO => if s.furious(i) { 100 } else { 78 }, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
+            let most = speed(if s.quest.watch[i] { 32 } else if has_sword(s.quest.kinds[i]) && !s.robots[i].armed { 95 } else { match s.quest.kinds[i] { MONK => 25, ONI => 65, AMBUSHER => 95, THROWER => 75, DUELIST => 70, LANCER => 60, SMITH => 42, BREAKER => 48, BONES => 52, DOKURO => if s.furious(i) { 100 } else { 78 }, SHOGUN => if s.furious(i) { 100 } else { 72 }, _ => 55 } })
             if s.quest.kinds[i] == LANCER && s.robots[i].act == .Slash {
                 if s.robots[i].act_tick < tune.SLASH_WINDUP + tune.SLASH_ACTIVE { s.robots[i].vx = s.robots[i].facing * speed(tune.LUNGE_SPEED) }
             } else if s.quest.kinds[i] == SHOGUN && s.robots[i].act == .Slash {
@@ -572,6 +584,7 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.clash(mut out)
     s.deflect(mut out)
     s.block(mut out)
+    s.burst(mut out)
     let ruled = s.ruled()
     s.hits(mut out)
     if ruled && !s.ruled() { s.disband(mut out) }
@@ -778,6 +791,12 @@ fn State.summon(mut s: State) {
         if !is_boss(f.kind) && f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
         if f.kind == GUARD && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
         if f.kind == GUARD && f.guard == 0 && next > 1 && s.quest.level >= tune.MEND_FROM && !s.has(MENDER) && roll(mut s.rng, tune.MEND_ODDS) == 0 { f.kind = MENDER }
+        if f.guard == 0 && next > 1 {
+            let near = f.kind == GUARD || f.kind == AMBUSHER || f.kind == MONK || f.kind == DUELIST
+            let from_afar = f.kind == ARCHER || f.kind == THROWER
+            if near && s.quest.level >= tune.BREAK_FROM && !s.has(BREAKER) && roll(mut s.rng, tune.BREAK_ODDS) == 0 { f.kind = BREAKER }
+            if from_afar && s.quest.level >= tune.BOMB_FROM && !s.has(BOMBER) && roll(mut s.rng, tune.BOMB_ODDS) == 0 { f.kind = BOMBER }
+        }
         if s.crowd() > 1 { f.kind = tougher(f.kind, s.quest.level, next) }
         let armed = has_sword(f.kind)
         // Now and then somebody comes from behind.
@@ -844,7 +863,7 @@ fn State.fetch(mut s: State, i: u64, p: u64) -> u8 {
     0
 }
 
-fn has_sword(kind: u8) -> bool { kind != ARCHER && kind != THROWER && kind != WISP && kind != KITE && kind != MENDER }
+fn has_sword(kind: u8) -> bool { kind != ARCHER && kind != THROWER && kind != WISP && kind != KITE && kind != MENDER && kind != BOMBER }
 
 /// Whether somebody has room at this place, and ground under the feet.
 fn State.stands(s: State, x: i32, feet: i32) -> bool {
@@ -1067,7 +1086,11 @@ fn State.hold(mut s: State, i: u64, mut out: Vec<Event>) {
             s.quest.safe_y[i] = r.y
         }
     }
-    if fell && r.health > tune.FALL_HURT {
+    if fell && r.health <= tune.FALL_HURT && s.has_wind(i) {
+        s.quest.wind |= 1u8 << i.to_u8()
+        s.robots[i].health = tune.FALL_HURT + tune.REVIVE_HEALTH
+    }
+    if fell && s.robots[i].health > tune.FALL_HURT {
         s.robots[i].health -= tune.FALL_HURT
         s.robots[i].x = s.quest.safe_x[i]
         s.robots[i].y = s.quest.safe_y[i]
@@ -1394,6 +1417,20 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
             }
             return 0
         }
+        if kind == BOMBER {
+            for k in 0..STARS {
+                if s.stars[k].on { continue }
+                s.stars[k] = lob(i, x, y - 10 * UNIT, px, py, r.facing, tune.BOMB_SPEED)
+                break
+            }
+            s.robots[i].act = .Throw
+            s.robots[i].act_tick = tune.THROW_WINDUP
+            s.robots[i].aim_x = r.facing
+            out.push(Event { what: .Star, who: i.to_i32(), x, y })
+            return 0
+        }
+        // The hammer stays in the ground for a moment.
+        if kind == BREAKER { s.quest.stun[i] = tune.BREAK_OPEN }
         if kind == ARCHER {
             for k in 0..STARS {
                 if s.stars[k].on { continue }
@@ -1420,9 +1457,9 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
     if far > 330 && s.quest.stage == 0 { return 0 }
     s.robots[i].facing = to
     let ready = s.quest.calm[i] == 0
-    let level = dy.abs() < 24
-    let reach = match kind { LANCER => 88, SMITH => 190, SHOGUN | DOKURO => 250, _ => 40 }
-    let shoots = kind == ARCHER || kind == THROWER || kind == MENDER
+    let level = dy.abs() < (if kind == BOMBER { 90 } else { 24 })
+    let reach = match kind { LANCER => 88, BREAKER => 48, SMITH => 190, SHOGUN | DOKURO => 250, _ => 40 }
+    let shoots = kind == ARCHER || kind == THROWER || kind == MENDER || kind == BOMBER
     if kind == MENDER && ready && s.patient(i) < 8 {
         s.quest.cue[i] = s.sign(kind)
         s.quest.calm[i] = s.pause(150)
@@ -1452,7 +1489,7 @@ fn State.mind(mut s: State, i: u64, mut out: Vec<Event>) -> u8 {
         // Never quite the same wait.
         s.quest.cue[i] = s.sign(kind) + roll(mut s.rng, 13).to_i32()
         // An oni strikes twice, and then it needs a break.
-        let rest: i32 = match kind { MONK => 70, ARCHER => 110, THROWER => 120, LANCER => 95, DUELIST => 45, ONI => if roll(mut s.rng, 2) == 0 { 35 } else { 90 }, SMITH => 130, SHOGUN | DOKURO => if s.furious(i) { 75 } else { 110 }, _ => 60 }
+        let rest: i32 = match kind { MONK => 70, ARCHER => 110, THROWER => 120, BOMBER => 130, BREAKER => 110, LANCER => 95, DUELIST => 45, ONI => if roll(mut s.rng, 2) == 0 { 35 } else { 90 }, SMITH => 130, SHOGUN | DOKURO => if s.furious(i) { 75 } else { 110 }, _ => 60 }
         s.quest.calm[i] = s.pause(rest)
         return 0
     }
@@ -1514,9 +1551,10 @@ fn State.parry(mut s: State, mut out: Vec<Event>) {
         for i in s.heroes()..PLAYERS {
             let b = s.robots[i]
             let falls = b.act == .Plunge
+            if s.quest.kinds[i] == BREAKER { continue }
             if !b.alive || !(falls || b.slash_deadly()) { continue }
             let before = (b.middle().0 - a.middle().0) * a.facing > -4 * UNIT
-            let met = if falls { a.blade().wider(14 * UNIT).meets(b.body()) } else { before && b.blade().meets(a.body().wider(4 * UNIT)) }
+            let met = if falls { s.blade(k).wider(14 * UNIT).meets(b.body()) } else { before && s.blade(i).meets(a.body().wider(4 * UNIT)) }
             if !met { continue }
             let way = if b.middle().0 < a.middle().0 { -1 } else { 1 }
             s.robots[i].act = .Recoil
@@ -1534,11 +1572,42 @@ fn State.parry(mut s: State, mut out: Vec<Event>) {
         }
         for n in 0..STARS {
             let w = s.stars[n]
-            if !w.on || w.vx.abs() != speed(tune.ARROW_SPEED) || w.owner < s.heroes().to_i32() || !w.edge().meets(a.blade()) { continue }
+            if !w.on || w.owner < s.heroes().to_i32() || !w.edge().meets(s.blade(k)) { continue }
+            if w.is_bomb() {
+                // Back to whoever threw it, or as far as it came.
+                let from = s.robots[w.owner.to_u64()]
+                let (tx, ty) = if from.alive { from.middle() } else { (w.x - sign(w.vx) * 150 * UNIT, w.y) }
+                s.stars[n] = lob(k, w.x, w.y, tx, ty, -sign(w.vx), tune.BOMB_BACK)
+                out.push(Event { what: .Deflect, who: k.to_i32(), other: w.owner, x: w.x, y: w.y })
+                continue
+            }
+            if w.vx.abs() != speed(tune.ARROW_SPEED) { continue }
             s.stars[n].owner = k.to_i32()
             s.stars[n].vx = -sign(w.vx) * speed(tune.RETURN_SPEED)
             out.push(Event { what: .Deflect, who: k.to_i32(), other: w.owner, x: w.x, y: w.y })
         }
+    }
+}
+
+/// A bomb on its way to a place. It always flies equally fast to the side, and as high as it has to.
+fn lob(owner: u64, x: i32, y: i32, tx: i32, ty: i32, facing: i32, fast: i32) -> Star {
+    let way = if tx == x { facing } else { sign(tx - x) }
+    let ticks = std.num.max((tx - x).abs() / speed(fast), 16)
+    Star { on: true, owner: owner.to_i32(), x, y, vx: way * speed(fast), vy: (ty - y) / ticks - gain(tune.BOMB_GRAVITY) * ticks / 2 }
+}
+
+/// A bomb goes off where it touches somebody. What a wall or the ground stopped goes off there.
+fn State.burst(mut s: State, mut out: Vec<Event>) {
+    for k in 0..STARS {
+        let w = s.stars[k]
+        if !w.on || !(w.is_bomb() || w.bursts()) { continue }
+        for v in 0..PLAYERS {
+            let r = s.robots[v]
+            if !r.alive || r.guard > 0 || w.owner == v.to_i32() || s.allied(w.owner, v.to_i32()) || !w.edge().meets(r.hurt()) { continue }
+            s.stars[k].vx = 0
+            s.stars[k].vy = 0
+        }
+        if s.stars[k].bursts() { out.push(Event { what: .Boom, who: w.owner, x: w.x, y: w.y }) }
     }
 }
 
@@ -1556,7 +1625,7 @@ fn State.block(mut s: State, mut out: Vec<Event>) {
         let who = i.to_i32()
         for k in 0..STARS {
             let w = s.stars[k]
-            if !w.on || w.owner < 0 || w.owner >= s.heroes().to_i32() || !w.edge().meets(hurt) || !s.guards(i, -w.vx) { continue }
+            if !w.on || w.owner < 0 || w.owner >= s.heroes().to_i32() || w.is_bomb() || w.bursts() || !w.edge().meets(hurt) || !s.guards(i, -w.vx) { continue }
             s.stars[k].on = false
             out.push(Event { what: .StarBroken, who, other: w.owner, x: w.x, y: w.y })
         }
@@ -1570,7 +1639,7 @@ fn State.block(mut s: State, mut out: Vec<Event>) {
         for k in 0..s.heroes() {
             let a = s.robots[k]
             let bit = 1u8 << i.to_u8()
-            if a.slash_deadly() && a.cut & bit == 0 && a.blade().meets(hurt) && s.guards(i, a.middle().0 - s.robots[i].middle().0) {
+            if a.slash_deadly() && a.cut & bit == 0 && s.blade(k).meets(hurt) && s.guards(i, a.middle().0 - s.robots[i].middle().0) {
                 s.robots[k].cut = a.cut | bit
                 s.robots[k].vx = -a.facing * speed(tune.CLASH_PUSH) / 2
                 if s.quest.cue[i] == 0 { s.quest.cue[i] = s.sign(s.quest.kinds[i]) }
@@ -1690,13 +1759,19 @@ fn Quest.pass_party(mut q: Quest, mut t: Tape) {
     for i in 0..HEROES { t.i32(mut q.apart[i]) }
     for i in 0..2u64 { t.u8(mut q.skills[i][SKILL_LIFT]) }
     for i in 2..HEROES {
-        for k in 0..SKILLS { t.u8(mut q.skills[i][k]) }
+        for k in 0..8u64 { t.u8(mut q.skills[i][k]) }
         t.i32(mut q.safe_x[i])
         t.i32(mut q.safe_y[i])
         t.i32(mut q.lift[i])
         t.u8(mut q.drilled[i])
     }
     if q.slots < 2 || q.slots.to_u64() > HEROES || q.hard > HARD { t.bad = true }
+}
+
+/// What came with the last two skills.
+fn Quest.pass_late(mut q: Quest, mut t: Tape) {
+    t.u8(mut q.wind)
+    for i in 0..HEROES { for k in 8..SKILLS { t.u8(mut q.skills[i][k]) } }
 }
 
 /// Everything that only the campaign saves.

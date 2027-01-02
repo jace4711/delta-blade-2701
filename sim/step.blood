@@ -678,10 +678,21 @@ fn Sword.fly(mut w: Sword, arena: u16, clock: i32, mut rng: u64, who: i32, mut o
 
 fn Star.fly(mut w: Star, arena: u16, clock: i32, mut out: Vec<Event>) {
     if !w.on { return }
+    if w.bursts() {
+        w.on = false
+        return
+    }
+    let bomb = w.is_bomb()
+    if bomb { w.vy += gain(tune.BOMB_GRAVITY) }
     let (x, y) = beyond(arena, w.x + w.vx, w.y + w.vy)
     w.x = x
     w.y = y
     if touching(arena, clock, around(w.x, w.y, 4 * UNIT)).hit {
+        if bomb {
+            w.vx = 0
+            w.vy = 0
+            return
+        }
         w.on = false
         out.push(Event { what: .StarGone, who: w.owner, x: w.x, y: w.y })
     } else if outside(arena, w.x, w.y) { w.on = false }
@@ -695,7 +706,7 @@ fn State.clash(mut s: State, mut out: Vec<Event>) {
     for i in 0..PLAYERS {
         for k in i + 1..PLAYERS {
             let (a, b) = (s.robots[i], s.robots[k])
-            if s.allied(i.to_i32(), k.to_i32()) || !a.slash_deadly() || !b.slash_deadly() || a.facing == b.facing || !a.blade().meets(b.blade()) { continue }
+            if s.allied(i.to_i32(), k.to_i32()) || !a.slash_deadly() || !b.slash_deadly() || a.facing == b.facing || !s.blade(i).meets(s.blade(k)) || s.quest.kinds[i] == BREAKER || s.quest.kinds[k] == BREAKER { continue }
             // Back to back the blades do not meet, however close the robots are.
             if (b.x - a.x) * a.facing < 0 { continue }
             met[i] = true
@@ -745,7 +756,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
         let me = i.to_i32()
         for k in 0..s.blades() {
             let w = s.swords[k]
-            if w.mode != .Flying || w.owner == me || s.allied(w.owner, me) || !w.edge().meets(r.blade()) { continue }
+            if w.mode != .Flying || w.owner == me || s.allied(w.owner, me) || !w.edge().meets(s.blade(i)) { continue }
             s.swords[k].mode = .Loose
             s.swords[k].vx = r.facing * speed(tune.DEFLECT_PUSH)
             s.swords[k].vy = -speed(tune.DEFLECT_LIFT)
@@ -754,7 +765,7 @@ fn State.deflect(mut s: State, mut out: Vec<Event>) {
         }
         for k in 0..STARS {
             let w = s.stars[k]
-            if !w.on || w.owner == me || s.allied(w.owner, me) || !w.edge().meets(r.blade()) { continue }
+            if !w.on || w.owner == me || s.allied(w.owner, me) || w.is_bomb() || w.bursts() || !w.edge().meets(s.blade(i)) { continue }
             s.stars[k].on = false
             out.push(Event { what: .StarBroken, who: me, other: w.owner, x: w.x, y: w.y })
         }
@@ -786,7 +797,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         for k in 0..STARS {
             let w = s.stars[k]
             if w.on && w.owner != v.to_i32() && !s.allied(w.owner, v.to_i32()) && w.edge().meets(hurt) {
-                pain[v] += if quest && v < s.heroes() { tune.FOE_HURTS } else if quest && w.vx.abs() == speed(tune.RETURN_SPEED) { tune.RETURN_HURT } else { tune.STAR_HURT }
+                pain[v] += if quest && v < s.heroes() { tune.FOE_HURTS } else if quest && (w.bursts() || w.vx.abs() == speed(tune.RETURN_SPEED)) { tune.RETURN_HURT } else { tune.STAR_HURT }
                 by[v] = w.owner
                 used[k] = true
             }
@@ -818,7 +829,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
                 by[v] = k.to_i32()
             }
             let bit = 1u8 << v.to_u8()
-            if a.slash_deadly() && a.cut & bit == 0 && a.blade().meets(hurt) {
+            if a.slash_deadly() && a.cut & bit == 0 && s.blade(k).meets(hurt) {
                 s.robots[k].cut = a.cut | bit
                 pain[v] += tune.SLASH_HURT
                 push[v] = a.facing
@@ -843,6 +854,11 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
         if quest && v >= s.heroes() && s.fall_apart(v, dead[v]) {
             out.push(Event { what: .Hit, who: v.to_i32(), other: by[v], x, y })
             continue
+        }
+        if quest && v < s.heroes() && s.robots[v].health <= 0 && s.has_wind(v) {
+            s.quest.wind |= 1u8 << v.to_u8()
+            s.robots[v].health = tune.REVIVE_HEALTH
+            s.robots[v].guard = tune.WIND_GUARD
         }
         if s.robots[v].health > 0 {
             if push[v] != 0 {

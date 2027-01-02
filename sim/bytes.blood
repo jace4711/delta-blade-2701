@@ -7,7 +7,7 @@ namespace delta_blade_2701.sim
 /// Changes whenever the layout does. Bytes with another version are refused.
 pub const VERSION: u8 = 7
 /// The same with the campaign and the option to put the sword down at the end. Other matches do not need them.
-pub const LONG_VERSION: u8 = 19
+pub const LONG_VERSION: u8 = 20
 
 pub struct BadBytes {}
 
@@ -183,12 +183,6 @@ fn State.pass(mut s: State, mut t: Tape, version: u8) {
     t.u8(mut s.tweaks.extra)
     t.u8(mut s.tweaks.health)
     t.i32(mut s.beat)
-    // Before 19 nobody could close portals and pits.
-    if version >= 19 {
-        t.bool(mut s.tweaks.portals)
-        t.bool(mut s.tweaks.pits)
-        if s.quest.level == 0 { s.arena = s.tweaks.shape(s.arena) }
-    }
     if !s.tweaks.fine() || s.beat < 0 || s.beat > 99 {
         t.bad = true
         return
@@ -197,6 +191,14 @@ fn State.pass(mut s: State, mut t: Tape, version: u8) {
     if version >= 18 { s.quest.pass_party(mut t) }
     if t.bad { return }
     for i in PLAYERS..s.blades() { s.swords[i].pass(mut t) }
+    // And before 19 nobody got up by themselves or had a longer blade.
+    if version >= 19 { s.quest.pass_late(mut t) }
+    // And before 20 nobody could close portals and pits.
+    if version >= 20 {
+        t.bool(mut s.tweaks.portals)
+        t.bool(mut s.tweaks.pits)
+        if s.quest.level == 0 { s.arena = s.tweaks.shape(s.arena) }
+    }
 }
 
 pub fn State.to_bytes(s: State) -> Vec<u8> {
@@ -211,7 +213,7 @@ pub fn State.to_bytes(s: State) -> Vec<u8> {
 pub fn from_bytes(bytes: [u8]) -> State fails { BadBytes } {
     let s = begin(Setup { here: [false; 8] })
     let t = Tape { bytes: bytes.to_vec(), at: 1, writing: false, bad: false }
-    if bytes.is_empty() || (bytes[0] != VERSION && bytes[0] != 11 && bytes[0] != 12 && bytes[0] != 13 && bytes[0] != 14 && bytes[0] != 15 && bytes[0] != 16 && bytes[0] != 17 && bytes[0] != 18 && bytes[0] != LONG_VERSION) { fail BadBytes {} }
+    if bytes.is_empty() || (bytes[0] != VERSION && bytes[0] != 11 && bytes[0] != 12 && bytes[0] != 13 && bytes[0] != 14 && bytes[0] != 15 && bytes[0] != 16 && bytes[0] != 17 && bytes[0] != 18 && bytes[0] != 19 && bytes[0] != LONG_VERSION) { fail BadBytes {} }
     s.pass(mut t, bytes[0])
     for tree in s.quest.skills {
         for k in 0..SKILLS { if tree[k] > SKILL_MOST[k] { fail BadBytes {} } }

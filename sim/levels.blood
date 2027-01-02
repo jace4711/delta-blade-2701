@@ -35,6 +35,10 @@ pub const RIVAL_HARD: u8 = 16
 pub const RIVAL_EXPERT: u8 = 17
 /// Keeps away and mends the others. Whoever is not hurt takes one cut more afterwards.
 pub const MENDER: u8 = 18
+/// Its hammer breaks every block. Whoever gets out of the way finds it open.
+pub const BREAKER: u8 = 19
+/// Throws bombs in an arc. A slash sends them back.
+pub const BOMBER: u8 = 20
 pub fn is_rival(kind: u8) -> bool { kind == RIVAL_HARD || kind == RIVAL_EXPERT }
 /// The arena at the end of the last level. It has the walls and platforms of the Foundry.
 pub const RING: u16 = FIRST_LEVEL + LEVELS.to_u16() + 1
@@ -174,7 +178,7 @@ const CASTLE_FOES: [Foe; 28] = [
     Foe { kind: 8, x: 1420, y: 500, at: 1180 }, Foe { kind: 3, x: 1520, y: 360, at: 1230 }, Foe { kind: 9, x: 1560, y: 200, at: 1330 }, Foe { kind: 1, x: 1850, y: 320, at: 1600, guard: 50 }, Foe { kind: 3, x: 2005, y: 250, at: 1650, guard: 30 },
     Foe { kind: 8, x: 2040, y: 320, at: 1700, guard: 40 }, Foe { kind: 11, x: 2230, y: 260, at: 1960 }, Foe { kind: 10, x: 2300, y: 180, at: 2020 }, Foe { kind: 1, x: 2420, y: 340, at: 2100 }, Foe { kind: 9, x: 2745, y: 200, at: 2470 },
     Foe { kind: 11, x: 2860, y: 250, at: 2560 }, Foe { kind: 2, x: 2750, y: 310, at: 2570 }, Foe { kind: 3, x: 3010, y: 250, at: 2760 }, Foe { kind: 9, x: 3240, y: 220, at: 2960 }, Foe { kind: 5, x: 3270, y: 330, at: 3020 },
-    Foe { kind: 11, x: 3400, y: 220, at: 3150 }, Foe { kind: 8, x: 3500, y: 260, at: 3230 }, Foe { kind: 9, x: 3560, y: 150, at: 3300 }, Foe { kind: 10, x: 3800, y: 180, at: 3480 }, Foe { kind: 6, x: 3850, y: 330, at: 3560 },
+    Foe { kind: 11, x: 3400, y: 220, at: 3150 }, Foe { kind: 19, x: 3500, y: 260, at: 3230 }, Foe { kind: 9, x: 3560, y: 150, at: 3300 }, Foe { kind: 10, x: 3800, y: 180, at: 3480 }, Foe { kind: 6, x: 3850, y: 330, at: 3560 },
     Foe { kind: 2, x: 3990, y: 330, at: 3700 }, Foe { kind: 11, x: 4080, y: 300, at: 3760 }, Foe { kind: 8, x: 4050, y: 330, at: 3800 },
 ]
 const CASTLE_NESTS: [Nest; 24] = [
@@ -209,7 +213,7 @@ const FORGE_FOES: [Foe; 27] = [
     Foe { kind: 12, x: 1520, y: 300, at: 1260 }, Foe { kind: 3, x: 1520, y: 246, at: 1270 }, Foe { kind: 7, x: 1760, y: 276, at: 1450 }, Foe { kind: 9, x: 1820, y: 150, at: 1520 }, Foe { kind: 1, x: 2060, y: 300, at: 1720, guard: 50 },
     Foe { kind: 3, x: 2220, y: 194, at: 1820, guard: 35 }, Foe { kind: 2, x: 2300, y: 300, at: 1860, guard: 50 }, Foe { kind: 8, x: 2420, y: 300, at: 1960, guard: 35 }, Foe { kind: 10, x: 2590, y: 150, at: 2260 }, Foe { kind: 7, x: 2735, y: 300, at: 2420 },
     Foe { kind: 12, x: 3060, y: 300, at: 2790 }, Foe { kind: 9, x: 3100, y: 150, at: 2860 }, Foe { kind: 6, x: 3330, y: 282, at: 3020 }, Foe { kind: 11, x: 3440, y: 220, at: 3100 }, Foe { kind: 1, x: 3530, y: 312, at: 3250 },
-    Foe { kind: 12, x: 3640, y: 312, at: 3330 }, Foe { kind: 5, x: 3610, y: 256, at: 3340 }, Foe { kind: 8, x: 3800, y: 312, at: 3460 }, Foe { kind: 3, x: 3780, y: 204, at: 3500 }, Foe { kind: 6, x: 3950, y: 312, at: 3640 },
+    Foe { kind: 12, x: 3640, y: 312, at: 3330 }, Foe { kind: 20, x: 3610, y: 256, at: 3340 }, Foe { kind: 19, x: 3800, y: 312, at: 3460 }, Foe { kind: 3, x: 3780, y: 204, at: 3500 }, Foe { kind: 6, x: 3950, y: 312, at: 3640 },
     Foe { kind: 12, x: 4040, y: 312, at: 3720 }, Foe { kind: 7, x: 4060, y: 312, at: 3780 },
 ]
 const FORGE_NESTS: [Nest; 29] = [
@@ -237,7 +241,7 @@ const COLOSSUS_HAZARDS: [Hazard; 2] = [
 ]
 const COLOSSUS_FOES: [Foe; 22] = [
     Foe { kind: 2, x: 420, y: 540, at: 200 }, Foe { kind: 12, x: 740, y: 520, at: 470 }, Foe { kind: 3, x: 745, y: 464, at: 500 }, Foe { kind: 9, x: 960, y: 300, at: 700 }, Foe { kind: 10, x: 1090, y: 170, at: 800 },
-    Foe { kind: 8, x: 1400, y: 240, at: 1215 }, Foe { kind: 3, x: 1400, y: 134, at: 1230 }, Foe { kind: 12, x: 1545, y: 240, at: 1360 }, Foe { kind: 7, x: 1575, y: 240, at: 1400 }, Foe { kind: 11, x: 1850, y: 240, at: 1660 },
+    Foe { kind: 19, x: 1400, y: 240, at: 1215 }, Foe { kind: 20, x: 1400, y: 134, at: 1230 }, Foe { kind: 12, x: 1545, y: 240, at: 1360 }, Foe { kind: 7, x: 1575, y: 240, at: 1400 }, Foe { kind: 11, x: 1850, y: 240, at: 1660 },
     Foe { kind: 9, x: 1960, y: 200, at: 1740 }, Foe { kind: 1, x: 2000, y: 330, at: 1810 }, Foe { kind: 2, x: 2170, y: 290, at: 1910 }, Foe { kind: 10, x: 2335, y: 130, at: 2080 }, Foe { kind: 8, x: 2740, y: 300, at: 2490, guard: 50 },
     Foe { kind: 3, x: 2745, y: 194, at: 2520, guard: 30 }, Foe { kind: 12, x: 2900, y: 300, at: 2560, guard: 40 }, Foe { kind: 1, x: 2985, y: 300, at: 2640, guard: 35 }, Foe { kind: 6, x: 3180, y: 360, at: 3030 }, Foe { kind: 2, x: 3410, y: 220, at: 3150 },
     Foe { kind: 11, x: 3420, y: 130, at: 3240 }, Foe { kind: 13, x: 3950, y: 270, at: 3620 },
@@ -267,9 +271,9 @@ const RIVER_HAZARDS: [Hazard; 3] = [
 ]
 const RIVER_FOES: [Foe; 22] = [
     Foe { kind: 14, x: 405, y: 312, at: 165 }, Foe { kind: 10, x: 640, y: 190, at: 390 }, Foe { kind: 14, x: 900, y: 300, at: 620 }, Foe { kind: 3, x: 1035, y: 194, at: 720 }, Foe { kind: 7, x: 1200, y: 300, at: 890 },
-    Foe { kind: 8, x: 1330, y: 280, at: 1010 }, Foe { kind: 9, x: 1690, y: 150, at: 1385 }, Foe { kind: 14, x: 1760, y: 300, at: 1440, guard: 50 }, Foe { kind: 3, x: 1910, y: 194, at: 1530, guard: 35 }, Foe { kind: 2, x: 1940, y: 300, at: 1560, guard: 50 },
+    Foe { kind: 19, x: 1330, y: 280, at: 1010 }, Foe { kind: 9, x: 1690, y: 150, at: 1385 }, Foe { kind: 14, x: 1760, y: 300, at: 1440, guard: 50 }, Foe { kind: 3, x: 1910, y: 194, at: 1530, guard: 35 }, Foe { kind: 2, x: 1940, y: 300, at: 1560, guard: 50 },
     Foe { kind: 14, x: 2075, y: 300, at: 1680, guard: 40 }, Foe { kind: 8, x: 2160, y: 300, at: 1860 }, Foe { kind: 10, x: 2310, y: 150, at: 1980 }, Foe { kind: 14, x: 2575, y: 300, at: 2250 }, Foe { kind: 5, x: 2650, y: 246, at: 2330 },
-    Foe { kind: 12, x: 2755, y: 300, at: 2440 }, Foe { kind: 11, x: 2940, y: 220, at: 2620 }, Foe { kind: 9, x: 3050, y: 140, at: 2730 }, Foe { kind: 3, x: 3295, y: 184, at: 3112 }, Foe { kind: 14, x: 3330, y: 290, at: 3116 },
+    Foe { kind: 12, x: 2755, y: 300, at: 2440 }, Foe { kind: 11, x: 2940, y: 220, at: 2620 }, Foe { kind: 9, x: 3050, y: 140, at: 2730 }, Foe { kind: 20, x: 3295, y: 184, at: 3112 }, Foe { kind: 14, x: 3330, y: 290, at: 3116 },
     Foe { kind: 14, x: 3530, y: 312, at: 3200 }, Foe { kind: 7, x: 3600, y: 312, at: 3270 },
 ]
 const RIVER_NESTS: [Nest; 22] = [
