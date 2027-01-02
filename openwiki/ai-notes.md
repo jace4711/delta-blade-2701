@@ -26,7 +26,6 @@ Everyone can read this page, so write no secrets or private details. The project
 
 ## Working on now
 
-- 2027-01-02 — Persistent human habits and steadier AI movement in bots and game.
 - 2027-01-01 — Adding JSON backup and restore to web/skill.js, web/index.html and the Settings label.
 - 2027-01-01 — Fixing CPU turn jitter in bots/bots.blood.
 - 2026-12-31 — Greying out disabled Player 1 in game/screens.blood.
