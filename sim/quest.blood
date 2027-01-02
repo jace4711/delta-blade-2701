@@ -923,7 +923,7 @@ fn State.reinforce(mut s: State) {
 
 /// Whoever crouches next to a fallen partner for a while brings them back. A blow or a step away undoes it bit by bit.
 fn State.help_up(mut s: State, mut out: Vec<Event>) {
-    if s.crowd() < 2 { return }
+    if !s.two() { return }
     for i in 0..s.heroes() {
         if s.robots[i].alive {
             s.quest.lift[i] = 0

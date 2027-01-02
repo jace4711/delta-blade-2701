@@ -2466,3 +2466,17 @@ test "two bots who play along count as one person for the foes" {
     s.quest.mates = 2
     assert s.crowd() == 1 && s.foe_health(ONI) == party_of(4, 1, MEDIUM).foe_health(ONI)
 }
+
+test "one player and one bot help each other up" {
+    for fallen in [0u64, 1] {
+        let s = party_of(1, 3, MEDIUM)
+        s.quest.mates = 2
+        s.robots[1].x = s.robots[0].x
+        s.robots[1].y = s.robots[0].y
+        s.robots[fallen].alive = false
+        let keys = NOTHING
+        keys[1 - fallen] = DOWN
+        let _ = play(mut s, keys, 130)
+        assert s.robots[fallen].alive
+    }
+}
