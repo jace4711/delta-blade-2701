@@ -154,6 +154,7 @@ struct Brain {
     /// What it holds until it looks ahead again, or 255 for its usual way.
     idea: u8 = 255
     response: [u8; 42] = RESPONSE
+    forecast: [u8; 8] = FORECAST
     ahead: [i32; 16] = AHEAD
 }
 

@@ -14,6 +14,7 @@
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 12 | a whole match of one ghost against others, see [[versus]] |
 /// | 13 | puts foes of the campaign near somebody who stands still, higher or lower, see [[chases]] |
+/// | 15 | like 14 with eight forecast weights and a sword against the high central platform. At 180 bytes both drills include ticks to first damage at offset 176, or 840 if none. |
 /// | 14 | 42 response weights after setup for a Clockwork drill against a stationary player on a lift. Winner -1 on timeout. |
 /// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128. With 156 output bytes, ten u32s follow the 116-byte report for the first AI (missed slashes, swords, stars, parries, dodges, damage dealt, damage taken, kills, deaths, wasted movement). At 176 bytes add unproductive travel in units, wasted thrust ticks, obstructed or off-target stars, openings after waiting and successful approaches. |
 ///
@@ -37,7 +38,7 @@ pub fn entry(op: u32, handle: u64, data: [u8], mut out: [u8]) -> u64 {
         1 if out.len() >= 116 => watch(setup, levels, data[11..11], mut out),
         2 => replay(setup, levels),
         3 if n == 2 && (data.len() == 21 || data.len() == 29) && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
-        14 if n == 2 && setup.arena == 2 && data.len() == 53 && out.len() >= 176 => drill(setup, levels, data[11..data.len()], mut out),
+        14 | 15 if n == 2 && setup.arena == 2 && data.len() == (if op == 15 { 19 } else { 53 }) && out.len() >= 176 => drill(setup, levels, op == 15, data[11..data.len()], mut out),
         9 if n == 2 && data.len() == 11 + delta_blade_2701.bots.AI_WEIGHTS && out.len() >= 116 => watch(setup, levels, data[11..data.len()], mut out),
         5 if n == 2 && data.len() == 75 && out.len() >= 116 => watch(setup, levels, data[11..75], mut out),
         8 if data.len() == 13 && out.len() >= 116 => watch(setup, levels, data[11..13], mut out),
@@ -229,6 +230,7 @@ struct Training {
     blind: u32 = 0
     openings: u32 = 0
     positioned: u32 = 0
+    delay: u32 = 0
     still: u32 = 0
     waiting: u32 = 0
     elapsed: u32 = 0
@@ -277,6 +279,7 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
     let who = seat.to_i32()
     let useful = false
     let dealt = m.dealt
+    if dealt == 0 { m.delay += 1 }
     for e in next.events {
         if e.what == .Hit || e.what == .Death {
             if e.other == who && e.who == foe.to_i32() {
@@ -361,31 +364,46 @@ fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta
 fn Training.report(m: Training, hits: delta_blade_2701.sim.ProjectileHits, mut out: [u8]) {
     let stats = [m.slashes, m.swords - hits.swords, m.stars - hits.stars, m.parries, m.dodges,
         m.dealt, m.taken, m.kills, m.deaths, m.wasted, m.travel, m.fuel, m.blind, m.openings, m.positioned]
+    if out.len() >= 180 { std.bytes.store_u32_le_slice(mut out, 176, m.delay) }
     let count = if out.len() >= 176 { stats.len() } else { 10 }
     for i in 0..count { std.bytes.store_u32_le_slice(mut out, 116 + i * 4, stats[i]) }
 }
 
-fn drill(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], mut out: [u8]) -> u64 {
+fn drill(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], armed: bool, candidates: [u8], mut out: [u8]) -> u64 {
     let s = delta_blade_2701.sim.begin(setup)
     let seat = if levels[0] == delta_blade_2701.bots.AI { 0u64 } else { 1u64 }
     let foe = 1 - seat
     s.phase = .Fight
     s.clock = (setup.seed % 320).to_i32()
-    let lift = delta_blade_2701.sim.mover(2, 1 + foe).at(s.clock)
-    s.robots[foe].x = lift.x + (lift.w - delta_blade_2701.sim.tune.ROBOT_W * delta_blade_2701.sim.UNIT) / 2
-    s.robots[foe].y = lift.y - delta_blade_2701.sim.tune.ROBOT_H * delta_blade_2701.sim.UNIT
-    s.robots[seat].armed = false
-    s.swords[seat].mode = .None
+    if armed {
+        let spawn = delta_blade_2701.sim.spawn(2, seat)
+        let top = delta_blade_2701.sim.spawn(2, 6)
+        let unit = delta_blade_2701.sim.UNIT
+        let offset = (setup.seed % 81).to_i32() - 40
+        s.robots[seat].x = (spawn.x + offset - delta_blade_2701.sim.tune.ROBOT_W / 2) * unit
+        s.robots[seat].y = (spawn.y - delta_blade_2701.sim.tune.ROBOT_H) * unit
+        s.robots[seat].facing = spawn.facing
+        s.robots[foe].x = (top.x - delta_blade_2701.sim.tune.ROBOT_W / 2) * unit
+        s.robots[foe].y = (top.y - delta_blade_2701.sim.tune.ROBOT_H) * unit
+    } else {
+        let lift = delta_blade_2701.sim.mover(2, 1 + foe).at(s.clock)
+        s.robots[foe].x = lift.x + (lift.w - delta_blade_2701.sim.tune.ROBOT_W * delta_blade_2701.sim.UNIT) / 2
+        s.robots[foe].y = lift.y - delta_blade_2701.sim.tune.ROBOT_H * delta_blade_2701.sim.UNIT
+        s.robots[seat].armed = false
+        s.swords[seat].mode = .None
+    }
     let bots = [seat == 0, seat == 1, false, false, false, false, false, false]
     let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
     crew.response(seat, candidates)
     let hits = delta_blade_2701.sim.ProjectileHits { owner: seat.to_i32() }
     let training = Training {}
-    while s.phase == .Fight && s.tick < 840 {
+    let limit = 14 * 60u32
+    while s.phase == .Fight && s.tick < limit {
         let next = delta_blade_2701.sim.step_counted(s, crew.press(s, bots), mut hits)
         training.note(s, next, seat)
         s = next.state
     }
+    if training.dealt == 0 { training.delay = limit }
     training.report(hits, mut out)
     std.bytes.store_u32_le_slice(mut out, 0, s.tick)
     std.bytes.store_u32_le_slice(mut out, 8, if training.kills > 0 { seat.to_u32() } else { std.u32.MAX })
@@ -561,6 +579,13 @@ test "training credits remaining health and kills and charges unassisted deaths"
     m.note(s, next, 0)
     other.note(s, next, 1)
     assert m.dealt == 2 && m.kills == 1
+    assert m.delay == 1 && other.delay == 2
+    let report: [u8; 180] = [0; 180]
+    let hits = delta_blade_2701.sim.ProjectileHits { owner: 0 }
+    m.report(hits, mut report)
+    assert std.bytes.load_u32_le(report, 176) == 1
+    other.report(hits, mut report[0..176])
+    assert std.bytes.load_u32_le(report, 176) == 1
     assert other.taken == 4 && other.deaths == 2
 }
 

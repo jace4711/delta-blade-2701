@@ -79,9 +79,13 @@ fn value(s: delta_blade_2701.sim.State, who: u64, foe: u64, left: i32, w: [i32; 
 // Direct input-to-output weights trained against human stand-ins.
 const RESPONSE: [u8; 42] = [118, 109, 144, 119, 112, 101, 143, 123, 109, 125, 107, 120, 112, 113, 129, 121, 135, 125, 150, 139, 141, 130, 135, 154, 112, 152, 147, 117, 142, 103, 129, 112, 129, 131, 119, 137, 132, 123, 142, 112, 114, 124]
 
+// Score the end of the held action before the simulated charge. The last two weights adjust attack scores.
+const FORECAST: [u8; 8] = [92, 55, 118, 181, 104, 120, 105, 15]
+
 pub fn Crew.response(mut c: Crew, who: u64, bytes: [u8]) {
-    assert who < c.brains.len() && bytes.len() == RESPONSE.len()
-    let _ = std.slice.copy_from(mut c.brains[who].response, bytes)
+    assert who < c.brains.len() && (bytes.len() == RESPONSE.len() || bytes.len() == FORECAST.len())
+    if bytes.len() == FORECAST.len() { let _ = std.slice.copy_from(mut c.brains[who].forecast, bytes) }
+    else { let _ = std.slice.copy_from(mut c.brains[who].response, bytes) }
 }
 
 /// Another way to look ahead for one bot, two bytes for each number, to compare them.
@@ -230,6 +234,7 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
     // Somebody with a sword on the same height could throw it right now. From far away it can still answer that, and
     // from close up only leaving, jumping or being first helps.
     let (me, them) = (s.robots[who], s.robots[foe])
+    let trained_approach = b.chosen == AI && !bot[foe] && me.armed
     let threat = w[15] > 0 && them.armed && (them.act == .Free || them.act == .Throw) && (them.x - me.x).abs() < 220 * UNIT && (them.y - me.y).abs() < 30 * UNIT
     let react = skill(b.level).late.to_i32()
     let scores = if learned(b.level) { infer(s, who, foe, if bot[foe] { Habits {} } else { habits[foe] }, network, mut neurons) } else { [0i32; 6] }
@@ -239,6 +244,10 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
             clip(me.vy / 80), flag(me.grounded), me.fuel * 16 / delta_blade_2701.sim.FUEL_FULL]
         for j in 0..scores.len() {
             for k in 0..features.len() { scores[j] += features[k] * (b.response[j * features.len() + k].to_i32() - 128) * 1024 }
+        }
+        if me.armed {
+            scores[4] += (b.forecast[6].to_i32() - 128) * 131072
+            scores[5] += (b.forecast[7].to_i32() - 128) * 1048576
         }
         if neurons.seat == who { neurons.outputs = scores }
     }
@@ -275,9 +284,20 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
                 }
                 if done.to_u64() < prediction.len() && prediction[done.to_u64()] != 255 { all[foe] = prediction[done.to_u64()] }
                 t = delta_blade_2701.sim.step(t, all).state
+                if trained_approach && (done + 1 == w[10] || (done < w[10] && t.phase != .Fight)) {
+                    let (r, enemy) = (t.robots[who], t.robots[foe])
+                    let dx = (r.x - enemy.x).abs() / UNIT
+                    let dy = (r.y - enemy.y) / UNIT
+                    let ceiling = delta_blade_2701.sim.blocked(t.arena, t.clock, delta_blade_2701.sim.Rect {
+                        x: r.x, y: std.num.min(r.y, enemy.y), w: r.body().w, h: std.num.max(0, r.y - enemy.y)
+                    }, 1, -1)
+                    let features = [dx, dy.abs(), r.vy / 32, r.fuel / delta_blade_2701.sim.tune.JET_REFILL_TICKS,
+                        if ceiling.hit { (ceiling.edge - enemy.y) / UNIT } else { 0 }, dy]
+                    for k in 0..features.len() { results[guess] += features[k] * (b.forecast[k].to_i32() - 128) / 8 }
+                }
                 left -= 1
             }
-            results[guess] = value(t, who, foe, left, w) - b.stale(t.robots[who])
+            results[guess] += value(t, who, foe, left, w) - b.stale(t.robots[who])
         }
         sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
         if learned(b.level) {
