@@ -1676,6 +1676,13 @@ test "with extra swords everyone carries more, and none is ever lost or made" {
     }
 }
 
+test "a robot can be hit a little above its body, but not while it crouches" {
+    let r = Robot { alive: true, grounded: true }
+    assert r.hurt() == Rect { x: 2 * UNIT, y: -3 * UNIT, w: 12 * UNIT, h: 25 * UNIT }
+    r.before = DOWN
+    assert r.hurt().y == tune.CROUCH_TOP * UNIT && r.hurt().h == 6 * UNIT
+}
+
 test "with more health a thrown sword and a dive take one of them, and a pit still takes all" {
     for many in [1u8, 3] {
         let s = fight(2)

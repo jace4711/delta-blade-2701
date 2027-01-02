@@ -113,8 +113,7 @@ pub fn Robot.crouching(r: Robot) -> bool { r.alive && r.grounded && r.act == .Fr
 /// Where it can be hit.
 pub fn Robot.hurt(r: Robot) -> Rect {
     let all = r.body().wider(-tune.HURT_INSET * UNIT)
-    if !r.crouching() { return all }
-    let top = r.y + tune.CROUCH_TOP * UNIT
+    let top = if r.crouching() { r.y + tune.CROUCH_TOP * UNIT } else { all.y - tune.HURT_ABOVE * UNIT }
     Rect { y: top, h: all.y + all.h - top, ..all }
 }
 pub fn Robot.middle(r: Robot) -> (i32, i32) { (r.x + tune.ROBOT_W * UNIT / 2, r.y + tune.ROBOT_H * UNIT / 2) }
