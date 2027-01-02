@@ -261,13 +261,13 @@ In private and LAN arena rooms, the host sets **CPU difficulty** for the room. I
 
 Bots keep moving: they leave a place before three seconds are over, run away to be followed and then turn around, and go for whoever threw a sword that they blocked. `node tools/still.mjs` measures it.
 
-**AI** uses one network with 32,768 hidden neurons to score buttons alongside the planner. Each neuron has its own 32 input and six output weights. All AI fighters in a match use the same 1,245,184-byte model on the heap.
+**AI** uses one network with 65,536 hidden neurons to score buttons alongside the planner. Each neuron has its own 32 input and six output weights. All AI fighters in a match use the same 2,490,368-byte model on the heap.
 
-AI keeps a separate history for each human opponent. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. In a close duel, AI uses that delayed view to predict a skilled opponent’s next eight inputs. With seven or eight AI fighters alive, each replans every four ticks to spread the work across frames.
+AI keeps a separate history for each human opponent. It sees opponents four ticks late (about 67 ms), looks 36 ticks ahead (0.6 seconds) and replans every three ticks. In a close duel, AI uses that delayed view to predict a skilled opponent’s next eight inputs. With seven or eight AI fighters alive, each replans every eight ticks (about 133 ms), with one planning slot per seat. The weight for the worst predicted outcome is 20 on Clockwork and Core, 19 on Depot, 12 on Skyline and 21 elsewhere.
 
 After `npm run build`, run `node tools/ai-bench.mjs` with Chrome installed to time eight AI fighters on Skyline. The benchmark measures 600 ticks after countdown at a 60 Hz target and reports simulation cost separately from browser frame intervals. Fighters can be eliminated during the sample.
 
-Run `node tools/ahead.mjs --train` to compare the current model against five candidates fighting Impossible. Each candidate changes one weight per neuron. Set `MUTATION_SEED` to a different integer from 1 through 2147483646 to explore new weights. Copy the winner from `build/weights.blood` to `bots/weights.blood`. The current weights came from running `MUTATION_SEED=717153 node tools/ahead.mjs --train` on the model in commit `188ce78`. The planner settings are in `AI_PLAN` in `bots/ai.blood`.
+Run `node tools/ahead.mjs --train` to compare the current model against five candidates fighting Impossible. Each candidate changes one weight per neuron. Set `MUTATION_SEED` to a different integer from 1 through 2147483646 to explore new weights. Copy the winner from `build/weights.blood` to `bots/weights.blood`. The original 32,768 neurons came from running `MUTATION_SEED=717153 node tools/ahead.mjs --train` on the model in commit `188ce78`. To double the width while preserving scores, each trained neuron became two independently stored neurons with matching initial inputs and split output weights. The default planner settings are in `AI_PLAN` in `bots/ai.blood`.
 
 Run `node tools/ahead.mjs --evaluate` to check the embedded AI against Impossible. It must win all 140 first-to-five matches, playing both seats across the seven arenas. These fixed seeds are a regression test. Winning every match here does not guarantee a win on a new seed.
 
