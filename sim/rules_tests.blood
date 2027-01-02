@@ -2369,7 +2369,7 @@ test "up to four play a level, each place in between can be free, and more playe
 test "easy gives more time before a blow than medium, and hard less, but always enough" {
     for level in 1..LEVELS + 1 {
         let (easy, medium, hard) = (party_of(level, 1, EASY), party_of(level, 1, MEDIUM), party_of(level, 1, HARD))
-        for kind in [GUARD, LANCER, ONI, SHOGUN] { assert easy.sign(kind) > medium.sign(kind) && hard.sign(kind) <= medium.sign(kind) && hard.sign(kind) >= 14 }
+        for kind in [GUARD, LANCER, ONI, SHOGUN] { assert easy.sign(kind) > medium.sign(kind) && hard.sign(kind) <= medium.sign(kind) && hard.sign(kind) >= 16 }
         assert easy.foe_health(ONI) < medium.foe_health(ONI) && hard.foe_health(ONI) > medium.foe_health(ONI)
     }
 }

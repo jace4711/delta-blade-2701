@@ -333,7 +333,8 @@ fn State.skill(s: State, i: u64, k: u64) -> i32 { if i < s.heroes() { s.quest.sk
 pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH * s.tweaks.health.to_i32() + s.skill(i, SKILL_HEART) * 2 }
 pub fn State.full_fuel(s: State, i: u64) -> i32 { if s.quest.level == 0 { FUEL_FULL } else { QUEST_FULL * (tune.QUEST_FUEL + s.skill(i, SKILL_JET) * tune.SKILL_FUEL) / 100 } }
 /// How long this foe shows its blow in this level, and a wait between two blows.
-fn State.sign(s: State, kind: u8) -> i32 { tune.FOE_CUE[kind.to_u64() - 1] * tune.HARDER_CUE[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CUE[s.quest.hard.to_u64()] / 100 }
+/// Never shorter than somebody needs to answer it.
+fn State.sign(s: State, kind: u8) -> i32 { std.num.max(tune.FOE_CUE[kind.to_u64() - 1] * tune.HARDER_CUE[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CUE[s.quest.hard.to_u64()] / 100, 16) }
 fn State.pause(s: State, ticks: i32) -> i32 { ticks * tune.HARDER_CALM[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CALM[s.quest.hard.to_u64()] / 100 * tune.PARTY_CALM[s.party()] / 100 }
 
 /// Everyone goes on from the last gate, and so do the foes behind it.
