@@ -17,11 +17,40 @@ fn Skill.balance(mut k: Skill, wins: i32, losses: i32, level: u8, mut w: [i8; 9]
 }
 
 // One profile per CPU/human pair. Only the CPU's delayed view supplies observations.
-@derive(Copy)
+@derive(Copy, Eq, std.Json)
 struct Habits {
     reach: i32 = 0
     ranged: i32 = 0
     evasions: i32 = 0
+}
+
+// The same player can fight differently up close, at range and in the air.
+@derive(Copy, Eq)
+pub struct FightingStyle {
+    situations: [Habits; 4] = [Habits {}; 4]
+}
+
+pub fn FightingStyle.from_text(text: str) -> FightingStyle {
+    if text.is_empty() || text.len() > 512 { return FightingStyle {} }
+    let rows = std.json.decode<Vec<Habits>>(text) catch { std.json.Bad => return FightingStyle {} }
+    if rows.len() != 4 || std.slice.any(rows.view_of(), { h =>
+        h.reach < -6 || h.reach > 6 || h.ranged < 0 || h.ranged > 8 || h.evasions < 0 || h.evasions > 4
+    }) { return FightingStyle {} }
+    let style = FightingStyle {}
+    let _ = std.slice.copy_from(mut style.situations, rows.view_of())
+    style
+}
+
+pub fn FightingStyle.to_text(style: FightingStyle) -> str {
+    std.json.encode(std.slice.to_vec(style.situations))
+}
+
+fn FightingStyle.observe(mut style: FightingStyle, seen: delta_blade_2701.sim.State, who: u64, target: u64, mut w: [i8; 9], mut k: Skill) -> Habits {
+    let them = seen.robots[target]
+    let far = (them.x - seen.robots[who].x).abs() >= 100 * UNIT
+    let slot = (if them.grounded { 0u64 } else { 2 }) + (if far { 1u64 } else { 0 })
+    style.situations[slot].adapt(seen, who, target, mut w, mut k)
+    style.situations[slot]
 }
 
 fn Habits.adapt(mut h: Habits, seen: delta_blade_2701.sim.State, who: u64, target: u64, mut w: [i8; 9], mut k: Skill) {
@@ -185,4 +214,30 @@ test "steady bots neither learn nor hold back" {
     c.steady = true
     for _ in 0..40u64 { let _ = c.press(s, [true, false, false, false, false, false, false, false]) }
     assert c.habits[0][1].ranged == 0
+}
+
+test "AI remembers human habits by distance and height and revises them" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.phase = .Fight
+    s.robots[1].act = .Throw
+    s.robots[1].grounded = true
+    s.robots[1].x = s.robots[0].x + 100 * UNIT
+    let w = MODELS[0]
+    let k = skill(AI)
+    let style = FightingStyle {}
+    assert style.observe(s, 0, 1, mut w, mut k).ranged == 2
+    let next = FightingStyle.from_text(style.to_text())
+    assert next == style
+    assert next.observe(s, 0, 1, mut w, mut k).ranged == 4
+    s.robots[1].act = .Free
+    s.robots[1].grounded = false
+    assert next.observe(s, 0, 1, mut w, mut k).ranged == 0
+    s.robots[1].grounded = true
+    s.robots[1].x -= UNIT
+    assert next.observe(s, 0, 1, mut w, mut k).ranged == 0
+    s.robots[1].x += UNIT
+    s.robots[1].act = .Slash
+    assert next.observe(s, 0, 1, mut w, mut k).ranged == 2
+    next.situations[0].evasions = 5
+    for bad in ["", "bad", "[]", next.to_text()] { assert FightingStyle.from_text(bad) == FightingStyle {} }
 }

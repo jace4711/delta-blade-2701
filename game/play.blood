@@ -16,6 +16,7 @@ pub struct Play {
     pub now: delta_blade_2701.sim.State
     was: delta_blade_2701.sim.State
     crew: delta_blade_2701.bots.Crew
+    style_owner: str = ""
     /// Bots who play the campaign along with somebody, and what they pressed last.
     mates: delta_blade_2701.bots.Crew = delta_blade_2701.bots.Crew.new([0; 8], 1)
     mate_keys: [u8; 8] = [0; 8]

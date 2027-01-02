@@ -1,0 +1,54 @@
+namespace delta_blade_2701.game
+
+// Device assignments follow local players across seat and character changes.
+// A network match must be identical on machines with different local saves.
+fn Game.load_styles(mut g: Game, stage: playlet.Stage) {
+    if g.online() || g.guest || !std.slice.any(g.seats, { seat => seat.who == .Bot && seat.level == delta_blade_2701.bots.AI }) { return }
+    g.play.style_owner = g.settings.rating_key()
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let seat = g.seats[i]
+        if seat.who == .Human && seat.device < DEVICES {
+            let key = "ai-${g.play.style_owner}-${seat.device}"
+            g.play.crew.styles[i] = delta_blade_2701.bots.FightingStyle.from_text(stage.saved.get(key) ?? "")
+        }
+    }
+}
+
+fn Game.save_styles(g: Game, mut stage: playlet.Stage) {
+    if g.online() || g.guest || g.play.style_owner.is_empty() { return }
+    for i in 0..delta_blade_2701.sim.PLAYERS {
+        let seat = g.seats[i]
+        if seat.who == .Human && seat.device < DEVICES && !g.play.bots[i] {
+            stage.save("ai-${g.play.style_owner}-${seat.device}", g.play.crew.styles[i].to_text())
+        }
+    }
+}
+
+test "AI memory follows local controls across matches and stays out of online play" {
+    let stage = playlet.Stage.new()
+    let g = Game.new()
+    let _ = g.sit(0)
+    let _ = g.sit(1)
+    g.seats[2].who = .Bot
+    g.seats[2].level = delta_blade_2701.bots.AI
+    g.begin()
+    g.load_styles(stage)
+    let style = delta_blade_2701.bots.FightingStyle {}
+    style.situations[0].reach = 4
+    g.play.crew.styles[0] = style
+    g.save_styles(mut stage)
+    let next = Game.new()
+    next.seats = g.seats
+    next.seats[0].device = 1
+    next.seats[1].device = 0
+    next.load_styles(stage)
+    assert next.play.crew.styles[1] == style
+    assert next.play.crew.styles[0] == delta_blade_2701.bots.FightingStyle {}
+    next.change_user()
+    next.load_styles(stage)
+    assert next.play.crew.styles[1] == delta_blade_2701.bots.FightingStyle {}
+    next.change_user()
+    next.player = 0
+    next.load_styles(stage)
+    assert next.play.crew.styles[1] == delta_blade_2701.bots.FightingStyle {}
+}

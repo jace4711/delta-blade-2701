@@ -123,6 +123,7 @@ fn Crew.project(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
     let actions = [0u8; 12]
     let history = [t; 4]
     let profile = [Habits {}; 8]
+    let styles = [FightingStyle {}; 8]
     for n in 0..(late + (if forecast { 8 } else { 0 })) {
         if forecast && n < late { history[n] = t }
         if n == late { present = t }
@@ -139,7 +140,7 @@ fn Crew.project(c: Crew, s: delta_blade_2701.sim.State, who: u64, late: u64) -> 
                 }
                 view.robots[foe] = t.robots[foe]
                 view.tick = t.tick
-                let normal = rival.press(foe, t.robots[foe], old, t.clock, delay.to_i32(), [true; 8], true, mut profile)
+                let normal = rival.press(foe, t.robots[foe], old, t.clock, delay.to_i32(), [true; 8], true, mut profile, mut styles)
                 let ignored = Neurons {}
                 moves[foe] = rival.look_ahead(view, foe, normal, [], [Habits {}; 8], [true; 8], false, NO_FORECAST, mut ignored)
             } else if rival.idea != 255 { moves[foe] = rival.idea }
@@ -263,6 +264,11 @@ fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual
         }
         sum += results[0] + results[1] + std.num.min(results[0], results[1]) * w[13] / 50 + results[2] * w[15] / 100
         if learned(b.level) {
+            // Against humans, prefer a stable approach when forecasts are close.
+            if b.chosen == AI && !bot[foe] && !b.avoiding && b.alarm == 0 {
+                if way_x(hold) != 0 && way_x(hold) != way_x(me.before) { sum -= 120 }
+                if hold & JUMP != 0 && me.before & JUMP == 0 { sum -= 80 }
+            }
             let buttons = turned(start, right)
             let keys = [RIGHT, LEFT, JUMP, DOWN, ATTACK, THROW]
             for j in 0..keys.len() { if buttons & keys[j] != 0 { sum += scores[j] / 8192 } }

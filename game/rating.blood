@@ -184,6 +184,7 @@ fn Rating.add_rounds(mut r: Rating, n: delta_blade_2701.sim.State, me: u64, won:
 fn Game.save_result(mut g: Game, mut stage: playlet.Stage) {
     g.unrated = ""
     if g.quest > 0 { return }
+    g.save_styles(mut stage)
     if g.rate() {
         stage.save(g.settings.rating_key(), g.rating.to_text())
         return

@@ -145,7 +145,7 @@ test "AI learns each human's fighting habits even in solo play" {
 }
 
 // These are on their own, because one test may only take so many steps.
-test "AI learns nothing from other bots, and forgets by the next match" {
+test "AI ignores bots and starts blank without a saved human profile" {
     let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
     s.phase = .Fight
     s.robots[1].act = .Throw
