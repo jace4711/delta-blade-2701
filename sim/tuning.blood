@@ -229,15 +229,17 @@ pub const SMITH_NEAR: i32 = 42
 pub const PARTY_ONI: [i32; 4] = [12, 18, 24, 30]
 pub const PARTY_SHOGUN: [i32; 4] = [36, 54, 72, 90]
 pub const PARTY_DOKURO: [i32; 4] = [42, 63, 84, 105]
-pub const PARTY_NESTS: [u32; 4] = [55, 65, 75, 85]
+pub const PARTY_NESTS: [u32; 4] = [55, 65, 80, 95]
 pub const PARTY_MORE: [u64; 4] = [0, 1, 2, 3]
+/// How long foes wait between two blows, in percent: three or four players share them, so each would meet fewer.
+pub const PARTY_CALM: [i32; 4] = [100, 100, 88, 74]
 /// Easy, medium and hard, in percent of medium: how long a foe shows its blow, how long it waits between two, the health of
 /// whoever is large, and how many hiding places are taken. Then how many of 60 foes leave a heart for somebody who needs one.
-pub const HARD_CUE: [i32; 3] = [130, 100, 88]
-pub const HARD_CALM: [i32; 3] = [140, 100, 75]
-pub const HARD_BOSS: [i32; 3] = [75, 100, 125]
-pub const HARD_NESTS: [u32; 3] = [60, 100, 130]
-pub const HARD_HEARTS: [i32; 3] = [20, 10, 7]
+pub const HARD_CUE: [i32; 3] = [150, 100, 84]
+pub const HARD_CALM: [i32; 3] = [190, 100, 58]
+pub const HARD_BOSS: [i32; 3] = [67, 100, 140]
+pub const HARD_NESTS: [u32; 3] = [40, 100, 150]
+pub const HARD_HEARTS: [i32; 3] = [26, 10, 5]
 /// How far the one who comes along stands from the other.
 pub const PAIR_APART: i32 = 40
 /// A foe goes for its own player, unless the other one is closer than this.

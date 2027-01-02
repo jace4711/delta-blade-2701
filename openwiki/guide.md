@@ -224,7 +224,7 @@ You have three hearts. A pit costs one. Hearts lie in a few places, and foes sel
 
 **Up to four play together**, people and bots. Click an option on the free card next to the players or press Left from the level list, then use Up or Down and confirm.
 
-**Bot teammates:** choose **Add a bot**, up to three. They stay close to you, fight whoever comes, help you up when you fall, and never run ahead or wake a guard. They use Player 1's skills and get better with the difficulty. If a bot is left behind, it appears next to you. A person who joins a full team takes the place of a bot.
+**Bot teammates:** choose **Add a bot**, up to three. They stay close to you, fight whoever comes, help you up when you fall, and never run ahead or wake a guard. They use Player 1's skills and get better with the difficulty. Foes count two bots as one player. If a bot is left behind, it appears next to you. A person who joins a full team takes the place of a bot.
 
 For **local co-op**, choose **Local Player**. Have your partner press A or attack on another gamepad, or attack on the other half of the keyboard. The third and the fourth player join the same way. Throw leaves again. On the campaign screen each player chooses a fighter and a color: **Y** and **LB / RB** on a gamepad, **C** and **V** on the left half of the keyboard, **N** and **M** on the right half, or a click on the player's card. To help a fallen partner up, crouch next to them for two seconds: they come back with one heart. At the next gate they come back as well.
 

@@ -124,7 +124,13 @@ pub fn State.standing(s: State) -> u64 {
 }
 fn State.both(s: State) -> bool { s.standing() > 1 }
 /// The place of this many players in a list for one to four.
-fn State.party(s: State) -> u64 { std.num.clamp(s.many(), 1, HEROES) - 1 }
+fn State.party(s: State) -> u64 { std.num.clamp(s.crowd(), 1, HEROES) - 1 }
+/// How many players the foes prepare for. Two bots count as much as one person: they help, and should not make it harder.
+pub fn State.crowd(s: State) -> u64 {
+    let bots: u64 = 0
+    for i in 0..s.heroes() { if s.robots[i].here && s.is_mate(i) { bots += 1 } }
+    s.many() - bots + bots / 2
+}
 /// Somebody who plays with others leaves for good.
 pub fn State.depart(mut s: State, i: u64) {
     if i >= s.heroes() { return }
@@ -328,7 +334,7 @@ pub fn State.full_health(s: State, i: u64) -> i32 { tune.HEALTH * s.tweaks.healt
 pub fn State.full_fuel(s: State, i: u64) -> i32 { if s.quest.level == 0 { FUEL_FULL } else { QUEST_FULL * (tune.QUEST_FUEL + s.skill(i, SKILL_JET) * tune.SKILL_FUEL) / 100 } }
 /// How long this foe shows its blow in this level, and a wait between two blows.
 fn State.sign(s: State, kind: u8) -> i32 { tune.FOE_CUE[kind.to_u64() - 1] * tune.HARDER_CUE[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CUE[s.quest.hard.to_u64()] / 100 }
-fn State.pause(s: State, ticks: i32) -> i32 { ticks * tune.HARDER_CALM[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CALM[s.quest.hard.to_u64()] / 100 }
+fn State.pause(s: State, ticks: i32) -> i32 { ticks * tune.HARDER_CALM[s.quest.level.to_u64() - 1] / 100 * tune.HARD_CALM[s.quest.hard.to_u64()] / 100 * tune.PARTY_CALM[s.party()] / 100 }
 
 /// Everyone goes on from the last gate, and so do the foes behind it.
 fn State.bring_back(mut s: State) {
@@ -634,7 +640,7 @@ fn State.send(mut s: State) {
         }
         slot += 1
     }
-    for kind in wave(s.quest.stage, s.many()) {
+    for kind in wave(s.quest.stage, s.crowd()) {
         if kind == 0 || slot >= PLAYERS { continue }
         taken |= 1u32 << s.send_rival(slot, kind, taken).to_u32()
         slot += 1
@@ -771,7 +777,7 @@ fn State.summon(mut s: State) {
         if !is_boss(f.kind) && f.x < lead + (if f.guard > 0 { 60 } else { -60 }) { continue }
         if f.kind == GUARD && f.guard == 0 && (next > 2 || s.quest.level > 1) && roll(mut s.rng, 4) == 0 { f.kind = stand_in(s.quest.level, roll(mut s.rng, 3)) }
         if f.kind == GUARD && f.guard == 0 && next > 1 && s.quest.level >= tune.MEND_FROM && !s.has(MENDER) && roll(mut s.rng, tune.MEND_ODDS) == 0 { f.kind = MENDER }
-        if s.two() { f.kind = tougher(f.kind, s.quest.level, next) }
+        if s.crowd() > 1 { f.kind = tougher(f.kind, s.quest.level, next) }
         let armed = has_sword(f.kind)
         // Now and then somebody comes from behind.
         let back = false
@@ -783,7 +789,7 @@ fn State.summon(mut s: State) {
         }
         s.arrive(i, f, if back { 1 } else { -1 })
         // For more players some bring somebody along, but guards stay alone, so that one can still sneak past them.
-        if s.two() && f.guard == 0 && next % 3 < tune.PARTY_MORE[s.party()] {
+        if s.crowd() > 1 && f.guard == 0 && next % 3 < tune.PARTY_MORE[s.party()] {
             for k in 0..s.quest.more.len() {
                 if s.quest.more[k] != 0 { continue }
                 s.quest.more[k] = (next + 1).to_u8()
@@ -897,7 +903,7 @@ fn State.reinforce(mut s: State) {
         for i in s.heroes()..PLAYERS { if !s.robots[i].alive { slot = i } }
         if slot == 0 { return }
         f.kind = tougher(companion(f.kind, s.quest.level, n), s.quest.level, n + 1)
-        if s.many() > 2 && n % 4 == 1 && s.quest.level >= tune.MEND_FROM && !s.has(MENDER) { f.kind = MENDER }
+        if s.crowd() > 2 && n % 4 == 1 && s.quest.level >= tune.MEND_FROM && !s.has(MENDER) { f.kind = MENDER }
         let air = flies(f.kind)
         let facing: i32 = -1
         if has_sword(f.kind) && !air && (n % 4 == 1 || f.x < lead + 60) && s.stands(lead - 302, f.y) {
@@ -916,7 +922,7 @@ fn State.reinforce(mut s: State) {
 
 /// Whoever crouches next to a fallen partner for a while brings them back. A blow or a step away undoes it bit by bit.
 fn State.help_up(mut s: State, mut out: Vec<Event>) {
-    if !s.two() { return }
+    if s.crowd() < 2 { return }
     for i in 0..s.heroes() {
         if s.robots[i].alive {
             s.quest.lift[i] = 0
@@ -992,7 +998,7 @@ fn State.fill_nests(mut s: State) {
         s.quest.nest += 1
         let above = n.what == CANOPY
         let kind = if above { AMBUSHER } else { lurker(s.quest.level, roll(mut s.rng, 4)) }
-        if s.two() { kind = tougher(kind, s.quest.level, s.quest.nest.to_u64()) }
+        if s.crowd() > 1 { kind = tougher(kind, s.quest.level, s.quest.nest.to_u64()) }
         s.robots[slot] = Robot {
             here: true, alive: true, x: (n.x - tune.ROBOT_W / 2) * UNIT, y: (n.y - tune.ROBOT_H) * UNIT, facing: -1, grounded: !above,
             armed: true, health: s.foe_health(kind),

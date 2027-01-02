@@ -620,7 +620,8 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 g.play.bots[i] = true
             }
         }
-        if (g.quest > 0 || g.screen.campaign()) && !g.coop_room() {
+        // Whoever is the last one finishes the level alone.
+        if (g.quest > 0 || g.screen.campaign()) && !g.coop_room() && !(g.quest > 0 && old_host == g.host) {
             g.live = false
             g.quest = 0
             g.alone_again()

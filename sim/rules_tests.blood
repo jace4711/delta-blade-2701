@@ -2442,3 +2442,14 @@ test "a bot that plays along stays with its person, and comes back next to them 
     }
     assert (s.robots[1].x - s.robots[0].x).abs() < 160 * UNIT
 }
+
+test "two bots who play along count as one person for the foes" {
+    for (mates, crowd) in [(0u8, 4u64), (8, 3), (12, 3), (14, 2)] {
+        let s = party_of(4, 15, MEDIUM)
+        s.quest.mates = mates
+        assert s.crowd() == crowd
+    }
+    let s = party_of(4, 3, MEDIUM)
+    s.quest.mates = 2
+    assert s.crowd() == 1 && s.foe_health(ONI) == party_of(4, 1, MEDIUM).foe_health(ONI)
+}

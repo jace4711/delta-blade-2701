@@ -22,7 +22,7 @@ if (isMainThread) {
       const [people, mates = 0] = many.split("+").map(Number);
       const sr = name.startsWith("sr") ? Number(name.slice(2)) : 0;
       // Whoever fights badly also finds the way less well.
-      groups.push({ level, hard, many: people + mates, mates, name, sr, clumsy: sr ? Math.max(0, Math.round(60 - sr * 0.6)) : Number(name) });
+      groups.push({ level, hard, many: people + mates, mates, name, sr, clumsy: sr ? Math.max(0, Math.round(30 - sr * 0.3)) : Number(name) });
     }
   }
   // The long ones first, so that they do not all remain for the end.

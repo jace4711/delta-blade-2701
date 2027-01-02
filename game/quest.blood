@@ -284,6 +284,8 @@ fn Game.leave_level(mut g: Game, i: u64) {
 fn Game.take_offer(mut g: Game, mut stage: playlet.Stage, what: u8) {
     match what {
         ADD_BOT => {
+            // Not all of them look the same. Dokuro, the last one, has to be earned.
+            if g.seats[g.party].build == g.seats[0].build { g.seats[g.party].build = (g.seats[0].build + g.party.to_u8()) % 5 }
             g.party += 1
             g.mates += 1
             g.bar = 0
