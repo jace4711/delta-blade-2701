@@ -198,8 +198,10 @@ fn Brain.stale(b: Brain, r: delta_blade_2701.sim.Robot) -> i32 {
 fn Brain.look_ahead(mut b: Brain, s: delta_blade_2701.sim.State, who: u64, usual: u8, network: [u8], habits: [Habits; 8], bot: [bool; 8], crowded: bool, prediction: [u8; 8], mut neurons: Neurons) -> u8 {
     let w = b.ahead
     if crowded && learned(b.level) { w[11] = 8 }
-    // Skyline training favored less weight on the worst predicted outcome.
-    if learned(b.level) && delta_blade_2701.sim.plain(s.arena) == 5 { w[13] = 12 }
+    // Training on Clockwork, Depot, Skyline and Core favored less weight on the worst predicted outcome.
+    if learned(b.level) {
+        w[13] = match delta_blade_2701.sim.plain(s.arena) { 2 | 6 => 20, 4 => 19, 5 => 12, _ => w[13] }
+    }
     let foe = closest(s, who)
     if foe == who || s.freeze > 0 { return usual }
     // It has been here for too long: no more plans, it goes. Its usual way still blocks and attacks.
