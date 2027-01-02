@@ -9,6 +9,11 @@ const LEVEL_LINES: u64 = 10
 const SKILLS_LINE: u64 = 7
 const SAVES_LINE: u64 = 8
 const LEAVE_LINE: u64 = 9
+/// Only the fight at the end. It stands right below the last level once that was won, and the others move down. Its number comes
+/// last, so that the others keep theirs, which also go to the other computer.
+const BOSS_LINE: u64 = 10
+/// The same place for one more line.
+const TIGHT_LAYOUT: Rows = Rows { top: 222.0, step: 37.5, height: 36.0 }
 /// The lines of the skills: one for each, then taking all points back, and the way back.
 const SKILL_LINES: u64 = 9
 const RESET_LINE: u64 = 7
@@ -196,6 +201,14 @@ fn Game.press_dress(mut g: Game, input: playlet.Input) -> bool {
     false
 }
 
+/// Whether the fight at the end can be played on its own.
+fn Game.boss_open(g: Game) -> bool { if g.online() { g.host_open > SKILLS_LINE } else { g.deeds.best[SKILLS_LINE - 1] > 0 || g.settings.dev } }
+fn Game.level_layout(g: Game) -> Rows { if g.boss_open() { TIGHT_LAYOUT } else { LEVEL_LAYOUT } }
+/// How many lines there are, and where each of them stands.
+fn Game.level_lines(g: Game) -> u64 { (if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES }) + (if g.boss_open() { 1 } else { 0 }) }
+fn Game.level_row(g: Game, line: u64) -> u64 { if !g.boss_open() || line < SKILLS_LINE { line } else if line == BOSS_LINE { SKILLS_LINE } else { line + 1 } }
+fn Game.level_line(g: Game, row: u64) -> u64 { if !g.boss_open() || row < SKILLS_LINE { row } else if row == SKILLS_LINE { BOSS_LINE } else { row - 1 } }
+
 fn Game.coop_room(g: Game) -> bool { g.online() && !g.quick_play && g.crowd_now() == 3 }
 
 fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
@@ -240,16 +253,18 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
             return
         }
     }
-    g.choose(n, if g.online() { SKILLS_LINE + 2 } else { LEVEL_LINES })
+    g.line = g.level_row(g.line)
+    g.choose(n, g.level_lines())
+    g.line = g.level_line(g.line)
     if g.online() {
-        if n.back || (g.line > SKILLS_LINE && (n.ok || n.start)) {
+        if n.back || (g.line == SKILLS_LINE + 1 && (n.ok || n.start)) {
             g.pair = false
             g.go(.Arenas)
         } else if n.ok || n.start {
             if g.line == SKILLS_LINE {
                 g.editor = 0
                 g.go(.Skills)
-            } else if g.line >= g.host_open {
+            } else if g.line == BOSS_LINE { g.begin_boss() } else if g.line >= g.host_open {
                 g.say(NO_SOUND)
                 g.note = "THE HOST MUST FINISH THE PREVIOUS LEVEL FIRST"
             } else { g.begin_level(g.line.to_u8() + 1) }
@@ -287,7 +302,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         g.go(.Title)
         g.line = 1
     } else if n.ok || n.start {
-        if g.line >= g.deeds.open && !g.settings.dev {
+        if g.line != BOSS_LINE && g.line >= g.deeds.open && !g.settings.dev {
             g.say(NO_SOUND)
             g.note = "FINISH THE LEVEL BEFORE IT FIRST"
             return
@@ -295,7 +310,7 @@ fn Game.press_levels(mut g: Game, mut stage: playlet.Stage, n: Nav) {
         // Whoever starts is the first player, unless it is the second one.
         if starter(input) is .Some(d) { if !(g.pair && (g.heroes[1] == d || (d == 0 && g.heroes[1] == 1))) { g.heroes[0] = d } }
         g.say(OK_SOUND)
-        g.begin_level(g.line.to_u8() + 1)
+        if g.line == BOSS_LINE { g.begin_boss() } else { g.begin_level(g.line.to_u8() + 1) }
     }
 }
 
@@ -399,6 +414,17 @@ fn Game.begin_level(mut g: Game, level: u8) {
     g.go(.Fight)
 }
 
+/// Only the arena at the end of the last level, from its first stage.
+fn Game.begin_boss(mut g: Game) {
+    g.begin_level(delta_blade_2701.sim.LEVELS)
+    g.play.now.to_ring()
+    g.play.was = g.play.now
+    g.play.fx.wide = world(g.play.now.arena).0
+    g.play.rush = true
+    let (name, how) = stage_words(1)
+    g.play.say_new(name, how, SOUL)
+}
+
 /// What the players of a level press. Whoever plays alone can use any device.
 fn Game.quest_press(g: Game, input: playlet.Input) -> [u8; 8] {
     let held: [u8; 8] = [0; 8]
@@ -419,9 +445,19 @@ fn Game.end_level(mut g: Game) {
     let before = g.deeds.earned
     let locked = !g.deeds.done()
     if g.online() {
-        g.host_open = std.num.max(g.host_open, std.num.min(q.level.to_u64() + 1, SKILLS_LINE))
+        g.host_open = std.num.max(g.host_open, q.level.to_u64() + 1)
         g.skill_chunk = 0
         g.skill_bits = 0
+    }
+    if g.play.rush {
+        // It was won before, so it changes neither the best time of the level nor the points.
+        g.live = false
+        g.quest = 0
+        g.record = false
+        g.go(.Levels)
+        g.line = BOSS_LINE
+        g.note = "DOKURO BEATEN IN ${clock_text(g.play.now.clock)}, WITH ${q.deaths} ${if q.deaths == 1 { "DEATH" } else { "DEATHS" }}"
+        return
     }
     g.record = !g.guest && g.deeds.finish(q.level.to_u64(), g.play.now.clock, q.deaths)
     let next = std.num.min(q.level.to_u64(), SKILLS_LINE - 1)
@@ -476,28 +512,41 @@ fn Game.draw_levels(mut g: Game) {
         return
     }
     g.pen.mid(if g.online() { "HOST CHOOSES THE LEVEL. EACH PLAYER SPENDS THEIR OWN POINTS." } else { "GO THROUGH THEM ALL. STRIKE JUST AS THEY DO TO STOP THEIR BLOW." }, WIDE / 2.0, 92.0, 1.5, INK, 1.0)
+    let rows = g.level_layout()
+    // The small text below each name. With one line more there is less room.
+    let small = rows.height - 18.0
     for i in 0..SKILLS_LINE {
-        let y = LEVEL_LAYOUT.at(i)
+        let y = rows.at(i)
         let on = i == g.line && g.bar == 0
         let open = if g.online() { i < g.host_open } else { i < g.deeds.open || g.settings.dev }
-        g.pen.panel(300.0, y, 680.0, LEVEL_LAYOUT.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
-        if on { g.pen.streak(302.0, y + 3.0, 676.0, LEVEL_LAYOUT.height - 6.0) }
+        g.pen.panel(300.0, y, 680.0, rows.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+        if on { g.pen.streak(302.0, y + 3.0, 676.0, rows.height - 6.0) }
         let name = delta_blade_2701.sim.level_name(i.to_u8() + 1)
         g.pen.bold("${i + 1}  $name", 324.0, y + 1.0, 1.5, if open { INK } else { DIM }, 1.0)
-        g.pen.text(LEVEL_HINTS[i], 360.0, y + 22.0, 1.0, if open { GOLD } else { DIM }, 1.0)
+        g.pen.text(LEVEL_HINTS[i], 360.0, y + small, 1.0, if open { GOLD } else { DIM }, 1.0)
         if g.guest { continue }
         let sp = "${g.deeds.got[i]}/$LEVEL_POINTS SKILL POINTS${if g.online() { "" } else { "  ?" }}"
         g.pen.text(sp, 956.0 - wide(sp, 1.5), y + 1.0, 1.5, if g.deeds.got[i] == LEVEL_POINTS { 0x5affa0 } else if open { GOLD } else { DIM }, 1.0)
         let right = if !open { "LOCKED" } else if g.deeds.best[i] > 0 { "BEST ${clock_text(g.deeds.best[i])}   ${g.deeds.falls[i]} DEATHS" } else { "NEW" }
-        g.pen.text(right, 956.0 - wide(right, 1.0), y + 22.0, 1.0, if open { INK } else { DIM }, 1.0)
+        g.pen.text(right, 956.0 - wide(right, 1.0), y + small, 1.0, if open { INK } else { DIM }, 1.0)
+    }
+    if g.boss_open() {
+        // A little to the right, because it belongs to the level above it.
+        let y = rows.at(g.level_row(BOSS_LINE))
+        let on = g.line == BOSS_LINE && g.bar == 0
+        g.pen.panel(340.0, y, 640.0, rows.height, if on { 0xffb0c0 } else { 0x3a4468 }, 0.92)
+        if on { g.pen.streak(342.0, y + 3.0, 636.0, rows.height - 6.0) }
+        g.pen.bold("BOSS FIGHT", 364.0, y + 1.0, 1.5, INK, 1.0)
+        g.pen.text("STRAIGHT TO THE ARENA: DOKURO, HIS FIGHTERS, THEN ALL OF THEM", 364.0, y + small, 1.0, GOLD, 1.0)
+        g.pen.text("3 STAGES", 956.0 - wide("3 STAGES", 1.5), y + 1.0, 1.5, GOLD, 1.0)
     }
     let left = d.points(player)
     let skill_label = if g.pair && !g.online() { "SKILLS: PRESS ATTACK" } else { "SKILLS: $left POINTS" }
     for k in SKILLS_LINE..(if g.online() { LEAVE_LINE } else { LEVEL_LINES }) {
-        let y = LEVEL_LAYOUT.at(k)
+        let y = rows.at(g.level_row(k))
         let label = if k == SKILLS_LINE { skill_label } else if !g.online() && k == SAVES_LINE { "SAVES" } else { "BACK" }
         let on = g.bar == 0 && g.line == k
-        if on { g.pen.streak(400.0, y, 480.0, 38.0) }
+        if on { g.pen.streak(400.0, y, 480.0, rows.height - 2.0) }
         g.pen.mid(label, WIDE / 2.0, y + 4.0, 2.0, if on { INK } else if k == SKILLS_LINE && left > 1 { GOLD } else { DIM }, 1.0)
     }
     // Who plays.
@@ -713,7 +762,7 @@ fn stage_words(stage: i32) -> (str, str) {
         2 => ("STAGE 2: THE FIRST WAVE", "DOKURO STEPS BACK, AND SENDS ITS FIGHTERS"),
         3 => ("STAGE 2: THE SECOND WAVE", "ONE OF THEM IS A CHAMPION"),
         4 => ("STAGE 2: THE LAST WAVE", "ONLY CHAMPIONS NOW"),
-        _ => ("STAGE 3: ALL OF THEM", "DOKURO COMES BACK, AND IT IS NOT ALONE"),
+        _ => ("STAGE 3: ALL OF THEM", "FIGHTERS KEEP COMING UNTIL DOKURO FALLS"),
     }
 }
 const STEPS_BACK: str = "DOKURO STEPS BACK"
@@ -808,7 +857,7 @@ fn Play.quest_words(m: Play, mut p: Pen, s: Settings) {
         p.rect(0.0, 250.0, WIDE, 130.0, 0x080b18, 0.85)
         p.rect(0.0, 247.0, WIDE, 3.0, GOLD, 1.0)
         p.rect(0.0, 380.0, WIDE, 3.0, GOLD, 1.0)
-        p.mid(if q.level == delta_blade_2701.sim.LEVELS { "CAMPAIGN COMPLETE" } else { "LEVEL ${q.level} CLEAR" }, WIDE / 2.0, 254.0, 4.0, GOLD, 1.0)
+        p.mid(if m.rush { "DOKURO IS BEATEN" } else if q.level == delta_blade_2701.sim.LEVELS { "CAMPAIGN COMPLETE" } else { "LEVEL ${q.level} CLEAR" }, WIDE / 2.0, 254.0, 4.0, GOLD, 1.0)
         p.mid(CODAS[q.level.to_u64() - 1], WIDE / 2.0, 318.0, 1.5, INK, 1.0)
         p.mid("TIME ${clock_text(n.clock)}     DEATHS ${q.deaths}     KILLS ${n.robots[0].kills + n.robots[1].kills}", WIDE / 2.0, 344.0, 1.5, INK, 1.0)
         return
@@ -1320,4 +1369,52 @@ test "the bots of the arena fight in the last arena of the campaign, the same in
     assert a.checksum() == b.checksum()
     assert games[0].crew.brains[2].chosen == 2 && games[0].crew.brains[3].chosen == 3
     for i in 2..4u64 { assert a.robots[i].alive && a.robots[i].before != 0 || a.robots[i].vx != 0 || a.robots[i].kills > 0 }
+}
+
+test "whoever won the last level can play only its boss, which changes neither times nor points" {
+    let g = Game.new()
+    g.deeds.open = 7
+    g.go(.Levels)
+    assert !g.boss_open() && g.level_lines() == LEVEL_LINES
+    g.deeds.best[6] = 9000
+    g.deeds.earned = 4
+    assert g.boss_open()
+    for row in 0..g.level_lines() {
+        assert g.level_row(g.level_line(row)) == row && g.level_layout().hit(g.level_layout().at(row) + 18.0, g.level_lines()) == .Some(row)
+    }
+    g.line = 6
+    let down = playlet.Stage.new()
+    down.input.keys.press(playlet.key.DOWN)
+    g.press(mut down)
+    assert g.line == BOSS_LINE
+    g.press(mut down)
+    assert g.line == SKILLS_LINE
+    g.line = BOSS_LINE
+    let enter = playlet.Stage.new()
+    enter.input.keys.press(playlet.key.ENTER)
+    g.press(mut enter)
+    assert g.screen == .Fight && g.play.now.arena == delta_blade_2701.sim.RING && g.play.now.quest.stage == 1 && g.play.now.robots[0].alive
+    g.begin()
+    assert g.play.now.quest.stage == 1 && g.play.rush
+    g.play.now.clock = 600
+    g.end_level()
+    assert g.screen == .Levels && g.line == BOSS_LINE && g.deeds.best[6] == 9000 && g.deeds.earned == 4
+    g.begin_level(7)
+    assert !g.play.rush && g.play.now.quest.stage == 0
+}
+
+test "online the host's finished campaign opens the boss for both" {
+    let g = Game.new()
+    g.network_match(3, 1)
+    g.guest = true
+    g.go(.Arenas)
+    assert g.set_up(MENU_CAMPAIGN + SKILLS_LINE)
+    assert g.boss_open() && g.line == SKILLS_LINE - 1
+    g.skill_chunk = SKILL_CHUNKS
+    let stage = playlet.Stage.new()
+    // The click on that line: 34, and the button.
+    for bit in 0..6u16 { if 34u64 & (1u64 << bit.to_u32()) != 0 { stage.input.pad.press(49 + bit) } }
+    stage.input.pad.press(45)
+    g.press(mut stage)
+    assert g.screen == .Fight && g.play.rush && g.play.now.quest.stage == 1 && g.play.now.robots[1].here
 }

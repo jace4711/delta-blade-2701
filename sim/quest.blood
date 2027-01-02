@@ -76,6 +76,14 @@ pub fn begin_quest(level: u8, two: bool, seed: u64) -> State {
     s
 }
 
+/// Goes on in the arena at the end of the last level, from its first stage and with full health.
+pub fn State.to_ring(mut s: State) {
+    s.arena = RING
+    s.quest.check = (GATES - 2).to_u8()
+    s.quest.stage = 1
+    s.bring_back()
+}
+
 /// Whether two people play, and whether both are on their feet.
 pub fn State.two(s: State) -> bool { s.robots[0].here && s.robots[1].here }
 fn State.both(s: State) -> bool { s.robots[0].alive && s.robots[1].alive }
@@ -152,6 +160,16 @@ fn State.get_up(mut s: State, i: u64) {
     s.robots[i].vx = 0
     s.quest.cue[i] = s.sign(DOKURO)
     s.quest.calm[i] = s.pause(90)
+}
+
+/// A dive only hurts Dokuro in full while it staggers after a block. Otherwise it slips away from under the blade, and
+/// comes back on the other side with its own blow raised. So nobody can jump up and down on its head.
+pub fn State.slips(s: State, i: u64) -> bool { s.quest.level > 0 && i >= HEROES && s.quest.kinds[i] == DOKURO && s.quest.stun[i] == 0 }
+fn State.slip(mut s: State, i: u64) {
+    s.quest.seen[i] = tune.DOKURO_BLINK
+    s.robots[i].guard = tune.DOKURO_BLINK
+    s.robots[i].act = .Free
+    s.quest.cue[i] = 0
 }
 
 /// Dokuro throws its bones: one, or a fan of three once it fell apart. A slash sends them back.
@@ -518,6 +536,10 @@ fn State.ring(mut s: State, mut out: Vec<Event>) {
         if s.quest.wait == 0 { s.quest.wait = tune.RESPAWN }
         return
     }
+    if s.quest.stage == STAGES && s.ruled() {
+        s.keep_coming()
+        return
+    }
     if s.quest.lull > 0 {
         s.quest.lull -= 1
         if s.quest.lull == 0 { s.send() }
@@ -553,34 +575,55 @@ fn State.send(mut s: State) {
             // It has lost a third already.
             s.quest.span[slot] = 1
             s.robots[slot].health = s.foe_health(DOKURO) * 2 / 3
+            s.quest.lull = tune.RING_GAP
         }
         slot += 1
     }
     for kind in wave(s.quest.stage, s.two()) {
         if kind == 0 { continue }
-        let best: u64 = 0
-        let most: i32 = -1
-        for p in 0..8u64 {
-            if taken & (1u32 << p.to_u32()) != 0 { continue }
-            let at = spawn(0, p)
-            let near: i32 = 99999
-            for k in 0..HEROES {
-                if !s.robots[k].alive { continue }
-                let (x, y) = s.robots[k].middle()
-                near = std.num.min(near, (x / UNIT - at.x).abs() + (y / UNIT - at.y).abs())
-            }
-            if near > most {
-                most = near
-                best = p
-            }
-        }
-        taken |= 1u32 << best.to_u32()
-        let at = spawn(0, best)
-        s.arrive(slot, Foe { kind, x: at.x, y: at.y, at: 0 }, at.facing)
-        s.robots[slot].fuel = QUEST_FULL
-        s.robots[slot].guard = tune.RING_GUARD
+        taken |= 1u32 << s.send_rival(slot, kind, taken).to_u32()
         slot += 1
     }
+}
+
+/// A fighter comes at the place that is farthest from the players, except for those in `taken`. Returns which.
+fn State.send_rival(mut s: State, slot: u64, kind: u8, taken: u32) -> u64 {
+    let best: u64 = 0
+    let most: i32 = -1
+    for p in 0..8u64 {
+        if taken & (1u32 << p.to_u32()) != 0 { continue }
+        let at = spawn(0, p)
+        let near: i32 = 99999
+        for k in 0..HEROES {
+            if !s.robots[k].alive { continue }
+            let (x, y) = s.robots[k].middle()
+            near = std.num.min(near, (x / UNIT - at.x).abs() + (y / UNIT - at.y).abs())
+        }
+        if near > most {
+            most = near
+            best = p
+        }
+    }
+    let at = spawn(0, best)
+    s.arrive(slot, Foe { kind, x: at.x, y: at.y, at: 0 }, at.facing)
+    s.robots[slot].fuel = QUEST_FULL
+    s.robots[slot].guard = tune.RING_GUARD
+    best
+}
+
+/// As long as Dokuro stands in the last stage, fighters keep coming: one at a time, and never more than [[tune.RING_MOST]].
+fn State.keep_coming(mut s: State) {
+    let many: i32 = 0
+    let free: u64 = 0
+    for i in HEROES..PLAYERS { if s.robots[i].alive { if is_rival(s.quest.kinds[i]) { many += 1 } } else if free == 0 { free = i } }
+    if many >= tune.RING_MOST || free == 0 {
+        s.quest.lull = tune.RING_GAP
+        return
+    }
+    s.quest.lull -= 1
+    if s.quest.lull > 0 { return }
+    let _ = s.send_rival(free, if roll(mut s.rng, 2) == 0 { RIVAL_HARD } else { RIVAL_EXPERT }, 0)
+    s.quest.lull = tune.RING_GAP
 }
 
 fn State.win(mut s: State, mut out: Vec<Event>) {
@@ -606,6 +649,7 @@ fn State.disband(mut s: State, mut out: Vec<Event>) {
     }
     for k in 0..STARS { if s.stars[k].on && s.stars[k].owner >= HEROES.to_i32() { s.put_out(k, mut out) } }
     s.quest.more = [0; 4]
+    s.quest.lull = 0
 }
 
 /// Fire that runs along the ground goes out where the ground ends.
@@ -1494,9 +1538,7 @@ fn State.gates(mut s: State, mut out: Vec<Event>) {
     if next == GATES - 1 {
         if s.quest.level == LEVELS {
             // The last gate of all leads into the arena.
-            s.arena = RING
-            s.quest.stage = 1
-            s.bring_back()
+            s.to_ring()
             s.ring_bell(mut out)
             return
         }

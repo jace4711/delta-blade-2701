@@ -761,6 +761,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
     let used: [bool; 72] = [false; 72]
     let pain: [i32; 8] = [0; 8]
     let push: [i32; 8] = [0; 8]
+    let slipped: [bool; 8] = [false; 8]
     for v in 0..PLAYERS {
         let r = s.robots[v]
         if !r.alive { continue }
@@ -796,9 +797,10 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
             let plunged = a.plunge_deadly() && a.spike().meets(hurt)
             if plunged { struck[k] = true }
             if plunged {
-                if quest && v < HEROES { pain[v] += tune.FOE_HURTS } else if r.health > tune.HEAVY_HURT {
+                if quest && v < HEROES { pain[v] += tune.FOE_HURTS } else if r.health > tune.HEAVY_HURT || quest && s.slips(v) {
                     // Off again, so that it does not cut all the way through.
-                    pain[v] += tune.HEAVY_HURT
+                    slipped[v] = s.slips(v)
+                    pain[v] += if slipped[v] { tune.SLASH_HURT } else { tune.HEAVY_HURT }
                     s.robots[k].act = .Recoil
                     s.robots[k].act_tick = 0
                     s.robots[k].vy = -speed(tune.CLASH_PUSH)
@@ -838,6 +840,7 @@ fn State.hits(mut s: State, mut out: Vec<Event>) {
                 s.robots[v].vy = -speed(tune.HIT_LIFT)
                 s.robots[v].rising = false
             }
+            if slipped[v] { s.slip(v) }
             out.push(Event { what: .Hit, who: v.to_i32(), other: by[v], x, y })
             continue
         }

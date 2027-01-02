@@ -39,6 +39,11 @@ fn tenths(v: i32) -> i32 {
     let (baby, easy, top) = (BOT_RATINGS[delta_blade_2701.bots.BABY.to_u64()], BOT_RATINGS[0], BOT_RATINGS[4])
     std.num.max(if v < easy { 10 + (v - baby) * 90 / (easy - baby) } else { 100 + (v - easy) * 900 / (top - easy) }, 10)
 }
+/// The skill for which a bot is an even opponent, as the join screen shows it.
+fn skill_range(level: u8) -> str {
+    let (low, high) = delta_blade_2701.bots.range_of(level)
+    "SR ${(tenths(low) + 5) / 10}-${(tenths(high) + 5) / 10}%"
+}
 fn percent(t: i32) -> str { "${t / 10}.${t.abs() % 10}%" }
 
 fn Rating.to_text(r: Rating) -> str {
@@ -322,6 +327,12 @@ test "Baby is one percent, Easy ten and Impossible a hundred" {
     for i in 1..delta_blade_2701.bots.IN_ORDER.len() - 2 {
         assert BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i - 1].to_u64()] < BOT_RATINGS[delta_blade_2701.bots.IN_ORDER[i].to_u64()]
     }
+}
+
+test "the join screen shows for which skill each bot is" {
+    let levels: Vec<u8> = [delta_blade_2701.bots.BABY, 0, 1, 2, 3, 4, delta_blade_2701.bots.AI]
+    let shown = levels.map({ level => skill_range(level) })
+    assert shown == ["SR 1-6%", "SR 6-24%", "SR 24-37%", "SR 37-46%", "SR 46-64%", "SR 64-92%", "SR 92-110%"]
 }
 
 test "only the one person at this browser is rated, and a teammate's win counts" {

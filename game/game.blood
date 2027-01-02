@@ -443,14 +443,14 @@ fn Game.make_teams(mut g: Game) {
 /// What was clicked besides the arenas: the game options, or there a robot that goes to the other team. Neither team may be empty.
 fn Game.set_up(mut g: Game, item: u64) -> bool {
     if g.screen != .Arenas && g.screen != .Rules { return false }
-    if item >= MENU_CAMPAIGN && item < MENU_CAMPAIGN + SKILLS_LINE && g.coop_room() {
+    if item >= MENU_CAMPAIGN && item <= MENU_CAMPAIGN + SKILLS_LINE && g.coop_room() {
         g.host_open = item - MENU_CAMPAIGN + 1
         g.skill_bits = 0
         g.skill_chunk = 0
         g.previous = [0; 8]
         g.pair = true
         g.go(.Levels)
-        g.line = g.host_open - 1
+        g.line = std.num.min(g.host_open, SKILLS_LINE) - 1
         return true
     }
     if item == MENU_MODE && g.screen == .Arenas {
@@ -482,7 +482,7 @@ fn one_of(luck: u64, first: u8, end: u8) -> u8 {
 /// A match with the people and bots that are seated.
 fn Game.begin(mut g: Game) {
     if g.quest > 0 {
-        g.begin_level(g.quest)
+        if g.play.rush { g.begin_boss() } else { g.begin_level(g.quest) }
         return
     }
     if g.practicing() {
@@ -652,7 +652,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     g.bar = 0
                     g.arena = i.to_u8()
                 },
-                .Levels if i <= SKILLS_LINE + 1 => g.line = i,
+                .Levels if i <= SKILLS_LINE + 1 || i == BOSS_LINE && g.boss_open() => g.line = i,
                 .Skills if i < SKILL_LINES => g.line = i,
                 .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
@@ -831,7 +831,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                         let level = g.quest.to_u64()
                         g.quest = 0
                         g.go(if level > 0 { .Levels } else if g.online() { .Arenas } else { .Title })
-                        if level > 0 { g.line = level - 1 }
+                        if level > 0 { g.line = if g.play.rush { BOSS_LINE } else { level - 1 } }
                     }
                 }
             }

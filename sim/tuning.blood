@@ -261,3 +261,6 @@ pub const FETCH_TICKS: u8 = 240
 /// The arena at the end: ticks before each stage, and how long those who come cannot be hurt.
 pub const RING_LULL: i32 = 130
 pub const RING_GUARD: i32 = 45
+/// In the last stage one more fighter comes after so many ticks, while there are fewer than this many.
+pub const RING_GAP: i32 = 170
+pub const RING_MOST: i32 = 3
