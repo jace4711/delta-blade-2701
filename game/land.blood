@@ -395,7 +395,7 @@ fn falling(mut p: Pen, level: u8, eye: f32, time: f32) {
 }
 
 /// The ground and the platforms of a level, as far as they are in the picture.
-fn ground(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
+fn ground(mut p: Pen, level: u8, arena: u16, eye: f32, half: f32, time: f32) {
     if level == 6 { deep(mut p, eye, half, time) }
     for i in 0..delta_blade_2701.sim.solid_count(arena) {
         let r = delta_blade_2701.sim.solid(arena, i)
@@ -406,7 +406,7 @@ fn ground(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
 }
 
 /// The molten lake under the forge. It is in front of whoever falls into it.
-fn lava(mut p: Pen, arena: u8, eye: f32, half: f32, time: f32) {
+fn lava(mut p: Pen, arena: u16, eye: f32, half: f32, time: f32) {
     for i in 1..delta_blade_2701.sim.solid_count(arena) {
         let (a, b) = (delta_blade_2701.sim.solid(arena, i - 1), delta_blade_2701.sim.solid(arena, i))
         // The ground is first in the list, from left to right.
@@ -861,7 +861,7 @@ fn Play.covers(m: Play, mut p: Pen, half: f32, time: f32) {
 }
 
 /// More of the same things behind everyone, where nobody hides, so that no hiding place stands out.
-fn clutter(mut p: Pen, level: u8, arena: u8, eye: f32, half: f32, time: f32) {
+fn clutter(mut p: Pen, level: u8, arena: u16, eye: f32, half: f32, time: f32) {
     for i in 0..delta_blade_2701.sim.solid_count(arena) {
         let r = delta_blade_2701.sim.solid(arena, i)
         if r.h <= 13 { continue }

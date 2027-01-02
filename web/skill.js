@@ -36,7 +36,7 @@ function valid(key, value) {
       Number.isInteger(a.mode) && a.mode >= 0 && a.mode <= 7 && typeof a.drop === "boolean" && Object.keys(a).length === 3;
   }
   // How fast swords come back and the jetpack fills, how many more swords, the speed and the health.
-  if (key === "rules") return /^[0-6],[0-6],[0-2],[0-6],[0-4]$/.test(value);
+  if (key === "rules") return /^[0-6],[0-6],[0-2],[0-6],[0-4](,[01],[01])?$/.test(value);
   const parts = value.split(",");
   if (key === "settings") {
     return parts.every(p => /^\d{1,3}$/.test(p)) && [0, 30, 31, 31, 32, 36, 36][Number(parts[0])] === parts.length &&

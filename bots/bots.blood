@@ -292,7 +292,7 @@ pub fn Crew.press(mut c: Crew, s: delta_blade_2701.sim.State, bot: [bool; 8]) ->
 fn chance(mut luck: u64, percent: u32) -> bool { delta_blade_2701.sim.roll(mut luck, 100) < percent }
 
 /// The top of the highest ground at or below a point, or 9999 over a pit. All in units.
-fn ground(arena: u8, clock: i32, x: i32, feet: i32) -> i32 {
+fn ground(arena: u16, clock: i32, x: i32, feet: i32) -> i32 {
     let best: i32 = 9999
     for i in 0..delta_blade_2701.sim.solid_count(arena) { best = nearer(best, delta_blade_2701.sim.solid(arena, i), x, feet) }
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
@@ -306,7 +306,7 @@ fn ground(arena: u8, clock: i32, x: i32, feet: i32) -> i32 {
 fn nearer(best: i32, r: delta_blade_2701.sim.Rect, x: i32, feet: i32) -> i32 { if x >= r.x - 5 && x <= r.x + r.w + 5 && r.y >= feet - 3 && r.y < best { r.y } else { best } }
 
 /// What is right above a robot, if it is close enough to be in the way of a jump.
-fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim.Rect> {
+fn roof(arena: u16, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim.Rect> {
     let found: Option<delta_blade_2701.sim.Rect> = .None
     let low: i32 = head - 130
     for i in 0..delta_blade_2701.sim.solid_count(arena) + delta_blade_2701.sim.mover_count(arena) {
@@ -325,7 +325,7 @@ fn roof(arena: u8, clock: i32, x: i32, head: i32) -> Option<delta_blade_2701.sim
 }
 
 /// Whether a beam is on, or warns, where a robot would stand at `x`.
-fn hot(arena: u8, clock: i32, x: i32) -> bool {
+fn hot(arena: u16, clock: i32, x: i32) -> bool {
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
         let h = delta_blade_2701.sim.hazard(arena, i)
         if h.at(clock).0 != .Quiet && x > h.area.x - 13 && x < h.area.x + h.area.w + 13 { return true }
@@ -555,7 +555,7 @@ fn Brain.set_off(mut b: Brain, wide: i32, mx: i32) {
 }
 
 /// Standing still and hoping to block does not work this close, so it leaves or it is first.
-fn Brain.decide(mut b: Brain, k: Skill, arena: u8, mx: i32, dx: i32, dy: i32, their_vx: i32) -> Plan {
+fn Brain.decide(mut b: Brain, k: Skill, arena: u16, mx: i32, dx: i32, dy: i32, their_vx: i32) -> Plan {
     let behind = if dx >= 0 { mx } else { delta_blade_2701.sim.arena_w(arena) - mx }
     let coming = dx * their_vx < 0
     let luck = delta_blade_2701.sim.roll(mut b.luck, 100)
@@ -692,7 +692,7 @@ fn Brain.goal(mut b: Brain, me: delta_blade_2701.sim.Robot, old: delta_blade_270
 }
 
 /// The buttons that lead to a place from here.
-fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robot, mx: i32, feet: i32, gx: i32, gy: i32) -> u8 {
+fn Brain.path(mut b: Brain, arena: u16, clock: i32, me: delta_blade_2701.sim.Robot, mx: i32, feet: i32, gx: i32, gy: i32) -> u8 {
     let up = feet - 12 - gy
     let out = toward(gx - mx, 7)
     if up > 22 {
@@ -719,7 +719,7 @@ fn Brain.path(mut b: Brain, arena: u8, clock: i32, me: delta_blade_2701.sim.Robo
 }
 
 /// Whether now is a good moment, and for what.
-fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u8, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
+fn Brain.attack(mut b: Brain, k: Skill, me: delta_blade_2701.sim.Robot, them: delta_blade_2701.sim.Robot, arena: u16, clock: i32, mx: i32, my: i32, dx: i32, dy: i32) -> u8 {
     let side = if dx >= 0 { RIGHT } else { LEFT }
     if me.armed {
         if b.plan == .Throw && dy.abs() < 14 {

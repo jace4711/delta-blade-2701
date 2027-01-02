@@ -276,7 +276,7 @@ fn Fx.follow(mut f: Fx, s: delta_blade_2701.sim.State, looks: [u8; 8]) {
 }
 
 /// One tick for everything that flies around.
-fn Fx.tick(mut f: Fx, arena: u8, clock: i32) {
+fn Fx.tick(mut f: Fx, arena: u16, clock: i32) {
     f.shake = if f.shake < 0.3 { 0.0 } else { f.shake * 0.86 }
     f.flash = (f.flash - 0.12).max(0.0)
     f.torn = if f.torn < 0.03 { 0.0 } else { f.torn * 0.86 }

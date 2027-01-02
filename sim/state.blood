@@ -216,7 +216,7 @@ pub struct State {
     pub winner: i32 = -1
     /// Rounds that win the match.
     pub goal: i32 = 5
-    pub arena: u8 = 0
+    pub arena: u16 = 0
     /// Every round is in another arena: 0 never, 1 a small one, 2 a big one, 3 any.
     pub rotate: u8 = 0
     /// The robots of the second team, one bit for each slot. Without teams it is 0.
@@ -250,7 +250,12 @@ pub struct Tweaks {
     pub extra: u8 = 0
     /// How many times the usual health everyone has. Then a thrown sword or a dive only takes one of them.
     pub health: u8 = 1
+    /// Without these there is solid floor or wall in their place.
+    pub portals: bool = true
+    pub pits: bool = true
 }
+/// An arena as it is with these tweaks.
+pub fn Tweaks.shape(t: Tweaks, arena: u16) -> u16 { plain(arena) | (if t.portals { 0u16 } else { NO_PORTALS }) | (if t.pits { 0u16 } else { NO_PITS }) }
 pub const HEALTH_MOST: u8 = 5
 pub const EXTRA_MOST: u8 = 2
 
@@ -271,7 +276,7 @@ pub fn State.due(mut s: State) -> i32 {
 /// How a match begins.
 @derive(Copy)
 pub struct Setup {
-    pub arena: u8 = 0
+    pub arena: u16 = 0
     /// As in [[State]]. The first round is in `arena`.
     pub rotate: u8 = 0
     /// Which of the eight slots someone plays in.

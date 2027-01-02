@@ -184,7 +184,7 @@ fn Game.restore_page(mut g: Game, text: str) {
     g.second = p.second
     g.crowd = g.crowd_now()
     if saved is .Some(state) {
-        g.arena = state.arena
+        g.arena = delta_blade_2701.sim.plain(state.arena).to_u8()
         g.begin()
         g.play.now = state
         g.play.was = state
@@ -217,9 +217,9 @@ test "refresh restores a paused match through controls" {
 }
 
 /// One of the arenas that have a name.
-fn any_arena(mut luck: playlet.Rng) -> u8 { delta_blade_2701.sim.choice(0, luck.below(delta_blade_2701.sim.choices(0).to_u64()).to_u8()) }
+fn any_arena(mut luck: playlet.Rng) -> u16 { delta_blade_2701.sim.choice(0, luck.below(delta_blade_2701.sim.choices(0).to_u64()).to_u16()) }
 
-fn demo_play(seed: u64, arena: u8) -> Play {
+fn demo_play(seed: u64, arena: u16) -> Play {
     // A big arena is full, and a small one has four of them.
     let all = !delta_blade_2701.sim.small(arena)
     let who: [bool; 8] = [true, true, true, true, all, all, all, all]
@@ -479,10 +479,10 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
 }
 
 /// One of these arenas by chance. Similar numbers would give similar arenas, so the luck is stirred a few times.
-fn one_of(luck: u64, first: u8, end: u8) -> u8 {
+fn one_of(luck: u64, first: u16, end: u16) -> u16 {
     let mix = luck
     for _ in 0..4u64 { let _ = delta_blade_2701.sim.roll(mut mix, 2) }
-    first + delta_blade_2701.sim.roll(mut mix, (end - first).to_u32()).to_u8()
+    first + delta_blade_2701.sim.roll(mut mix, (end - first).to_u32()).to_u16()
 }
 
 /// A match with the people and bots that are seated.
@@ -507,11 +507,11 @@ fn Game.begin(mut g: Game) {
     let many = g.taken_seats().to_i32()
     g.make_teams()
     let second = if g.mode % 2 == 1 { g.second } else { 0u8 }
-    let arena = g.arena
-    let rotate = if arena > delta_blade_2701.sim.ARENAS && arena < GATEWAY_TILE { arena - delta_blade_2701.sim.ARENAS } else { 0u8 }
+    let arena = g.arena.to_u16()
+    let rotate = if arena > delta_blade_2701.sim.ARENAS && g.arena < GATEWAY_TILE { (arena - delta_blade_2701.sim.ARENAS).to_u8() } else { 0u8 }
     if rotate > 0 {
         arena = delta_blade_2701.sim.choice(rotate, one_of(g.luck.next().to_u64(), 0, delta_blade_2701.sim.choices(rotate)))
-    } else if arena == GATEWAY_TILE { arena = delta_blade_2701.sim.GATEWAY } else if arena == RIFT_TILE { arena = delta_blade_2701.sim.RIFT } else if arena == delta_blade_2701.sim.ARENAS {
+    } else if g.arena == GATEWAY_TILE { arena = delta_blade_2701.sim.GATEWAY } else if g.arena == RIFT_TILE { arena = delta_blade_2701.sim.RIFT } else if arena == delta_blade_2701.sim.ARENAS {
         // By chance, but only one that has plenty of room for everyone. Whoever chooses one gets it.
         arena = any_arena(mut g.luck)
         while !delta_blade_2701.sim.roomy(arena, many) { arena = any_arena(mut g.luck) }
@@ -530,7 +530,7 @@ fn Game.begin(mut g: Game) {
 
 fn Game.network_match(mut g: Game, players: u64, player: u64) {
     g.player = player
-    g.arena = delta_blade_2701.sim.ARENAS
+    g.arena = delta_blade_2701.sim.ARENAS.to_u8()
     g.host = 0
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if players & (1u64 << i) != 0 {

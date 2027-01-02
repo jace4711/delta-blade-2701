@@ -82,7 +82,7 @@ fn river_land(mut p: Pen, eye: f32, time: f32) {
 }
 
 /// The water between the banks, in front of whoever falls into it. Hands reach out of it.
-fn river_water(mut p: Pen, arena: u8, eye: f32, half: f32, time: f32) {
+fn river_water(mut p: Pen, arena: u16, eye: f32, half: f32, time: f32) {
     for i in 1..delta_blade_2701.sim.solid_count(arena) {
         let (a, b) = (delta_blade_2701.sim.solid(arena, i - 1), delta_blade_2701.sim.solid(arena, i))
         // The ground is first in the list, from left to right.

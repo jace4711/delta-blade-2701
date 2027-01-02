@@ -22,24 +22,30 @@ pub struct Spawn { pub x: i32, pub y: i32, pub facing: i32 }
 @derive(Copy, Eq)
 pub struct Portal { pub below: bool, pub from: i32, pub to: i32 }
 
-pub const ARENAS: u8 = 7
+pub const ARENAS: u16 = 7
 /// The two arenas with portals have numbers that were still free, so that no other number had to change.
-pub const GATEWAY: u8 = 7
-pub const RIFT: u8 = 255
+pub const GATEWAY: u16 = 7
+pub const RIFT: u16 = 255
 /// The first arenas are small.
-pub const SMALL_ARENAS: u8 = 4
+pub const SMALL_ARENAS: u16 = 4
 /// From this number on the arenas are put together from parts, and small as well. See the end of the file.
-pub const BUILT: u8 = 16
-pub const BUILT_END: u8 = 255
-pub fn built(id: u8) -> bool { id >= BUILT && id < BUILT_END }
-pub fn small(id: u8) -> bool { id < SMALL_ARENAS || id == GATEWAY || built(id) }
-pub fn is_arena(id: u8) -> bool { id < ARENAS || id == GATEWAY || id == RIFT || built(id) }
-pub fn arena_w(id: u8) -> i32 { if is_level(id) { level_w(id) } else if small(id) { 640 } else { 864 } }
-pub fn arena_h(id: u8) -> i32 { if is_level(id) { level_h(id) } else if small(id) { 360 } else { 486 } }
+pub const BUILT: u16 = 16
+pub const BUILT_END: u16 = 255
+/// An arena number with one of these added is the same arena without its portals, or without its deadly pits: both are
+/// walled up. See [[Tweaks]].
+pub const NO_PORTALS: u16 = 256
+pub const NO_PITS: u16 = 512
+/// The number of an arena without them.
+pub fn plain(place: u16) -> u16 { place & 255 }
+pub fn built(place: u16) -> bool { plain(place) >= BUILT && plain(place) < BUILT_END }
+pub fn small(place: u16) -> bool { plain(place) < SMALL_ARENAS || plain(place) == GATEWAY || built(plain(place)) }
+pub fn is_arena(place: u16) -> bool { plain(place) < ARENAS || plain(place) == GATEWAY || plain(place) == RIFT || built(plain(place)) }
+pub fn arena_w(place: u16) -> i32 { if is_level(plain(place)) { level_w(plain(place)) } else if small(plain(place)) { 640 } else { 864 } }
+pub fn arena_h(place: u16) -> i32 { if is_level(plain(place)) { level_h(plain(place)) } else if small(plain(place)) { 360 } else { 486 } }
 /// How many arenas a match with a new one every round chooses from, and which these are: 1 for the small ones, 2 for
 /// the big ones, 4 for those put together from parts, and anything else for all that have a name.
-pub fn choices(rotate: u8) -> u8 { match rotate { 1 => SMALL_ARENAS + 1, 2 => ARENAS - SMALL_ARENAS + 1, 4 => BUILT_END - BUILT, _ => ARENAS + 2 } }
-pub fn choice(rotate: u8, i: u8) -> u8 {
+pub fn choices(rotate: u8) -> u16 { match rotate { 1 => SMALL_ARENAS + 1, 2 => ARENAS - SMALL_ARENAS + 1, 4 => BUILT_END - BUILT, _ => ARENAS + 2 } }
+pub fn choice(rotate: u8, i: u16) -> u16 {
     match rotate {
         1 => if i < SMALL_ARENAS { i } else { GATEWAY }
         2 => if SMALL_ARENAS + i < ARENAS { SMALL_ARENAS + i } else { RIFT }
@@ -48,9 +54,9 @@ pub fn choice(rotate: u8, i: u8) -> u8 {
     }
 }
 /// How many places so many robots are spread over. In a small arena, up to four keep to the first four, which are the farthest apart.
-pub fn spawns(id: u8, robots: i32) -> u64 { if small(id) && robots <= 4 { 4 } else { 8 } }
+pub fn spawns(place: u16, robots: i32) -> u64 { if small(plain(place)) && robots <= 4 { 4 } else { 8 } }
 /// Whether so many robots have plenty of room there. Only advice: every arena takes eight.
-pub fn roomy(id: u8, robots: i32) -> bool { is_arena(id) && !built(id) && (robots <= 4 || !small(id)) }
+pub fn roomy(place: u16, robots: i32) -> bool { is_arena(plain(place)) && !built(plain(place)) && (robots <= 4 || !small(plain(place))) }
 
 // ---- 0: Foundry. Balanced, with a solid floor. ----------------------------------------------------
 
@@ -265,11 +271,15 @@ const RIFT_SAFE: [(i32, i32); 3] = [(432, 300), (225, 372), (639, 372)]
 
 // ---- Which list belongs to which arena ------------------------------------------------------------
 
-pub fn arena_name(id: u8) -> str {
+pub fn arena_name(place: u16) -> str {
+    let id = plain(place)
     if built(id) { return "GENERATED" }
     match id { 0 => "FOUNDRY", 1 => "SKYBRIDGE", 2 => "CLOCKWORK", 3 => "REACTOR", 4 => "DEPOT", 5 => "SKYLINE", 6 => "CORE", GATEWAY => "GATEWAY", _ => "RIFT" }
 }
-pub fn arena_hint(id: u8) -> str {
+pub fn arena_hint(place: u16) -> str {
+    let id = plain(place)
+    if place & NO_PORTALS != 0 && all_portals(id) > 0 { return "The portals are closed" }
+    if place & NO_PITS != 0 && pit_count(id) > 0 { return "Safe floor, no pits" }
     if built(id) { return "Put together from parts" }
     match id {
         0 => "Solid ground, fair, simple", 1 => "Mind the gaps", 2 => "Platforms never stand still", 3 => "Leave the beam when it glows"
@@ -278,45 +288,62 @@ pub fn arena_hint(id: u8) -> str {
     }
 }
 
-pub fn solid_count(id: u8) -> u64 {
+pub fn solid_count(place: u16) -> u64 { open_solids(place) + plugs(place) }
+fn open_solids(place: u16) -> u64 {
+    let id = plain(place)
     if is_level(id) { return level_solids(id) }
     if built(id) { return built_count(id - BUILT) }
     match id { 0 => FOUNDRY.len(), 1 => SKYBRIDGE.len(), 2 => CLOCKWORK.len(), 3 => REACTOR.len(), 4 => DEPOT.len(), 5 => SKYLINE.len(), 6 => CORE.len(), GATEWAY => GATEWAY_SOLID.len(), _ => RIFT_SOLID.len() }
 }
-pub fn solid(id: u8, i: u64) -> Rect {
+pub fn solid(place: u16, i: u64) -> Rect {
+    if place > 255 {
+        let open = open_solids(place)
+        if i >= open { return plug(place, i - open) }
+    }
+    let id = plain(place)
     if is_level(id) { return level_solid(id, i) }
     if built(id) { return built_solid(id - BUILT, i) }
     match id { 0 => FOUNDRY[i], 1 => SKYBRIDGE[i], 2 => CLOCKWORK[i], 3 => REACTOR[i], 4 => DEPOT[i], 5 => SKYLINE[i], 6 => CORE[i], GATEWAY => GATEWAY_SOLID[i], _ => RIFT_SOLID[i] }
 }
-pub fn mover_count(id: u8) -> u64 {
+pub fn mover_count(place: u16) -> u64 {
+    let id = plain(place)
+    if place & NO_PITS != 0 && (id == 2 || id == 5) { return 2 }
     if is_level(id) { return level_movers(id) }
     if built(id) { return if feature(id - BUILT) == 1 { 1 } else { 0 } }
     match id { 2 => CLOCKWORK_MOVERS.len(), 5 => SKYLINE_MOVERS.len(), _ => 0 }
 }
-pub fn mover(id: u8, i: u64) -> Mover {
+pub fn mover(place: u16, i: u64) -> Mover {
+    let id = plain(place)
     if is_level(id) { return level_mover(id, i) }
     if built(id) { return BUILT_MOVER }
-    if id == 2 { CLOCKWORK_MOVERS[i] } else { SKYLINE_MOVERS[i] }
+    // The first ones only cross the pits.
+    let first: u64 = if place & NO_PITS == 0 { 0 } else if id == 2 { 1 } else { 2 }
+    if id == 2 { CLOCKWORK_MOVERS[i + first] } else { SKYLINE_MOVERS[i + first] }
 }
-pub fn hazard_count(id: u8) -> u64 {
+pub fn hazard_count(place: u16) -> u64 {
+    let id = plain(place)
     if is_level(id) { return level_hazards(id) }
     if built(id) { return match feature(id - BUILT) { 2 => 1, 3 => 2, _ => 0 } }
     match id { 3 => REACTOR_HAZARDS.len(), 6 => CORE_HAZARDS.len(), _ => 0 }
 }
-pub fn hazard(id: u8, i: u64) -> Hazard {
+pub fn hazard(place: u16, i: u64) -> Hazard {
+    let id = plain(place)
     if is_level(id) { return level_hazard(id, i) }
     if built(id) { return if feature(id - BUILT) == 2 { BUILT_BEAM } else { BUILT_BEAMS[i] } }
     if id == 3 { REACTOR_HAZARDS[i] } else { CORE_HAZARDS[i] }
 }
-pub fn spawn(id: u8, i: u64) -> Spawn {
+pub fn spawn(place: u16, i: u64) -> Spawn {
+    let id = plain(place)
     if built(id) { return built_spawn(id - BUILT, i) }
     match id { 0 => FOUNDRY_SPAWNS[i], 1 => SKYBRIDGE_SPAWNS[i], 2 => CLOCKWORK_SPAWNS[i], 3 => REACTOR_SPAWNS[i], 4 => DEPOT_SPAWNS[i], 5 => SKYLINE_SPAWNS[i], 6 => CORE_SPAWNS[i], GATEWAY => GATEWAY_SPAWNS[i], _ => RIFT_SPAWNS[i] }
 }
-pub fn portal_count(id: u8) -> u64 {
+pub fn portal_count(place: u16) -> u64 { if place & NO_PORTALS != 0 { 0 } else { all_portals(plain(place)) } }
+fn all_portals(id: u16) -> u64 {
     if built(id) { return match gates(id - BUILT) { .None => 0, .Sides => 1, .Below => FLOOR_PARTS[((id - BUILT) % 4).to_u64()] - 1 } }
     match id { GATEWAY => GATEWAY_PORTALS.len(), RIFT => RIFT_PORTALS.len(), _ => 0 }
 }
-pub fn portal(id: u8, i: u64) -> Portal {
+pub fn portal(place: u16, i: u64) -> Portal {
+    let id = plain(place)
     if id == GATEWAY { return GATEWAY_PORTALS[i] }
     if id == RIFT { return RIFT_PORTALS[i] }
     let k = id - BUILT
@@ -325,9 +352,50 @@ pub fn portal(id: u8, i: u64) -> Portal {
     let (left, right) = (floor_part(k, i), floor_part(k, i + 1))
     Portal { below: true, from: left.0 + left.1, to: right.0 }
 }
+/// The deadly pits: from where to where.
+fn pit_count(id: u16) -> u64 {
+    if built(id) { return if gates(id - BUILT) == .None { FLOOR_PARTS[((id - BUILT) % 4).to_u64()] - 1 } else { 0 } }
+    match id { 1 | 5 => 2, 2 => 1, _ => 0 }
+}
+fn pit(id: u16, i: u64) -> (i32, i32) {
+    if built(id) {
+        let (left, right) = (floor_part(id - BUILT, i), floor_part(id - BUILT, i + 1))
+        return (left.0 + left.1, right.0)
+    }
+    match id { 1 => if i == 0 { (150, 240) } else { (400, 490) }, 2 => (208, 432), _ => if i == 0 { (162, 362) } else { (502, 702) } }
+}
+/// Where one stands on what closes a hole in the floor.
+fn plug_top(id: u16) -> i32 { match id { 1 => 312, 5 => 436, GATEWAY => 316, RIFT => 442, _ => 328 } }
+
+/// What closes the portals and the pits. A portal in the walls takes two: the right ones come after all others.
+fn portal_plugs(id: u16) -> u64 {
+    let many = all_portals(id)
+    for i in 0..all_portals(id) { if !portal(id, i).below { many += 1 } }
+    many
+}
+fn plugs(place: u16) -> u64 {
+    if place < 256 { return 0 }
+    (if place & NO_PORTALS != 0 { portal_plugs(plain(place)) } else { 0u64 }) + (if place & NO_PITS != 0 { pit_count(plain(place)) } else { 0u64 })
+}
+fn plug(place: u16, i: u64) -> Rect {
+    let id = plain(place)
+    let (top, high) = (plug_top(id), arena_h(id))
+    let many = if place & NO_PORTALS != 0 { portal_plugs(id) } else { 0u64 }
+    if i >= many {
+        let (from, to) = pit(id, i - many)
+        return Rect { x: from, y: top, w: to - from, h: high - top }
+    }
+    // Those in the floor come first in every list.
+    let all = all_portals(id)
+    let right = i >= all
+    let p = portal(id, if right { i - (many - all) } else { i })
+    if p.below { return Rect { x: p.from, y: top, w: p.to - p.from, h: high - top } }
+    Rect { x: if right { arena_w(id) - 12 } else { 0 }, y: p.from, w: 12, h: p.to - p.from }
+}
 /// Solid places where a lost sword can come back: points on top of a platform.
 pub const SAFE_SPOTS: u64 = 3
-pub fn safe_spot(id: u8, i: u64) -> (i32, i32) {
+pub fn safe_spot(place: u16, i: u64) -> (i32, i32) {
+    let id = plain(place)
     if is_level(id) { return gate(id, i) }
     if built(id) {
         let at = built_spawn(id - BUILT, i + 2)
@@ -358,16 +426,16 @@ const BUILT_BEAMS: [Hazard; 2] = [
     Hazard { area: Rect { x: 400, y: 0, w: 30, h: 328 }, late: 390, quiet: 330, warn: 90, deadly: 60 },
 ]
 
-fn low_of(k: u8) -> (i32, i32, i32) { LOW[(k / 4 % 4).to_u64()] }
-fn middle_of(k: u8) -> (i32, i32, i32) { MIDDLE[(k / 16 % 3).to_u64()] }
+fn low_of(k: u16) -> (i32, i32, i32) { LOW[(k / 4 % 4).to_u64()] }
+fn middle_of(k: u16) -> (i32, i32, i32) { MIDDLE[(k / 16 % 3).to_u64()] }
 /// 0 is a platform in the middle of the top, 1 one that moves there, 2 a beam, 3 two beams, and 4 two high platforms.
-fn feature(k: u8) -> u8 { k / 48 }
+fn feature(k: u16) -> u16 { k / 48 }
 
 /// Which portals it has. Only where the platforms close the whole way from the top to the pit, or where a pillar fits
 /// on a whole floor. The other pits are deadly.
 @derive(Copy, Eq)
 enum Gates { None, Below, Sides }
-fn gates(k: u8) -> Gates {
+fn gates(k: u16) -> Gates {
     let (low, middle) = (k / 4 % 4, k / 16 % 3)
     match k % 4 {
         0 => if middle == 0 && low != 2 { .Sides } else { .None }
@@ -379,14 +447,14 @@ fn gates(k: u8) -> Gates {
 /// The top of the opening in the walls.
 const SIDE_TOP: i32 = 268
 /// A part of the floor: where it begins, and how wide it is.
-fn floor_part(k: u8, i: u64) -> (i32, i32) {
+fn floor_part(k: u16, i: u64) -> (i32, i32) {
     // The middle island is a little wider there, so that the platforms close the whole way.
     if k % 4 == 1 && i == 1 && gates(k) == .Below { return (230, 180) }
     FLOORS[(k % 4).to_u64()][i]
 }
 
-fn built_count(k: u8) -> u64 { (if gates(k) == .Sides { 7u64 } else { 6 }) + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
-fn built_solid(k: u8, i: u64) -> Rect {
+fn built_count(k: u16) -> u64 { (if gates(k) == .Sides { 7u64 } else { 6 }) + FLOOR_PARTS[(k % 4).to_u64()] + (match feature(k) { 0 => 1u64, 4 => 2, _ => 0 }) }
+fn built_solid(k: u16, i: u64) -> Rect {
     let sides = gates(k) == .Sides
     // The walls and the floor go on outside, so that nobody falls or climbs out on the way through.
     if sides && i < 2 { return Rect { x: if i == 0 { -24 } else { 628 }, y: 0, w: 36, h: SIDE_TOP } }
@@ -405,7 +473,7 @@ fn built_solid(k: u8, i: u64) -> Rect {
     if feature(k) == 0 { return Rect { x: 270, y: 112, w: 100, h: 12 } }
     Rect { x: if i == 6 + parts { 90 } else { 470 }, y: 112, w: 80, h: 12 }
 }
-fn built_spawn(k: u8, i: u64) -> Spawn {
+fn built_spawn(k: u16, i: u64) -> Spawn {
     let (x, y): (i32, i32) = match i / 2 { 0 => (60i32, 328i32), 1 => (middle_of(k).2, 184i32), 2 => (low_of(k).2, 256i32), _ => (150i32, 328i32) }
     if i % 2 == 0 { Spawn { x, y, facing: 1 } } else { Spawn { x: 640 - x, y, facing: -1 } }
 }

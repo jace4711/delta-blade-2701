@@ -33,6 +33,7 @@ pub fn begin(setup: Setup) -> State {
     s.drop = setup.drop
     s.recall = setup.recall
     if setup.tweaks.fine() { s.tweaks = setup.tweaks }
+    s.arena = s.tweaks.shape(arena)
     s.new_round()
     s
 }
@@ -42,9 +43,9 @@ fn State.next_arena(mut s: State) {
     if s.rotate == 0 { return }
     let many = choices(s.rotate)
     let now = many
-    for i in 0..many { if choice(s.rotate, i) == s.arena { now = i } }
-    let pick = roll(mut s.rng, (if now < many { many - 1 } else { many }).to_u32()).to_u8()
-    s.arena = choice(s.rotate, if pick >= now { pick + 1 } else { pick })
+    for i in 0..many { if choice(s.rotate, i) == plain(s.arena) { now = i } }
+    let pick = roll(mut s.rng, (if now < many { many - 1 } else { many }).to_u32()).to_u16()
+    s.arena = s.tweaks.shape(choice(s.rotate, if pick >= now { pick + 1 } else { pick }))
 }
 
 /// Puts everyone at a place that is theirs for this round. The places change from round to round.
@@ -347,7 +348,7 @@ pub fn jump_speed() -> i32 {
 }
 
 /// Goes along with the platform under its feet, and out of the way of those that come at it.
-fn Robot.carry(mut r: Robot, arena: u8, clock: i32) {
+fn Robot.carry(mut r: Robot, arena: u16, clock: i32) {
     if mover_count(arena) == 0 { return }
     if r.ride >= 0 {
         let m = mover(arena, r.ride.to_u64())
@@ -383,7 +384,7 @@ fn Robot.make_way(mut r: Robot, wall: Rect) {
 }
 
 /// One robot's turn: what it wants, what it is busy with, and where that takes it.
-fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: bool, legs: i32, jet: i32, tank: i32, air_rest: i32, mut out: Vec<Event>) {
+fn Robot.drive(mut r: Robot, input: u8, arena: u16, clock: i32, who: i32, live: bool, legs: i32, jet: i32, tank: i32, air_rest: i32, mut out: Vec<Event>) {
     let pressed = (input & ~r.before) | r.queued
     r.before = input
     r.queued = 0
@@ -514,7 +515,7 @@ fn Robot.drive(mut r: Robot, input: u8, arena: u8, clock: i32, who: i32, live: b
 }
 
 /// Moves by the speed, first sideways and then up or down, and stops at what is solid.
-fn Robot.go(mut r: Robot, arena: u8, clock: i32) {
+fn Robot.go(mut r: Robot, arena: u16, clock: i32) {
     let (wide, high) = (tune.ROBOT_W * UNIT, tune.ROBOT_H * UNIT)
     // Above the lid it is in a portal, and stays between its edges.
     let hole: Option<Portal> = if r.y < 0 { portal_at(arena, true, r.x, r.x + wide) } else { .None }
@@ -594,9 +595,9 @@ fn State.release(mut s: State, i: u64, mut out: Vec<Event>) {
 /// The part of a weapon that walls stop.
 const TIP: i32 = 6
 
-fn outside(arena: u8, x: i32, y: i32) -> bool { x < -16 * UNIT || x > (arena_w(arena) + 16) * UNIT || y < -16 * UNIT || y > (arena_h(arena) + 16) * UNIT }
+fn outside(arena: u16, x: i32, y: i32) -> bool { x < -16 * UNIT || x > (arena_w(arena) + 16) * UNIT || y < -16 * UNIT || y > (arena_h(arena) + 16) * UNIT }
 
-fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut out: Vec<Event>) {
+fn Sword.fly(mut w: Sword, arena: u16, clock: i32, mut rng: u64, who: i32, mut out: Vec<Event>) {
     match w.mode {
         .None | .Held | .Called => return,
         .Stuck => {
@@ -675,7 +676,7 @@ fn Sword.fly(mut w: Sword, arena: u8, clock: i32, mut rng: u64, who: i32, mut ou
     }
 }
 
-fn Star.fly(mut w: Star, arena: u8, clock: i32, mut out: Vec<Event>) {
+fn Star.fly(mut w: Star, arena: u16, clock: i32, mut out: Vec<Event>) {
     if !w.on { return }
     let (x, y) = beyond(arena, w.x + w.vx, w.y + w.vy)
     w.x = x

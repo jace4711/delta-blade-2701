@@ -687,7 +687,7 @@ fn Play.words(m: Play, mut p: Pen) {
 test "the camera keeps every living robot in the picture, in a small arena" { assert all_in_picture(1) }
 test "the camera keeps every living robot in the picture, in a big arena" { assert all_in_picture(5) }
 
-fn all_in_picture(arena: u8) -> bool {
+fn all_in_picture(arena: u16) -> bool {
     let m = demo_play(5, arena)
     let (_, h) = world(arena)
     for _ in 0..300u64 {

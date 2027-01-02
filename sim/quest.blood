@@ -85,7 +85,7 @@ pub fn begin_quest(level: u8, two: bool, seed: u64) -> State { begin_party(level
 /// A level for the players of `who`, one bit for each.
 pub fn begin_party(level: u8, who: u8, hard: u8, seed: u64) -> State {
     let n = std.num.clamp(level, 1, LEVELS)
-    let s = State { arena: FIRST_LEVEL + n, phase: .Fight, goal: 1, second: 0b1111_1100, rng: seed, robots: [Robot {}; 8], swords: [Sword {}; 24], stars: [Star {}; 72] }
+    let s = State { arena: FIRST_LEVEL + n.to_u16(), phase: .Fight, goal: 1, second: 0b1111_1100, rng: seed, robots: [Robot {}; 8], swords: [Sword {}; 24], stars: [Star {}; 72] }
     for _ in 0..3u64 { let _ = roll(mut s.rng, 4) }
     s.quest.level = n
     s.quest.tools = level_tools(n)

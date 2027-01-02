@@ -8,7 +8,8 @@ namespace delta_blade_2701.game
 struct Theme { top: u32, low: u32, haze: u32, haze_too: u32, far: u32, near: u32, edge: u32 }
 
 /// An arena that is put together from parts looks like one of the small ones.
-fn style(arena: u8) -> u8 {
+fn style(place: u16) -> u16 {
+    let arena = delta_blade_2701.sim.plain(place)
     // The arena at the end of the campaign is made of the same things as the Skyline, whose light fits the river.
     if arena == delta_blade_2701.sim.RING { return 5 }
     if !delta_blade_2701.sim.built(arena) { return arena }
@@ -16,7 +17,7 @@ fn style(arena: u8) -> u8 {
     (k % 4 + k / 4 % 4 + k / 48) % 4
 }
 
-fn theme(arena: u8) -> Theme {
+fn theme(arena: u16) -> Theme {
     match style(arena) {
         0 => Theme { top: 0x0b0a1c, low: 0x5c1230, haze: 0xff2a5a, haze_too: 0xff7a2a, far: 0x2c1230, near: 0x140c1e, edge: 0xffa15a },
         1 => Theme { top: 0x070d20, low: 0x1c3f6e, haze: 0x2a8aff, haze_too: 0x8a5aff, far: 0x14284a, near: 0x0a1428, edge: 0x9fdcff },
@@ -81,7 +82,7 @@ fn hanging(mut p: Pen, o: Place, x: f32, y: f32, size: f32, color: u32, lamp: u3
 
 /// Everything behind the robots. `time` is in ticks, and `shift` how far the camera went to the side:
 /// what is far away moves less.
-fn backdrop(mut p: Pen, o: Place, arena: u8, time: f32, shift: f32) {
+fn backdrop(mut p: Pen, o: Place, arena: u16, time: f32, shift: f32) {
     let arena = style(arena)
     let t = theme(arena)
     o.rect(mut p, RECT, 0.0, 0.0, WIDE, HIGH, t.top, 1.0, 0.0, 0.0)
@@ -195,7 +196,7 @@ fn block(mut p: Pen, o: Place, t: Theme, x: f32, y: f32, w: f32, h: f32) {
 }
 
 /// The solid parts. `clock` is the time of the fight, and `part` how much of the next tick has passed.
-fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
+fn stage_set(mut p: Pen, o: Place, arena: u16, clock: i32, part: f32) {
     let t = theme(arena)
     for i in 0..delta_blade_2701.sim.solid_count(arena) {
         let r = delta_blade_2701.sim.solid(arena, i)
@@ -211,7 +212,7 @@ fn stage_set(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
 const GATE_COLORS: [u32; 5] = [0x3ae0ff, 0xff5ad8, 0x8aff6a, 0xffc23a, 0xa06aff]
 
 /// The portals: a bright edge, a haze that fades into the arena, rings, and sparks that are drawn in.
-fn portals(mut p: Pen, o: Place, arena: u8, time: f32) {
+fn portals(mut p: Pen, o: Place, arena: u16, time: f32) {
     let (wide, high) = world(arena)
     for i in 0..delta_blade_2701.sim.portal_count(arena) {
         let gate = delta_blade_2701.sim.portal(arena, i)
@@ -244,7 +245,7 @@ fn portals(mut p: Pen, o: Place, arena: u8, time: f32) {
 }
 
 /// The gaps in the floor where a fall is deadly, from left to right, in units. Those with a portal are not.
-fn deadly_gaps(arena: u8) -> Vec<(i32, i32)> {
+fn deadly_gaps(arena: u16) -> Vec<(i32, i32)> {
     let (wide, high) = (delta_blade_2701.sim.arena_w(arena), delta_blade_2701.sim.arena_h(arena))
     let gaps: Vec<(i32, i32)> = []
     let x: i32 = 0
@@ -268,7 +269,7 @@ fn deadly_gaps(arena: u8) -> Vec<(i32, i32)> {
 }
 
 /// Lava or spikes in every deadly gap, so that nobody takes one for a portal. They are in front of whoever falls in.
-fn pits(mut p: Pen, o: Place, arena: u8, time: f32) {
+fn pits(mut p: Pen, o: Place, arena: u16, time: f32) {
     let (_, high) = world(arena)
     let spikes = style(arena) % 2 == 1
     for (from, to) in deadly_gaps(arena) {
@@ -308,7 +309,7 @@ test "every pit has lava or spikes, unless it is a portal or there is none" {
     assert deadly_gaps(delta_blade_2701.sim.GATEWAY).len() == 0 && deadly_gaps(delta_blade_2701.sim.RIFT).len() == 0
 }
 
-fn moving_parts(mut p: Pen, o: Place, arena: u8, clock: i32, part: f32) {
+fn moving_parts(mut p: Pen, o: Place, arena: u16, clock: i32, part: f32) {
     let t = theme(arena)
     for i in 0..delta_blade_2701.sim.mover_count(arena) {
         let m = delta_blade_2701.sim.mover(arena, i)
@@ -338,7 +339,7 @@ fn jet(mut p: Pen, x: f32, y: f32, w: f32, tall: f32, t: f32, open: f32) {
 }
 
 /// The beams: a frame that is always there, a warning, and the beam itself.
-fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
+fn beams(mut p: Pen, arena: u16, clock: i32, part: f32, flashes: bool) {
     for i in 0..delta_blade_2701.sim.hazard_count(arena) {
         let h = delta_blade_2701.sim.hazard(arena, i)
         let (x, y, w, tall) = (h.area.x.to_f32() * 2.0, h.area.y.to_f32() * 2.0, h.area.w.to_f32() * 2.0, h.area.h.to_f32() * 2.0)
@@ -382,7 +383,7 @@ fn beams(mut p: Pen, arena: u8, clock: i32, part: f32, flashes: bool) {
 }
 
 /// An arena as a small picture, `w` wide.
-fn miniature(mut p: Pen, x: f32, y: f32, w: f32, arena: u8, time: f32) {
+fn miniature(mut p: Pen, x: f32, y: f32, w: f32, arena: u16, time: f32) {
     let k = w / WIDE
     p.inside(x, y, w, HIGH * k)
     backdrop(mut p, Place { x, y, k }, arena, time, 0.0)
@@ -397,4 +398,4 @@ fn miniature(mut p: Pen, x: f32, y: f32, w: f32, arena: u8, time: f32) {
 }
 
 /// How large an arena is, in points.
-pub fn world(arena: u8) -> (f32, f32) { (delta_blade_2701.sim.arena_w(arena).to_f32() * 2.0, delta_blade_2701.sim.arena_h(arena).to_f32() * 2.0) }
+pub fn world(arena: u16) -> (f32, f32) { (delta_blade_2701.sim.arena_w(arena).to_f32() * 2.0, delta_blade_2701.sim.arena_h(arena).to_f32() * 2.0) }

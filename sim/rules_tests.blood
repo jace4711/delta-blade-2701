@@ -821,7 +821,7 @@ test "everything stands still for a moment after a kill, and buttons pressed the
 
 test "arenas are fair: nobody begins in reach of another, or in danger, or in the air" {
     for n in 0..256i32 {
-        let a = n.to_u8()
+        let a = n.to_u16()
         if !is_arena(a) { continue }
         for i in 0..PLAYERS {
             let p = spawn(a, i)
@@ -846,7 +846,7 @@ test "arenas are fair: nobody begins in reach of another, or in danger, or in th
 test "every portal is open, and something solid is on the way from one end to the other" {
     let (many, deadly) = (0i32, 0i32)
     for n in 0..256i32 {
-        let a = n.to_u8()
+        let a = n.to_u16()
         if !is_arena(a) { continue }
         // An arena never has the number of a campaign level.
         assert !is_level(a)
@@ -887,6 +887,44 @@ test "whoever falls into a portal comes back at the top, and the platform below 
             if s.robots[0].y < 40 * UNIT { top = true }
         }
         assert top && s.robots[0].alive && s.robots[0].grounded && s.robots[0].y < (arena_h(a) - 40) * UNIT
+    }
+}
+
+test "without portals and pits nobody falls out of any arena, and the rest of it stays" {
+    for id in 0..=255u16 {
+        // The generated ones are made of the same few parts, so some of them are enough.
+        if !is_arena(id) || (built(id) && id % 7 != 0) { continue }
+        for (portals, pits) in [(false, false), (false, true), (true, false)] {
+            let a = (Tweaks { portals, pits }).shape(id)
+            assert plain(a) == id && portal_count(a) == (if portals { portal_count(id) } else { 0u64 })
+            for i in 0..solid_count(id) { assert solid(a, i) == solid(id, i) }
+            // From wall to wall there is floor at the bottom, unless one of the two is still open there.
+            let open = false
+            for n in 0..arena_w(id) / 16 { if !touching(a, 0, Rect { x: n * 16 * UNIT + 1, y: (arena_h(id) - 2) * UNIT, w: UNIT - 2, h: UNIT }).hit { open = true } }
+            let was = false
+            for i in 0..portal_count(a) { if portal(a, i).below { was = true } }
+            assert open == (was || (pits && pit_count(id) > 0))
+            // And nobody stands in what closes them, nor do the platforms that still move run into it.
+            for i in 0..8u64 {
+                let at = spawn(a, i)
+                assert !touching(a, 0, Rect { x: (at.x - tune.ROBOT_W / 2) * UNIT, y: (at.y - tune.ROBOT_H) * UNIT, w: tune.ROBOT_W * UNIT, h: tune.ROBOT_H * UNIT }).hit
+            }
+            for m in 0..mover_count(a) {
+                for n in 0..40i32 { for i in solid_count(id)..solid_count(a) { assert !mover(a, m).at(n * 10).meets(solid(a, i).fine()) } }
+            }
+        }
+    }
+}
+
+test "an arena stays closed in every round and in its bytes, and old bytes are still open" {
+    let s = begin(Setup { arena: GATEWAY, rotate: 3, here: [true, true, false, false, false, false, false, false], seed: 4, tweaks: Tweaks { portals: false, pits: false } })
+    assert s.arena == GATEWAY | NO_PORTALS | NO_PITS
+    for _ in 0..12 {
+        let was = s.arena
+        s.next_arena()
+        assert s.arena != was && s.arena & (NO_PORTALS | NO_PITS) == NO_PORTALS | NO_PITS && is_arena(s.arena)
+        let back = from_bytes(s.to_bytes()) catch { BadBytes => return assert false }
+        assert back.arena == s.arena && back.checksum() == s.checksum()
     }
 }
 
@@ -985,7 +1023,7 @@ priv fn mash(mut luck: u64, was: [u8; 8]) -> [u8; 8] {
     now
 }
 
-priv fn same_twice(arena: u8, ticks: u64) -> bool {
+priv fn same_twice(arena: u16, ticks: u64) -> bool {
     let marks: Vec<u64> = []
     for again in [false, true] {
         let s = begin(Setup { arena, here: [true, true, true, true, false, false, false, false], goal: 2, seed: 11 })
@@ -1159,7 +1197,7 @@ priv fn face(mut s: State, kind: u8, away: i32) {
 
 test "levels are sound: gates, foes and items have ground, and gates come one after the other" {
     for level in 1..LEVELS + 1 {
-        let a = FIRST_LEVEL + level
+        let a = FIRST_LEVEL + level.to_u16()
         for i in 0..GATES {
             let at = gate(a, i)
             assert touching(a, 0, around(at.0 * UNIT, at.1 * UNIT, 4 * UNIT)).hit && at.0 < arena_w(a)
@@ -1623,11 +1661,11 @@ test "skills help a little, and each level is harder than the one before" {
     let back = from_bytes(bytes) catch { BadBytes => return assert false }
     assert back.quest.skills[0] == [1, 3, 3, 3, 3, 1, 3, 3]
     assert back.full_health(1) == tune.HEALTH && back.full_fuel(1) == plain.full_fuel(0)
-    let legacy = bytes.slice(0, bytes.len() - 110)
+    let legacy = bytes.slice(0, bytes.len() - 112)
     legacy[0] = 11
     let shared = from_bytes(legacy) catch { BadBytes => return assert false }
     assert shared.quest.skills[0..2] == [[1u8, 3, 3, 3, 3, 0, 0, 0]; 2]
-    let recent = bytes.slice(0, bytes.len() - 103)
+    let recent = bytes.slice(0, bytes.len() - 105)
     recent[0] = 13
     let spare = from_bytes(recent) catch { BadBytes => return assert false }
     assert spare.quest.skills[0] == [1, 3, 3, 3, 3, 1, 0, 0]

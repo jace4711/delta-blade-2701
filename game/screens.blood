@@ -57,6 +57,8 @@ const TITLE_LAYOUT: Rows = Rows { top: 375.0, step: 54.0, height: 38.0 }
 const PAUSE_LAYOUT: Rows = Rows { top: 277.0, step: 48.0, height: 38.0 }
 const RESULT_LAYOUT: Rows = Rows { top: 412.0, step: 52.0, height: 44.0 }
 const OPTION_LAYOUT: Rows = Rows { top: 104.0, step: 42.0, height: 40.0 }
+/// The game options are more.
+const RULE_LAYOUT: Rows = Rows { top: 102.0, step: 36.0, height: 34.0 }
 const SETS_LAYOUT: Rows = Rows { top: 330.0, step: 306.0, height: 282.0 }
 const BINDINGS_LAYOUT: Rows = Rows { top: 130.0, step: 48.0, height: 40.0 }
 const COLUMNS_LAYOUT: Rows = Rows { top: 30.0, step: 308.0, height: 296.0 }
@@ -140,7 +142,7 @@ fn Game.point(mut g: Game, stage: playlet.Stage, mut n: Nav) {
         .Result if g.age >= 1.0 && x >= 620.0 && x < 1210.0 => RESULT_LAYOUT.hit(y, if g.online() { 2 } else { 4 }),
         .Options if x >= 240.0 && x < 1040.0 => OPTION_LAYOUT.hit(y, g.options()),
         .Rules if x >= 240.0 && x < 1040.0 => {
-            let i = OPTION_LAYOUT.hit(y, RULE_LINES)
+            let i = RULE_LAYOUT.hit(y, RULE_LINES)
             if i == .Some(SIDES_LINE) && g.mode % 2 == 1 {
                 // A click on a robot moves that one.
                 if SIDES_LAYOUT.hit(x, 8) is .Some(k) && click && k > 0 {
@@ -321,7 +323,7 @@ fn Game.draw_title(mut g: Game) {
         g.pen.shape(RECT, left + (i * 379 % 1000).to_f32() / 1000.0 * w, y + 28.0 + (i * 61 % 90).to_f32(), 46.0 + (n % 4.0) * 16.0, 2.5, 0x070a1c, 0.9, -0.5 + (n % 3.0) * 0.12, 0.0)
     }
     g.pen.mid("LAST ROBOT STANDING. UP TO EIGHT.", WIDE / 2.0, 306.0, 2.0, INK, 1.0)
-    g.lines(["PLAY", "CAMPAIGN", "MULTIPLAYER", "HOW TO PLAY", "SETTINGS"], TITLE_LAYOUT)
+    g.lines(["PLAY", "CAMPAIGN", "MULTIPLAYER", "HOW TO PLAY / TUTORIAL", "SETTINGS"], TITLE_LAYOUT)
     let fresh = Rating {}
     if g.rating.wins + g.rating.losses > 0 || g.rating.now() != fresh.now() { g.pen.mid("${g.whose()} SKILL ${percent(tenths(g.rating.now()))}   ${g.rating.record()}", WIDE / 2.0, 340.0, 1.0, GOLD, 1.0) }
     g.foot(g.tip("UP / DOWN: CHOOSE     ENTER / CLICK: OK     SPACE: QUICK FIGHT AGAINST A BOT", "D-PAD / STICK: CHOOSE     ${g.settings.pad(0)}: OK     ${g.settings.pad(9)}: QUICK FIGHT AGAINST A BOT"))
@@ -485,8 +487,8 @@ fn Game.tiles(mut g: Game, chosen: u8, robots: i32) {
     for place in 0..TILES.len() {
         let (x, y) = (ARENAS_LAYOUT.at(place % 5), TILES_LAYOUT.at(place / 5))
         let on = TILES[place] == chosen
-        let real = TILES[place] != delta_blade_2701.sim.ARENAS
-        let i = match TILES[place] { GATEWAY_TILE => delta_blade_2701.sim.GATEWAY, RIFT_TILE => delta_blade_2701.sim.RIFT, n => n }
+        let real = TILES[place].to_u16() != delta_blade_2701.sim.ARENAS
+        let i = g.rules.tweaks().shape(match TILES[place] { GATEWAY_TILE => delta_blade_2701.sim.GATEWAY, RIFT_TILE => delta_blade_2701.sim.RIFT, n => n.to_u16() })
         if on { g.pen.rect(x - 5.0, y - 5.0, 246.0, 216.0, GOLD, 0.7 + sin(g.time * 6.0) * 0.25) }
         g.pen.rect(x, y, 236.0, 206.0, 0x0d0f18, 1.0)
         if real { miniature(mut g.pen, x + 4.0, y + 4.0, 228.0, i, if on { g.time * 60.0 } else { 0.0 }) } else {

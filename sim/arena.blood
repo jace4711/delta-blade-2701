@@ -33,7 +33,7 @@ pub struct Bump { pub hit: bool = false, pub ride: i32 = -1, pub edge: i32 = 0 }
 
 /// Everything solid that a box is in: the farthest place it has to go back to. `way` is 0 for left and
 /// right and 1 for up and down, and `sign` where it was going.
-pub fn blocked(arena: u8, clock: i32, box: Rect, way: i32, sign: i32) -> Bump {
+pub fn blocked(arena: u16, clock: i32, box: Rect, way: i32, sign: i32) -> Bump {
     let found = Bump {}
     for i in 0..solid_count(arena) { found.look(box, solid(arena, i).fine(), way, sign, -1) }
     for i in 0..mover_count(arena) { found.look(box, mover(arena, i).at(clock), way, sign, i.to_i32()) }
@@ -51,7 +51,7 @@ fn Bump.look(mut b: Bump, box: Rect, wall: Rect, way: i32, sign: i32, ride: i32)
 }
 
 /// Whether all of a stretch is in a portal: from left to right for one `below`, and from top to bottom for the others.
-pub fn portal_at(arena: u8, below: bool, from: i32, to: i32) -> Option<Portal> {
+pub fn portal_at(arena: u16, below: bool, from: i32, to: i32) -> Option<Portal> {
     for i in 0..portal_count(arena) {
         let p = portal(arena, i)
         if p.below == below && from >= p.from * UNIT && to <= p.to * UNIT { return .Some(p) }
@@ -60,7 +60,7 @@ pub fn portal_at(arena: u8, below: bool, from: i32, to: i32) -> Option<Portal> {
 }
 
 /// Where a sword or a shuriken is after it went through a portal, or where it was. It keeps its speed.
-pub fn beyond(arena: u8, x: i32, y: i32) -> (i32, i32) {
+pub fn beyond(arena: u16, x: i32, y: i32) -> (i32, i32) {
     if portal_count(arena) == 0 { return (x, y) }
     let (w, h) = (arena_w(arena) * UNIT, arena_h(arena) * UNIT)
     if (x < 0 || x > w) && portal_at(arena, false, y, y).is_some() { return (if x < 0 { x + w } else { x - w }, y) }
@@ -69,4 +69,4 @@ pub fn beyond(arena: u8, x: i32, y: i32) -> (i32, i32) {
 }
 
 /// Whether a box is in something solid, and in which platform.
-pub fn touching(arena: u8, clock: i32, box: Rect) -> Bump { blocked(arena, clock, box, 0, 1) }
+pub fn touching(arena: u16, clock: i32, box: Rect) -> Bump { blocked(arena, clock, box, 0, 1) }

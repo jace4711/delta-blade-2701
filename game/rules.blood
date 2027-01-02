@@ -8,7 +8,7 @@ const USUAL: u8 = 2
 
 /// Places in the lists above, and how many more swords everyone carries.
 @derive(Copy, Eq)
-struct Rules { call: u8 = 2, jet: u8 = 2, extra: u8 = 0, speed: u8 = 2, health: u8 = 0 }
+struct Rules { call: u8 = 2, jet: u8 = 2, extra: u8 = 0, speed: u8 = 2, health: u8 = 0, portals: bool = true, pits: bool = true }
 
 const TEAMS_LINE: u64 = 0
 const SIDES_LINE: u64 = 1
@@ -21,29 +21,32 @@ const JET_LINE: u64 = 7
 const EXTRA_LINE: u64 = 8
 const HEALTH_LINE: u64 = 9
 const SPEED_LINE: u64 = 10
-const USUAL_LINE: u64 = 11
-const RULE_LINES: u64 = 13
+const PORTALS_LINE: u64 = 11
+const PITS_LINE: u64 = 12
+const USUAL_LINE: u64 = 13
+const RULE_LINES: u64 = 15
 /// The robots in the line with the teams.
 const SIDES_LAYOUT: Rows = Rows { top: 640.0, step: 48.0, height: 40.0 }
 
 fn Rules.tweaks(r: Rules) -> delta_blade_2701.sim.Tweaks {
-    delta_blade_2701.sim.Tweaks { call: RATES[r.call.to_u64()], jet: RATES[r.jet.to_u64()], speed: SPEEDS[r.speed.to_u64()], extra: r.extra, health: r.health + 1 }
+    delta_blade_2701.sim.Tweaks { call: RATES[r.call.to_u64()], jet: RATES[r.jet.to_u64()], speed: SPEEDS[r.speed.to_u64()], extra: r.extra, health: r.health + 1, portals: r.portals, pits: r.pits }
 }
 
-fn Rules.to_text(r: Rules) -> str { "${r.call},${r.jet},${r.extra},${r.speed},${r.health}" }
+fn Rules.to_text(r: Rules) -> str { "${r.call},${r.jet},${r.extra},${r.speed},${r.health},${if r.portals { 1i32 } else { 0i32 }},${if r.pits { 1i32 } else { 0i32 }}" }
 
 /// The usual ones if the text is no good.
 fn Rules.from_text(text: str) -> Rules {
-    let n: [u8; 5] = [0; 5]
+    // Before there were the last two, both were on.
+    let n: [u8; 7] = [0, 0, 0, 0, 0, 1, 1]
     let many: u64 = 0
     for part in text.split(",") {
         let v = std.num.parse_u8(part) catch { std.Malformed | std.Overflow => return Rules {} }
-        if many >= 5 || v > (match many { 2 => delta_blade_2701.sim.EXTRA_MOST, 4 => delta_blade_2701.sim.HEALTH_MOST - 1, _ => 6 }) { return Rules {} }
+        if many >= 7 || v > (match many { 2 => delta_blade_2701.sim.EXTRA_MOST, 4 => delta_blade_2701.sim.HEALTH_MOST - 1, 5 | 6 => 1, _ => 6 }) { return Rules {} }
         n[many] = v
         many += 1
     }
-    if many != 5 { return Rules {} }
-    Rules { call: n[0], jet: n[1], extra: n[2], speed: n[3], health: n[4] }
+    if many != 5 && many != 7 { return Rules {} }
+    Rules { call: n[0], jet: n[1], extra: n[2], speed: n[3], health: n[4], portals: n[5] == 1, pits: n[6] == 1 }
 }
 
 /// One step along a list. Enter goes around, and the arrows stop at the ends.
@@ -108,6 +111,8 @@ fn Game.press_rules(mut g: Game, n: Nav) {
         EXTRA_LINE => g.rules.extra = along(g.rules.extra, by, delta_blade_2701.sim.EXTRA_MOST),
         HEALTH_LINE => g.rules.health = along(g.rules.health, by, delta_blade_2701.sim.HEALTH_MOST - 1),
         SPEED_LINE => g.rules.speed = along(g.rules.speed, by, 6),
+        PORTALS_LINE => g.rules.portals = !g.rules.portals,
+        PITS_LINE => g.rules.pits = !g.rules.pits,
         USUAL_LINE => {
             if !n.ok { return }
             g.mode = 0
@@ -136,6 +141,8 @@ fn Game.rules_words(g: Game) -> str {
     if g.rules.extra > 0 { words.push("+${g.rules.extra} SWORD${if g.rules.extra > 1 { "S" } else { "" }}") }
     if g.rules.health > 0 { words.push("${g.rules.health + 1}X HEALTH") }
     if g.rules.speed != USUAL { words.push("SPEED ${SPEEDS[g.rules.speed.to_u64()]}%") }
+    if !g.rules.portals { words.push("NO PORTALS") }
+    if !g.rules.pits { words.push("NO SPIKES / LAVA") }
     std.text.join(words, ", ")
 }
 
@@ -145,35 +152,35 @@ fn Game.draw_rules(mut g: Game) {
     let kills = g.goal() * delta_blade_2701.sim.tune.KILLS_PER_ROUND
     for i in 0..RULE_LINES {
         let on = i == g.line
-        let y = OPTION_LAYOUT.at(i)
+        let y = RULE_LAYOUT.at(i)
         let idle = (i == SIDES_LINE && !teams) || (i == RATE_LINE && !g.recall)
-        g.pen.rect(240.0, y, 800.0, 40.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
-        if on { g.pen.rect(240.0, y, 6.0, 40.0, GOLD, 1.0) }
+        g.pen.rect(240.0, y, 800.0, 34.0, if on { 0x7a1430 } else { 0x12141f }, 0.96)
+        if on { g.pen.rect(240.0, y, 6.0, 34.0, GOLD, 1.0) }
         let ink: u32 = if idle { DIM } else if on { 0xffffff } else { INK }
         g.pen.bold(match i {
             TEAMS_LINE => "TEAMS", SIDES_LINE => "WHO IS IN WHICH TEAM", RESPAWN_LINE => "RESPAWN", GOAL_LINE => if back { "KILLS TO WIN" } else { "POINTS TO WIN" }
             DROP_LINE => "PUT SWORD DOWN", CALL_LINE => "CALL SWORD BACK", RATE_LINE => "SWORD RECALL SPEED", JET_LINE => "JETPACK RECHARGE"
-            EXTRA_LINE => "EXTRA SWORDS", HEALTH_LINE => "HEALTH", SPEED_LINE => "GAME SPEED", USUAL_LINE => "BACK TO NORMAL", _ => "DONE"
-        }, 270.0, y + 5.0, 2.0, ink, 1.0)
-        if i == TEAMS_LINE || i == RESPAWN_LINE || i == DROP_LINE || i == CALL_LINE {
-            let v = match i { TEAMS_LINE => teams, RESPAWN_LINE => back, DROP_LINE => g.drop, _ => g.recall }
-            g.pen.rect(700.0, y + 7.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
-            g.pen.rect(if v { 734.0 } else { 704.0 }, y + 11.0, 22.0, 20.0, 0xffffff, 1.0)
-            g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 5.0, 2.0, ink, 1.0)
+            EXTRA_LINE => "EXTRA SWORDS", HEALTH_LINE => "HEALTH", SPEED_LINE => "GAME SPEED", PORTALS_LINE => "PORTALS", PITS_LINE => "SPIKES AND LAVA", USUAL_LINE => "BACK TO NORMAL", _ => "DONE"
+        }, 270.0, y + 2.0, 2.0, ink, 1.0)
+        if i == TEAMS_LINE || i == RESPAWN_LINE || i == DROP_LINE || i == CALL_LINE || i == PORTALS_LINE || i == PITS_LINE {
+            let v = match i { TEAMS_LINE => teams, RESPAWN_LINE => back, DROP_LINE => g.drop, PORTALS_LINE => g.rules.portals, PITS_LINE => g.rules.pits, _ => g.recall }
+            g.pen.rect(700.0, y + 3.0, 60.0, 28.0, if v { 0x3f9a62 } else { 0x3a4468 }, 1.0)
+            g.pen.rect(if v { 734.0 } else { 704.0 }, y + 7.0, 22.0, 20.0, 0xffffff, 1.0)
+            g.pen.bold(if v { "ON" } else { "OFF" }, 780.0, y + 2.0, 2.0, ink, 1.0)
         }
         let value = match i {
             GOAL_LINE => "${if g.chosen_goal() == 0 { "AUTO: " } else { "" }}${if back { kills } else { g.goal() }}", RATE_LINE => "${RATES[g.rules.call.to_u64()]}%", JET_LINE => "${RATES[g.rules.jet.to_u64()]}%"
             EXTRA_LINE => if g.rules.extra == 0 { "NONE" } else { "${g.rules.extra}" }, HEALTH_LINE => "${g.rules.health + 1}X", SPEED_LINE => "${SPEEDS[g.rules.speed.to_u64()]}%", _ => "",
         }
-        if value != "" { g.pen.bold("< $value >", 700.0, y + 5.0, 2.0, ink, 1.0) }
+        if value != "" { g.pen.bold("< $value >", 700.0, y + 2.0, 2.0, ink, 1.0) }
         if i == SIDES_LINE && teams {
             for k in 0..delta_blade_2701.sim.PLAYERS {
                 if g.seats[k].who == .Nobody { continue }
                 let x = SIDES_LAYOUT.at(k)
-                if on && k == g.mark { g.pen.rect(x - 2.0, y, 44.0, 40.0, 0xffffff, 1.0) }
-                g.pen.rect(x + 1.0, y + 3.0, 38.0, 34.0, team_color(g.second, k), 1.0)
-                g.pen.rect(x + 4.0, y + 6.0, 32.0, 25.0, 0x0d0f18, 1.0)
-                g.pen.badge(g.seats[k].look, x + 20.0, y + 18.0, 18.0, 1.0)
+                if on && k == g.mark { g.pen.rect(x - 2.0, y, 44.0, 34.0, 0xffffff, 1.0) }
+                g.pen.rect(x + 1.0, y + 2.0, 38.0, 30.0, team_color(g.second, k), 1.0)
+                g.pen.rect(x + 4.0, y + 5.0, 32.0, 21.0, 0x0d0f18, 1.0)
+                g.pen.badge(g.seats[k].look, x + 20.0, y + 15.5, 16.0, 1.0)
             }
         }
     }
@@ -190,6 +197,8 @@ fn Game.draw_rules(mut g: Game) {
         EXTRA_LINE => "SWORDS ON YOUR BACK, SO THAT YOU CAN THROW ONE AND STILL HAVE ONE"
         HEALTH_LINE => if g.rules.health == 0 { "TWO SLASHES, SIX SHURIKEN, OR ONE THROWN SWORD OR DIVE DESTROY A FIGHTER" } else { "THE SAME HITS, ${g.rules.health + 1} TIMES OVER. PITS AND BEAMS STILL DESTROY YOU AT ONCE" }
         SPEED_LINE => "HOW FAST THE WHOLE MATCH RUNS"
+        PORTALS_LINE => if g.rules.portals { "ON MAPS WITH PORTALS YOU GO OUT ON ONE SIDE AND COME IN ON THE OTHER" } else { "SOLID FLOOR AND WALLS WHERE THE PORTALS WERE" }
+        PITS_LINE => if g.rules.pits { "FALLING INTO SPIKES OR LAVA DESTROYS A FIGHTER" } else { "SOLID FLOOR WHERE THE SPIKES AND THE LAVA WERE" }
         _ => "",
     }
     g.pen.mid(if g.note != "" { g.note } else { hint }, WIDE / 2.0, 658.0, 1.0, if g.note != "" { 0xa8e8b8 } else { DIM }, 1.0)
@@ -223,18 +232,20 @@ test "the game options reach the match, are saved, and can be put back" {
     g.seats[1].who = .Bot
     let stage = playlet.Stage.new()
     g.go(.Rules)
-    for line in [CALL_LINE, RATE_LINE, JET_LINE, EXTRA_LINE, HEALTH_LINE, SPEED_LINE] {
+    for line in [CALL_LINE, RATE_LINE, JET_LINE, EXTRA_LINE, HEALTH_LINE, SPEED_LINE, PORTALS_LINE, PITS_LINE] {
         g.line = line
         stage.input.next_frame()
         stage.input.keys.press(playlet.key.RIGHT)
         g.press(mut stage)
         stage.input.keys.release(playlet.key.RIGHT)
     }
-    assert Rules.from_text(stage.saved.get("rules") ?? "") == g.rules && g.rules == Rules { call: 3, jet: 3, extra: 1, speed: 3, health: 1 }
-    for bad in ["", "2,2,0,2", "2,2,3,2,0", "7,2,0,2,0", "2,2,0,2,5", "2,2,0,2,0,0", "a,2,0,2,0"] { assert Rules.from_text(bad) == Rules {} }
+    assert Rules.from_text(stage.saved.get("rules") ?? "") == g.rules && g.rules == Rules { call: 3, jet: 3, extra: 1, speed: 3, health: 1, portals: false, pits: false }
+    assert Rules.from_text("2,2,0,2,1") == Rules { health: 1 }
+    for bad in ["", "2,2,0,2", "2,2,3,2,0", "7,2,0,2,0", "2,2,0,2,5", "2,2,0,2,0,0", "2,2,0,2,0,1,2", "2,2,0,2,0,1,1,1", "a,2,0,2,0"] { assert Rules.from_text(bad) == Rules {} }
     g.begin()
     let t = g.play.now.tweaks
     assert t.call == 150 && t.jet == 150 && t.extra == 1 && t.speed == 125 && t.health == 2 && g.play.now.robots[1].health == 2 * delta_blade_2701.sim.tune.HEALTH && g.play.now.recall && g.play.now.holds(1) == 2
+    assert !t.portals && !t.pits
     g.go(.Rules)
     let n = nav(playlet.Input.new())
     n.ok = true
