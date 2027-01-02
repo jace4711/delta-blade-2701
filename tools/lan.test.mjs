@@ -47,6 +47,7 @@ test("JSON saves round-trip only game records and reject damaged imports before 
     "campaign-slot-14": campaign,
     "campaign-slot-2": campaign.replace("v2", "v3") + ",0,0,1,0,0",
     "campaign-slot-3": ["v4", 7, 70001, ...Array(13).fill(0), 40, ...Array(19).fill(1)].join(","),
+    "campaign-slot-5": ["v4", 7, 70001, ...Array(13).fill(0), 40, ...Array(19).fill(1), 3, 0, 2, 1, ...Array(16).fill(1), 2].join(","),
     "campaign-slot-4": ["v4", 7, 70001, ...Array(13).fill(0), 40, ...Array(19).fill(1), 3, 0].join(","),
   };
   for (const [key, value] of Object.entries(saves)) data.set(prefix + key, value);
@@ -561,7 +562,7 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
     const step = match(module, 1, [0, 1], [40, 41]);
     assert.equal(step([open, 0], 3), "levels,0,1");
     // Ten points and no upgrades. Input repeats must not advance the handshake twice.
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 14; i++) {
       const chunk = ((32 + i) << 16) | (i ? 0 : 10 << 8);
       assert.equal(step([chunk, 0], 3), "levels,0,1");
       assert.equal(step([chunk, 0], 3), "levels,0,1");
@@ -588,8 +589,9 @@ test("online campaign follows host unlocks and confirmed guest movement", async 
   assert.equal(moving([0, 128], 3).split(",")[0], a[0]);
   assert.equal(moving([(20 << 16) | start, 0], 3), "levels,0,1");
   assert.match(moving([8192, 0], 3), /^arena,/);
-  assert.match(idle([0, null], 3), /^arena,/);
-  for (const players of [[0], [0, 1, 2]]) {
-    assert.match(match(module, 1, players)([open, 0], 3), /^arena,/);
-  }
+  // Whoever leaves does not end the level for the others.
+  assert.match(idle([0, null], 3), /^\d+,/);
+  // Two to four play the campaign, and one alone or with a fifth stays in the arenas.
+  for (const players of [[0], [0, 1, 2, 3, 4]]) assert.match(match(module, 1, players)([open, 0], 3), /^arena,/);
+  for (const players of [[0, 1, 2], [0, 1, 2, 3]]) assert.equal(match(module, 1, players)([open, 0], 3), "levels,0,1");
 });

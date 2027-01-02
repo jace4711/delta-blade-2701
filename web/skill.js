@@ -43,11 +43,11 @@ function valid(key, value) {
       (parts.length === 30 || ["0", "1"].includes(parts[30]));
   }
   if (key.startsWith("campaign-")) {
-    const now = parts[0] === "v4"; // Seven levels, and since the seventh skill two more numbers.
+    const now = parts[0] === "v4"; // Seven levels, and since the seventh skill two more numbers, and then four players.
     const second = parts[0] === "v3";
     const exact = now || second || parts[0] === "v2";
     const fields = exact ? parts.slice(1) : parts;
-    if (now ? ![35, 37].includes(fields.length) : exact ? fields.length !== (second ? 30 : 25) : ![7, 9, 15, 19, 25].includes(fields.length)) return false;
+    if (now ? ![35, 37, 56].includes(fields.length) : exact ? fields.length !== (second ? 30 : 25) : ![7, 9, 15, 19, 25].includes(fields.length)) return false;
     return fields[0] >= 1 && fields[0] <= (now ? 7 : 6) && fields.every((p, i) =>
       /^\d{1,10}$/.test(p) && Number(p) <= (exact && i >= 1 && i <= (now ? 14 : 12) ? 2147483647 : 65535));
   }

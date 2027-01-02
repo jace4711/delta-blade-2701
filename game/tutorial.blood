@@ -25,7 +25,7 @@ fn Game.begin_tutorial(mut g: Game) {
     g.play.now.left = 0
     g.play.place_target()
     g.play.was = g.play.now
-    g.pair = false
+    g.alone_again()
     g.live = true
     g.go(.Fight)
 }

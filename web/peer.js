@@ -271,7 +271,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites, saveName) 
       choices.successor = peers.keys().find(id => id !== 0);
     }
     for (const seat of peers.values()) send(seat, lobbyMessage(peers, choices, seat.id));
-    outgoing.hidden = quick || !peer.open || peers.size === (campaign ? 2 : (limit || seats.length - 1) + 1);
+    outgoing.hidden = quick || !peer.open || peers.size === (campaign ? 4 : (limit || seats.length - 1) + 1);
     if ((!limit && !cpus.some(Boolean) && peers.size < 2) || choices.ready.length !== peers.size) return;
     panel.hidden = invite.hidden = true;
     try {
@@ -345,7 +345,7 @@ export function directRoom(role, inviteCode, enableCopy, showInvites, saveName) 
   }
 
   function admit(channel, name = "") {
-    const limit = campaign ? 1 : Number(guests.value) || seats.length - 1;
+    const limit = campaign ? 3 : Number(guests.value) || seats.length - 1;
     const id = seats.find(i => i <= limit && !peers.has(i) && !waiting.has(i));
     if (closed || locked || (step && !quick) || !channel.open || id === undefined) return channel.close();
     if (quick && channel.metadata === "probe") {

@@ -104,15 +104,19 @@ pub struct Game {
     rules: Rules = Rules {}
     /// The points to win that an online room begins with or chose, or 0 for the usual.
     room_goal: i32 = 0
-    /// The level of the campaign that is played, or 0. Then one or two devices, and how far they got.
+    /// The level of the campaign that is played, or 0. Then the devices of the players, and how far they got.
     quest: u8 = 0
     host_open: u64 = 1
     editor: u64 = 0
     remote_deeds: Deeds = Deeds {}
     skill_chunk: u64 = 0
-    skill_bits: u64 = 0
-    pair: bool = false
-    heroes: [u8; 2] = [0, 1]
+    skill_bits: [u8; 14] = [0; 14]
+    /// How many play at this computer, and how many of them are bots. Online only the bots count.
+    party: u64 = 1
+    mates: u64 = 0
+    heroes: [u8; 4] = [0, 1, 2, 3]
+    /// Whether the first player opened the campaign with the device that is in `heroes`.
+    sure: bool = false
     deeds: Deeds = Deeds {}
     saving: bool = false
     slot: u64 = 0
@@ -267,7 +271,7 @@ fn Game.drop_keys(g: Game) -> [u8; 8] {
     let out: [u8; 8] = [9; 8]
     for i in 0..delta_blade_2701.sim.PLAYERS {
         if g.online() { if i == g.player { out[i] = mine } } else if g.quest > 0 || g.practicing() {
-            if i < 2 { out[i] = if !g.pair { mine } else if g.heroes[i] >= 2 { pad } else { g.heroes[i] } }
+            if i < g.people() { out[i] = if !g.pair() { mine } else if g.heroes[i] >= 2 { pad } else { g.heroes[i] } }
         } else if g.seats[i].who == .Human { out[i] = if g.seats[i].device >= 2 { pad } else { g.seats[i].device } }
     }
     out
@@ -447,10 +451,10 @@ fn Game.set_up(mut g: Game, item: u64) -> bool {
     if g.screen != .Arenas && g.screen != .Rules { return false }
     if item >= MENU_CAMPAIGN && item <= MENU_CAMPAIGN + SKILLS_LINE && g.coop_room() {
         g.host_open = item - MENU_CAMPAIGN + 1
-        g.skill_bits = 0
+        g.skill_bits = [0; 14]
         g.skill_chunk = 0
         g.previous = [0; 8]
-        g.pair = true
+        g.alone_again()
         g.go(.Levels)
         g.line = std.num.min(g.host_open, SKILLS_LINE) - 1
         return true
@@ -602,15 +606,25 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
         if g.player == g.host && g.host != 0 { g.guest = false }
         for i in 0..delta_blade_2701.sim.PLAYERS {
             if !g.quick_play && g.seats[i].who == .Human && ((i == old_host && i != g.host) || stage.input.pad.just_pressed(359 + 8 * i.to_u16())) {
+                if (g.quest > 0 || g.screen.campaign()) && old_host == g.host {
+                    // The others of the campaign go on without them.
+                    g.seats[i].who = .Nobody
+                    if g.quest > 0 {
+                        g.play.now.depart(i)
+                        g.play.was.depart(i)
+                    }
+                    continue
+                }
                 g.seats[i].who = .Bot
                 g.seats[i].locked = true
                 g.play.bots[i] = true
             }
         }
-        if (g.quest > 0 || g.screen.campaign()) && !g.coop_room() {
+        // Whoever is the last one finishes the level alone.
+        if (g.quest > 0 || g.screen.campaign()) && !g.coop_room() && !(g.quest > 0 && old_host == g.host) {
             g.live = false
             g.quest = 0
-            g.pair = false
+            g.alone_again()
             g.go(.Arenas)
             return
         }
@@ -620,22 +634,28 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                 g.receive_skills(stage.input, target)
                 return
             }
-            let guest = confirmed_inputs(stage.input)[1]
-            let fresh = guest != g.previous[1]
-            g.previous[1] = guest
-            if g.screen == .Levels && fresh && guest == 64 {
-                g.editor = 1
-                g.go(.Skills)
-                return
+            let all = confirmed_inputs(stage.input)
+            let were = g.previous
+            g.previous = all
+            if g.screen == .Levels {
+                for i in 0..delta_blade_2701.sim.HEROES {
+                    if i == g.host || g.seats[i].who != .Human || all[i] != 64 || were[i] == 64 { continue }
+                    g.editor = i
+                    g.go(.Skills)
+                    return
+                }
             }
-            if g.screen == .Skills && g.editor == 1 {
-                if !fresh { return }
+            // Whoever opened their skills and left.
+            if g.screen == .Skills && g.editor != g.host && g.seats[g.editor].who != .Human { g.go(.Levels); return }
+            if g.screen == .Skills && g.editor != g.host {
+                let guest = all[g.editor]
+                if guest == were[g.editor] { return }
                 let action = nav(playlet.Input.new())
                 action.up = guest == 65
                 action.down = guest == 66
                 action.back = guest == 72
                 action.ok = guest == 68
-                if guest >= 80 && guest <= 87 { g.line = guest.to_u64() - 80; action.ok = true }
+                if guest >= 80 && guest < 80 + SKILL_LINES.to_u8() { g.line = guest.to_u64() - 80; action.ok = true }
                 g.press_skills(mut stage, action)
                 return
             }
@@ -646,7 +666,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
             let gates = g.screen == .Arenas && (target == arena_target(GATEWAY_TILE) || target == arena_target(RIFT_TILE))
             // Three screens have more choices than the eight numbers of a screen. The arenas have some of their own for the
             // others, and the settings use those of the join screen, which is never open at the same time. The levels use those of the settings.
-            let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), .Levels | .Rules => menu_id(.Options), _ => 0 }
+            let more = match g.screen { .Arenas => MENU_ROTATE, .Options => menu_id(.Join), .Levels | .Rules | .Skills => menu_id(.Options), _ => 0 }
             if gates { i = target - 16 } else if more != 0 && target / 8 == more { i += 8 } else if target / 8 != menu_id(g.screen) { return }
             match g.screen {
                 .Arenas => {
@@ -654,7 +674,7 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     g.bar = 0
                     g.arena = i.to_u8()
                 },
-                .Levels if i <= SKILLS_LINE + 1 || i == BOSS_LINE && g.boss_open() => g.line = i,
+                .Levels if i <= SKILLS_LINE + 1 || i == BOSS_LINE && g.boss_open() || i == HARD_LINE => g.line = i,
                 .Skills if i < SKILL_LINES => g.line = i,
                 .Paused if i < g.pause_lines() => g.line = i,
                 .Result if i < 2 && g.age >= 1.0 => g.line = i,
@@ -772,8 +792,9 @@ fn Game.handle_press(mut g: Game, mut stage: playlet.Stage) {
                     4 => g.open(.Options),
                     _ => {
                         // Whoever opened it is the first player.
+                        g.sure = starter(stage.input).is_some()
                         g.heroes[0] = starter(stage.input) ?? 0u8
-                        g.pair = false
+                        g.alone_again()
                         g.go(.Levels)
                         g.line = std.num.min(g.deeds.open - 1, SKILLS_LINE - 1)
                     }

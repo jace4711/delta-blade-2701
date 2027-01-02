@@ -30,6 +30,8 @@ fn confirmed_inputs(input: playlet.Input) -> [u8; 8] {
 fn Game.predict(mut g: Game, input: playlet.Input, current: u8) {
     let masks = confirmed_inputs(input)
     let held = g.play.held
+    // Bots of the campaign probably go on with what they just did.
+    for i in 0..delta_blade_2701.sim.HEROES { if g.quest > 0 && g.play.now.is_mate(i) { masks[i] = g.play.mate_keys[i] } }
     for i in 0..=12u16 {
         let base = 256 + i * 8
         let pending = i < 12 && input.pad.just_pressed(base + 7)
@@ -88,7 +90,7 @@ fn Game.sample(mut g: Game, stage: playlet.Stage) -> u64 {
         g.point(stage, mut keys)
         if input.mouse.just_pressed(0) && keys.target > 0 {
             if g.screen == .Levels { return if keys.target == menu_id(.Levels) * 8 + SKILLS_LINE { 64 } else { 0 } }
-            return 80 + keys.target % 8
+            return 80 + (if keys.target < 40 { keys.target - 24 } else { keys.target - 40 })
         }
         if g.screen == .Levels { return if keys.ok || keys.start { 64 } else { 0 } }
         if keys.back || keys.start { return 72 }
@@ -396,35 +398,42 @@ test "only the campaign lobby opens online campaign after lock in" {
     assert g.sample(stage) >> 20 == 0
 }
 
-// Send the budget (16 bits), ten ranks (2 bits each), two spare swords (1 bit each) and two magnets (2 bits each) through seven confirmed menu inputs.
-// Each target identifies its chunk so repeats during network delay are harmless.
-const SKILL_CHUNKS: u64 = 7
+// The host sends the points (16 bits), how hard it is (2 bits) and the skills of all four players (2 bits each) through confirmed
+// menu inputs, six bits at a time. Each target identifies its chunk so repeats during network delay are harmless.
+const SKILL_CHUNKS: u64 = 14
 const SKILL_TARGET: u64 = 32
 
+fn Deeds.bits(d: Deeds) -> Vec<bool> {
+    let out: Vec<bool> = []
+    for k in 0..16u32 { out.push(d.earned >> k.to_i32() & 1 != 0) }
+    for k in 0..2u8 { out.push(d.hard >> k & 1 != 0) }
+    for tree in d.skills { for n in tree { for k in 0..2u8 { out.push(n >> k & 1 != 0) } } }
+    move out
+}
+
 fn Deeds.skill_packet(d: Deeds, chunk: u64) -> u64 {
-    let bits = d.earned.to_u64()
-    for p in 0..2u64 {
-        for k in 0..5u64 { bits |= d.skills[p][k].to_u64() << (16 + 10 * p + 2 * k) }
-        bits |= d.skills[p][delta_blade_2701.sim.SKILL_SWORD].to_u64() << (36 + p)
-        bits |= d.skills[p][delta_blade_2701.sim.SKILL_MAGNET].to_u64() << (38 + 2 * p)
-    }
-    ((SKILL_TARGET + chunk) << 20) | (((bits >> (6 * chunk)) & 63) << 8)
+    let all = d.bits()
+    let bits: u64 = 0
+    for k in 0..6u64 { if chunk * 6 + k < all.len() && all[chunk * 6 + k] { bits |= 1u64 << k } }
+    ((SKILL_TARGET + chunk) << 20) | (bits << 8)
+}
+
+fn two_bits(got: [u8; 14], at: u64) -> u8 {
+    (got[at / 6] >> (at % 6).to_u8() & 1) | (got[(at + 1) / 6] >> ((at + 1) % 6).to_u8() & 1) << 1
 }
 
 fn Game.receive_skills(mut g: Game, input: playlet.Input, target: u64) {
     if target != SKILL_TARGET + g.skill_chunk { return }
-    g.skill_bits |= packet(input, 41, 6) << (6 * g.skill_chunk)
+    g.skill_bits[g.skill_chunk] = packet(input, 41, 6).to_u8()
     g.skill_chunk += 1
     if g.skill_chunk != SKILL_CHUNKS { return }
-    let d = Deeds { open: std.num.min(g.host_open, SKILLS_LINE), earned: (g.skill_bits & 65535).to_i32() }
-    for p in 0..2u64 {
-        for k in 0..5u64 {
-            let rank = ((g.skill_bits >> (16 + 10 * p + 2 * k)) & 3).to_u8()
-            d.skills[p][k] = std.num.min(rank, delta_blade_2701.sim.SKILL_MOST[k])
-        }
-        d.skills[p][delta_blade_2701.sim.SKILL_SWORD] = ((g.skill_bits >> (36 + p)) & 1).to_u8()
-        d.skills[p][delta_blade_2701.sim.SKILL_MAGNET] = ((g.skill_bits >> (38 + 2 * p)) & 3).to_u8()
-        if d.points(p) < 0 { d.skills[p] = [0; 7] }
+    let got = g.skill_bits
+    let d = Deeds { open: std.num.min(g.host_open, SKILLS_LINE) }
+    for k in 0..8u64 { d.earned |= two_bits(got, k * 2).to_i32() << (k * 2).to_i32() }
+    d.hard = std.num.min(two_bits(got, 16), 2)
+    for p in 0..delta_blade_2701.sim.HEROES {
+        for k in 0..delta_blade_2701.sim.SKILLS { d.skills[p][k] = std.num.min(two_bits(got, 18 + p * 16 + k * 2), delta_blade_2701.sim.SKILL_MOST[k]) }
+        if d.points(p) < 0 { d.skills[p] = [0; 8] }
     }
     g.remote_deeds = d
 }
