@@ -8,19 +8,24 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { root, wasm } from "./common.mjs";
 
+const metrics = ["missed slashes", "missed swords", "missed stars", "parries", "dodges", "dealt", "taken", "kills", "deaths", "backtracks"];
 const weights = 65536 * 38;
 const file = join(root, "build", "ahead.wasm");
 export const SHIPPED = readFileSync(join(root, "bots", "ahead.blood"), "utf8").match(/const AHEAD: \[i32; 16\] = \[(.*)\]/)[1].split(",").map(Number);
 
 if (!isMainThread) {
-  const { instance } = await WebAssembly.instantiate(readFileSync(file), {});
+  const { module, ways, cursor, many, op, start, opponent, goal } = workerData;
+  const instance = await WebAssembly.instantiate(module, {});
   const w = instance.exports;
   w.__wasm_call_ctors?.();
-  const { jobs, op, start, opponent, goal } = workerData;
   const size = op === 9 ? 11 + weights : 75;
   const data = w.blood_alloc(size, 16) >>> 0, out = w.blood_alloc(256, 16) >>> 0;
   const bytes = way => way.flatMap(v => [v & 255, v >> 8]);
-  for (const { n, i, way } of jobs) {
+  let loaded = -1;
+  for (;;) {
+    const job = Atomics.add(cursor, 0, 1);
+    if (job >= ways.length * many) break;
+    const n = Math.floor(job / many), i = job % many, way = ways[n];
     const seat = i % 2, pair = Math.floor(i / 2);
     const levels = [op === 5 ? 4 : 8, opponent];
     if (seat) levels.reverse();
@@ -28,14 +33,18 @@ if (!isMainThread) {
     if (op === 5) input.push(...bytes(seat ? SHIPPED : way), ...bytes(seat ? way : SHIPPED));
     const buffer = new Uint8Array(w.memory.buffer, data, size);
     buffer.set(input);
-    if (op === 9) buffer.set(way, input.length);
+    if (op === 9 && n !== loaded) {
+      buffer.set(way, input.length);
+      loaded = n;
+    }
     const seed = BigInt(start + pair * 7919);
     const before = performance.now();
     assert.equal(w.delta_blade_2701(op, seed, data, op === 9 ? size : input.length, out, 256), 0n, `seed ${seed} seat ${seat}`);
     const view = new DataView(w.memory.buffer);
     const winner = view.getInt32(out + 8, true);
     assert.ok(winner === 0 || winner === 1);
-    parentPort.postMessage([n, winner === seat, view.getUint32(out, true), performance.now() - before]);
+    const stats = op === 9 ? metrics.map((_, i) => view.getUint32(out + 116 + i * 4, true)) : [];
+    parentPort.postMessage([n, winner === seat, view.getUint32(out, true), performance.now() - before, stats]);
   }
 } else {
   const [mode, ...args] = process.argv.slice(2);
@@ -51,12 +60,16 @@ if (!isMainThread) {
     const packed = source.match(/const NETWORK: str = "([^"]+)"/)[1];
     const net = inflateRawSync(Buffer.from(packed, "base64"), { maxOutputLength: weights });
     assert.equal(net.length, weights);
-    ways.push(net);
+    // Share read-only candidates across workers. Each has its own simulation memory.
+    const shared = new Uint8Array(new SharedArrayBuffer(weights));
+    shared.set(net);
+    ways.push(shared);
     let rand = Number(process.env.MUTATION_SEED ?? 12345);
     assert.ok(Number.isSafeInteger(rand) && rand > 0 && rand < 2147483647);
     // Mutate one independently chosen input or output in every neuron.
     for (let n = 1; n < 6; n++) {
-      const candidate = Uint8Array.from(net);
+      const candidate = new Uint8Array(new SharedArrayBuffer(weights));
+      candidate.set(net);
       for (let row = 0; row < weights; row += 38) {
         rand = rand * 16807 % 2147483647;
         const i = row + rand % 38;
@@ -78,20 +91,24 @@ if (!isMainThread) {
   assert.ok(ways.length);
   mkdirSync(join(root, "build"), { recursive: true });
   wasm("delta_blade_2701.headless", join("build", "ahead.wasm"));
-  const jobs = ways.flatMap((way, n) => Array.from({ length: many }, (_, i) => ({ way, n, i })));
-  const cores = Math.min(10, availableParallelism(), jobs.length);
-  const results = ways.map(() => ({ wins: 0, played: 0, ticks: 0, ms: 0 }));
+  const module = await WebAssembly.compile(readFileSync(file));
+  assert.ok(ways.length * many <= 0xffffffff - 10);
+  const cursor = new Uint32Array(new SharedArrayBuffer(Uint32Array.BYTES_PER_ELEMENT));
+  const cores = Math.min(10, availableParallelism(), ways.length * many);
+  const results = ways.map(() => ({ wins: 0, played: 0, ticks: 0, ms: 0, stats: metrics.map(() => 0) }));
   await Promise.all(Array.from({ length: cores }, (_, c) => new Promise((done, failed) => {
-    const workerData = { jobs: jobs.filter((_, i) => i % cores === c), op, start, opponent, goal: train ? 1 : 5 };
+    const workerData = { module, ways, cursor, many, op, start, opponent, goal: train ? 1 : 5 };
     const worker = new Worker(new URL(import.meta.url), { workerData });
-    worker.on("message", ([n, won, ticks, ms]) => {
+    worker.on("message", ([n, won, ticks, ms, stats]) => {
       const r = results[n];
       r.wins += Number(won);
       r.ticks += ticks;
       r.ms += ms;
+      stats.forEach((count, j) => { r.stats[j] += count; });
       r.played++;
       if (evaluate && r.played % 28 === 0 && r.played < many) console.log(`AI: ${r.wins} wins in ${r.played} matches so far`);
       if (r.played === many) console.log(`${args[n] ?? "AI " + n}: ${r.wins}/${many} (${(100 * r.wins / many).toFixed(1)}%)  ${Math.round(1000 * r.ms / r.ticks)} µs/tick  ${Math.round(r.ticks / many / 60)} s/match`);
+      if (train && r.played === many) console.log(`AI ${n} ${metrics.map((name, i) => name + "=" + r.stats[i]).join(" ")}`);
     });
     worker.on("error", failed);
     worker.on("exit", code => code ? failed(new Error(`Worker exited ${code}`)) : done());
@@ -99,8 +116,16 @@ if (!isMainThread) {
   assert.ok(results.every(r => r.played === many));
   if (evaluate) assert.equal(results[0].wins, many, "AI must win every match against Impossible");
   if (train) {
-    const wins = results.map(r => r.wins);
-    const best = ways[wins.indexOf(Math.max(...wins))];
+    // Three shuriken per attack. Keep the incumbent's win count and penalize each missed projectile.
+    const scores = results.map(({ wins, stats }) => {
+      if (wins < results[0].wins) return -Infinity;
+      const [slashes, swords, stars, parries, dodges, dealt, taken, kills, deaths, backtracks] = stats;
+      return 42 * wins + 6 * (kills - deaths) + dealt - taken + 2 * (parries + dodges)
+        - slashes - swords - stars / 3 - backtracks;
+    });
+    const winner = scores.indexOf(Math.max(...scores));
+    console.log(`Selected AI ${winner} with ${scores[winner]} points`);
+    const best = ways[winner];
     const packed = deflateRawSync(best, { level: 9 }).toString("base64");
     writeFileSync(join(root, "build", "weights.blood"), source.replace(/(const NETWORK: str = ")[^"]+/, "$1" + packed));
   }

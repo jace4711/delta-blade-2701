@@ -221,17 +221,20 @@ const MODELS: [[i8; 9]; 8] = [
 ]
 
 /// Headless training supplies one AI network or two sets of scripted tuning weights.
-pub fn Crew.candidates(mut c: Crew, bytes: [u8]) {
+pub fn Crew.candidates(levels: [u8; 8], seed: u64, bytes: [u8]) -> Crew {
     if bytes.len() == AI_WEIGHTS {
+        let c = Crew.untrained(levels, seed)
         c.network = Vec.with_capacity(AI_WEIGHTS)
         c.network.push_bytes(bytes)
-        return
+        return c
     }
-    if bytes.len() != 10 && bytes.len() != 18 { return }
+    let c = Crew.new(levels, seed)
+    if bytes.len() != 10 && bytes.len() != 18 { return c }
     let width = bytes.len() / 2
     for i in 0..2u64 {
         for j in 0..width { c.brains[i].weights[j] = (bytes[i * width + j].to_i32() - 128).to_i8() }
     }
+    c
 }
 
 // Two ReLU neurons penalize horizontal and vertical separation beyond learned margins.

@@ -14,7 +14,7 @@
 /// | 11 | puts a bot into a moment of a recorded match, see [[relive]] |
 /// | 12 | a whole match of one ghost against others, see [[versus]] |
 /// | 13 | puts foes of the campaign near somebody who stands still, higher or lower, see [[chases]] |
-/// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128 |
+/// | 9  | like 1 with 2,490,368 AI weights after the setup, each offset by 128. With 156 output bytes, ten u32s follow the 116-byte report for the first AI (missed slashes, swords, stars, parries, dodges, damage dealt, damage taken, kills, deaths, wasted movement) |
 ///
 /// `handle` is the seed. `data` has the arena, the number of robots, eight levels, and the goal.
 namespace delta_blade_2701.headless
@@ -205,8 +205,96 @@ fn go_on(data: [u8], size: u64, mut out: [u8]) -> u64 {
     }
     let bytes = s.to_bytes()
     if bytes.len() > out.len() { return 0 }
-    for i in 0..bytes.len() { out[i] = bytes[i] }
-    bytes.len()
+    std.slice.copy_from(mut out, bytes.view_of())
+}
+
+@derive(Copy)
+struct Training {
+    slashes: u32 = 0
+    swords: u32 = 0
+    stars: u32 = 0
+    pending: bool = false
+    parried: bool = false
+    parries: u32 = 0
+    dodges: u32 = 0
+    dealt: u32 = 0
+    taken: u32 = 0
+    kills: u32 = 0
+    deaths: u32 = 0
+    wasted: u32 = 0
+    productive: bool = false
+    ticks: u32 = 0
+    distance: i32 = 0
+    dx: i32 = 0
+    dy: i32 = 0
+}
+
+// In a duel a dodge must clear a live attack that covered the previous hurtbox.
+fn dodged(before: delta_blade_2701.sim.Robot, s: delta_blade_2701.sim.State, seat: u64) -> bool {
+    let me = s.robots[seat]
+    if !me.alive || me.guard > 0 || me.health < before.health || (me.x == before.x && me.y == before.y && me.crouching() == before.crouching()) { return false }
+    let foe = 1 - seat
+    let enemy = s.robots[foe]
+    let old = before.hurt()
+    if enemy.slash_deadly() && enemy.cut & (1u8 << seat.to_u8()) == 0 && s.blade(foe).meets(old) { return true }
+    if enemy.plunge_deadly() && enemy.spike().meets(old) { return true }
+    std.slice.any(s.swords, { w => w.mode == .Flying && w.owner == foe.to_i32() && w.edge().meets(old) }) ||
+        std.slice.any(s.stars, { w => w.on && w.owner == foe.to_i32() && w.edge().meets(old) })
+}
+
+// Charge once at release. A cut or defensive contact refunds a swing only once.
+fn Training.note(mut m: Training, prior: delta_blade_2701.sim.State, next: delta_blade_2701.sim.Stepped, seat: u64) {
+    let before = prior.robots[seat]
+    let me = next.state.robots[seat]
+    let foe = 1 - seat
+    let who = seat.to_i32()
+    let useful = false
+    for e in next.events {
+        if e.what == .Hit || e.what == .Death {
+            useful = true
+            if e.other == who && e.who == foe.to_i32() {
+                m.dealt += std.num.max(0, prior.robots[foe].health - next.state.robots[foe].health).to_u32()
+                if e.what == .Death { m.kills += 1 }
+            }
+            if e.who == who {
+                m.taken += std.num.max(0, before.health - me.health).to_u32()
+                if e.what == .Death { m.deaths += 1 }
+            }
+        }
+        if e.who == who {
+            if e.what == .Pickup { useful = true }
+            if e.what == .Slash { m.slashes += 1; m.pending = true; m.parried = false }
+            if e.what == .Throw { m.swords += 1 }
+            if e.what == .Star { m.stars += 1 }
+        }
+        let parry = e.who == who && (e.what == .Deflect || e.what == .StarBroken)
+        let clash = e.what == .Clash && me.act == .Recoil && (e.who == who || e.other == who)
+        if (parry || clash) && !m.parried {
+            useful = true
+            m.parries += 1
+            m.parried = true
+            if m.pending { m.slashes -= 1; m.pending = false }
+        }
+    }
+    if m.pending && me.cut != 0 { m.slashes -= 1; m.pending = false }
+    if me.act != .Slash { m.pending = false }
+    if dodged(before, next.state, seat) { m.dodges += 1; useful = true }
+
+    // Count short runs that double back without achieving anything in 200 ms.
+    if me.alive && me.grounded && before.grounded && prior.freeze == 0 {
+        m.productive = m.productive || useful
+        m.ticks += 1
+        m.distance += (me.x - before.x).abs()
+        m.dx += me.x - before.x
+        m.dy += me.y - before.y
+        if m.ticks < 12 { return }
+        if !m.productive && m.distance >= 12 * delta_blade_2701.sim.UNIT && m.dx.abs() + m.dy.abs() <= 4 * delta_blade_2701.sim.UNIT { m.wasted += 1 }
+    }
+    m.productive = false
+    m.ticks = 0
+    m.distance = 0
+    m.dx = 0
+    m.dy = 0
 }
 
 /// An hour. No match may take that long.
@@ -217,8 +305,11 @@ const LIMIT: u32 = 216000
 /// 6 if a robot stayed at one place for half a minute.
 fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], mut out: [u8]) -> u64 {
     let s = delta_blade_2701.sim.begin(setup)
-    let crew = delta_blade_2701.bots.Crew.new(levels, setup.seed)
-    crew.candidates(candidates)
+    let crew = delta_blade_2701.bots.Crew.candidates(levels, setup.seed, candidates)
+    let train = candidates.len() == delta_blade_2701.bots.AI_WEIGHTS && out.len() >= 156
+    let seat = if levels[0] == delta_blade_2701.bots.AI { 0u64 } else { 1u64 }
+    let hits = delta_blade_2701.sim.ProjectileHits { owner: seat.to_i32() }
+    let training = Training {}
     if candidates.len() == 2 { crew.haunted(std.bytes.load_u16_le(candidates, 0).to_i32()) }
     if candidates.len() == 64 {
         if !crew.ahead(0, candidates[0..32]) || !crew.ahead(1, candidates[32..64]) { return 99 }
@@ -231,7 +322,9 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
     let still: [u32; 8] = [0; 8]
     let spot: [(i32, i32); 8] = [(0, 0); 8]
     while s.phase != .MatchOver {
-        let next = delta_blade_2701.sim.step(s, crew.press(s, setup.here))
+        let live = s.phase == .Fight
+        let next = delta_blade_2701.sim.step_counted(s, crew.press(s, setup.here), mut hits)
+        if train && live { training.note(s, next, seat) }
         s = next.state
         quiet += 1
         for e in next.events {
@@ -263,6 +356,11 @@ fn watch(setup: delta_blade_2701.sim.Setup, levels: [u8; 8], candidates: [u8], m
         }
         let swords = std.iter.filter_map_fold(s.swords, 0i32, { w => w.mode != .None }, { _ => 1i32 }, { move n, move one => n + one })
         if swords != players * (1 + s.tweaks.extra.to_i32()) { return 4 }
+    }
+    if train {
+        let stats = [training.slashes, training.swords - hits.swords, training.stars - hits.stars,
+            training.parries, training.dodges, training.dealt, training.taken, training.kills, training.deaths, training.wasted]
+        for i in 0..stats.len() { std.bytes.store_u32_le_slice(mut out, 116 + i * 4, stats[i]) }
     }
     let at: u64 = 0
     for v in [s.tick, s.round.to_u32(), s.winner.to_u32(), draws, longest] {
@@ -317,4 +415,74 @@ fn replay(setup: delta_blade_2701.sim.Setup, levels: [u8; 8]) -> u64 {
         if marks[t] != r.checksum() { return 2 }
     }
     0
+}
+
+test "training charges misses once and credits parries without double counting" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    let m = Training {}
+    let next = delta_blade_2701.sim.Stepped { state: s, events: [] }
+    next.state.robots[0].act = .Slash
+    next.events.push(delta_blade_2701.sim.Event { what: .Slash, who: 0 })
+    m.note(s, next, 0)
+    assert m.slashes == 1
+    next.events.clear()
+    next.events.push(delta_blade_2701.sim.Event { what: .Deflect, who: 0 })
+    next.events.push(delta_blade_2701.sim.Event { what: .StarBroken, who: 0 })
+    next.state.robots[0].cut = 2
+    m.note(s, next, 0)
+    assert m.slashes == 0 && m.parries == 1
+    next.events.clear()
+    next.events.push(delta_blade_2701.sim.Event { what: .Throw, who: 0 })
+    next.events.push(delta_blade_2701.sim.Event { what: .Star, who: 0 })
+    next.events.push(delta_blade_2701.sim.Event { what: .Star, who: 1 })
+    m.note(s, next, 0)
+    assert m.swords == 1 && m.stars == 1 && m.parries == 1
+}
+
+test "training rewards moving clear of danger but not idle movement or damage" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    let old = s.robots[0]
+    s.robots[0].x += 100 * delta_blade_2701.sim.UNIT
+    s.robots[0].guard = 0
+    assert !dodged(old, s, 0)
+    s.stars[0] = delta_blade_2701.sim.Star { on: true, owner: 1, x: old.middle().0, y: old.middle().1 }
+    assert dodged(old, s, 0)
+    assert !dodged(s.robots[0], s, 0)
+    s.robots[0].health -= 1
+    assert !dodged(old, s, 0)
+}
+
+test "training credits remaining health and kills and charges unassisted deaths" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.robots[1].health = 2
+    let m = Training {}
+    let other = Training {}
+    let next = delta_blade_2701.sim.Stepped { state: s, events: [] }
+    next.state.robots[1].health = 0
+    next.state.robots[1].alive = false
+    next.events.push(delta_blade_2701.sim.Event { what: .Death, who: 1, other: 0 })
+    m.note(s, next, 0)
+    other.note(s, next, 1)
+    assert m.dealt == 2 && m.kills == 1 && m.taken == 0
+    assert other.taken == 2 && other.deaths == 1 && other.dealt == 0
+    next.events.clear()
+    next.events.push(delta_blade_2701.sim.Event { what: .Death, who: 1 })
+    m.note(s, next, 0)
+    other.note(s, next, 1)
+    assert m.dealt == 2 && m.kills == 1
+    assert other.taken == 4 && other.deaths == 2
+}
+
+test "training charges a short return run but not a pickup or steady approach" {
+    let s = delta_blade_2701.sim.begin(delta_blade_2701.sim.Setup { here: [true, true, false, false, false, false, false, false] })
+    s.robots[0].grounded = true
+    let m = Training {}
+    for n in 0..36 {
+        let next = delta_blade_2701.sim.Stepped { state: s, events: [] }
+        next.state.robots[0].x += if n % 12 < 6 || n >= 24 { delta_blade_2701.sim.UNIT } else { -delta_blade_2701.sim.UNIT }
+        if n == 18 { next.events.push(delta_blade_2701.sim.Event { what: .Pickup, who: 0 }) }
+        m.note(s, next, 0)
+        s = next.state
+        assert m.wasted == (if n < 11 { 0u32 } else { 1 })
+    }
 }

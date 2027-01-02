@@ -588,7 +588,8 @@ fn State.quest_tick(mut s: State, inputs: [u8; 8], mut out: Vec<Event>) {
     s.block(mut out)
     s.burst(mut out)
     let ruled = s.ruled()
-    s.hits(mut out)
+    let hits = ProjectileHits {}
+    s.hits(mut out, mut hits)
     if ruled && !s.ruled() { s.disband(mut out) }
     s.pick_up(mut out)
     s.practise(out)

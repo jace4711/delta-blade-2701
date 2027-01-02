@@ -2675,3 +2675,17 @@ test "foes climb to somebody above them and never leap into a pit" {
         assert tries == 4 && came >= 3
     }
 }
+
+test "training counts simultaneous sword and shuriken hits only for their owner" {
+    let s = fight(2)
+    let (x, y) = s.robots[1].middle()
+    s.swords[0] = Sword { mode: .Flying, owner: 0, x, y, vx: speed(420) }
+    s.stars[0] = Star { on: true, owner: 0, x, y, vx: speed(420) }
+    let mine = ProjectileHits { owner: 0 }
+    let other = ProjectileHits { owner: 1 }
+    let a = step_counted(s, NOTHING, mut mine)
+    let b = step_counted(s, NOTHING, mut other)
+    assert mine.swords == 1 && mine.stars == 1
+    assert other.swords == 0 && other.stars == 0
+    assert a.state.robots[1].health == b.state.robots[1].health
+}
